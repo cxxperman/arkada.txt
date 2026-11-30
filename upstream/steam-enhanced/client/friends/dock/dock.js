@@ -7,8 +7,11 @@
   if (!ns) return;
   const {
     app, chatError, closedSections, DEAD_AVATAR_LIMIT, deadAvatars, groupInitials, hideFly,
-    openGames, panelHTML, railHTML, read, showFly, showSteam, state,
+    openGames, panelHTML, quickSig, railHTML, read, showFly, showSteam, state,
   } = ns;
+
+  // A full read at least this often in the rail, for what the fingerprint leaves out (nicknames)
+  const FULL_READ_MS = 30000;
   const { live } = ns;
 
   const { C } = SE;
@@ -20,7 +23,8 @@
   /* error doesn't bubble: caught on the way down, for the panel, the rail and the chat chip */
   function onAvatarError(event) {
     const img = event.target;
-    const tile = img?.tagName === 'IMG' ? img.closest('.se-fd-gav') : null;
+    // A group chat's tile, a friend's face (which keeps its status ring), or a game's icon
+    const tile = img?.tagName === 'IMG' ? img.closest('.se-fd-gav, .se-fd-av, .se-fd-gicon') : null;
     if (!tile) return;
     const src = img.getAttribute('src');
     if (src) {
@@ -28,7 +32,17 @@
       if (deadAvatars.size >= DEAD_AVATAR_LIMIT) deadAvatars.delete(deadAvatars.values().next().value);
       deadAvatars.add(src);
     }
-    img.outerHTML = groupInitials(tile.dataset.initials || '#');
+    // A game's icon tries its next copy; with none left, the glyph under it shows
+    if (tile.classList.contains('se-fd-gicon')) {
+      const rest = SE.run(() => JSON.parse(img.dataset.urls || '[]')) || [];
+      if (rest.length) {
+        img.dataset.urls = JSON.stringify(rest.slice(1));
+        img.src = rest[0];
+      } else img.remove();
+      return;
+    }
+    if (tile.dataset.initials || tile.classList.contains('se-fd-gav')) img.outerHTML = groupInitials(tile.dataset.initials || '#');
+    else img.remove();
   }
 
   const fly = document.createElement('div');
@@ -130,7 +144,22 @@
     if (state.destroyed) return;
     if (state.mode !== 'rail' && state.view === 'steam') return renderSteam();
     if (lazy && state.sig && state.data && performance.now() - state.readAt < 1000) return;
+    /*
+     * The rail: what it draws is fingerprinted first (quickSig). The full read builds every
+     * friend (~6 ms, every 2 s) and its signature changed with what the rail never shows (rich
+     * presence), so the rail was redrawn on most passes. A forced redraw clears state.sig.
+     */
+    if (state.mode === 'rail') {
+      const quick = quickSig(app());
+      if (quick && quick === state.quick && state.sig && state.data && performance.now() - state.fullAt < FULL_READ_MS) {
+        // Checked: a lazy render (every place()) waits a second before fingerprinting again
+        state.readAt = performance.now();
+        return;
+      }
+      state.quick = quick;
+    } else state.quick = null;
     state.readAt = performance.now();
+    state.fullAt = state.readAt;
     state.data = read();
     if (!state.data) {
       dock.hidden = true;
@@ -196,23 +225,32 @@
   /*
    * The place is measured only after the header or Steam's list resized (barSizer), the game
    * list stopped scrolling (it may be back at its top), or either node changed: every dock pass
-   * measuring it forced a layout of the whole window.
+   * measuring it forced a layout of the whole window. It's read at the next rendering
+   * (SE.rectsOf): a pass runs from the Library's own observer too, mid-change (a window restored
+   * paid a ~55 ms layout there). Steam's resize work can come before that callback, so it reads
+   * nothing of its own either: the list's scroller is found once (again only when it's gone) and
+   * whether it's at its top comes from its scroll events.
    */
   let barNodes = [];
   let barDirty = true;
   let barScrollTimer = 0;
+  let barAtTop = true;
   live.barSizer = undefined;
   live.barScroller = null;
+  live.barRead = null;
   const remeasureBar = () => {
     barDirty = true;
     ns.schedule();
   };
-  const onBarScroll = () => {
+  const onBarScroll = (event) => {
+    barAtTop = !event.currentTarget.scrollTop;
     clearTimeout(barScrollTimer);
     barScrollTimer = setTimeout(remeasureBar, 150);
   };
   live.releaseBar = () => {
     clearTimeout(barScrollTimer);
+    live.barRead?.cancel();
+    live.barRead = null;
     live.barSizer?.disconnect();
     live.barScroller?.removeEventListener('scroll', onBarScroll);
     live.barScroller = null;
@@ -230,22 +268,31 @@
     }
     if (!barDirty) return;
     barDirty = false;
-    if (!header || !content || !header.getClientRects().length) return;
-    // Measured only at the top: the list keeps only its rows in view, so once scrolled the first
-    // header on the page is a later collection's, far down, and would push Steam's list out of the dock
-    const scroller = scrollerOf(header);
-    if (scroller !== live.barScroller) {
-      live.barScroller?.removeEventListener('scroll', onBarScroll);
-      live.barScroller = scroller;
-      scroller?.addEventListener('scroll', onBarScroll, { passive: true });
-    }
-    if (scroller?.scrollTop) return;
-    const box = header.getBoundingClientRect();
-    const centre = box.top + box.height / 2;
-    const y = Math.max(0, Math.round(centre - BAR_H / 2 - content.getBoundingClientRect().top));
-    if (y === barY) return;
-    barY = y;
-    SE.cssVar(dock, '--se-fd-bar-y', `${y}px`);
+    live.barRead?.cancel();
+    live.barRead = null;
+    if (!header || !content) return;
+    live.barRead = SE.rectsOf([header, content], ([box, contentBox]) => {
+      live.barRead = null;
+      if (state.destroyed || !header.isConnected || !box || (!box.width && !box.height)) return;
+      // Measured only at the top: the list keeps only its rows in view, so once scrolled the first
+      // header on the page is a later collection's, far down, and would push Steam's list out of the dock
+      let scroller = live.barScroller;
+      if (!scroller?.isConnected || !scroller.contains(header)) {
+        scroller = scrollerOf(header);
+        if (scroller !== live.barScroller) {
+          live.barScroller?.removeEventListener('scroll', onBarScroll);
+          live.barScroller = scroller;
+          scroller?.addEventListener('scroll', onBarScroll, { passive: true });
+          barAtTop = !scroller?.scrollTop;
+        }
+      }
+      if (scroller && !barAtTop) return;
+      const centre = box.top + box.height / 2;
+      const y = Math.max(0, Math.round(centre - BAR_H / 2 - contentBox.top));
+      if (y === barY) return;
+      barY = y;
+      SE.cssVar(dock, '--se-fd-bar-y', `${y}px`);
+    });
   }
 
   function place() {

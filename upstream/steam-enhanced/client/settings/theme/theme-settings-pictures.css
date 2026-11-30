@@ -1,0 +1,493 @@
+/*
+ * Continues client/settings/theme/theme-settings.css: the picture tiles' drawings, each a visual
+ * setting's choice in miniature (.se-ts-pick-art by data-setting and data-value). The tile itself,
+ * its frame and its states, stays in theme-settings.css.
+ */
+
+/* Loading spinner: each style's own picture (spinner-previews.css, written by dev/spinner_svg.py) */
+.se-ts-pick-art[data-setting="spinner"] {
+  background-position: center;
+  background-size: 36px;
+}
+
+/*
+ * Startup background: each as its screen draws it (client/startup/startup.css), in miniature, on
+ * the window's ground. Steam's picture of covers is --se-ts-wall (theme-settings.js, with the
+ * tiles' markup). Every choice but Steam's gets the startup shade on top (dark on the left where
+ * the form sits, and along the foot), drawn by ::after, which also carries the tile's ring (the
+ * drawing covers the art's own). Drawn bolder than the screens (lighter shade, brighter parts):
+ * at this size their faint layers would all read as the same dark tile.
+ */
+.se-ts-pick-art[data-setting="startup-background"] {
+  background-color: var(--se-bg);
+}
+
+.se-ts-pick-art[data-setting="startup-background"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--se-bg) 55%, transparent), color-mix(in srgb, var(--se-bg) 25%, transparent) 55%, transparent), linear-gradient(0deg, color-mix(in srgb, var(--se-bg) 45%, transparent), transparent 50%);
+  box-shadow: inset 0 0 0 1px var(--se-white-07);
+  transition: box-shadow var(--se-dur) var(--se-ease);
+}
+
+.se-ts-pick:hover .se-ts-pick-art[data-setting="startup-background"]::after {
+  box-shadow: inset 0 0 0 1px var(--se-white-18);
+}
+
+/* Steam: its own wall of covers, as Steam draws it, no shade */
+.se-ts-pick-art[data-setting="startup-background"][data-value="steam"] {
+  background: var(--se-ts-wall) center / cover, var(--se-bg);
+}
+
+.se-ts-pick-art[data-setting="startup-background"][data-value="steam"]::after {
+  background: none;
+}
+
+/* Wall: the same picture, blurred and dimmed */
+.se-ts-sb-wall {
+  position: absolute;
+  inset: -3px;
+  background: var(--se-ts-wall) center / cover;
+  filter: var(--se-blur-mini);
+  opacity: .8;
+}
+
+/*
+ * Mosaic: the picture cut into 2:3 tiles, 12 across (a 9.25 x 13.375 px step, 1px apart), each
+ * at its own brightness as startup.css's tiles breathe. One element: the ground's lines cut the
+ * tiles, two shade bands of different steps dim some of them, and the picture sits at 160% of the
+ * width from its bottom-left, where startup.css starts its drift.
+ */
+.se-ts-sb-mosaic {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, var(--se-bg) 0 1px, transparent 1px 9.25px),
+    repeating-linear-gradient(180deg, var(--se-bg) 0 1px, transparent 1px 13.375px),
+    repeating-linear-gradient(90deg, transparent 0 18.5px, color-mix(in srgb, var(--se-bg) 40%, transparent) 18.5px 27.75px),
+    repeating-linear-gradient(180deg, transparent 0 13.375px, color-mix(in srgb, var(--se-bg) 30%, transparent) 13.375px 26.75px, transparent 26.75px 40.125px),
+    var(--se-ts-wall) 0 100% / 179px auto no-repeat,
+    var(--se-surface);
+}
+
+/* Aurora: three glows (the accent, a teal and a violet) on the right and top, 70% of the width each */
+.se-ts-sb-glow {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--se-ts-glow), transparent);
+}
+
+.se-ts-sb-glow:nth-child(1) {
+  --se-ts-glow: color-mix(in srgb, var(--se-accent) 85%, transparent);
+  right: -20px;
+  top: -27px;
+}
+
+.se-ts-sb-glow:nth-child(2) {
+  --se-ts-glow: color-mix(in srgb, color-mix(in srgb, var(--se-accent) 55%, var(--se-running)) 75%, transparent);
+  right: 2px;
+  bottom: -36px;
+}
+
+.se-ts-sb-glow:nth-child(3) {
+  --se-ts-glow: color-mix(in srgb, color-mix(in srgb, var(--se-accent) 55%, var(--se-danger)) 70%, transparent);
+  left: 16px;
+  top: -40px;
+}
+
+/*
+ * Library (and faintly over Aurora): the wireframe's frame and columns (client/shared/wireframe.css),
+ * placed as startup.css places it: the rail, the game list, Home (search, stage, board), friends.
+ */
+.se-ts-sb-wf {
+  position: absolute;
+  inset: 4px 5px;
+  display: flex;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-accent) 60%, transparent);
+  opacity: 1;
+}
+
+.se-ts-pick-art[data-value="aurora"] .se-ts-sb-wf {
+  opacity: .35;
+}
+
+.se-ts-sb-wf > i {
+  flex: none;
+  box-sizing: border-box;
+}
+
+.se-ts-sb-wf > [data-col="rail"] {
+  width: 4px;
+  border-right: 1px solid color-mix(in srgb, var(--se-accent) 40%, transparent);
+}
+
+/* The game list and the friends: a line per row */
+.se-ts-sb-wf > [data-col="list"],
+.se-ts-sb-wf > [data-col="friends"] {
+  width: 15px;
+  background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--se-accent) 55%, transparent) 0 1px, transparent 1px 4px) 3px 5px / 8px calc(100% - 9px) no-repeat;
+}
+
+.se-ts-sb-wf > [data-col="friends"] {
+  border-left: 1px solid color-mix(in srgb, var(--se-accent) 40%, transparent);
+}
+
+.se-ts-sb-wf > [data-col="home"] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--se-space-half);
+  padding: var(--se-space-half);
+}
+
+.se-ts-sb-wf b {
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-accent) 55%, transparent);
+}
+
+.se-ts-sb-wf > [data-col="home"] > [data-part="search"] {
+  width: 45%;
+  height: 3px;
+  align-self: center;
+}
+
+.se-ts-sb-wf > [data-col="home"] > [data-part="stage"] {
+  flex: 1;
+}
+
+.se-ts-sb-wf > [data-col="home"] > [data-part="board"] {
+  height: 11px;
+}
+
+/* Plain: the ground and a faint accent glow behind the spinner */
+.se-ts-pick-art[data-setting="startup-background"][data-value="plain"] {
+  background-image: radial-gradient(ellipse 60% 55% at 50% 22%, color-mix(in srgb, var(--se-accent) 35%, transparent), transparent 70%);
+}
+
+/* Dots: a fine grid fading out toward the foot */
+.se-ts-sb-dots {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--se-white-40) .7px, transparent 1.1px) 0 0 / 5px 5px;
+  -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 20%, transparent 100%);
+}
+
+/*
+ * Window entrance: a window (a panel in the middle) and how it arrives. Splash: the art box and
+ * its bar; Logo: the theme's mark; Fade: the window half in; None: the window, there at once.
+ */
+.se-ts-pick-art[data-setting="entrance"] {
+  background-image: linear-gradient(var(--se-surface-2), var(--se-surface-2));
+  background-position: center;
+  background-size: calc(100% - 24px) calc(100% - 18px);
+}
+
+.se-ts-pick-art[data-setting="entrance"][data-value="splash"] {
+  background-image:
+    linear-gradient(var(--se-accent), var(--se-accent)),
+    linear-gradient(var(--se-white-10), var(--se-white-10)),
+    linear-gradient(135deg, color-mix(in srgb, var(--se-accent) 45%, var(--se-surface-2)), var(--se-surface-2));
+  background-position: 18px calc(100% - 13px), 18px calc(100% - 13px), center;
+  background-size: 34px 3px, calc(100% - 36px) 3px, calc(100% - 24px) calc(100% - 18px);
+}
+
+.se-ts-pick-art[data-setting="entrance"][data-value="logo"] {
+  background-image: var(--se-brand-mark), linear-gradient(var(--se-bg), var(--se-bg));
+  background-size: 24px, calc(100% - 24px) calc(100% - 18px);
+}
+
+.se-ts-pick-art[data-setting="entrance"][data-value="fade"] {
+  background-image: linear-gradient(90deg, transparent, var(--se-surface-2));
+}
+
+/*
+ * Toasts and the overlay: a small screen (the desktop, or a game: --se-ts-game) with the toast or
+ * the overlay drawn on it. The theme's toast: a raised card with an accent dot; Steam's: its
+ * accent-tinted strip in the corner.
+ */
+.se-ts-pick-art:is([data-setting^="toast"], [data-setting="stage-position"], [data-setting^="overlay"]) {
+  --se-ts-game: linear-gradient(160deg, color-mix(in srgb, var(--se-kind-teal) 40%, var(--se-bg-ink)), color-mix(in srgb, var(--se-kind-violet) 35%, var(--se-bg-ink)) 60%, color-mix(in srgb, var(--se-gold) 30%, var(--se-bg-ink)));
+  --se-ts-card: linear-gradient(var(--se-surface-2), var(--se-surface-2));
+  --se-ts-dot: radial-gradient(circle, var(--se-accent) 2.5px, transparent 3px);
+  background-color: var(--se-bg);
+}
+
+/* Restyle toasts: the theme's card, or Steam's own toast, in the desktop's corner */
+.se-ts-pick-art[data-setting="toasts"][data-value="on"] {
+  background-image: var(--se-ts-dot), var(--se-ts-card);
+  background-position: calc(100% - 41px) calc(100% - 9px), calc(100% - 8px) calc(100% - 6px);
+  background-size: 10px 10px, 42px 16px;
+}
+
+.se-ts-pick-art[data-setting="toasts"][data-value="off"] {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--se-accent) 35%, var(--se-surface-2)), var(--se-bg-ink));
+  background-position: calc(100% - 6px) calc(100% - 6px);
+  background-size: 44px 18px;
+}
+
+/* Toasts in game: the theme's card over the game, or the game alone */
+.se-ts-pick-art[data-setting="toasts-in-game"][data-value="on"] {
+  background-image: var(--se-ts-dot), var(--se-ts-card), var(--se-ts-game);
+  background-position: calc(100% - 41px) calc(100% - 9px), calc(100% - 8px) calc(100% - 6px), center;
+  background-size: 10px 10px, 42px 16px, cover;
+}
+
+.se-ts-pick-art[data-setting="toasts-in-game"][data-value="off"] {
+  background-image: var(--se-ts-game);
+  background-size: cover;
+}
+
+/* Toast style: the Stage's one wide card at the foot's centre, or Compact's small one */
+.se-ts-pick-art[data-setting="toast-style"][data-value="stage"] {
+  background-image: var(--se-ts-dot), linear-gradient(var(--se-surface-2), var(--se-surface-2));
+  background-position: 22px calc(100% - 10px), center calc(100% - 6px);
+  background-size: 10px 10px, calc(100% - 24px) 18px;
+}
+
+.se-ts-pick-art[data-setting="toast-style"][data-value="compact"] {
+  background-image: var(--se-ts-dot), var(--se-ts-card);
+  background-position: calc(100% - 41px) calc(100% - 9px), calc(100% - 8px) calc(100% - 6px);
+  background-size: 10px 10px, 42px 16px;
+}
+
+/* Compact position: the foot's centre, or Steam's corner */
+.se-ts-pick-art[data-setting="toast-position"][data-value="centre"] {
+  background-image: var(--se-ts-dot), var(--se-ts-card);
+  background-position: calc(50% - 15px) calc(100% - 9px), center calc(100% - 6px);
+  background-size: 10px 10px, 42px 16px;
+}
+
+.se-ts-pick-art[data-setting="toast-position"][data-value="corner"] {
+  background-image: var(--se-ts-dot), var(--se-ts-card);
+  background-position: calc(100% - 41px) calc(100% - 9px), calc(100% - 8px) calc(100% - 6px);
+  background-size: 10px 10px, 42px 16px;
+}
+
+/*
+ * Restyle the overlay: the theme's (a rail and cards over the dimmed game), or Steam's own (its
+ * bar along the top over the dimmed game)
+ */
+.se-ts-pick-art[data-setting="overlay"][data-value="on"] {
+  background-image:
+    var(--se-ts-card), var(--se-ts-card),
+    linear-gradient(var(--se-sidebar), var(--se-sidebar)),
+    linear-gradient(color-mix(in srgb, var(--se-bg-ink) 70%, transparent), color-mix(in srgb, var(--se-bg-ink) 70%, transparent)),
+    var(--se-ts-game);
+  background-position: 26px 10px, 26px 32px, 0 0, 0 0, center;
+  background-size: calc(100% - 36px) 18px, calc(60% - 22px) 18px, 16px 100%, 100% 100%, cover;
+}
+
+.se-ts-pick-art[data-setting="overlay"][data-value="off"] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--se-accent) 30%, var(--se-bg-ink)), color-mix(in srgb, var(--se-accent) 30%, var(--se-bg-ink))),
+    linear-gradient(color-mix(in srgb, var(--se-bg-ink) 70%, transparent), color-mix(in srgb, var(--se-bg-ink) 70%, transparent)),
+    var(--se-ts-game);
+  background-position: 0 0, 0 0, center;
+  background-size: 100% 12px, 100% 100%, cover;
+}
+
+/* Overlay darkness: the game under the backdrop at each strength (--se-overlay-dim's steps) */
+.se-ts-pick-art[data-setting="overlay-darkness"] {
+  --se-ts-dim: 55%;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--se-bg-ink) var(--se-ts-dim), transparent), color-mix(in srgb, var(--se-bg-ink) var(--se-ts-dim), transparent)),
+    var(--se-ts-game);
+  background-size: 100% 100%, cover;
+}
+
+.se-ts-pick-art[data-setting="overlay-darkness"][data-value="light"] {
+  --se-ts-dim: 30%;
+}
+
+.se-ts-pick-art[data-setting="overlay-darkness"][data-value="dark"] {
+  --se-ts-dim: 92%;
+}
+
+/* Queue: the Stage card with what waits under it: thumbnails, a count, or nothing */
+.se-ts-pick-art[data-setting="toast-queue"] {
+  background-image:
+    var(--se-ts-dot), var(--se-ts-card),
+    linear-gradient(var(--se-white-10), var(--se-white-10));
+  background-position: 22px calc(100% - 20px), center calc(100% - 16px), 18px calc(100% - 6px);
+  background-size: 10px 10px, calc(100% - 24px) 18px, 0 0;
+}
+
+.se-ts-pick-art[data-setting="toast-queue"][data-value="strip"] {
+  background-image:
+    var(--se-ts-dot), var(--se-ts-card),
+    repeating-linear-gradient(90deg, var(--se-white-18) 0 12px, transparent 12px 16px);
+  background-size: 10px 10px, calc(100% - 24px) 18px, 44px 6px;
+}
+
+.se-ts-pick-art[data-setting="toast-queue"][data-value="count"] {
+  background-image:
+    var(--se-ts-dot), var(--se-ts-card),
+    linear-gradient(var(--se-white-25), var(--se-white-25));
+  background-position: 22px calc(100% - 20px), center calc(100% - 16px), calc(100% - 14px) calc(100% - 6px);
+  background-size: 10px 10px, calc(100% - 24px) 18px, 16px 5px;
+}
+
+/* Stage position: the Stage card at the desktop's foot or top */
+.se-ts-pick-art[data-setting="stage-position"] {
+  background-image: var(--se-ts-dot), var(--se-ts-card);
+  background-position: 22px calc(100% - 10px), center calc(100% - 6px);
+  background-size: 10px 10px, calc(100% - 24px) 18px;
+}
+
+.se-ts-pick-art[data-setting="stage-position"][data-value="top"] {
+  background-position: 22px 10px, center 6px;
+}
+
+/* A shorter card against the right edge, its dot 10px in from the card's start as above */
+.se-ts-pick-art[data-setting="stage-position"][data-value="corner"] {
+  background-position: right 88px bottom 10px, right 12px bottom 6px;
+  background-size: 10px 10px, 96px 18px;
+}
+
+/* Achievement art: the game's art behind the card, or the achievement's icon glowing */
+.se-ts-pick-art[data-setting="toast-ach-art"] {
+  background-image:
+    radial-gradient(circle, var(--se-gold) 2.5px, transparent 3px),
+    linear-gradient(color-mix(in srgb, var(--se-bg-ink) 35%, transparent), color-mix(in srgb, var(--se-bg-ink) 35%, transparent)),
+    var(--se-ts-game);
+  background-position: 22px calc(100% - 10px), center calc(100% - 6px), center calc(100% - 6px);
+  background-size: 10px 10px, calc(100% - 24px) 18px, calc(100% - 24px) 18px;
+}
+
+.se-ts-pick-art[data-setting="toast-ach-art"][data-value="icon"] {
+  background-image:
+    radial-gradient(circle, var(--se-gold) 2.5px, transparent 3px),
+    radial-gradient(circle at 25% 50%, color-mix(in srgb, var(--se-gold) 45%, transparent), transparent 60%),
+    var(--se-ts-card);
+}
+
+/*
+ * Home and the stage's background: the Library's Home in miniature (a tile is 112 × 60). Home:
+ * the game list on the left, then the theme's stage (the game's art, its strip of thumbnails,
+ * two panels) or Steam's own shelves of covers. --se-ts-art is a game's art.
+ */
+.se-ts-pick-art:is([data-setting="home"], [data-setting="stage-motion"]) {
+  --se-ts-art: linear-gradient(160deg, color-mix(in srgb, var(--se-kind-teal) 40%, var(--se-bg-ink)), color-mix(in srgb, var(--se-kind-violet) 35%, var(--se-bg-ink)) 60%, color-mix(in srgb, var(--se-gold) 30%, var(--se-bg-ink)));
+  --se-ts-fill: linear-gradient(var(--se-surface-2), var(--se-surface-2));
+  background-color: var(--se-bg);
+}
+
+.se-ts-pick-art[data-setting="home"][data-value="theme"] {
+  background-image:
+    var(--se-ts-fill),
+    radial-gradient(circle, var(--se-accent) 2px, transparent 2.5px),
+    var(--se-ts-art),
+    repeating-linear-gradient(90deg, var(--se-white-18) 0 9px, transparent 9px 12px),
+    var(--se-ts-fill),
+    var(--se-ts-fill);
+  background-position: 6px 6px, 34px 22px, 30px 6px, 30px 36px, 30px 46px, 70px 46px;
+  background-size: 18px 48px, 6px 6px, 76px 26px, 45px 5px, 36px 8px, 36px 8px;
+}
+
+/* Steam's Home: a shelf's heading over its covers, then the next shelf's */
+.se-ts-pick-art[data-setting="home"][data-value="steam"] {
+  background-image:
+    var(--se-ts-fill),
+    linear-gradient(var(--se-white-18), var(--se-white-18)),
+    repeating-linear-gradient(90deg, var(--se-surface-2) 0 15px, transparent 15px 19px),
+    linear-gradient(var(--se-white-18), var(--se-white-18)),
+    repeating-linear-gradient(90deg, var(--se-surface-2) 0 15px, transparent 15px 19px);
+  background-position: 6px 6px, 30px 8px, 30px 15px, 30px 41px, 30px 48px;
+  background-size: 18px 48px, 36px 3px, 76px 22px, 28px 3px, 76px 6px;
+}
+
+/*
+ * Background: the stage's art and what it does. Zoom: corner marks pushing in; Parallax: the art's
+ * foreground offset from its ghost; Screenshots: three shots; Trailer: a play button; Still: the art.
+ */
+.se-ts-pick-art[data-setting="stage-motion"] {
+  background-image: var(--se-ts-art);
+  background-size: 100% 100%;
+}
+
+.se-ts-pick-art[data-setting="stage-motion"][data-value="zoom"] {
+  background-image:
+    linear-gradient(var(--se-white-32), var(--se-white-32)), linear-gradient(var(--se-white-32), var(--se-white-32)),
+    linear-gradient(var(--se-white-32), var(--se-white-32)), linear-gradient(var(--se-white-32), var(--se-white-32)),
+    linear-gradient(var(--se-white-32), var(--se-white-32)), linear-gradient(var(--se-white-32), var(--se-white-32)),
+    linear-gradient(var(--se-white-32), var(--se-white-32)), linear-gradient(var(--se-white-32), var(--se-white-32)),
+    var(--se-ts-art);
+  background-position:
+    left 30px top 14px, left 30px top 14px, right 30px top 14px, right 30px top 14px,
+    left 30px bottom 14px, left 30px bottom 14px, right 30px bottom 14px, right 30px bottom 14px, center;
+  background-size: 9px 2px, 2px 9px, 9px 2px, 2px 9px, 9px 2px, 2px 9px, 9px 2px, 2px 9px, 140% 140%;
+}
+
+.se-ts-pick-art[data-setting="stage-motion"][data-value="parallax"] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--se-bg-ink) 75%, transparent), color-mix(in srgb, var(--se-bg-ink) 75%, transparent)),
+    linear-gradient(color-mix(in srgb, var(--se-bg-ink) 35%, transparent), color-mix(in srgb, var(--se-bg-ink) 35%, transparent)),
+    var(--se-ts-art);
+  background-position: left 8px bottom 0, left 20px bottom 0, center;
+  background-size: 62px 24px, 62px 30px, 100% 100%;
+}
+
+.se-ts-pick-art[data-setting="stage-motion"][data-value="shots"] {
+  background-image: var(--se-ts-art), var(--se-ts-art), var(--se-ts-art);
+  background-position: 7px center, center, right 7px center;
+  background-size: 29px 22px, 29px 22px, 29px 22px;
+}
+
+.se-ts-pick-art[data-setting="stage-motion"][data-value="trailer"] {
+  background-image:
+    conic-gradient(from 240deg at 100% 50%, var(--se-text-strong) 0 60deg, transparent 60deg),
+    radial-gradient(circle, color-mix(in srgb, var(--se-bg-ink) 70%, transparent) 11px, transparent 11.5px),
+    var(--se-ts-art);
+  background-position: 54px 25px, center, center;
+  background-size: 9px 10px, 24px 24px, 100% 100%;
+}
+
+/*
+ * A collection's header art (a tile is 112 × 60), from three games' art (--se-ts-g1..3). Reel: one
+ * game, its logo on the right; Band: the games side by side, running off both edges; Duotone:
+ * panels in the accent, one in colour; Spotlight: a collage in the dark, a light on it.
+ */
+.se-ts-pick-art[data-setting="collection-art"] {
+  --se-ts-g1: linear-gradient(160deg, color-mix(in srgb, var(--se-kind-teal) 45%, var(--se-bg-ink)), var(--se-bg-ink));
+  --se-ts-g2: linear-gradient(160deg, color-mix(in srgb, var(--se-kind-violet) 45%, var(--se-bg-ink)), var(--se-bg-ink));
+  --se-ts-g3: linear-gradient(160deg, color-mix(in srgb, var(--se-gold) 45%, var(--se-bg-ink)), var(--se-bg-ink));
+  --se-ts-duo: linear-gradient(160deg, color-mix(in srgb, var(--se-accent) 40%, var(--se-bg-ink)), var(--se-bg-ink));
+  --se-ts-shade: linear-gradient(90deg, color-mix(in srgb, var(--se-bg-ink) 85%, transparent), transparent 60%);
+  background-color: var(--se-bg-ink);
+}
+
+.se-ts-pick-art[data-setting="collection-art"][data-value="reel"] {
+  background-image:
+    linear-gradient(var(--se-white-32), var(--se-white-32)),
+    linear-gradient(var(--se-white-32), var(--se-white-32)),
+    var(--se-ts-shade),
+    var(--se-ts-g3);
+  background-position: right 12px top 22px, right 18px top 33px, center, center;
+  background-size: 34px 7px, 22px 3px, 100% 100%, 100% 100%;
+}
+
+.se-ts-pick-art[data-setting="collection-art"][data-value="band"] {
+  background-image: var(--se-ts-shade), var(--se-ts-g1), var(--se-ts-g2), var(--se-ts-g3), var(--se-ts-g1), var(--se-ts-g2);
+  background-position: center, -14px 0, 18px 0, 50px 0, 82px 0, 114px 0;
+  background-size: 100% 100%, 30px 100%, 30px 100%, 30px 100%, 30px 100%, 30px 100%;
+}
+
+.se-ts-pick-art[data-setting="collection-art"][data-value="duotone"] {
+  background-image: var(--se-ts-duo), var(--se-ts-duo), var(--se-ts-g3), var(--se-ts-duo), var(--se-ts-duo);
+  background-position: 0 0, 23px 0, 46px 0, 69px 0, 92px 0;
+  background-size: 21px 100%, 21px 100%, 21px 100%, 21px 100%, 21px 100%;
+}
+
+.se-ts-pick-art[data-setting="collection-art"][data-value="spotlight"] {
+  background-image:
+    radial-gradient(circle at 68% 45%, transparent 0 9px, color-mix(in srgb, var(--se-bg-ink) 85%, transparent) 24px),
+    var(--se-ts-g1), var(--se-ts-g2), var(--se-ts-g3), var(--se-ts-g2), var(--se-ts-g3), var(--se-ts-g1);
+  background-position: center, 0 0, 38px 0, 76px 0, 0 31px, 38px 31px, 76px 31px;
+  background-size: 100% 100%, 36px 29px, 36px 29px, 36px 29px, 36px 29px, 36px 29px, 36px 29px;
+}

@@ -1,66 +1,37 @@
 /*
- * Startup sign-in form, QR code scanner tab, and account chooser styles.
- *
- * Scoped to `html[data-se-login]` and `CachedUsers` account switcher lists.
- * Styles the tabbed Password / QR Code sign-in card (`[data-se-si]`) and the
- * circular avatar account selector. Paired with `client/startup/startup.js`.
+ * The startup window's sign-in screens (`html[data-se-login]`, tagged by
+ * client/startup/startup.js): the sign-in form beside the QR code (`[data-se-si]`), a failed
+ * sign-in and Steam Guard, under the lockup; and the account chooser, also wherever Steam shows
+ * its account list.
  */
-/*
- * The background
- * startup.css draws it; the shade moves to where each screen's content sits.
- */
-html[data-se-login="signin"] .se-startup-bg::after,
-html[data-se-login="other"] .se-startup-bg::after {
-  background: radial-gradient(ellipse 34% 44% at 50% 48%, color-mix(in srgb, var(--se-bg) 80%, transparent), color-mix(in srgb, var(--se-bg) 20%, transparent) 90%), linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--se-bg) 70%, transparent));
-}
-
+/* startup.css draws the background; the chooser is centred, so its shade is too. */
 html[data-se-login="chooser"] .se-startup-bg::after {
   background: radial-gradient(ellipse 40% 40% at 50% 46%, color-mix(in srgb, var(--se-bg) 70%, transparent), color-mix(in srgb, var(--se-bg) 20%, transparent) 90%), linear-gradient(180deg, transparent 60%, color-mix(in srgb, var(--se-bg) 75%, transparent));
 }
 
 /* Sign in */
-/* The column: logo, title, card, links, centered. */
+/* The column: the form and the code, then the links, on the left under the lockup. */
 [data-se-si="column"]:not(#se-none) {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: flex-start; /* Steam centres it: an error line would lift the form */
+  align-self: stretch;
   gap: 0;
-  width: auto;
+  width: 100%;
   box-sizing: border-box;
-  padding: var(--se-space-4) var(--se-space-5) var(--se-space-4);
+  padding: 124px 64px 56px; /* the lockup's foot (startup.css: 40 + 64) + 20; the links' room */
   background: transparent;
   font-family: var(--se-font);
 }
 
-/* Steam's logo and wordmark become the startup's round tile, with the title beside it. */
+/* Steam's logo row: the lockup stands in for it; only its back button stays. */
 [data-se-si="logo"]:not(#se-none) {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--se-space-3);
+  display: contents;
 }
 
 [data-se-si="wordmark"]:not(#se-none) {
   display: none;
-}
-
-[data-se-si="logo"]::before {
-  content: "";
-  flex: none;
-  width: 40px;
-  height: 40px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 3px solid var(--se-accent-line);
-  background: var(--se-brand-mark) center / 28px no-repeat, var(--se-surface);
-  box-shadow: inset 0 0 0 4px var(--se-bg);
-}
-
-[data-se-si="logo"]::after {
-  content: "Sign in to Steam";
-  color: var(--se-text);
-  font: 700 var(--se-fs-xl)/24px var(--se-font);
-  letter-spacing: -.01em;
 }
 
 /* Back to the account chooser: a small button in the window's corner. */
@@ -82,6 +53,9 @@ html[data-se-login="chooser"] .se-startup-bg::after {
 
 [data-se-si="back"]:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -91,81 +65,21 @@ html[data-se-login="chooser"] .se-startup-bg::after {
   color: inherit;
 }
 
-/* The card: Steam's row holding the form and the QR code. */
+/* Steam's row holding the form and the QR code: the form on the left, the code on the right. */
 [data-se-si="card"]:not(#se-none) {
   display: flex;
   flex: none;
-  flex-direction: column;
-  align-items: stretch;
-  width: min(380px, 100%);
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--se-space-6);
+  width: 100%;
   box-sizing: border-box;
-  margin: var(--se-space-4) 0 0;
-  padding: var(--se-space-1);
-  border-radius: 16px;
-  background: var(--se-surface);
-  box-shadow: var(--se-shadow-pop);
-}
-
-/* The switch */
-.se-signin-tabs {
-  display: flex;
-  gap: var(--se-space-1);
-  padding: var(--se-space-1);
-  border-radius: var(--se-radius-ml);
-  background: var(--se-field);
-}
-
-.se-signin-tab {
-  flex: 1;
-  height: var(--se-hit);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--se-space-2);
-  padding: 0 var(--se-space-3);
-  border: 0;
-  border-radius: var(--se-radius-sm);
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
   background: transparent;
-  color: var(--se-text-muted);
-  font: 600 var(--se-fs-base) var(--se-font);
-  cursor: pointer;
-  transition: background-color var(--se-dur), color var(--se-dur);
-}
-
-.se-signin-tab:hover {
-  color: var(--se-text);
-}
-
-.se-signin-tab[aria-selected="true"] {
-  background: var(--se-accent-surface);
-  color: var(--se-accent);
-}
-
-.se-signin-tab:focus-visible {
   box-shadow: none;
-  outline: var(--se-focus-outline);
-  outline-offset: var(--se-focus-offset);
-}
-
-.se-signin-tab svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-/* One side at a time, the same height either way so the card doesn't jump. */
-[data-se-signin-tab="password"] > [data-se-si="qr"],
-[data-se-signin-tab="qr"] > [data-se-si="form"] {
-  display: none !important;
-}
-
-[data-se-signin-tab] > [data-se-si="form"]:not(#se-none),
-[data-se-signin-tab] > [data-se-si="qr"]:not(#se-none) {
-  min-height: 242px;
-  box-sizing: border-box;
 }
 
 /* The password side */
@@ -174,8 +88,9 @@ html[data-se-login="chooser"] .se-startup-bg::after {
   flex: none;
   grid-template-columns: 1fr;
   align-content: start;
-  gap: var(--se-space-2);
-  padding: var(--se-space-3) var(--se-space-4) var(--se-space-1);
+  gap: var(--se-space-3);
+  width: 260px;
+  padding: 0;
 }
 
 [data-se-si="field"]:not(#se-none) {
@@ -187,9 +102,8 @@ html[data-se-login="chooser"] .se-startup-bg::after {
 [data-se-si="label"]:not(#se-none) {
   margin: 0;
   color: var(--se-text-muted) !important;
-  font: 700 var(--se-fs-2xs)/14px var(--se-font) !important;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font: 600 var(--se-fs-sm)/14px var(--se-font) !important;
+  text-transform: none;
 }
 
 [data-se-si="input"]:not(#se-none) {
@@ -212,7 +126,8 @@ html[data-se-login="chooser"] .se-startup-bg::after {
 }
 
 [data-se-si="input"]:not(#se-none):focus {
-  box-shadow: var(--se-search-edge-focus);
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
 }
 
 [data-se-si="remember"]:not(#se-none) {
@@ -250,19 +165,31 @@ html[data-se-login="chooser"] .se-startup-bg::after {
   outline: none;
 }
 
+/* !important: dialogs.css gives Steam's login checkbox the unchecked look with !important. */
 [data-se-si="check"][aria-checked="true"]:not(#se-none) {
-  background: var(--se-accent);
-  box-shadow: none;
+  background: var(--se-accent) !important;
+  box-shadow: none !important;
 }
 
 [data-se-si="check"]:focus-visible {
   box-shadow: 0 0 0 3px var(--se-accent-tint);
 }
 
-[data-se-si="check"] > * {
+/*
+ * Steam's Check (shown only while checked) is a box of its own, grey and larger, over the
+ * theme's: only its tick stays (sp.js, the login form's checkbox).
+ */
+[data-se-si="check"] > *:not(#se-none) {
+  position: static;
   display: flex;
   width: 12px;
   height: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
   color: var(--se-bg-ink);
 }
 
@@ -315,37 +242,34 @@ html[data-se-login="chooser"] .se-startup-bg::after {
 [data-se-si="error"]:not(#se-none) {
   color: var(--se-danger-text);
   font: 500 var(--se-fs-sm)/14px var(--se-font);
-  text-align: center;
+  text-align: left;
 }
 
-/* The QR side: the code on a white tile, a blue line sweeping down it. */
+/* The QR side: the code on a white tile, a blue line sweeping down it, its words under it. */
 [data-se-si="qr"]:not(#se-none) {
   display: flex;
   flex: none;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   margin: 0;
-  padding: var(--se-space-3);
+  padding: 0;
 }
 
 [data-se-si="qr"] > * {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--se-space-2);
-}
-
-/* The switch already says QR code; the label is only needed when the code sits beside the form. */
-[data-se-signin-tab] [data-se-si="qr-label"] {
-  display: none;
+  gap: var(--se-space-3);
 }
 
 [data-se-si="qr-label"]:not(#se-none) {
-  color: var(--se-accent) !important;
-  font: 700 var(--se-fs-xs)/14px var(--se-font) !important;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  order: 1;
+  max-width: 170px;
+  color: var(--se-text-dim) !important;
+  font: 500 var(--se-fs-base)/1.4 var(--se-font) !important;
+  text-align: center;
+  text-transform: none;
 }
 
 [data-se-si="qr-tile"]:not(#se-none) {
@@ -383,7 +307,7 @@ html[data-se-login="chooser"] .se-startup-bg::after {
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--se-accent) 60%, transparent));
   pointer-events: none;
   z-index: var(--se-z-raised-2);
-  animation: se-signin-scan 3.2s ease-in-out infinite;
+  animation: se-signin-scan 3.2s var(--se-ease-inout) infinite;
 }
 
 /* No sweep while Steam shows its own state over the code (loading, scanned, expired). */
@@ -403,7 +327,8 @@ html[data-se-login="chooser"] .se-startup-bg::after {
 
 [data-se-si="qr-help"]:not(#se-none) {
   display: block;
-  max-width: 280px;
+  max-width: 200px;
+  order: 2;
   padding: 0;
   color: var(--se-text-dim);
   font: 400 var(--se-fs-sm)/16px var(--se-font);
@@ -424,15 +349,18 @@ html[data-se-login="chooser"] .se-startup-bg::after {
   color: #a8d8ff;
 }
 
-/* The links under the card: help · no account? create one */
+/* The links at the window's foot (so an error line under the form can't push them): help · create one */
 [data-se-si="footer"]:not(#se-none) {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: var(--se-space-1) var(--se-space-4);
-  margin-top: var(--se-space-3);
+  position: fixed;
+  left: 64px;
+  bottom: var(--se-space-5);
+  margin: 0;
   padding: 0;
   color: var(--se-text-muted);
   font: 600 var(--se-fs-sm) var(--se-font);
@@ -478,6 +406,290 @@ html[data-se-login="chooser"] .se-startup-bg::after {
   color: #a8d8ff;
 }
 
+/*
+ * Steam's login panel (sp.js, the login module: StandardLayout > FormContainer), which it
+ * centres, for a failed sign-in and for Steam Guard: under the lockup on the left, like the
+ * sign-in form.
+ */
+html:is([data-se-login="failure"], [data-se-login="guard"]) .yJskfS6UJMuhCvWheUjae:not(#se-none) {
+  position: fixed; /* to the window: Steam centres its own box */
+  inset: 124px 64px auto;
+  align-items: flex-start;
+  width: auto;
+  max-width: 460px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-family: var(--se-font);
+  text-align: left;
+}
+
+/* Steam's logo row: the lockup stands in for it. */
+html:is([data-se-login="failure"], [data-se-login="guard"]) .yJskfS6UJMuhCvWheUjae .oAWNw68bqhTRPJd84QL1Z:not(#se-none) {
+  display: none;
+}
+
+html:is([data-se-login="failure"], [data-se-login="guard"]) .yJskfS6UJMuhCvWheUjae ._3dtTo2VZCmIdsqb6yzVcS6:not(#se-none) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+/*
+ * A failed sign-in (`html[data-se-login="failure"]`: Can't connect, Too many retries...): its
+ * title, what happened, Retry (and Go offline when there's no connection), the error reference.
+ * The bar at the foot turns red at the step that failed (startup.js, startup.css).
+ */
+html[data-se-login="failure"] ._3dtTo2VZCmIdsqb6yzVcS6 > ._1xA3zY8qsXnoz5X0yTpzVp:not(#se-none) {
+  align-items: flex-start;
+  padding: 0;
+  gap: var(--se-space-3) !important; /* !important: Steam sets the gap inline (sp.js, the login module's column) */
+}
+
+html[data-se-login="failure"] .ckyl8s69ac87iY9v9cBL:not(#se-none) {
+  margin: 0;
+  padding: 0;
+  color: var(--se-text-strong);
+  font: 400 40px/1.1 var(--se-font);
+  letter-spacing: -.01em;
+  text-align: left;
+}
+
+html[data-se-login="failure"] ._3x7ANq5knLAC5UtPzq1u5k:not(#se-none) {
+  margin: 0;
+  padding: 0;
+  color: var(--se-text-dim);
+  font: 500 var(--se-fs-md)/1.45 var(--se-font);
+  text-align: left;
+}
+
+html[data-se-login="failure"] ._3Hv75NSt0fVMwiHkA0ygfL:not(#se-none) {
+  justify-content: flex-start !important; /* !important: Steam sets the row's layout inline (sp.js, the login module's row) */
+  gap: var(--se-btn-gap);
+  margin-top: var(--se-space-2);
+}
+
+/* Retry: the primary, sized like the sign-in button. */
+html[data-se-login="failure"] ._3_ywpZx7p0NUA6i6aDRhG0:not(#se-none) {
+  width: auto;
+  min-width: 120px;
+  height: 36px !important; /* !important: dialogs.css sizes Steam's login submit button with !important */
+  margin: 0;
+  padding: var(--se-btn-pad);
+  font: 700 var(--se-fs-md) var(--se-font) !important; /* !important: the same rule in dialogs.css */
+}
+
+html[data-se-login="failure"] ._3_ywpZx7p0NUA6i6aDRhG0:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+/* Go offline: the secondary. */
+html[data-se-login="failure"] ._3I_9j9dHmJkUk6hkskNGbA:not(#se-none) {
+  margin: 0;
+  padding: 0;
+}
+
+html[data-se-login="failure"] .LlCy5xHhJOBsK0dwvwFiZ:not(#se-none) {
+  width: auto;
+  height: 36px;
+  margin: 0;
+  padding: var(--se-btn-pad);
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: 600 var(--se-fs-md) var(--se-font);
+  cursor: pointer;
+}
+
+html[data-se-login="failure"] .LlCy5xHhJOBsK0dwvwFiZ:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+html[data-se-login="failure"] .LlCy5xHhJOBsK0dwvwFiZ:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+html[data-se-login="failure"] ._36ocUpHPapyxxRIWSdS1NO:not(#se-none) {
+  margin: var(--se-space-4) 0 0;
+  padding: 0;
+  color: var(--se-text-faint);
+  font: 400 var(--se-fs-sm)/1.4 var(--se-font-mono);
+  text-align: left;
+}
+
+/*
+ * Steam Guard (`html[data-se-login="guard"]`): the code screen (mobile, email or backup code)
+ * and the mobile confirmation screen. Its instruction leads as the title, then the account,
+ * the code and the links.
+ */
+/* The screen's column: Steam's wrappers dissolve so their parts can be put in order. */
+html[data-se-login="guard"] form > ._1xA3zY8qsXnoz5X0yTpzVp:not(#se-none),
+html[data-se-login="guard"] ._3dtTo2VZCmIdsqb6yzVcS6 > ._1xA3zY8qsXnoz5X0yTpzVp:not(#se-none) {
+  align-items: flex-start;
+  padding: 0;
+  gap: var(--se-space-3) !important; /* !important: Steam sets the gap inline (sp.js, the login module's column) */
+}
+
+html[data-se-login="guard"] ._150fBMw5kqH2Cz_p4RTp5Z,
+html[data-se-login="guard"] ._1xA3zY8qsXnoz5X0yTpzVp:has(> ._1wyzmoizDxt1_jtJkEWuXa),
+html[data-se-login="guard"] ._1wyzmoizDxt1_jtJkEWuXa:not(.se-none) {
+  display: contents;
+}
+
+/*
+ * The instruction, as the title ("Enter the code from your Steam Mobile App"...). Steam gives
+ * its boxes padding and room for the drawing; the startup window is short, so none of it stays.
+ */
+html[data-se-login="guard"] ._33U5MpTzkUI1G-YrMwHjOa:not(#se-none),
+html[data-se-login="guard"] ._2FF7DFRbKtCkOJb2cLhqbk:not(#se-none),
+html[data-se-login="guard"] .oiJ1RKOjn4pU_HwQ7K_9J:not(#se-none),
+html[data-se-login="guard"] .D2wDvK5PPSMMovLI504J1:not(#se-none) {
+  order: 1;
+  display: block !important; /* !important: Steam lays the code's line out inline (sp.js, the login module's row) */
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--se-text-strong);
+  font: 400 var(--se-fs-3xl)/1.25 var(--se-font);
+  letter-spacing: -.01em;
+  text-align: left;
+}
+
+html[data-se-login="guard"] :is(._33U5MpTzkUI1G-YrMwHjOa, ._2FF7DFRbKtCkOJb2cLhqbk, .oiJ1RKOjn4pU_HwQ7K_9J) *:not(#se-none) {
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+html[data-se-login="guard"] ._16xa6JKOM6UxBn0KiTQ6qc:not(#se-none),
+html[data-se-login="guard"] ._1rTwS3qPZ8aLPyP90OZSgY:not(#se-none) {
+  color: inherit;
+  font: inherit;
+}
+
+html[data-se-login="guard"] ._1x7e7uBi8V0DRQr18bLhgL:not(#se-none) {
+  color: var(--se-accent);
+}
+
+/* The backup code's own line under its title. */
+html[data-se-login="guard"] .oiJ1RKOjn4pU_HwQ7K_9J ._1maTE41FBhseFUGoRndEZN:not(#se-none) {
+  margin-top: var(--se-space-1);
+  color: var(--se-text-dim);
+  font: 500 var(--se-fs-md)/1.45 var(--se-font);
+  letter-spacing: 0;
+}
+
+/* Steam's phone and envelope drawings: the title says it. */
+html[data-se-login="guard"] ._1LQLTpv1Wc9Og_CjEDhwUz,
+html[data-se-login="guard"] ._1tKOM6kFMJ5bX02eJaVJuS {
+  display: none;
+}
+
+/* "Account name: …" and what protects it. */
+html[data-se-login="guard"] ._3YghC3pSEVXvRvcefF9imL:not(#se-none) {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-1);
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+html[data-se-login="guard"] ._3YghC3pSEVXvRvcefF9imL ._1maTE41FBhseFUGoRndEZN:not(#se-none) {
+  color: var(--se-text-muted);
+  font: 500 var(--se-fs-md)/1.45 var(--se-font);
+}
+
+html[data-se-login="guard"] ._2vGa9R21vKtCftqXaF-zlx:not(#se-none) {
+  color: var(--se-text-strong);
+  font-weight: 700;
+}
+
+html[data-se-login="guard"] ._2B5YFPWgcdxOGNlMyi6lGQ:not(#se-none) {
+  color: var(--se-text-dim);
+  font: 500 var(--se-fs-md)/1.45 var(--se-font);
+}
+
+/* The code (its boxes: client/dialogs/utility/standalone.css) with the wrong-code line over it. */
+html[data-se-login="guard"] ._150fBMw5kqH2Cz_p4RTp5Z > ._1xA3zY8qsXnoz5X0yTpzVp:not(#se-none) {
+  order: 3;
+  align-items: flex-start;
+  margin-top: var(--se-space-1);
+}
+
+html[data-se-login="guard"] ._3QfTGN2Nik8ZpRND4qHypV:not(#se-none) {
+  color: var(--se-danger-text);
+  font: 500 var(--se-fs-base)/1.4 var(--se-font);
+  text-align: left;
+}
+
+/* Waiting for the phone: the theme's spinner in place of Steam's phone picture. */
+html[data-se-login="guard"] ._1wyzmoizDxt1_jtJkEWuXa > img:not(#se-none) {
+  order: 3;
+  content: var(--se-spinner-image);
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+
+/* The links: backup code / code instead under the code; help at the window's foot, as on the form. */
+html[data-se-login="guard"] ._1VGvKq8aejCLYIXuvsQUN4:not(#se-none) {
+  order: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--se-space-2);
+  margin: 0;
+}
+
+html[data-se-login="guard"] ._1Km5Oqhbeuf4xo2BPIkQ2v:not(#se-none) {
+  margin: 0;
+}
+
+html[data-se-login="guard"] ._2GmYiBCtWUCWZ0JLymkz-n:not(#se-none) {
+  order: 4;
+  margin: 0;
+  padding: 0;
+  color: var(--se-accent);
+  font: 600 var(--se-fs-base)/1.4 var(--se-font);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html[data-se-login="guard"] ._2GmYiBCtWUCWZ0JLymkz-n:hover {
+  color: var(--se-accent-hover);
+}
+
+html[data-se-login="guard"] ._2GmYiBCtWUCWZ0JLymkz-n:focus-visible {
+  border-radius: var(--se-radius-xs);
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+html[data-se-login="guard"] a._2GmYiBCtWUCWZ0JLymkz-n:not(#se-none) {
+  position: fixed;
+  left: 64px;
+  bottom: var(--se-space-5);
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-sm);
+}
+
+html[data-se-login="guard"] a._2GmYiBCtWUCWZ0JLymkz-n:hover {
+  color: var(--se-text-strong);
+}
+
 /* Accounts: "Who's playing?" and Change account */
 /*
  * The startup window's frame around the list. Everything is top-aligned and compact so the
@@ -493,27 +705,17 @@ html[data-se-login="chooser"] ._27A5ub1QLLIMmgywKVMg4z:not(#se-none) {
 html[data-se-login="chooser"] ._27A5ub1QLLIMmgywKVMg4z ._29VQq5eE-j95L-SafIOc1T:not(#se-none) {
   justify-content: flex-start;
   align-items: center;
-  padding: var(--se-space-5) 0 var(--se-space-5);
+  padding: 104px 0 var(--se-space-5); /* the lockup's foot (startup.css: 40 + 64) */
 }
 
-/*
- * The header above the title shows the theme's lockup (logo + "Steam Enhanced" in the theme
- * font, rendered from assets/lockup.png at 3x). Steam's own artwork inside it keeps its place
- * but isn't drawn; the box paints the lockup (works whether the header is an <svg> or a wrapper).
- */
-html[data-se-login="chooser"] {
-  --se-brand-lockup: url("data:image/png;base64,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");
-}
-
+/* Steam's header: the lockup (startup.js) stands in for it, centred over the list. */
 html[data-se-login="chooser"] ._27A5ub1QLLIMmgywKVMg4z ._2E_ejdBSC79L4iDC4FAMHY:not(#se-none) {
-  flex: none;
-  width: 180px;
-  height: 28px;
-  background: var(--se-brand-lockup) center / contain no-repeat;
+  display: none;
 }
 
-html[data-se-login="chooser"] ._27A5ub1QLLIMmgywKVMg4z ._2E_ejdBSC79L4iDC4FAMHY > *:not(#se-none) {
-  visibility: hidden;
+html[data-se-login="chooser"] .se-startup-lockup {
+  left: 50%;
+  translate: -50% 0;
 }
 
 html[data-se-login="chooser"] ._27A5ub1QLLIMmgywKVMg4z ._1Tsmp8q3Beodvix_OSedxk:not(#se-none) {
@@ -534,24 +736,11 @@ html[data-se-login="chooser"] ._27A5ub1QLLIMmgywKVMg4z ._2OLQBEFErC3eaxHeD7--LU:
 html[data-se-login="chooser"] ._1cpxSyGwDz13Qlo95Kbo5H:not(#se-none) {
   flex: 1 0 auto;
   align-self: stretch;
-  margin-top: var(--se-space-5);
+  margin-top: var(--se-space-4);
 }
 
 html[data-se-login="chooser"] ._1cpxSyGwDz13Qlo95Kbo5H .-M9HbGeKVWXVykt0Zmw4n.-M9HbGeKVWXVykt0Zmw4n:not(#se-none) {
   margin-top: auto;
-}
-
-/* Over the hero art, the title and names get a soft shadow so they read on any picture. */
-html[data-se-startup-bg="hero"][data-se-login="chooser"] ._2OLQBEFErC3eaxHeD7--LU,
-html[data-se-startup-bg="hero"][data-se-login="chooser"] ._3ywfzCGY59FNeDwi9wBXUv,
-html[data-se-startup-bg="hero"][data-se-login="chooser"] ._2E_ejdBSC79L4iDC4FAMHY {
-  text-shadow: 0 2px 12px var(--se-black-60);
-}
-
-html[data-se-startup-bg="hero"] ._1cpxSyGwDz13Qlo95Kbo5H .-M9HbGeKVWXVykt0Zmw4n.-M9HbGeKVWXVykt0Zmw4n:not(#se-none) {
-  background: color-mix(in srgb, var(--se-bg) 70%, transparent);
-  -webkit-backdrop-filter: var(--se-blur-panel);
-  backdrop-filter: var(--se-blur-panel);
 }
 
 /* The list, wherever it appears */
@@ -575,16 +764,36 @@ html[data-se-startup-bg="hero"] ._1cpxSyGwDz13Qlo95Kbo5H .-M9HbGeKVWXVykt0Zmw4n.
   text-align: center;
 }
 
+/*
+ * One row, whatever the count: the startup window has a fixed height, and a second row (Add
+ * Account after four accounts) fell under its foot. From five tiles they get smaller; past what
+ * the row holds, it scrolls sideways. The side padding keeps the end rings (8 px out) unclipped.
+ */
 ._1cpxSyGwDz13Qlo95Kbo5H ._1rFuHnL8fa-9b2nm_ZMF4L:not(#se-none) {
-  flex-wrap: wrap;
-  justify-content: center;
+  --se-si-tile: 136px; /* an account's width */
+  --se-si-av: 104px; /* its picture */
+  flex-wrap: nowrap;
+  justify-content: safe center;
   gap: var(--se-space-4) var(--se-space-6);
-  padding: 0;
+  padding: 0 var(--se-space-2);
+  overflow: auto hidden;
+}
+
+._1cpxSyGwDz13Qlo95Kbo5H ._1rFuHnL8fa-9b2nm_ZMF4L:has(> .hPf0QcicQJpY6-6E43gi6:nth-child(5)):not(#se-none) {
+  --se-si-tile: 108px;
+  --se-si-av: 80px;
+  gap: var(--se-space-4);
+}
+
+._1cpxSyGwDz13Qlo95Kbo5H ._1rFuHnL8fa-9b2nm_ZMF4L:has(> .hPf0QcicQJpY6-6E43gi6:nth-child(6)):not(#se-none) {
+  --se-si-tile: 92px;
+  --se-si-av: 68px;
+  gap: var(--se-space-3);
 }
 
 /* Each account: the toast's rounded-square avatar inside the startup's ring, its name under it. */
 ._1rFuHnL8fa-9b2nm_ZMF4L .hPf0QcicQJpY6-6E43gi6:not(#se-none) {
-  flex: 0 0 136px;
+  flex: 0 0 var(--se-si-tile);
   gap: 0;
   padding: var(--se-space-2) 0 0;
   border: 0;
@@ -595,8 +804,8 @@ html[data-se-startup-bg="hero"] ._1cpxSyGwDz13Qlo95Kbo5H .-M9HbGeKVWXVykt0Zmw4n.
 ._1rFuHnL8fa-9b2nm_ZMF4L .hPf0QcicQJpY6-6E43gi6 ._1q5iGs9FEBhJcXc2mY3HPG:not(#se-none) {
   position: relative;
   flex: none;
-  width: 104px;
-  height: 104px;
+  width: var(--se-si-av);
+  height: var(--se-si-av);
   box-sizing: border-box;
   margin: 0 0 var(--se-space-4);
   border: 0;
@@ -633,7 +842,7 @@ html[data-se-startup-bg="hero"] ._1cpxSyGwDz13Qlo95Kbo5H .-M9HbGeKVWXVykt0Zmw4n.
   inset: -8px;
   box-sizing: border-box;
   padding: var(--se-space-1);
-  border-radius: calc(104px * .23 + var(--se-radius-sm));
+  border-radius: calc(var(--se-si-av) * .23 + var(--se-radius-sm));
   background: var(--se-divider);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -659,7 +868,7 @@ html[data-se-startup-bg="hero"] ._1cpxSyGwDz13Qlo95Kbo5H .-M9HbGeKVWXVykt0Zmw4n.
 /* Add account: an empty disc with Steam's plus, drawn at the theme's icon weight. */
 ._1rFuHnL8fa-9b2nm_ZMF4L .hPf0QcicQJpY6-6E43gi6._1vFy9XM83l2YQ2QjmWl1CK ._1q5iGs9FEBhJcXc2mY3HPG:not(#se-none) {
   margin-block: 0 var(--se-space-4);
-  background: rgba(31, 36, 43, .8);
+  background: color-mix(in srgb, var(--se-surface) 80%, transparent);
   color: var(--se-text-muted);
 }
 
@@ -705,7 +914,7 @@ html[data-se-startup-bg="hero"] ._1cpxSyGwDz13Qlo95Kbo5H .-M9HbGeKVWXVykt0Zmw4n.
  * full hit target; the 26px disc is its ::before.
  */
 ._1rFuHnL8fa-9b2nm_ZMF4L .szwarX82VO26tR6sfO_XV ._1q5iGs9FEBhJcXc2mY3HPG ._3bvVUTxEPL3cm065bRRLEg:not(#se-none) {
-  inset: 85px auto auto 85px;
+  inset: calc(var(--se-si-av) - 19px) auto auto calc(var(--se-si-av) - 19px);
   z-index: var(--se-z-raised);
   flex: none !important;
   box-sizing: border-box !important;
@@ -777,7 +986,7 @@ html[data-se-startup-bg="hero"] ._1cpxSyGwDz13Qlo95Kbo5H .-M9HbGeKVWXVykt0Zmw4n.
   margin-top: 0;
   padding: var(--se-space-1) var(--se-space-2) var(--se-space-1) var(--se-space-4);
   border-radius: var(--se-radius-pill);
-  background: rgba(31, 36, 43, .85);
+  background: color-mix(in srgb, var(--se-surface) 85%, transparent);
   box-shadow: inset 0 0 0 1px var(--se-white-07);
   color: var(--se-text-dim);
   font: 400 var(--se-fs-base) var(--se-font);

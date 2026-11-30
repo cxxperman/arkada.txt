@@ -3,8 +3,8 @@
  * so every weight is real rather than synthesised and works offline:
  *   SN Pro  (wght 200-900, SNPro-OFL.txt) — the default
  *   Xmind   (wght 100-900, Xmind-OFL.txt)
- * The face in use is --se-font (core/tokens.css), picked by the "Font" setting (skin.json
- * Conditions, options/appearance/). The fallback below is the default, for web views at first
+ * The face in use is --se-font (core/tokens.css), picked by the "Font" setting
+ * (client/shared/settings/settings.js, options/appearance/). The fallback below is the default, for web views at first
  * paint, before tokens.css has loaded.
  *
  * Loaded in every client window (client/loader.js) and, through skin.json "Steam-WebKit", in

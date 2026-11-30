@@ -237,7 +237,7 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="birth"]::before {
 }
 
 /* Its picture: a mask in the text tone, laid on the tile (the tile sits at the box's padding
-   top, centred). Duotone: the shield as the soft back layer, the lock as the strong front one */
+   top, centred): the shield with its lock */
 html.se-store-agecheck:not(#se-none) [data-se-age~="birth"]::after {
   content: "";
   position: absolute;
@@ -247,8 +247,8 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="birth"]::after {
   height: var(--se-tile-lg);
   transform: translateX(-50%);
   background: var(--se-text);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.5 7.5 9.7 4.3-1.2 7.5-5.1 7.5-9.7V5.8z' fill='%23000' fill-opacity='.22'/%3E%3Crect x='8.6' y='10.6' width='6.8' height='5.6' rx='1.3' fill='%23000'/%3E%3Cpath d='M10 10.6V9.3a2 2 0 0 1 4 0v1.3' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") center / var(--se-ctl-sm) no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.5 7.5 9.7 4.3-1.2 7.5-5.1 7.5-9.7V5.8z' fill='%23000' fill-opacity='.22'/%3E%3Crect x='8.6' y='10.6' width='6.8' height='5.6' rx='1.3' fill='%23000'/%3E%3Cpath d='M10 10.6V9.3a2 2 0 0 1 4 0v1.3' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") center / var(--se-ctl-sm) no-repeat;
+  -webkit-mask: var(--se-icon-shield-lock) center / var(--se-ctl-sm) no-repeat;
+  mask: var(--se-icon-shield-lock) center / var(--se-ctl-sm) no-repeat;
   pointer-events: none;
 }
 
@@ -298,6 +298,9 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="dates"] > :not([role="listbo
 
 html.se-store-agecheck:not(#se-none) [data-se-age~="dates"] > :not([role="listbox"]):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store-agecheck:not(#se-none) [data-se-age~="dates"] > :not([role="listbox"]):active {
@@ -382,6 +385,9 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="dates"] > [role="listbox"] >
 
 html.se-store-agecheck:not(#se-none) [data-se-age~="dates"] > [role="listbox"] > [role="option"]:is(:hover, :focus-visible) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -422,7 +428,8 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] {
 /* !important: the theme's shared rules (web/store/shared/ui.css) set background, border,
    border-radius, box-shadow, color, display, margin, padding, text-decoration, text-transform with
    !important; height, min-width, width can come inline from Steam's markup or scripts */
-html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > :is(button, a) {
+html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > button,
+html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > a {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -435,9 +442,9 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > :is(button, a) {
   padding: 0 var(--se-space-5) !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-pill) !important;
+  background: var(--se-btn-bg) !important;
   box-shadow: var(--se-btn-edge) !important;
-  color: var(--se-text) !important;
+  color: var(--se-btn-color) !important;
   font: var(--se-type-control-lg);
   text-decoration: none !important;
   text-transform: none !important;
@@ -446,12 +453,14 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > :is(button, a) {
 
 /* !important: the theme's shared rules (web/store/shared/ui.css) set background, color with !important
    */
-html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > :is(button, a):hover {
-  background: var(--se-hover) !important;
-  color: var(--se-white) !important;
+html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > button:hover,
+html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > a:hover {
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
 }
 
-html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > :is(button, a):active {
+html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > button:active,
+html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > a:active {
   transform: scale(var(--se-press-scale));
 }
 
@@ -471,10 +480,6 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > button {
 html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > button:hover {
   background: var(--se-btn-primary-bg-hover) !important;
   color: var(--se-on-accent) !important;
-}
-
-html.se-store-agecheck:not(#se-none) [data-se-age~="actions"] > button:active {
-  transform: scale(var(--se-press-scale));
 }
 
 /* Disabled (no date picked yet): quiet, no press */
@@ -544,15 +549,5 @@ html.se-store-agecheck:not(#se-none) [data-se-age~="notes"] a:hover {
 
   html.se-store-agecheck:not(#se-none) [data-se-age~="card"] > [data-se-age~="column"]:not([data-se-age~="actions-pane"]) {
     box-shadow: inset 0 -1px 0 var(--se-divider);
-  }
-
-  /* !important: padding can come inline from Steam's markup or scripts */
-  html.se-store-agecheck:not(#se-none) [data-se-age~="birth"] {
-    padding: var(--se-space-6) var(--se-space-6) var(--se-space-3) !important;
-  }
-
-  /* !important: padding can come inline from Steam's markup or scripts */
-  html.se-store-agecheck:not(#se-none) [data-se-age~="card"] > [data-se-age~="actions-pane"] {
-    padding: var(--se-space-3) var(--se-space-6) var(--se-space-6) !important;
   }
 }

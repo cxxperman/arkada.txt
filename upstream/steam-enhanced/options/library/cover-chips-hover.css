@@ -1,0 +1,15 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Show chips, On hover (the default). A cover's status
+ * chip (client/library/cover-state.css) shows while the cover is pointed at, held open beside its
+ * hover card ([data-se-still], Home's shelves) or focused, as Steam's Steam Deck badge does
+ * (LibraryItemBox .WYgDg9NyCcMIVuMyZ_NBC). The game downloading now keeps its chip
+ * ([data-active], client/library/cover-state.js): its ring is the download's progress. A game
+ * only queued waits for the pointer like the rest.
+ */
+.WYgDg9NyCcMIVuMyZ_NBC > .se-cover-chip {
+  transition: opacity var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease), transform var(--se-dur) var(--se-ease);
+}
+
+.WYgDg9NyCcMIVuMyZ_NBC:not(:hover, [data-se-still], :focus-within) > .se-cover-chip:not([data-active]) {
+  opacity: 0;
+}

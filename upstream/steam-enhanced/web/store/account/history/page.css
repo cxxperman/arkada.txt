@@ -2,7 +2,7 @@
  * Purchase History (/account/history/), as rebuilt by account/history/page.js:
  *
  *   [ Home › Account › Purchase History                            ]
- *   [ connorn3794's Purchase History                               ]
+ *   [ AccountName's Purchase History                               ]
  *   [ ⌕ search ………… ][ All ][ Purchase ][ Market Transactions ] 85  ]
  *   [ ⓘ Problem with a transaction? Select it below to get help.    ]
  *   [ DATE    ITEMS                    TYPE      PRICE  …  TOTAL    ]  ← sticky
@@ -38,22 +38,13 @@ html.se-store-account-history:not(#se-none) .wallet_history_click_hint {
   font: var(--se-type-body) !important;
 }
 
-html.se-store-account-history:not(#se-none) .wallet_history_click_hint > svg {
+html.se-store-account-history:not(#se-none) .wallet_history_click_hint::before {
+  content: "";
   flex: none;
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  color: var(--se-text-faint);
-}
-
-.wallet_history_click_hint > svg .d {
-  fill: currentColor;
-  fill-opacity: .3;
-  stroke: none;
+  background: var(--se-text-faint);
+  -webkit-mask: var(--se-icon-info) center / contain no-repeat;
 }
 
 /* The hint reads under the toolbar */
@@ -67,7 +58,8 @@ html.se-store-account-history[data-se-history-ready]:not(#se-none) #main_content
   order: 1;
 }
 
-html.se-store-account-history[data-se-history-ready]:not(#se-none) #main_content > :is(table.wallet_history_table, .se-table-empty) {
+html.se-store-account-history[data-se-history-ready]:not(#se-none) #main_content > table.wallet_history_table,
+html.se-store-account-history[data-se-history-ready]:not(#se-none) #main_content > .se-table-empty:not(se-none) {
   order: 2;
 }
 
@@ -86,7 +78,8 @@ html.se-store-account-history:not(#se-none) table.wallet_history_table tr.wallet
 }
 
 /* Money columns line up on the right */
-html.se-store-account-history:not(#se-none) table.wallet_history_table :is(th, td):is(.wht_base_price, .wht_baseprice, .wht_tax, .wht_shipping, .wht_total, .wht_wallet, .wht_wallet_change, .wht_wallet_balance) {
+html.se-store-account-history:not(#se-none) table.wallet_history_table th:is(.wht_base_price, .wht_baseprice, .wht_tax, .wht_shipping, .wht_total, .wht_wallet, .wht_wallet_change, .wht_wallet_balance),
+html.se-store-account-history:not(#se-none) table.wallet_history_table td:is(.wht_base_price, .wht_baseprice, .wht_tax, .wht_shipping, .wht_total, .wht_wallet, .wht_wallet_change, .wht_wallet_balance) {
   text-align: right !important;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -120,16 +113,24 @@ html.se-store-account-history:not(#se-none) td.wht_items:not([data-se-history-op
 }
 
 html.se-store-account-history:not(#se-none) .se-history-more {
+  position: relative;
   margin-top: var(--se-space-2);
   height: 26px;
   padding: 0 var(--se-space-3);
   border: 0;
   border-radius: var(--se-radius-control);
-  background: var(--se-pill);
+  background: var(--se-btn-bg);
   color: var(--se-accent);
   font: var(--se-type-label);
   cursor: pointer;
   transition: background-color var(--se-dur);
+}
+
+/* A --se-hit tall hit box around the slim face, so the row keeps its height */
+html.se-store-account-history:not(#se-none) .se-history-more::before {
+  content: "";
+  position: absolute;
+  inset: calc((26px - var(--se-hit)) / 2) 0;
 }
 
 html.se-store-account-history:not(#se-none) .se-history-more:hover {
@@ -188,15 +189,17 @@ html.se-store-account-history:not(#se-none) .wht_base_price_discounted {
   background: none !important;
 }
 
+/* The price chip's discount badge (web/store/shared/ui-price.css) */
 html.se-store-account-history:not(#se-none) .wht_discount_pct {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  height: 22px;
-  padding: 0 var(--se-space-2);
-  border-radius: var(--se-radius-xs);
+  height: var(--se-price-pct-h);
+  padding: 0 var(--se-price-pct-pad);
+  border-radius: var(--se-price-pct-radius);
   background: var(--se-cart) !important;
-  color: var(--se-on-accent) !important;
-  font: 800 var(--se-fs-sm)/1 var(--se-font) !important;
+  color: var(--se-price-pct-ink) !important;
+  font: 800 var(--se-price-pct-size)/1 var(--se-font) !important;
 }
 
 html.se-store-account-history:not(#se-none) .wht_base_price_discounted > div:not(.wht_discount_pct) {
@@ -245,40 +248,16 @@ html.se-store-account-history:not(#se-none) .load_more_history_area {
   padding: 0 !important;
 }
 
+/* The button is shared/ui-buttons.css's; Steam gives it a fixed width */
 html.se-store-account-history:not(#se-none) #load_more_button {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
   width: auto !important;
-  height: var(--se-ctl) !important;
-  margin: 0 !important;
-  padding: 0 var(--se-space-5) !important;
-  border: 0 !important;
-  border-radius: var(--se-radius-control) !important;
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
-  font: var(--se-type-control-lg) !important;
-  text-shadow: none !important;
-  cursor: pointer;
-  transition: background-color var(--se-dur);
-}
-
-html.se-store-account-history:not(#se-none) #load_more_button > span {
-  padding: 0 !important;
-  background: none !important;
-  font: inherit !important;
-  line-height: inherit !important;
-}
-
-html.se-store-account-history:not(#se-none) #load_more_button:hover {
-  background: var(--se-hover) !important;
 }
 
 /* ---------- Narrow windows: tax, shipping and the wallet columns give way ---------- */
 
 @media (max-width: 1100px) {
-  html.se-store-account-history:not(#se-none) table.wallet_history_table :is(th, td):is(.wht_tax, .wht_shipping, .wht_wallet, .wht_wallet_change, .wht_wallet_balance) {
+  html.se-store-account-history:not(#se-none) table.wallet_history_table th:is(.wht_tax, .wht_shipping, .wht_wallet, .wht_wallet_change, .wht_wallet_balance),
+  html.se-store-account-history:not(#se-none) table.wallet_history_table td:is(.wht_tax, .wht_shipping, .wht_wallet, .wht_wallet_change, .wht_wallet_balance) {
     display: none;
   }
 }

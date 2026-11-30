@@ -9,13 +9,14 @@
   const ns = window.__seHomeStageParts;
   if (!ns) return;
   const {
-    applyStageLook, artImg, boxOf, clearMarks, client, closeMenu, closePick, compact,
-    cycleSeconds, dropAllOwn, hours, ICON_INSTALL, ICON_PLAY, mark, NARROW_AT,
+    applyStageLook, artImg, clearMarks, client, closeMenu, closePick, compact,
+    cycleSeconds, dropAllOwn, fitGrids, hours, ICON_INSTALL, ICON_PLAY, mark, NARROW_AT,
     reducedMotion, schedule, scrollerOf, setHTML, stageSettings, when,
   } = ns;
   const { live } = ns;
 
   const { isInstalled, navigate, run } = SE;
+  const SHORTCUT = 1073741824; // k_EAppType_Shortcut
 
   live.scope = null;
   live.scroller = null;
@@ -44,8 +45,7 @@
       '</div>' +
       '</div>' +
       '</div>' +
-      '<div class="se-hs-strip" role="group" aria-label="Featured games"></div>' +
-      '<button type="button" class="se-hs-gear" data-act="settings" aria-label="Home stage settings" aria-haspopup="dialog" aria-expanded="false"></button>';
+      '<div class="se-hs-strip" role="group" aria-label="Featured games"></div>';
     el.addEventListener('click', onClick);
     el.addEventListener('pointerenter', () => {
       hovering = true;
@@ -65,15 +65,12 @@
     }
     const actEl = e.target.closest('[data-act]');
     const act = actEl?.dataset.act;
-    if (act === 'settings') {
-      ns.openStageMenu(actEl);
-      return;
-    }
     const app = live.apps[live.selected];
     if (!act || !app) return;
     const sc = client();
     if (act === 'play') {
-      if (isInstalled(app)) run(() => sc.Apps.RunGame(String(app.appid), '', -1, 100));
+      // A non-Steam game has nothing to install (no steam://install): it always runs
+      if (isInstalled(app) || app.app_type === SHORTCUT) SE.runGame(app);
       else run(() => sc.URL.ExecuteSteamURL(`steam://install/${app.appid}`));
     } else if (act === 'page') {
       navigate(`/library/app/${app.appid}`);
@@ -110,17 +107,34 @@
     applyStageLook();
   }
 
-  function logoFor(app) {
-    let entry = logos.get(app.appid);
-    if (!entry) {
-      entry = { ok: true };
-      entry.img = artImg(ns.logoURLs(app), 'se-hs-logo', () => {
-        entry.ok = false;
-        if (live.apps[live.selected]?.appid === app.appid) paintGame();
-      });
-      logos.set(app.appid, entry);
-    }
+  const isShown = (app) => live.apps[live.selected]?.appid === app.appid;
+
+  function makeLogo(app, urls) {
+    const entry = { ok: true, first: urls[0] };
+    entry.img = artImg(urls, 'se-hs-logo', () => {
+      entry.ok = false;
+      if (isShown(app)) paintGame();
+    });
+    logos.set(app.appid, entry);
     return entry;
+  }
+
+  /*
+   * A logo still loading or failed once Steam has the game's details (data.js whenArtDetails)
+   * starts again from Steam's fuller list; a loaded one stays (no flash)
+   */
+  function logoFor(app) {
+    const entry = logos.get(app.appid);
+    if (entry) return entry;
+    const made = makeLogo(app, ns.logoURLs(app));
+    ns.whenArtDetails(app.appid, () => {
+      const urls = ns.logoURLs(app);
+      const now = logos.get(app.appid);
+      if (now !== made || urls[0] === made.first || (made.ok && !made.img.hasAttribute('data-se-art-wait'))) return;
+      makeLogo(app, urls);
+      if (isShown(app)) paintGame();
+    });
+    return made;
   }
 
   function paintGame() {
@@ -143,12 +157,12 @@
       `<span class="se-hs-stat"${extra}><em>${label}</em><b>${value}</b>${bar}</span>`;
     const info = ns.infoOf(app.appid);
     const now = ns.playersOf(app.appid);
-    const recent = app.minutes_playtime_last_two_weeks || 0;
+    const { forever, recent } = ns.playtimeOf(app);
     const parts = [];
     if (show.hours) {
       parts.push(stat(
         recent ? `Played · ${SE.esc(hours(recent))} h lately` : 'Played',
-        `${SE.esc(hours(app.minutes_playtime_forever))}<small> h</small>`
+        `${SE.esc(hours(forever))}<small> h</small>`
       ));
     }
     if (show.last && app.rt_last_time_played) parts.push(stat('Last played', SE.esc(when(app.rt_last_time_played))));
@@ -192,12 +206,31 @@
    * Only the art on show and the next in the cycle are loaded: eight full-size heroes decoded
    * at once cost a lot of memory for layers nobody sees.
    */
-  function ensureLayerArt(layer, app) {
-    if (!layer || !app || layer.firstChild) return;
-    const img = artImg(ns.heroURLs(app), 'se-hs-hero');
+  function heroImg(layer, urls) {
+    const img = artImg(urls, 'se-hs-hero');
     // The blurred fill behind the art (stage-hero.css) paints whichever URL actually loaded
     img.addEventListener('load', () => SE.cssVar(layer, '--se-hs-art', `url(${JSON.stringify(img.currentSrc)})`));
+    return img;
+  }
+
+  function ensureLayerArt(layer, app) {
+    if (!layer || !app || layer.firstChild) return;
+    const urls = ns.heroURLs(app);
+    const img = heroImg(layer, urls);
     layer.appendChild(img);
+    /*
+     * Once Steam has the game's details its fuller list may hold the hero the bare names
+     * missed: an image that fell back to the header (or failed) gets it, the old one kept
+     * until the new one has loaded
+     */
+    ns.whenArtDetails(app.appid, () => {
+      const fresh = ns.heroURLs(app);
+      const fellBack = img.hidden || /\/header\.jpg$/.test(img.currentSrc);
+      if (!layer.isConnected || fresh[0] === urls[0] || !fellBack) return;
+      const next = heroImg(layer, fresh);
+      next.addEventListener('load', () => img.remove(), { once: true });
+      layer.appendChild(next);
+    });
   }
 
   function select(i) {
@@ -225,10 +258,27 @@
     ns.paintArtMedia?.();
   }
 
-  // Cards the strip shows (set by stage-hero.css container queries), capped to the games.
+  /*
+   * The pass's geometry (Home's width, the room under the header, the board's width, the
+   * strip's columns), kept between passes: a mutation pass reads no layout. Read again after a
+   * resize (main.js's ResizeObserver and window resize call staleGeometry), a new stage, or a
+   * change to what shapes it (the board shown, a news post open, the strip's kind).
+   */
+  let geo = null;
+  let geoKey = '';
+  const staleGeometry = () => {
+    geo = null;
+  };
+
+  // Cards the strip shows (set by stage-hero.css container queries), capped to the games. Kept
+  // in geo by measureStage; read here only without one (stale geometry, or no strip then).
   function stripCount() {
-    const strip = live.stage?.querySelector('.se-hs-strip');
-    const cols = strip ? parseInt(getComputedStyle(strip).getPropertyValue('--se-hs-cols'), 10) : NaN;
+    let cols = geo?.cols;
+    if (!(cols > 0)) {
+      const strip = live.stage?.querySelector('.se-hs-strip');
+      cols = strip ? parseInt(getComputedStyle(strip).getPropertyValue('--se-hs-cols'), 10) : NaN;
+      if (geo) geo.cols = cols;
+    }
     return Math.min(live.apps.length, cols > 0 ? cols : live.apps.length);
   }
 
@@ -244,15 +294,22 @@
     const seconds = cycleSeconds();
     if (!seconds || reducedMotion.matches) return;
     live.stage?.style.setProperty('--se-hs-cycle', `${seconds}s`);
-    cycleTimer = setInterval(() => {
-      if (!live.stage?.isConnected) return;
-      // Out of sight (another page over Home, or the window hidden): the art's push-in pauses too.
-      const idle = document.visibilityState !== 'visible' || !SE.visible(live.stage);
-      SE.attr(live.stage, 'data-se-hs-idle', idle ? '' : null);
-      const shown = stageSettings().nav === 'none' ? live.apps.length : stripCount();
-      if (idle || hovering || shown < 2) return;
-      select((live.selected + 1) % shown);
-    }, seconds * 1000);
+    // A fixed beat, not SE.poll: it keeps time with the thumbnail's progress bar (--se-hs-cycle),
+    // which a poll's re-arming after each run would drift from; a hidden stage skips its turn
+    // (cycleTurn). Its visibility and strip reads wait for the next layout (SE.settled): on the
+    // timer alone they landed mid-build and paid the style pass
+    const id = setInterval(() => SE.settled(() => cycleTurn(id)), seconds * 1000);
+    cycleTimer = id;
+  }
+
+  function cycleTurn(id) {
+    if (cycleTimer !== id || !live.stage?.isConnected) return;
+    // Out of sight (another page over Home, or the window hidden): the art's push-in pauses too.
+    const idle = document.visibilityState !== 'visible' || !SE.visible(live.stage);
+    SE.attr(live.stage, 'data-se-hs-idle', idle ? '' : null);
+    const shown = stageSettings().nav === 'none' ? live.apps.length : stripCount();
+    if (idle || hovering || shown < 2) return;
+    select((live.selected + 1) % shown);
   }
 
   let appliedVh = 0;
@@ -318,6 +375,7 @@
     appliedVh = 0;
     pendingVh = 0;
     clearTimeout(settleTimer);
+    geo = null;
   }
 
   function setOn(on) {
@@ -329,7 +387,7 @@
     document.visibilityState !== 'hidden' &&
     innerWidth >= 480 &&
     innerHeight >= 360 &&
-    (!live.scroller || live.scroller === document.scrollingElement || live.scroller.clientHeight >= 300);
+    (!live.scroller || live.scroller === document.scrollingElement || (geo ? geo.view : live.scroller.clientHeight) >= 300);
 
   let isNarrow = false;
   // The board's bottom margin (--se-space-5), under the glass
@@ -337,16 +395,20 @@
   // The most of the room under the header the board takes (the stage keeps at least the rest)
   const BOARD_SHARE = 0.32;
 
-  // Reads only: the room under the header, and the board's width.
+  // Reads only: the room under the header, the board's width and the strip's columns (read
+  // here with the rest: read later, after the pass's writes, it forced a style pass of its own)
   function measureStage() {
     const view = live.scroller?.clientHeight || innerHeight;
     const top =
       live.scope.getBoundingClientRect().top -
       (live.scroller?.getBoundingClientRect?.().top || 0) +
       (live.scroller?.scrollTop || 0);
+    const strip = live.stage?.querySelector('.se-hs-strip');
     return {
+      view,
       measured: Math.max(420, Math.round(view - Math.max(0, top)) - HEADROOM),
       boardW: ns.boardWidth(),
+      cols: strip ? parseInt(getComputedStyle(strip).getPropertyValue('--se-hs-cols'), 10) : NaN,
     };
   }
 
@@ -398,24 +460,26 @@
       if (live.scope) teardown(true);
       return;
     }
-    // Home: Steam (the Home stage menu's switch, home-mode.js): Steam's own Home, with the way back at its top
+    // Home off (the title bar's Home switch, home-mode.js): Steam's own Home
     if (ns.homeMode() === 'steam') {
       if (live.scope) teardown();
       setOn(false);
-      ns.paintBackButton(home);
       return;
     }
-    ns.paintBackButton(null);
     live.apps = ns.stageApps();
     if (!live.apps.length) {
       if (live.scope) teardown();
       setOn(false);
       return;
     }
+    // A new Home (each return to it): its width is read with scrollerOf's reads, before this
+    // pass writes; read after the writes below, it forced a style pass of its own
+    let scopeW = null;
     if (live.scope !== home) {
       if (live.scope) teardown(true);
       live.scope = home;
       live.scroller = scrollerOf(home);
+      scopeW = home.clientWidth;
     }
     if (!live.stage) live.stage = buildStage();
     if (live.stage.parentElement !== live.scope) live.scope.prepend(live.stage);
@@ -433,7 +497,12 @@
     const eventOpen = Boolean(SE.run(() => SE.mainWindow().m_history.location.state.event_to_show));
     if (eventOpen) mark(live.scope, 'data-se-hs-event');
     else SE.unmark(live.scope, 'data-se-hs-event');
-    isNarrow = live.scope.clientWidth <= NARROW_AT;
+    const key = `${showBoard}|${eventOpen}|${stageSettings().nav}`;
+    if (key !== geoKey) {
+      geoKey = key;
+      geo = null;
+    }
+    if (!geo) isNarrow = (scopeW ?? live.scope.clientWidth) <= NARROW_AT;
     if (isNarrow) mark(live.scope, 'data-se-hs-narrow');
     else SE.unmark(live.scope, 'data-se-hs-narrow');
 
@@ -456,12 +525,13 @@
     }
     setOn(true);
 
-    // Reads, then the writes they decide: sizes first, then the page of panels and their fit.
-    const dims = measureStage();
+    // Reads (kept from the last pass unless stale), then the writes they decide: sizes first,
+    // then the page of panels and their fit.
+    if (!geo) geo = measureStage();
+    const dims = geo;
     applyStageDimensions(dims, showBoard);
     const fits = showBoard ? ns.paintBoard(dims.boardW) : [];
-    const boxes = fits.map((f) => boxOf(f.grid));
-    fits.forEach((f, i) => f.fit(f.entry, boxes[i]));
+    fitGrids(fits);
     fitStrip();
   }
 
@@ -471,6 +541,6 @@
   }
 
   Object.assign(ns, {
-    forgetStage, layout, paintGame, restartCycle, select, setOn, teardown,
+    forgetStage, layout, paintGame, restartCycle, select, setOn, staleGeometry, teardown,
   });
 })(window.__se);

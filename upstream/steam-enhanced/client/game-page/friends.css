@@ -1,6 +1,6 @@
 /*
  * Game page › friends who play: groups, avatars and status rings.
- * Game page styles load in order: layout, play-bar, overview, achievements, friends, cards, activity.
+ * Game page styles load in client/loader.js's order.
  */
 
 /*
@@ -72,6 +72,9 @@
 
 .se-fr-tab[data-on] {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -144,7 +147,8 @@
  * (28 px tall in Steam, which cut the second line). Native rules win on these, so they carry
  * an id-level weight (:not(#se-none)).
  */
-[data-se-sec="friends"] [data-se-fr-grid] :is(.LabelHolder, ._21_CDFn4v_FolhtQzF6WRD):not(#se-none) {
+[data-se-sec="friends"] [data-se-fr-grid] .LabelHolder:not(#se-none),
+[data-se-sec="friends"] [data-se-fr-grid] ._21_CDFn4v_FolhtQzF6WRD:not(#se-none) {
   display: flex !important;
   flex: 1 1 auto !important;
   flex-direction: column;
@@ -189,15 +193,19 @@
   border-radius: var(--se-avatar-radius) !important;
 }
 
-[data-se-sec="friends"] :is(._1_sHcxv9rQdANehiviVZR4, .AvatarHolder) :is(._3pbKzT087jaL2EeQO1qsaR, .AvatarStatus) {
+[data-se-sec="friends"] :is(._1_sHcxv9rQdANehiviVZR4, .AvatarHolder) ._3pbKzT087jaL2EeQO1qsaR,
+[data-se-sec="friends"] :is(._1_sHcxv9rQdANehiviVZR4, .AvatarHolder) .AvatarStatus {
   display: none !important;
 }
 
-[data-se-sec="friends"] :is(._1_sHcxv9rQdANehiviVZR4, .AvatarHolder):is(._2K3Q_r66P06VLgIPo-DYsv, .InGame) {
+[data-se-sec="friends"] ._1_sHcxv9rQdANehiviVZR4:is(._2K3Q_r66P06VLgIPo-DYsv, .InGame),
+[data-se-sec="friends"] .AvatarHolder:is(._2K3Q_r66P06VLgIPo-DYsv, .InGame) {
   box-shadow: 0 0 0 2px var(--se-surface), 0 0 0 4px var(--se-running) !important;
 }
 
-[data-se-sec="friends"] :is([data-se-fr-status], .avatarStatus, ._3xUpb5DWXPFNcHHIcv-9pe):not(#se-none) {
+[data-se-sec="friends"] [data-se-fr-status]:not(#se-none),
+[data-se-sec="friends"] .avatarStatus:not(#se-none),
+[data-se-sec="friends"] ._3xUpb5DWXPFNcHHIcv-9pe:not(#se-none) {
   display: none !important;
 }
 

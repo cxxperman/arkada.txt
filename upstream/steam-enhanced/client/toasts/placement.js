@@ -7,7 +7,9 @@
   const ns = window.__seToastsParts;
   if (!ns) return;
   const { mark, run, unmark } = SE;
-  const { BOX, IN_GAME, SURFACE, isStage } = ns;
+  const { BOX, IN_GAME, LINUX, SURFACE, isStage, note } = ns;
+  // The room around the tray for its shadow; none on Linux, where it would draw black (context.js)
+  const PAD = LINUX ? { x: 0, top: 0, bottom: 0 } : { x: BOX.padX, top: BOX.padTop, bottom: BOX.padBottom };
   const { live } = ns;
 
   /* ---------- Placement ---------- */
@@ -25,14 +27,14 @@
    * shows is divided out from then on. Resizing uses the standard API, which Steam allows.
    */
   const scWindow = () => window.SteamClient?.Window;
-  const dpr = () => window.devicePixelRatio || 1;
   const sane = (r) => Number.isFinite(r) && r > 0.2 && r < 5;
 
   // The ratio is the same for every toast window, so it's kept in Steam's shared context
   // (this window's opener) once measured; later toasts land in one move.
   const shared = () => run(() => window.opener) || window;
 
-  // v3: measured with the display's dpi and a strict x/y check (earlier values may be off).
+  // Measured with the display's dpi and a strict x/y check; the key's version keeps values
+  // measured any other way from being read.
   const MOVE_RATIO = `__seToastMoveRatio.v3:${SURFACE}`;
   const getRatio = () => run(() => shared()[MOVE_RATIO]) || null;
   const setRatio = (r) => run(() => { shared()[MOVE_RATIO] = r; });
@@ -178,9 +180,12 @@
       sizeAttempts.push({ sizer: SIZERS[i].name, w: window.innerWidth, h: window.innerHeight });
       if (sized(t)) {
         live.sizer = i;
+        note(`sized ${window.innerWidth}×${window.innerHeight} by ${SIZERS[i].name}`);
         return true;
       }
     }
+    // The tray then scales down to the window (fit()): a stage drawn small
+    note(`couldn't size: window ${window.innerWidth}×${window.innerHeight}, wanted ${t.w}×${t.h}, tried ${sizeAttempts.map((a) => `${a.sizer} → ${a.w}×${a.h}`).join(', ') || 'nothing'}`);
     return false;
   }
 
@@ -206,15 +211,24 @@
   const placeScreen = () => (window.screen.width > 200 ? window.screen : (IN_GAME && overlayScreen()) || window.screen);
   const placeable = () => placeScreen().width > 200;
 
-  function wanted() {
+  // trayH: the tray's height now on Linux (followTray, kept in live.trayH so every re-placing,
+  // restack()'s too, keeps it), else its tallest (with the queue strip)
+  function wanted(trayH = (LINUX && live.trayH) || BOX.trayH) {
     const s = placeScreen();
-    const w = BOX.trayW + BOX.padX * 2;
-    const h = BOX.padTop + BOX.trayH + BOX.padBottom;
+    const w = BOX.trayW + PAD.x * 2;
+    const h = PAD.top + trayH + PAD.bottom;
     const left = s.availLeft ?? 0;
     const top = s.availTop ?? 0;
+    const where = SE.settings?.get('stage-position');
+    // "Stage position: Corner" (client/shared/settings/settings.js): `lift` in from the work area's right
+    const x = where === 'corner'
+      ? Math.round(left + s.availWidth - BOX.lift + PAD.x - w)
+      : Math.round(left + (s.availWidth - w) / 2);
+    // "Stage position: Top": `lift` under the work area's top instead
+    if (where === 'top') return { x, y: Math.round(top + BOX.lift - PAD.top), w, h };
     // Every toast window goes to the same spot; only the stage draws anything there.
-    const bottom = top + s.availHeight - BOX.lift + BOX.padBottom;
-    return { x: Math.round(left + (s.availWidth - w) / 2), y: Math.round(bottom - h), w, h };
+    const bottom = top + s.availHeight - BOX.lift + PAD.bottom;
+    return { x, y: Math.round(bottom - h), w, h };
   }
 
   const fullArea = () => window.innerWidth >= screen.availWidth - 8 && window.innerHeight >= screen.availHeight / 2;
@@ -228,10 +242,38 @@
   function fit() {
     if (!live.dock) return;
     const full = fullArea();
-    const bottom = full ? BOX.lift : live.mover >= 0 ? BOX.padBottom : 4;
-    const scale = Math.min(1, (window.innerWidth - 8) / BOX.trayW, (window.innerHeight - bottom - 4) / BOX.trayH);
+    const bottom = full ? BOX.lift : live.mover >= 0 ? PAD.bottom : 4;
+    // Linux: the tray fills its window, whose height follows it (followTray): only its width counts
+    const scale = LINUX
+      ? Math.min(1, window.innerWidth / BOX.trayW)
+      : Math.min(1, (window.innerWidth - 8) / BOX.trayW, (window.innerHeight - bottom - 4) / BOX.trayH);
     live.dock.style.setProperty('--se-tst-bottom', `${bottom}px`);
+    // The tray's right inset at Stage position: Corner (options/toasts/stage-corner.css)
+    live.dock.style.setProperty('--se-tst-side', `${full ? BOX.lift : PAD.x}px`);
     live.dock.style.setProperty('--se-tst-scale', String(Math.max(0.5, Math.round(scale * 1000) / 1000)));
+    followTray();
+  }
+
+  /*
+   * Linux: nothing past the tray can be see-through, so the window takes the tray's height as it
+   * changes (the queue strip comes and goes), its foot kept on the spot. Observed on the dock: as
+   * tall as the tray, and never animated (the tray is, as it opens and closes).
+   */
+  function followTray() {
+    if (!LINUX || !live.dock || live.trayFollow) return;
+    let last = 0;
+    live.trayFollow = new ResizeObserver(([entry]) => {
+      const h = Math.ceil(entry.contentRect.height);
+      if (!h || Math.abs(h - last) < 2) return;
+      last = h;
+      live.trayH = h;
+      const t = wanted(h);
+      live.target = t;
+      const W = scWindow();
+      run(() => (typeof W?.MoveTo === 'function' ? W.MoveTo(t.x, t.y, DPI()) : window.moveTo(t.x, t.y)));
+      ensureSize(t);
+    });
+    live.trayFollow.observe(live.dock);
   }
 
   async function place() {
@@ -248,13 +290,16 @@
     // A new overlay window reads a 1×1 screen until the overlay sizes it.
     for (const end = Date.now() + 2000; Date.now() < end && !(screen.width > 200 && window.outerWidth > 1); ) await sleep(50);
     if (fullArea()) return;
+    if (LINUX) return placeUnseen();
     if (!live.steamRect) {
       await steamPlaced();
       live.steamRect = { x: window.screenX, y: window.screenY, w: window.outerWidth, h: window.outerHeight };
     }
     live.target = wanted();
+    note(`placing (desktop): Steam put the window at ${live.steamRect.x},${live.steamRect.y} ${live.steamRect.w}×${live.steamRect.h}, spot ${live.target.x},${live.target.y}`);
     if (landed(live.target)) {
       if (live.mover < 0) live.mover = 0;
+      note('already on the spot');
       await ensureSize(live.target);
       return;
     }
@@ -266,12 +311,14 @@
       live.attempts.push({ mover: MOVERS[i].name, x: window.screenX, y: window.screenY, ratio: getRatio() });
       if (landed(live.target)) {
         live.mover = i;
+        note(`landed at ${window.screenX},${window.screenY} by ${MOVERS[i].name}`);
         // Then the size; a resize can shift the window, so it's put back if it did.
         if (await ensureSize(live.target) && !landed(live.target)) await applyMove(i, live.target);
         return;
       }
     }
     if (live.mover >= 0) return;
+    note(`gave up: window at ${window.screenX},${window.screenY}, tried ${live.attempts.map((a) => a.mover).join(', ') || 'nothing'}`);
     live.mover = -2;
     // Couldn't land it: put the window back as Steam had it (size and spot), so it stays on
     // screen in Steam's corner and the tray scales down to fit.
@@ -294,6 +341,23 @@
   }
 
   /*
+   * Linux: the window's place reads 0,0 wherever it is (context.js), so a move can't be checked.
+   * Steam's own moves already go to the spot (holdSpot); one more is sent and taken as landed.
+   * Its size can be read, so the resize is still checked (ensureSize).
+   */
+  async function placeUnseen() {
+    live.target = wanted();
+    const t = live.target;
+    const W = scWindow();
+    if (typeof W?.MoveTo === 'function') run(() => W.MoveTo(t.x, t.y, DPI()));
+    else run(() => window.moveTo(t.x, t.y));
+    await sleep(120);
+    live.mover = 0;
+    note(`placing (position unreadable): sent to ${t.x},${t.y}, taken as landed`);
+    await ensureSize(t);
+  }
+
+  /*
    * In game only Steam's own moves count (see holdSpot), so nothing is moved from here: wait for
    * Steam's redirected moves to land the window on the spot, then size it (resizing is taken any
    * time). If they never do (Steam's moves were over before the spot was known, or the overlay
@@ -302,12 +366,20 @@
   async function placeInGame() {
     if (!placeable()) for (const end = Date.now() + 2000; Date.now() < end && !placeable(); ) await sleep(50);
     live.target ||= placeable() ? wanted() : null;
-    if (live.target) for (const end = Date.now() + 2500; Date.now() < end && !landed(live.target); ) await sleep(50);
+    const s = placeScreen();
+    note(`placing: screen ${placeable() ? `${s.width}×${s.height}` : 'unknown'}, window at ${window.screenX},${window.screenY} ${window.outerWidth}×${window.outerHeight}, Steam moves so far ${live.spotHold?.moves ?? 0}`);
+    // Steam's slide-in moves land a window within ~300 ms; past this, they won't. On Linux the
+    // window's place reads 0,0 (context.js), so a landing can't be seen: a Steam move sent to the
+    // spot is taken as landed, as placeUnseen does on the desktop
+    const done = () => (LINUX ? live.spotHold?.sent > 0 : landed(live.target));
+    if (live.target) for (const end = Date.now() + 1200; Date.now() < end && !done(); ) await sleep(50);
     live.attempts.push({ mover: MOVERS[0].name, x: window.screenX, y: window.screenY, ratio: getRatio() });
-    if (!live.target || !landed(live.target)) {
+    if (!live.target || !done()) {
+      note(`gave up: window at ${window.screenX},${window.screenY}, spot ${live.target ? `${live.target.x},${live.target.y}` : 'unknown'}, Steam moves ${live.spotHold?.moves ?? 0}`);
       live.mover = -2;
       return;
     }
+    note(`landed at ${window.screenX},${window.screenY} after ${live.spotHold?.moves ?? 0} Steam moves`);
     live.mover = 0;
     await ensureSize(live.target);
   }
@@ -322,6 +394,7 @@
    */
 
   let spotCalibrating = false;
+  const MOVES_NOTED = 8; // Steam moves every frame while sliding in: the recorder takes the first few
 
   function ratioFrom(sx, sy) {
     const rx = sx ? window.screenX / sx : NaN;
@@ -366,23 +439,49 @@
   function holdSpot() {
     const W = scWindow();
     if (!W || typeof W.MoveTo !== 'function') return;
-    const native = W.MoveTo;
+    // In game the loader has held Steam's moves since the window opened (client/loader.js
+    // moveHold): it hands them over here, so none placed the window before this ran
+    const early = run(() => window.__seClient?.moveHold) || null;
+    const native = early?.native || W.MoveTo;
     const wrapped = function MoveTo(x, y, dpi, ...rest) {
       live.spotHold.lastDpi = dpi;
-      if (live.mover === -2) return native.call(this, x, y, dpi, ...rest);
+      const n = ++live.spotHold.moves;
+      const logged = n <= MOVES_NOTED;
+      if (live.mover === -2) {
+        if (logged) note(`Steam move ${n}: ${x},${y}, passed on (placing gave up)`);
+        return native.call(this, x, y, dpi, ...rest);
+      }
       if (!live.target && placeable()) live.target = wanted();
-      if (!live.target) return native.call(this, x, y, dpi, ...rest);
+      if (!live.target) {
+        if (logged) note(`Steam move ${n}: ${x},${y}, passed on (spot unknown: screen not sized)`);
+        return native.call(this, x, y, dpi, ...rest);
+      }
       const known = getRatio();
       const r = known || UNIT;
-      const sent = { x: Math.round(live.target.x / r.x), y: Math.round(live.target.y / r.y) };
+      /*
+       * Until the window lands, each move a pixel off the last: the overlay places a window itself
+       * when Steam shows it (ShowWindow, at Steam's end of slide), and when that comes after a
+       * redirected move it keeps drawing the window there while holding the spot as its
+       * position, dropping every later move to that same spot. Landed, the moves stay put.
+       */
+      const nudge = landed(live.target) ? 0 : n % 2;
+      const sent = { x: Math.round(live.target.x / r.x) + nudge, y: Math.round(live.target.y / r.y) };
+      if (logged) note(`Steam move ${n}: ${x},${y} → spot ${sent.x},${sent.y}`);
       const out = native.call(this, sent.x, sent.y, dpi, ...rest);
+      live.spotHold.sent++;
       if (!known && !spotCalibrating) checkSpot(sent);
       return out;
     };
-    live.spotHold = { W, native, wrapped, lastDpi: undefined };
+    live.spotHold = { W, native, wrapped, lastDpi: undefined, moves: 0, sent: 0, early };
+    if (early) {
+      early.take(wrapped);
+      note(`holding Steam's moves from the loader (${early.held()} held before; window at ${window.screenX},${window.screenY} ${window.outerWidth}×${window.outerHeight})`);
+      return;
+    }
     run(() => { W.MoveTo = wrapped; });
     if (W.MoveTo !== wrapped) run(() => Object.defineProperty(W, 'MoveTo', { value: wrapped, configurable: true, writable: true }));
     if (W.MoveTo !== wrapped) live.spotHold = null;
+    note(live.spotHold ? `holding Steam's moves (window at ${window.screenX},${window.screenY})` : "couldn't wrap Steam's MoveTo");
   }
 
   /*
@@ -407,7 +506,8 @@
 
   let fixing = false;
   let fights = [];
-  const guarding = () => isStage() && !!live.tray?.hasAttribute('data-show') && live.mover >= 0 && !!live.target;
+  // Not on Linux: the window's place can't be read there, so every frame would look like a drift
+  const guarding = () => !LINUX && isStage() && !!live.tray?.hasAttribute('data-show') && live.mover >= 0 && !!live.target;
   function guardPlace() {
     if (!fixing && (!landed(live.target) || (live.sizer >= 0 && !sized(live.target)))) {
       const now = Date.now();

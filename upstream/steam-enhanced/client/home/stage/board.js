@@ -3,7 +3,7 @@
  * scrolls, one row of panels. Its layout (every panel's order, which are on, their settings and
  * width: 4, 8 or 12 of the board's columns, from their ⋯ menu) is kept in localStorage (se-home-board): panels are turned on and
  * off and put in order from the Home stage menu's Panels (setPanelOn, setPanelOrder), set from their own ⋯ menu (a
- * settings menu, client/shared/menu.js), which can also remove them. As the board narrows it takes fewer columns (8, then 4), each
+ * settings menu, client/shared/popups/menu.js), which can also remove them. As the board narrows it takes fewer columns (8, then 4), each
  * panel's width scaled to match and the last in a row stretched to fill it; panels that don't
  * fit on a page move to the next, with arrows and a dot for each page.
  * Panels: Favorites and Collections (tray.js); the library and Community panels
@@ -44,10 +44,10 @@
     },
   };
   const OPT_LABELS = { sort: 'Sort', hours: 'Hours', show: 'Show', games: 'Games' };
-  // The library and Community panels (panels-library.js, panels-community.js): only added from
-  // the Home stage menu's Panels, never in the default
+  // The library, Community and news panels (panels-library.js, panels-community.js,
+  // panels-news.js): only added from the Home stage menu's Panels, never in the default
   const PAINT_MORE = {};
-  const MORE = { ...ns.LIBRARY_PANELS, ...ns.COMMUNITY_PANELS };
+  const MORE = { ...ns.LIBRARY_PANELS, ...ns.COMMUNITY_PANELS, ...ns.NEWS_PANELS };
   for (const [type, { paint, labels, ...def }] of Object.entries(MORE)) {
     PANELS[type] = def;
     PAINT_MORE[type] = paint;

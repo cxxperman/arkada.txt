@@ -33,11 +33,11 @@
   const layer = SE.layer;
   let popupFailure = false;
   // What the chat popup's window copies from the main window: the base tokens and icons, the
-  // dock's two files (friends-dock-chat.css sizes the host and places its buttons), and every
+  // dock's files (friends-dock-chat*.css size the host and place its buttons), and every
   // stylesheet the loader adds from the Friends list's and the chat's folders.
   const CHAT_SHEETS = new Set([
     'core/tokens.css', 'core/icons-nav.css', 'core/icons-ui.css', 'core/scrollbars.css',
-    'client/friends/friends-dock.css', 'client/friends/friends-dock-chat.css',
+    ...ns.dockSheets,
   ]);
   const CHAT_FOLDERS = /^client\/friends\/(?:list|chat)\/[^/]+\.css$/;
 
@@ -225,8 +225,9 @@
     entry.top = geometry.top;
 
     // The host sizes itself from these (friends-dock.css .se-fd-popup-host); the window from
-    // layer.place below.
+    // layer.place below. A window still mounting has no node yet: mountChatPopupDocument sizes it
     const node = entry.node;
+    if (!node) return;
     node.style.setProperty('--se-chat-host-width', `${entry.width}px`);
     node.style.setProperty('--se-chat-host-height', `${entry.height}px`);
     node.style.setProperty('--se-chat-height', `${entry.height}px`);
@@ -319,7 +320,11 @@
     layer.copyStyles(doc, (file) => Boolean(file) && (CHAT_SHEETS.has(file) || CHAT_FOLDERS.test(file)));
 
     window.__seChat?.attachDocument(doc);
-    entry.detachChatEnhancements = () => window.__seChat?.detachDocument(doc);
+    const detachScrollbars = window.__seScrollbars?.attach(doc);
+    entry.detachChatEnhancements = () => {
+      window.__seChat?.detachDocument(doc);
+      detachScrollbars?.();
+    };
 
     node.className = 'se-fdock se-fd-popup-host';
     node.dataset.mode = 'rail';

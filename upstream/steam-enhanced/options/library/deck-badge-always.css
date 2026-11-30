@@ -1,0 +1,9 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Steam Deck badge, Always. Steam's Deck badge on a
+ * cover (the cover's SteamDeckCompatIcon ._3kDT9HSaC2BYFyAndTzQY4, styled by
+ * client/library/cover-state.css) shows at rest too: Steam fades it in only on hover (sp.css,
+ * opacity 0 at the same weight, earlier in the cascade).
+ */
+.WYgDg9NyCcMIVuMyZ_NBC ._3kDT9HSaC2BYFyAndTzQY4 {
+  opacity: 1;
+}

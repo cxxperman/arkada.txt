@@ -24,7 +24,8 @@
   margin: 0 !important;
 }
 
-[data-se-sec="activity"] :is(.UVeN0kaD3zv1feMj_mMw5, .Event):is(._2CB_RqM2eU0opie2AJ3Eow, .NoCommentSupport):not(#se-none) {
+[data-se-sec="activity"] .UVeN0kaD3zv1feMj_mMw5:is(._2CB_RqM2eU0opie2AJ3Eow, .NoCommentSupport):not(#se-none),
+[data-se-sec="activity"] .Event:is(._2CB_RqM2eU0opie2AJ3Eow, .NoCommentSupport):not(#se-none) {
   padding-bottom: var(--se-space-3) !important;
 }
 
@@ -109,7 +110,8 @@
  * The feed's avatars are drawn like those in Friends who play: 36 px, rounded square, with the
  * status ring 2 px out (green in game, blue online, dashed when away, gray offline).
  */
-[data-se-sec="activity"] :is(._1gVy5n_zNp3tXpwU2aV9k8, .EventActorAvatar):not(#se-none) {
+[data-se-sec="activity"] ._1gVy5n_zNp3tXpwU2aV9k8:not(#se-none),
+[data-se-sec="activity"] .EventActorAvatar:not(#se-none) {
   flex: none;
   width: 36px !important;
   height: 36px !important;
@@ -200,7 +202,7 @@
   border-radius: var(--se-radius-pill) !important;
   background: var(--se-accent-tint) !important;
   border: 1px solid var(--se-accent-tint) !important;
-  transition: background-color var(--se-dur) ease-out, border-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), border-color var(--se-dur) var(--se-ease);
 }
 
 [data-se-rate-bar] > [data-se-rate]:hover:not(#se-none) {
@@ -380,10 +382,11 @@
   text-align: left !important;
   filter: none !important;
   transform: var(--se-top-rest);
-  transition: transform var(--se-dur-slow) var(--se-ease), opacity var(--se-dur) ease-out !important;
+  transition: transform var(--se-dur-slow) var(--se-ease), opacity var(--se-dur) var(--se-ease) !important;
 }
 
-:is(._1J21tLst5SEhBPkVRT53UV, .ScrollToTopButton):is(._28ZR8gHitOrJaSLxcIAl2p, .Visible):not(#se-none) {
+._1J21tLst5SEhBPkVRT53UV:is(._28ZR8gHitOrJaSLxcIAl2p, .Visible):not(#se-none),
+.ScrollToTopButton:is(._28ZR8gHitOrJaSLxcIAl2p, .Visible):not(#se-none) {
   transform: none;
 }
 
@@ -401,7 +404,7 @@
   font-size: 0 !important;
   letter-spacing: 0 !important;
   color: transparent !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 ._1J21tLst5SEhBPkVRT53UV > div::before,
@@ -432,12 +435,14 @@
 }
 
 /* The ratings under a feed event always show (Steam fades them in only on hover). */
-[data-se-sec="activity"] :is(.EhWKRN0QCGwfB7zcx7DwQ, .ActivityCommentThreadMinimized):not(#se-none) {
+[data-se-sec="activity"] .EhWKRN0QCGwfB7zcx7DwQ:not(#se-none),
+[data-se-sec="activity"] .ActivityCommentThreadMinimized:not(#se-none) {
   justify-content: flex-start !important;
   padding-top: var(--se-space-2) !important;
 }
 
-[data-se-sec="activity"] :is(._34ZDOJFxOtspOltAZYWy-O, .CommentThread):not(svg):not(#se-none) {
+[data-se-sec="activity"] ._34ZDOJFxOtspOltAZYWy-O:not(svg):not(#se-none),
+[data-se-sec="activity"] .CommentThread:not(svg):not(#se-none) {
   opacity: 1 !important;
 }
 
@@ -463,6 +468,7 @@
   opacity: 1 !important;
 }
 
-:is(.EhWKRN0QCGwfB7zcx7DwQ, .ActivityCommentThreadMinimized):not(#se-none) {
+.EhWKRN0QCGwfB7zcx7DwQ:not(#se-none),
+.ActivityCommentThreadMinimized:not(#se-none) {
   opacity: 1 !important;
 }

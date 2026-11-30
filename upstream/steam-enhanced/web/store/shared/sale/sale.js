@@ -5,6 +5,9 @@
  *  - Price widgets (.StoreSalePriceWidgetContainer) are tagged for the shared price chip
  *    (dom.tagPrice). The store bar's menus style theirs by class and are left alone.
  *  - DLC art: the box holding Steam's purple corner image is marked [data-se-dlc].
+ *  - A sale card's action row: each item is marked [data-se-sale-act] (price, wish or main), so
+ *    sale.css keys its rules by the mark: a `:not(:has(…))` key ran a subtree search on every
+ *    element of the page in every style pass.
  *  - Capsule carousels (pure-react-carousel) get two things CSS can't do on its own:
  *     · they loop, so Steam never disables their arrows: each arrow is marked [data-se-end]
  *       while the first / last slide is in view, and shared/sale/sale.css hides it there;
@@ -43,12 +46,28 @@
 
     /* Widgets and DLC corner images inside newly added content (or the whole page). */
     const DLC = 'img[src*="/capsule_dlc"]';
+    const ACTIONS = '.IX0d42JL3W4- .AuwabCf8Jt8-';
+    const WISH = '.KoUJweWUwjY-';
+    const ACT = 'data-se-sale-act';
+    const actionOf = (item) => {
+      if (item.matches('[data-se-price]') || item.querySelector(`[data-se-price], ${PRICE}`)) return 'price';
+      if (item.matches(WISH) || item.querySelector(WISH)) return 'wish';
+      return 'main';
+    };
+    // The rows root sits in, or holds; their items marked again (a price can arrive inside one later)
+    const markActions = (root) => {
+      const rows = new Set(root.querySelectorAll?.(ACTIONS) || []);
+      const own = root.closest?.(ACTIONS);
+      if (own) rows.add(own);
+      for (const row of rows) for (const item of row.children) dom.mark(item, ACT, actionOf(item));
+    };
     const tagContent = (root) => {
       const prices = root.matches?.(PRICE) ? [root] : root.querySelectorAll(PRICE);
       for (const price of prices) if (!price.closest(NAV)) tagPrice(price);
       // DLC marker (shared/sale/sale.css): the art box holding Steam's purple corner image.
       const dlc = root.matches?.(DLC) ? [root] : root.querySelectorAll(DLC);
       for (const img of dlc) dom.mark(img.parentElement, 'data-se-dlc');
+      markActions(root);
     };
 
     /** Where an arrow should move: computed from layout reads only. */
@@ -149,6 +168,11 @@
       }
     };
 
+    // Measured right after the next layout (dom.afterLayout), once for every change before it:
+    // in the observer's pass, its first read paid the style pass of the page React was drawing
+    const syncSoon = dom.afterLayout(syncCarousels);
+    life.add(syncSoon.cancel);
+
     /** Records that matter: new nodes anywhere (widgets), class changes on carousel slides. */
     const onChange = (records) => {
       let carousels = false;
@@ -166,21 +190,22 @@
         const widget = record.target.closest?.(PRICE);
         if (widget && !widget.closest(NAV)) tagPrice(widget);
       }
-      if (carousels) syncCarousels();
+      if (carousels) syncSoon();
     };
 
     tagContent(document);
-    syncCarousels();
+    syncSoon();
     life.observe(onChange, {
       attributes: ['class'],
       filter: (record) => record.type !== 'attributes' || record.target.classList?.contains('carousel__slide'),
     });
-    life.listen(window, 'resize', dom.perFrame(syncCarousels));
+    life.listen(window, 'resize', syncSoon);
 
     return () => {
       life.destroy();
       untagPrices();
       document.querySelectorAll('[data-se-dlc]').forEach((node) => node.removeAttribute('data-se-dlc'));
+      document.querySelectorAll(`[${ACT}]`).forEach((node) => node.removeAttribute(ACT));
       for (const node of document.querySelectorAll('.CarouselBtnLeft, .CarouselBtnRight')) {
         node.removeAttribute('data-se-end');
         node.style.removeProperty('--se-arrow-x');

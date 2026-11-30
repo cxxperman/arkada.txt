@@ -71,7 +71,9 @@
 }
 
 /* Steam's own reload (ours clicks it) and globe / lock icons (ours replace them). */
-:is([data-se-urlbar="reload"], [data-se-urlbar="lock"], [data-se-urlbar="status"]) {
+[data-se-urlbar="reload"],
+[data-se-urlbar="lock"],
+[data-se-urlbar="status"] {
   display: none !important;
 }
 
@@ -124,6 +126,9 @@
 
 .se-urlbar-btn:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -299,7 +304,7 @@
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--se-dur-slow) ease-out;
+  transition: opacity var(--se-dur-slow) var(--se-ease);
 }
 
 .se-urlbar-progress::before {
@@ -313,16 +318,11 @@
 
 [data-se-loading] > .se-urlbar-progress {
   opacity: 1;
-  transition-duration: .1s;
+  transition-duration: var(--se-dur-fast);
 }
 
 [data-se-loading] > .se-urlbar-progress::before {
-  animation: se-urlbar-load var(--se-dur-busy) var(--se-ease-inout) infinite;
-}
-
-@keyframes se-urlbar-load {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(250%); }
+  animation: se-sweep var(--se-dur-busy) var(--se-ease-inout) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

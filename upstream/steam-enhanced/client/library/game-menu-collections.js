@@ -1,6 +1,6 @@
 /*
  * The games' right-click menu, part 2 of 2: Collections (client/library/game-menu.js is part 1
- * and describes the menu). Its row opens the theme's picker (SE.picker, client/shared/picker.js)
+ * and describes the menu). Its row opens the theme's picker (SE.picker, client/shared/popups/picker.js)
  * in the menu's place: every collection ticked or not, a search, a row making a new one, and a
  * right-click to rename or delete one; its ‹ shows the menu again. Publishes
  * ns.gameMenuCollections ({ hint, open }), read by part 1 when it lays the menu out.
@@ -13,8 +13,6 @@
 
   // Room under the menu's top the picker wants before it opens upward instead
   const PICKER_ROOM = 420;
-  // placePop's gap between a popup and its anchor (client/shared/picker.js)
-  const POP_GAP = 8;
   const RECENT_KEY = 'se-collections-recent';
   const RECENT_ROWS = 3;
   // Collection names shown in the Collections row's hint before "+n"
@@ -57,7 +55,7 @@
     try {
       const ids = [String(id), ...readRecent().filter((x) => x !== String(id))].slice(0, RECENT_ROWS);
       localStorage.setItem(RECENT_KEY, JSON.stringify(ids));
-    } catch {}
+    } catch { /* storage refused (full or blocked): kept in memory only */ }
   }
 
   /*
@@ -141,13 +139,13 @@
     return { left: r.left + dx, top: r.top + dy, bottom: r.bottom + dy };
   }
 
+  // Whether the open picker is this file's: teardown closes only its own, never Home's
+  let ownsPicker = false;
+
   /*
    * The picker in the menu's place: its top where the menu's was (its bottom, when the menu
    * opened near the window's foot), left edges lined up
    */
-  // Whether the open picker is this file's: teardown closes only its own, never Home's
-  let ownsPicker = false;
-
   function openCollections(panel, instance) {
     const apps = targetApps(panel, instance);
     if (!apps.length || !SE.picker) return;
@@ -156,10 +154,11 @@
     run(() => instance.Hide());
 
     const below = innerHeight - place.top >= PICKER_ROOM;
+    const gap = SE.placePop.gap;
     const anchor = document.createElement('div');
     anchor.className = 'se-gm-anchor';
     anchor.style.left = `${place.left}px`;
-    anchor.style.top = `${below ? place.top - POP_GAP : place.bottom + POP_GAP}px`;
+    anchor.style.top = `${below ? place.top - gap : place.bottom + gap}px`;
     // As wide as the picker (placePop aligns their right edges), so it lines up with the menu's left
     anchor.style.width = `${SE.px('--se-menu-width')}px`;
     document.body.appendChild(anchor);

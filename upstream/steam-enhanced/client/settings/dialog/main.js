@@ -10,9 +10,9 @@
   const { fromProps, attr: setAttr } = SE;
   const {
     ACTIVE, BY_NAME, CONTENT, ITEM, LIST, MILL_BY_KEY, OWN, PRE_FOR, PROPS_ROOT, PROPS_SIZE, SIZE,
-    TITLE, bytesOf, cards, fmtBytes, isSteamSettings, learn, millPageOf, norm, pageNameOf, pickers,
+    TITLE, cards, isSteamSettings, learn, millPageOf, norm, pageNameOf, pickers,
     preLabels, propsPage, propsSidebar, resetProps, revealHit, rows, scheduleScan, sections,
-    sidebar, fillWindow, sizeWindow, unfillWindow,
+    sidebar, sizeWindow, activeContent,
   } = ns;
   const { live } = ns;
 
@@ -23,8 +23,6 @@
    */
   const millApi = {
     pre: (el, label) => (label ? PRE_FOR.set(el, label) : PRE_FOR.delete(el)),
-    bytesOf,
-    fmtBytes,
   };
 
   function millHook(name, content, key) {
@@ -92,7 +90,11 @@
       return;
     }
     const items = [...list.querySelectorAll(ITEM)];
-    const content = document.querySelector(CONTENT);
+    const content = activeContent();
+    // Pages kept mounted but hidden lose the page mark, so the page code finds the one on show
+    for (const other of document.querySelectorAll(CONTENT)) {
+      if (other !== content) setAttr(other, 'data-se-mill-page', null);
+    }
     const mill = Boolean(list.closest('.MillenniumSettings'));
     const isProps = !mill && isPropsDialog(items, content);
     const steam = !mill && !isProps && isSteamSettings(list, items);
@@ -115,7 +117,6 @@
       }
     }
     if (content) page(content, list, steam, mill);
-    fillWindow(content);
     if (content && steam) {
       try {
         learn(content, list);
@@ -162,7 +163,6 @@
   }
 
   function onResize() {
-    unfillWindow();
     schedule();
   }
 
@@ -215,12 +215,12 @@
       if (live.frame) cancelAnimationFrame(live.frame);
       if (syncReset) cancelAnimationFrame(syncReset);
       clearTimeout(live.scanTimer);
+      ns.stopSizers();
       live.search?.remove();
       live.results?.remove();
       resetProps();
       document.querySelectorAll(`[${OWN}="settings"]`).forEach((el) => el.remove());
       unmarkAll();
-      unfillWindow();
       document.removeEventListener('visibilitychange', onVisibility);
       removeEventListener('resize', onResize);
       delete window.__seSettings;

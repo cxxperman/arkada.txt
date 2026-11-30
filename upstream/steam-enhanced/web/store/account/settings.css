@@ -18,7 +18,8 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
   font: var(--se-type-body-lg) !important;
 }
 
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container :is(.half, .content_two_column) {
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container .half,
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container .content_two_column {
   width: auto !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -137,6 +138,9 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
 
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container label.account_manage_checkbox:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container label.account_manage_checkbox > input {
@@ -148,46 +152,11 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
   margin-left: calc(-1 * var(--se-space-3));
 }
 
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container input[type="checkbox"] {
-  flex: none;
-  position: relative;
-  width: 38px;
-  height: 22px;
-  margin: 0 !important;
-  border-radius: var(--se-radius-control);
-  appearance: none;
-  -webkit-appearance: none;
-  background: var(--se-field-bg);
-  box-shadow: var(--se-field-edge);
-  cursor: pointer;
-  transition: background-color var(--se-dur), box-shadow var(--se-dur);
-}
+/* The checkboxes themselves: the web's one switch (web/shared/switch.css) */
 
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container input[type="checkbox"]::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--se-text-muted);
-  transition: transform var(--se-dur) var(--se-ease), background-color var(--se-dur);
-}
-
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container input[type="checkbox"]:checked {
-  background: var(--se-accent);
-  box-shadow: none;
-}
-
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container input[type="checkbox"]:checked::after {
-  background: var(--se-on-accent);
-  transform: translateX(16px);
-}
-
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container input:is([type="checkbox"], [type="radio"]):focus-visible {
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container input[type="radio"]:focus-visible {
   outline: var(--se-focus-outline);
-  outline-offset: 2px;
+  outline-offset: var(--se-focus-offset);
 }
 
 /* Radios (chat filtering): a dot before the label */
@@ -245,7 +214,8 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
   float: none !important;
 }
 
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container .preference_row :is(.store_pref_col, .community_pref_col) {
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container .preference_row .store_pref_col,
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container .preference_row .community_pref_col {
   display: flex;
   justify-content: center;
   color: var(--se-text-faint) !important;
@@ -276,9 +246,9 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
   margin: var(--se-space-1) var(--se-space-2) 0 0 !important;
   padding: 0 var(--se-space-4) !important;
   border-radius: var(--se-radius-md) !important;
-  background: var(--se-pill) !important;
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
   font: var(--se-type-body-lg) !important;
   text-decoration: none !important;
   cursor: pointer;
@@ -286,7 +256,7 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
 }
 
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container :is(a, div).account_manage_link:hover {
-  background: var(--se-hover) !important;
+  background: var(--se-btn-bg-hover) !important;
 }
 
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container :is(a, div).account_manage_link::after {
@@ -294,7 +264,8 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
 }
 
 /* Tag and word forms: the field, then Add */
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container :is(.app_tag_form_ctn, [class$="_words_form_ctn"]) {
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container .app_tag_form_ctn,
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container [class$="_words_form_ctn"] {
   display: flex;
   align-items: center;
   gap: var(--se-space-2);
@@ -352,9 +323,9 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
   padding: 0 !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
   cursor: pointer;
   transition: background-color var(--se-dur), opacity var(--se-dur);
 }
@@ -369,7 +340,7 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
 }
 
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container :is(button, div, a)[class*="btnv6_"]:hover {
-  background: var(--se-hover) !important;
+  background: var(--se-btn-bg-hover) !important;
 }
 
 /* Word lists: two tiles side by side */
@@ -435,7 +406,8 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
   margin: 0 !important;
   float: none !important;
   background: currentColor !important;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
   transition: transform var(--se-dur) var(--se-ease);
 }
 
@@ -483,7 +455,7 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
 }
 
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container .tag_downvoted.broken {
-  background: color-mix(in srgb, var(--se-danger) 16%, transparent) !important;
+  background: var(--se-danger-surface) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-danger) 35%, transparent) !important;
   color: var(--se-danger-text) !important;
 }
@@ -496,7 +468,7 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
   padding: 0 var(--se-space-3) !important;
   border: 0 !important;
   border-radius: var(--se-radius-control);
-  background: var(--se-pill) !important;
+  background: var(--se-chip-bg) !important;
   box-shadow: var(--se-edge);
   color: var(--se-text) !important;
   font: var(--se-type-control) !important;

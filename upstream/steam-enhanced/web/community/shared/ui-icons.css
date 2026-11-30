@@ -50,7 +50,7 @@ html.se-community-ui [data-se-duo]:hover .se-duo {
  */
 
 html.se-community-ui .emoticon_popup_ctn {
-  z-index: 200;
+  z-index: var(--se-z-popover);
 }
 
 /* !important: padding can come inline from Steam's markup or scripts */
@@ -66,7 +66,9 @@ html.se-community-ui .emoticon_popup {
 }
 
 /* !important: padding can come inline from Steam's markup or scripts */
-html.se-community-ui .emoticon_popup :is(.emoticon_popup_content, .emoticon_popup_scroll, .emoticon_popup_inner) {
+html.se-community-ui .emoticon_popup .emoticon_popup_content,
+html.se-community-ui .emoticon_popup .emoticon_popup_scroll,
+html.se-community-ui .emoticon_popup .emoticon_popup_inner {
   display: flex;
   flex-wrap: wrap;
   gap: var(--se-space-half);
@@ -99,6 +101,9 @@ html.se-community-ui .emoticon_option {
 /* !important: another rule in this file sets background with !important */
 html.se-community-ui .emoticon_option:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   transform: scale(1.12);
 }
 

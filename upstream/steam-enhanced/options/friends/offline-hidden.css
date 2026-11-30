@@ -1,0 +1,13 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Offline friends, Hidden (the default). The dock lists
+ * who's around: the Offline section goes, and offline friends in your own categories (Steam's
+ * taggedGroup). Friend requests, Unread Messages and the rest list whoever they list; offline
+ * favorites (the favorites strip) and offline friends with unread messages stay. The Friends
+ * window keeps them all. The theme's own dock list leaves its section out itself
+ * (client/friends/dock/templates.js). !important: Steam's rows set display (friends-rows.css).
+ */
+.se-fd-steam .friendlist:not(.GamepadMode) .friendGroup.offlineFriends,
+.se-fd-steam .friendlist:not(.GamepadMode) .friendGroup.taggedGroup .friendCategoryContainer:has(> .friend.offline),
+.se-fd-steam .friendlist:not(.GamepadMode) .friendGroup.taggedGroup .friend.offline:not(.se-none) {
+  display: none !important;
+}

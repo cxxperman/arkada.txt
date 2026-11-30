@@ -9,7 +9,7 @@
  * after this file in client/loader.js: together they keep one file's order.
  */
 :root {
-  --se-brand-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2292 92 328 328%22%3E%3Cdefs%3E%3CclipPath id=%22c%22%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22146%22/%3E%3C/clipPath%3E%3Cmask id=%22k%22 maskUnits=%22userSpaceOnUse%22 x=%2292%22 y=%2292%22 width=%22328%22 height=%22328%22%3E%3Crect x=%2292%22 y=%2292%22 width=%22328%22 height=%22328%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22302%22 cy=%22212%22 r=%2235.5%22 fill=%22%23000%22/%3E%3Ccircle cx=%22302%22 cy=%22212%22 r=%2225.5%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22218%22 cy=%22304%22 r=%2226.5%22 fill=%22%23000%22/%3E%3Cpath d=%22M 218 304 L 94 252%22 stroke=%22%23000%22 stroke-width=%2248%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M 218 304 L 94 252%22 stroke=%22%23fff%22 stroke-width=%2235%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%22218%22 cy=%22304%22 r=%2218.5%22 fill=%22%23fff%22/%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22150%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%2222%22/%3E%3Cg clip-path=%22url%28%23c%29%22%3E%3Cg fill=%22%23000%22 fill-opacity=%22.32%22%3E%3Crect width=%22104%22 height=%22144%22 rx=%2214%22 transform=%22translate%28216 232%29 rotate%28-15%29 translate%28-52 -72%29%22/%3E%3Crect width=%22108%22 height=%22148%22 rx=%2214%22 transform=%22translate%28248 226%29 rotate%28-3%29 translate%28-54 -74%29%22/%3E%3Crect width=%22108%22 height=%22148%22 rx=%2214%22 transform=%22translate%28280 234%29 rotate%2810%29 translate%28-54 -74%29%22/%3E%3C/g%3E%3Cg mask=%22url%28%23k%29%22%3E%3Cpath d=%22M 189.2 282.4 L 262.1 178.4 A 52 52 0 1 1 335.6 251.9 L 241.6 330.8 A 36 36 0 1 1 189.2 282.4 Z%22 fill=%22%23000%22/%3E%3Cpath d=%22M 218 304 L 94 252%22 stroke=%22%23000%22 stroke-width=%2235%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --se-brand-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2266 66 380 380%22%3E%3Cg transform=%22translate(0 7.92)%22%3E%3Cdefs%3E%3Cmask id=%22h%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22302%22 cy=%22212%22 r=%2235.5%22 fill=%22%23000%22/%3E%3Ccircle cx=%22302%22 cy=%22212%22 r=%2219.7%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22218%22 cy=%22304%22 r=%2234.3%22 fill=%22%23000%22/%3E%3Cpath d=%22M 218 304 L 106.0 257.0%22 stroke=%22%23000%22 stroke-width=%2260.3%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M 218 304 L 106.0 257.0%22 stroke=%22%23fff%22 stroke-width=%2235%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%22218%22 cy=%22304%22 r=%2218.5%22 fill=%22%23fff%22/%3E%3C/mask%3E%3Cmask id=%22p%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Cpath d=%22M 189.2 282.4 L 262.1 178.4 A 52 52 0 1 1 335.6 251.9 L 241.6 330.8 A 36 36 0 1 1 189.2 282.4 Z%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%2231.7%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M 218 304 L 106.0 257.0%22 stroke=%22%23000%22 stroke-width=%2266.7%22 stroke-linecap=%22round%22/%3E%3C/mask%3E%3Cmask id=%22s%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(199.00 49.00) scale(1.14)%22/%3E%3C/mask%3E%3Cmask id=%22q0%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Crect width=%2281.0%22 height=%22111.0%22 rx=%2216%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%2237.2%22 transform=%22translate(248.0 230.0) rotate(0) translate(-40.5 -55.5)%22/%3E%3Crect width=%2281.0%22 height=%22111.0%22 rx=%2216%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%2237.2%22 transform=%22translate(285.5 239.0) rotate(20) translate(-40.5 -55.5)%22/%3E%3C/mask%3E%3Cmask id=%22q1%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Crect width=%2281.0%22 height=%22111.0%22 rx=%2216%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%2237.2%22 transform=%22translate(285.5 239.0) rotate(20) translate(-40.5 -55.5)%22/%3E%3C/mask%3E%3Cmask id=%22q2%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3C/mask%3E%3C/defs%3E%3Cg mask=%22url(%23p)%22%3E%3Cg mask=%22url(%23s)%22%3E%3Cpath d=%22M256.00 106.00 A150 150 0 0 1 256.00 406.00%22 fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%220.32%22 stroke-width=%2231.7%22/%3E%3Cpath d=%22M256.00 406.00 A150 150 0 0 1 255.97 106.00%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%2231.7%22/%3E%3Cg mask=%22url(%23q0)%22%3E%3Crect width=%2278.0%22 height=%22108.0%22 rx=%2216%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2218.2%22 transform=%22translate(210.5 239.0) rotate(-22) translate(-39.0 -54.0)%22/%3E%3C/g%3E%3Cg mask=%22url(%23q1)%22%3E%3Crect width=%2281.0%22 height=%22111.0%22 rx=%2216%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2218.2%22 transform=%22translate(248.0 230.0) rotate(0) translate(-40.5 -55.5)%22/%3E%3C/g%3E%3Cg mask=%22url(%23q2)%22%3E%3Crect width=%2281.0%22 height=%22111.0%22 rx=%2216%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2218.2%22 transform=%22translate(285.5 239.0) rotate(20) translate(-40.5 -55.5)%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3Cg mask=%22url(%23h)%22%3E%3Cpath d=%22M 189.2 282.4 L 262.1 178.4 A 52 52 0 1 1 335.6 251.9 L 241.6 330.8 A 36 36 0 1 1 189.2 282.4 Z%22 fill=%22%23000%22/%3E%3Cpath d=%22M 218 304 L 106.0 257.0%22 stroke=%22%23000%22 stroke-width=%2235%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(218.00 68.00) scale(0.76)%22/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /*
@@ -176,6 +176,9 @@ html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs
 
 html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC:hover {
   background-color: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC > :first-child {
@@ -241,8 +244,11 @@ html body.se-header-actions-ready {
   --se-rail-gap: 9px;
   /* Where the page icons start: one gap under the hide-list toggle in the corner */
   --se-rail-top: calc((var(--se-rail-bar) + var(--se-rail-btn)) / 2 + var(--se-rail-gap));
-  /* The title-bar search field, and the Filters panel under it: centred until nav-rail.js
-     measures its place into <body> */
+  /* The distance between rail buttons beyond their gap: room for a name under each (Rail labels,
+     options/appearance/rail-labels.css); the title bar's buttons keep the plain gap */
+  --se-rail-label-room: 0px;
+  /* The title-bar search field, and the Filters panel under it: centred until title-bar.js
+     measures its place (SE.chromeVars, on the boxes that read it) */
   --se-title-search-w: min(600px, calc(100vw - 520px));
   --se-title-search-x: calc(50vw - var(--se-title-search-w) / 2);
   /* The tools inside it: the game-type scope chip at its start, Filters at its end */
@@ -308,7 +314,7 @@ html body.se-header-actions-ready ._3Z3ohQ8-1NKnCZkbS6fvy::before {
 }
 
 html body.se-header-actions-ready ._3Z3ohQ8-1NKnCZkbS6fvy ._2D64jIEK7wpUR_NlObDW76:not(#se-none) {
-  gap: var(--se-rail-gap);
+  gap: calc(var(--se-rail-gap) + var(--se-rail-label-room));
   width: 100%;
   padding: 0;
   margin: 0;
@@ -345,7 +351,7 @@ html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._5wILZhsLODVwGfcJ0hK
   border-radius: var(--se-radius-md) !important;
   color: var(--se-text-muted);
   box-shadow: none !important;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo .se-native-header-button:not(#se-none):hover,
@@ -359,6 +365,9 @@ html body.se-header-actions-ready ._3Z3ohQ8-1NKnCZkbS6fvy ._2Szzh5sKyGgnLUR870zb
 html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._2Szzh5sKyGgnLUR870zbDE:not(#se-none):hover,
 html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._5wILZhsLODVwGfcJ0hKmJ:not(.se-header-action):not(.se-native-header-button):not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -377,12 +386,12 @@ html body.se-header-actions-ready ._7AlhCx3XGzBeIrQaCneUD._1gqEjB5QsKT_NftD1dEsd
   content: '' !important;
   display: block !important;
   position: absolute;
-  left: -10px;
+  left: calc((var(--se-rail-btn) - var(--se-rail-width)) / 2); /* the rail's edge, at any rail width */
   top: 8px;
   bottom: 8px;
   width: 3px;
   height: auto;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--se-radius-xs) var(--se-radius-xs) 0; /* a 3 px bar: rounds to 3 px */
   background: var(--se-accent);
   animation: none;
 }
@@ -400,6 +409,9 @@ html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u .RtSv39ZoBOySnb8XQ5hJ
 
 html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u .RtSv39ZoBOySnb8XQ5hJf:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -456,7 +468,7 @@ html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u .se-download-ring-val
   stroke-linecap: round;
   stroke-dasharray: 0 100;
   filter: drop-shadow(0 0 3px color-mix(in srgb, var(--se-accent) 45%, transparent));
-  transition: stroke-dasharray .6s var(--se-ease);
+  transition: stroke-dasharray var(--se-dur-slower) var(--se-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -492,12 +504,18 @@ html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs
 
 /*
  * A button stays lit while its menu is open: Steam's menus (data-se-menu-open, set by
- * client/header/menu/placement.js), the theme's own (aria-expanded, client/shared/popup-layer.js).
+ * client/header/menu/placement.js), the theme's own (aria-expanded, client/shared/popups/popup-layer.js).
  */
-html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo :is(.se-header-action, .se-native-header-button, ._2Szzh5sKyGgnLUR870zbDE, .RtSv39ZoBOySnb8XQ5hJf):is([data-se-menu-open], [aria-expanded="true"]):not(#se-none),
+html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo .se-header-action:is([data-se-menu-open], [aria-expanded="true"]):not(#se-none),
+html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo .se-native-header-button:is([data-se-menu-open], [aria-expanded="true"]):not(#se-none),
+html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo ._2Szzh5sKyGgnLUR870zbDE:is([data-se-menu-open], [aria-expanded="true"]):not(#se-none),
+html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo .RtSv39ZoBOySnb8XQ5hJf:is([data-se-menu-open], [aria-expanded="true"]):not(#se-none),
 html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo ._5wILZhsLODVwGfcJ0hKmJ:not(.se-header-action):not(.se-native-header-button)[aria-expanded="true"]:not(#se-none),
 html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo [data-se-menu-open] > .se-native-header-button:not(#se-none) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -505,6 +523,9 @@ html body.se-header-actions-ready ._3Z7VQ1IMk4E3HsHvrkLNgo [data-se-menu-open] >
    current page keeps its accent tint. */
 html body.se-header-actions-ready .se-menu-icon[aria-expanded="true"]:not(#se-none) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -564,7 +585,7 @@ html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > :is(._3LKQ3S_yqrebe
  * client/header/announcements.js), Games (its menu: Steam's Games
  * items, client/navigation/nav-rail.js), Downloads (its card on click,
  * client/header/downloads-card.js), Settings, your avatar and your
- * name under it (data-se-name, client/navigation/nav-rail.js). Their
+ * name under it (data-se-name, client/navigation/title-bar.js). Their
  * menus open beside it (client/header/menu/placement.js, client/header/header-actions.js);
  * hovering the avatar shows your card (client/friends/dock/friend-card.js).
  */
@@ -574,7 +595,8 @@ html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > :is(._5wILZhsLODVwG
   position: fixed;
   left: calc((var(--se-rail-width) - var(--se-rail-btn)) / 2);
   z-index: calc(var(--se-z-sticky) + 2);
-  --se-rail-name-h: calc(var(--se-fs-2xs) * 1.3 + var(--se-space-1));
+  /* The name (or wallet) under the avatar; 0 with "Under avatar: Off" (options/navigation/avatar-name-off.css) */
+  --se-rail-name-h: var(--se-rail-name-room, calc(var(--se-fs-2xs) * 1.3 + var(--se-space-1)));
 }
 
 html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC[data-se-name]:not(#se-none) {
@@ -602,6 +624,40 @@ html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs
   color: var(--se-text-strong);
 }
 
+/* Your Steam Wallet's balance ("Under avatar: Wallet" or "Both", client/navigation/title-bar.js):
+   under the name when both show, blurred until the avatar or the balance is pointed at */
+html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC[data-se-wallet]:not(#se-none) {
+  position: relative;
+  overflow: visible !important; /* Steam clips the avatar's box (its own rule, sp.css) */
+}
+
+html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC[data-se-wallet]:not(#se-none)::before {
+  content: attr(data-se-wallet);
+  position: absolute;
+  top: calc(100% + var(--se-space-1));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(var(--se-rail-width) - var(--se-space-2));
+  font: 700 var(--se-fs-2xs)/1.3 var(--se-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--se-text);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  filter: var(--se-blur-private);
+  transition: filter var(--se-dur-fast) var(--se-ease);
+}
+
+html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC[data-se-wallet][data-se-name]:not(#se-none)::before {
+  top: calc(100% + var(--se-space-1) + var(--se-fs-2xs) * 1.3);
+}
+
+html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC[data-se-wallet]:not(#se-none):hover::before {
+  filter: none;
+  color: var(--se-text-strong);
+}
+
 /* Each its own rule: in one :is() the settings selector's weight would win every offset,
    stacking the three on one spot. */
 html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > :is(._3yD46y5pd3zOGR7CzKs0mC, :has(._3yD46y5pd3zOGR7CzKs0mC)) {
@@ -609,21 +665,39 @@ html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > :is(._3yD46y5pd3zOG
 }
 
 html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > .se-header-action[data-se-action="settings"] {
-  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + var(--se-rail-btn) + var(--se-rail-gap));
+  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + var(--se-rail-btn) + var(--se-rail-gap) + var(--se-rail-label-room));
 }
 
 html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > .se-header-actions > .se-header-action[data-se-action="downloads"] {
-  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + 2 * (var(--se-rail-btn) + var(--se-rail-gap)));
+  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + var(--se-foot-n, 2) * (var(--se-rail-btn) + var(--se-rail-gap) + var(--se-rail-label-room)));
 }
 
 html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > .se-header-action[data-se-action="games"] {
-  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + 3 * (var(--se-rail-btn) + var(--se-rail-gap)));
+  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + var(--se-foot-n, 3) * (var(--se-rail-btn) + var(--se-rail-gap) + var(--se-rail-label-room)));
 }
 
 html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > :is(._5wILZhsLODVwGfcJ0hKmJ, :has(._5wILZhsLODVwGfcJ0hKmJ:not(.se-header-action))):not(.se-header-actions, .se-header-action, ._3LKQ3S_yqrebeNLF6aeiog, :has(._3LKQ3S_yqrebeNLF6aeiog)) {
-  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + 4 * (var(--se-rail-btn) + var(--se-rail-gap)));
+  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + var(--se-foot-n, 4) * (var(--se-rail-btn) + var(--se-rail-gap) + var(--se-rail-label-room)));
 }
 
 html body.se-header-actions-ready ._3cykd-VfN_xBxf3Qxriccm > :is(._3mGEzzp18imtSzGPkduedi, :has(.RtSv39ZoBOySnb8XQ5hJf)) {
-  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + 5 * (var(--se-rail-btn) + var(--se-rail-gap)));
+  bottom: calc(var(--se-space-3) + var(--se-rail-name-h) + var(--se-foot-n, 5) * (var(--se-rail-btn) + var(--se-rail-gap) + var(--se-rail-label-room)));
+}
+
+/*
+ * Rail labels (the Rail labels setting; options/appearance/rail-labels.css shows them and makes
+ * room): each rail button's name under it, stamped by client/header/header-actions.js
+ * (syncRailLabels). Hidden here by default.
+ */
+.se-rail-label {
+  display: none;
+}
+
+/*
+ * Rail buttons (the setting, client/shared/settings/settings.js): a button turned off goes, and the foot's
+ * buttons above it close up (header-actions.js syncRailButtons numbers each, --se-foot-n).
+ * !important beats the rail's own display rules above and Steam's (its button classes).
+ */
+html body.se-header-actions-ready [data-se-rail-off] {
+  display: none !important;
 }

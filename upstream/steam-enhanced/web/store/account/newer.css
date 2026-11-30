@@ -18,7 +18,9 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
 }
 
 /* Steam backs the open dropdown with a dark box and a black rule under the trigger */
-html.se-store-account:not(#se-none) .se-account-card .account_settings_container :is(.dselect_container, .dselect_container.active, .dselect_container .dropcontainer) {
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container .dselect_container:not(.se-none),
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container .dselect_container.active,
+html.se-store-account:not(#se-none) .se-account-card .account_settings_container .dselect_container .dropcontainer {
   border: 0 !important;
   background: none !important;
   box-shadow: none !important;
@@ -62,7 +64,7 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container input:is(.secondary_language_checkbox, .additional_language_checkbox) {
   width: 18px !important;
   height: 18px !important;
-  border-radius: 5px !important;
+  border-radius: var(--se-radius-xs) !important;
 }
 
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container input:is(.secondary_language_checkbox, .additional_language_checkbox)::after {
@@ -76,7 +78,8 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container input:is(.secondary_language_checkbox, .additional_language_checkbox):checked::after {
   background: var(--se-on-accent);
   transform: none;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat;
+  -webkit-mask: var(--se-icon-check) center / 12px no-repeat;
+  mask: var(--se-icon-check) center / 12px no-repeat;
 }
 
 html.se-store-account:not(#se-none) .se-account-card .account_settings_container .language_beta {
@@ -93,34 +96,17 @@ html.se-store-account:not(#se-none) .se-account-card .account_settings_container
   vertical-align: 1px;
 }
 
-/* Save, under the cards: the page's accent action, on the right */
+/* Save, under the cards: the shared green button (shared/account.css), on the right */
 html.se-store-account:not(#se-none) .page_content:has(> .two_column.left) > .two_column.right > a[class*="btn_green"] {
   align-self: flex-end;
   display: inline-flex !important;
-  align-items: center;
   width: auto !important;
   height: var(--se-ctl);
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: var(--se-radius-control) !important;
-  background: var(--se-btn-primary-bg) !important;
-  color: var(--se-btn-primary-color) !important;
-  text-decoration: none !important;
-  transition: background-color var(--se-dur);
 }
 
 html.se-store-account:not(#se-none) .page_content:has(> .two_column.left) > .two_column.right > a[class*="btn_green"] > span {
   padding: 0 var(--se-space-6) !important;
-  border: 0 !important;
-  background: none !important;
-  color: inherit !important;
   font: 700 var(--se-fs-md)/40px var(--se-font) !important;
-  text-shadow: none !important;
-}
-
-html.se-store-account:not(#se-none) .page_content:has(> .two_column.left) > .two_column.right > a[class*="btn_green"]:hover {
-  background: var(--se-btn-primary-bg-hover) !important;
 }
 
 /* ---------- Newer account pages (Notification Settings, Playtests) ----------
@@ -130,7 +116,8 @@ html.se-store-account:not(#se-none) .page_content:has(> .two_column.left) > .two
  * --se-account-icon), section headings over card bodies.
  */
 
-:is(html.se-store-account:not(#se-none) [data-se-account-modern="header"], html.se-store-account:not(#se-none) [data-se-account-modern="frame"]) {
+html.se-store-account:not(#se-none) [data-se-account-modern="header"],
+html.se-store-account:not(#se-none) [data-se-account-modern="frame"] {
   box-sizing: border-box;
   width: min(1760px, calc(100% - 64px)) !important;
   max-width: none !important;
@@ -168,14 +155,7 @@ html.se-store-account:not(#se-none) [data-se-account-modern="crumbs"] a:hover {
   color: var(--se-white) !important;
 }
 
-html.se-store-account:not(#se-none) [data-se-account-modern="title"] {
-  margin: 0 !important;
-  color: var(--se-text) !important;
-  font: 800 var(--se-fs-display)/1.15 var(--se-font) !important;
-  letter-spacing: -.02em !important;
-  text-transform: none !important;
-  text-shadow: none !important;
-}
+/* The title's look is page.css's (h2.pageheader) */
 
 html.se-store-account:not(#se-none) [data-se-account-modern="frame"] {
   display: grid !important;
@@ -194,42 +174,24 @@ html.se-store-account:not(#se-none) [data-se-account-modern="nav"] {
   box-sizing: border-box;
   width: auto !important;
   padding: var(--se-space-3) !important;
-  border-radius: var(--se-radius-card);
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge);
+  background: var(--se-card-bg) !important; /* the shared card's, past Steam's own */
 }
 
-:is(html.se-store-account:not(#se-none) [data-se-account-modern="link"], html.se-store-account:not(#se-none) [data-se-account-modern="link-active"]) {
+/* Links, their hover and current fill, and the icon chip (::before) share page.css's sidebar
+   rules (a.nav_item, .se-account-nav-icon); here the parts only these links need */
+html.se-store-account:not(#se-none) [data-se-account-modern="link"],
+html.se-store-account:not(#se-none) [data-se-account-modern="link-active"] {
   position: relative;
-  display: flex !important;
-  align-items: center;
-  gap: var(--se-space-3);
-  box-sizing: border-box;
-  width: auto !important;
-  height: auto !important;
-  min-height: 40px;
-  margin: 0 !important;
-  padding: var(--se-space-2) var(--se-space-3) !important;
-  border: 0 !important;
   border-radius: var(--se-radius-sm) !important;
-  background: none !important;
-  color: var(--se-text-muted) !important;
-  font: var(--se-type-body-lg) !important;
-  text-decoration: none !important;
-  text-transform: none !important;
-  transition: background-color var(--se-dur), color var(--se-dur);
 }
 
-:is(html.se-store-account:not(#se-none) [data-se-account-modern="link"], html.se-store-account:not(#se-none) [data-se-account-modern="link-active"])::before {
+html.se-store-account:not(#se-none) [data-se-account-modern="link"]::before,
+html.se-store-account:not(#se-none) [data-se-account-modern="link-active"]::before {
   content: "";
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--se-radius-sm);
-  background: var(--se-pill);
 }
 
-:is(html.se-store-account:not(#se-none) [data-se-account-modern="link"], html.se-store-account:not(#se-none) [data-se-account-modern="link-active"])::after {
+html.se-store-account:not(#se-none) [data-se-account-modern="link"]::after,
+html.se-store-account:not(#se-none) [data-se-account-modern="link-active"]::after {
   content: "";
   position: absolute;
   left: 16px;
@@ -239,20 +201,7 @@ html.se-store-account:not(#se-none) [data-se-account-modern="nav"] {
   margin-top: calc(-1 * var(--se-space-2));
   background: var(--se-text-faint);
   -webkit-mask: var(--se-account-icon) center / contain no-repeat;
-}
-
-html.se-store-account:not(#se-none) [data-se-account-modern="link"]:hover {
-  background: var(--se-hover) !important;
-  color: var(--se-text) !important;
-}
-
-html.se-store-account:not(#se-none) [data-se-account-modern="link-active"] {
-  background: var(--se-accent-surface) !important;
-  color: var(--se-text) !important;
-}
-
-html.se-store-account:not(#se-none) [data-se-account-modern="link-active"]::before {
-  background: var(--se-accent);
+  mask: var(--se-account-icon) center / contain no-repeat;
 }
 
 html.se-store-account:not(#se-none) [data-se-account-modern="link-active"]::after {
@@ -274,8 +223,8 @@ html.se-store-account:not(#se-none) [data-se-account-modern="heading"] {
   margin: 0 !important;
   padding: var(--se-space-5) var(--se-space-6) var(--se-space-3) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-card) var(--se-radius-xl) 0 0;
-  background: var(--se-surface) !important;
+  border-radius: var(--se-card-radius) var(--se-card-radius) 0 0;
+  background: var(--se-card-bg) !important;
   box-shadow: none; /* a split card: a hairline would show the seam */
   color: var(--se-text) !important;
   font: var(--se-type-heading) !important;
@@ -289,14 +238,14 @@ html.se-store-account:not(#se-none) [data-se-account-modern="block"] {
   margin: 0 0 var(--se-space-4) !important;
   padding: var(--se-space-5) var(--se-space-6) var(--se-space-6) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-card);
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-card-edge);
 }
 
 html.se-store-account:not(#se-none) [data-se-account-modern="heading"] + [data-se-account-modern="block"] {
   padding-top: var(--se-space-3) !important;
-  border-radius: 0 0 var(--se-radius-xl) var(--se-radius-xl);
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
   box-shadow: none; /* the heading's card continues: no seam */
 }
 
@@ -328,16 +277,16 @@ html.se-store-account:not(#se-none) [data-se-account-modern="content"] button {
   padding: 0 var(--se-space-4) !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
   font: var(--se-type-control-lg) !important;
   cursor: pointer;
   transition: background-color var(--se-dur);
 }
 
 html.se-store-account:not(#se-none) [data-se-account-modern="content"] button:hover {
-  background: var(--se-hover) !important;
+  background: var(--se-btn-bg-hover) !important;
 }
 
 html.se-store-account:not(#se-none) [data-se-account-modern="content"] button > span {
@@ -414,8 +363,8 @@ html.se-store-account:not(#se-none) [data-se-account-modern="content"] [id^="not
   padding: 0 var(--se-space-3) !important;
   border: 0 !important;
   border-radius: var(--se-radius-md) !important;
-  background: var(--se-field) !important;
-  box-shadow: var(--se-edge) !important;
+  background: var(--se-field-bg) !important;
+  box-shadow: var(--se-field-edge) !important;
   color: var(--se-text) !important;
   font: var(--se-type-control-lg) !important;
   cursor: pointer;
@@ -464,7 +413,7 @@ html.se-store-account:not(#se-none) [data-se-account-modern="content"] [role="li
 }
 
 html.se-store-account:not(#se-none) [data-se-account-modern="content"] [role="listbox"][popover] [role="option"][aria-disabled="true"] {
-  opacity: .55;
+  opacity: var(--se-btn-disabled-opacity);
   cursor: default;
 }
 
@@ -488,8 +437,8 @@ html.se-store-account:not(#se-none) [data-se-account-modern="content"] [role="li
   height: 18px !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 5px !important;
-  background: var(--se-field) !important;
+  border-radius: var(--se-radius-xs) !important;
+  background: var(--se-field-bg) !important;
   box-shadow: inset 0 0 0 1.5px var(--se-text-faint) !important;
   color: transparent !important;
   transition: background var(--se-dur), box-shadow var(--se-dur);

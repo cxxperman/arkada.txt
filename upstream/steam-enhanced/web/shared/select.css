@@ -124,6 +124,9 @@ html:not(#se-none) [data-se-select-native]:not(#se-none) {
 
 .se-select__option[data-active] {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -142,7 +145,11 @@ html:not(#se-none) [data-se-select-native]:not(#se-none) {
 /* The trigger. !important: Steam's own rules (apphub_home.css, forums.css, profilev2.css,
    shared_global.css, the gamepad sheets) set background, border, color, font, height, padding
    at equal or higher weight, some inline */
-html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect, #quicklistselect_active, .blotter_appselect_activeoption, .dselect_container button.trigger) {
+:where(html:is(.se-store, .se-community)) div.filterselect:not(#se-none),
+:where(html:is(.se-store, .se-community)) div.dayselect:not(#se-none),
+:where(html:is(.se-store, .se-community)) #quicklistselect_active:not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community)) .blotter_appselect_activeoption:not(#se-none):not(se-none),
+:where(html:is(.se-store, .se-community) .dselect_container) button.trigger:not(#se-none) {
   position: relative;
   display: inline-flex !important;
   align-items: center;
@@ -165,15 +172,27 @@ html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect, #quicklis
   transition: box-shadow var(--se-dur), background-color var(--se-dur), color var(--se-dur);
 }
 
-html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect, #quicklistselect_active, .blotter_appselect_activeoption, .dselect_container button.trigger):hover {
+:where(html:is(.se-store, .se-community)) div.filterselect:not(#se-none):hover,
+:where(html:is(.se-store, .se-community)) div.dayselect:not(#se-none):hover,
+:where(html:is(.se-store, .se-community)) #quicklistselect_active:not(.se-none):not(se-none):hover,
+:where(html:is(.se-store, .se-community)) .blotter_appselect_activeoption:not(#se-none):not(se-none):hover,
+:where(html:is(.se-store, .se-community) .dselect_container) button.trigger:not(#se-none):hover {
   box-shadow: var(--se-field-edge-hover);
 }
 
-html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect, #quicklistselect_active, .blotter_appselect_activeoption, .dselect_container button.trigger):active {
+:where(html:is(.se-store, .se-community)) div.filterselect:not(#se-none):active,
+:where(html:is(.se-store, .se-community)) div.dayselect:not(#se-none):active,
+:where(html:is(.se-store, .se-community)) #quicklistselect_active:not(.se-none):not(se-none):active,
+:where(html:is(.se-store, .se-community)) .blotter_appselect_activeoption:not(#se-none):not(se-none):active,
+:where(html:is(.se-store, .se-community) .dselect_container) button.trigger:not(#se-none):active {
   transform: scale(var(--se-press-scale));
 }
 
-html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect, #quicklistselect_active, .blotter_appselect_activeoption, .dselect_container button.trigger):focus-visible {
+:where(html:is(.se-store, .se-community)) div.filterselect:not(#se-none):focus-visible,
+:where(html:is(.se-store, .se-community)) div.dayselect:not(#se-none):focus-visible,
+:where(html:is(.se-store, .se-community)) #quicklistselect_active:not(.se-none):not(se-none):focus-visible,
+:where(html:is(.se-store, .se-community)) .blotter_appselect_activeoption:not(#se-none):not(se-none):focus-visible,
+:where(html:is(.se-store, .se-community) .dselect_container) button.trigger:not(#se-none):focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
@@ -181,7 +200,8 @@ html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect, #quicklis
 /* Steam's label inside the trigger takes the trigger's type */
 /* !important: Steam's own rules (apphub_home.css, workshop.css) set background, color, padding
    at equal or higher weight */
-html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect) > :is(span, #dayselect_activeday) {
+html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect) > span:not(#se-none),
+html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect) > #dayselect_activeday {
   min-width: 0;
   overflow: hidden;
   padding: 0 !important;
@@ -192,12 +212,19 @@ html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect) > :is(spa
 
 /* Steam's arrows (images, some absolutely placed): the chevron below stands in */
 /* !important: display can come inline from Steam's markup or scripts */
-html:is(.se-store, .se-community) :is(.filterselect_arrow, #filterselect_arrow, #dayselect_arrow, #quicklistselect_arrow) {
+:where(html:is(.se-store, .se-community)) .filterselect_arrow:not(#se-none):not(se-none),
+:where(html:is(.se-store, .se-community)) #filterselect_arrow:not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community)) #dayselect_arrow:not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community)) #quicklistselect_arrow:not(.se-none):not(se-none) {
   display: none !important;
 }
 
 /* The chevron: web/shared/select.css's own, turned while the list is open */
-html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect, #quicklistselect_active, .blotter_appselect_activeoption, .dselect_container button.trigger)::after {
+:where(html:is(.se-store, .se-community)) div.filterselect:not(#se-none)::after,
+:where(html:is(.se-store, .se-community)) div.dayselect:not(#se-none)::after,
+:where(html:is(.se-store, .se-community)) #quicklistselect_active:not(.se-none):not(se-none)::after,
+:where(html:is(.se-store, .se-community)) .blotter_appselect_activeoption:not(#se-none):not(se-none)::after,
+:where(html:is(.se-store, .se-community) .dselect_container) button.trigger:not(#se-none)::after {
   content: "";
   flex: none;
   width: var(--se-icon-md);
@@ -208,7 +235,8 @@ html:is(.se-store, .se-community) :is(div.filterselect, div.dayselect, #quicklis
   transition: rotate var(--se-dur) var(--se-ease);
 }
 
-html:is(.se-store, .se-community) :is(div.dayselect.focus, .dselect_container.active button.trigger)::after {
+html:is(.se-store, .se-community) div.dayselect.focus:not(.se-none)::after,
+html:is(.se-store, .se-community) .dselect_container.active button.trigger::after {
   rotate: 180deg;
 }
 
@@ -216,7 +244,12 @@ html:is(.se-store, .se-community) :is(div.dayselect.focus, .dselect_container.ac
    page (which brought up the page scrollbar and shifted the page sideways).
    !important: Steam's own rules set background, border, box-shadow, padding at equal or higher
    weight, some inline */
-html:is(.se-store, .se-community) :is(div.filterselect_options, div.dayselect_options, #quicklistselect_options, #blotter_appselect_app_options, .dselect_container .dropcontainer ul, #inventory_more_droplist) {
+:where(html:is(.se-store, .se-community)) div.filterselect_options:not(#se-none),
+:where(html:is(.se-store, .se-community)) div.dayselect_options:not(#se-none),
+:where(html:is(.se-store, .se-community)) #quicklistselect_options:not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community)) #blotter_appselect_app_options:not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community) .dselect_container .dropcontainer) ul:not(#se-none):not(.se-none),
+:where(html:is(.se-store, .se-community)) #inventory_more_droplist:not(.se-none):not(se-none) {
   box-sizing: border-box;
   max-height: var(--se-menu-max-h);
   padding: var(--se-menu-pad) !important;
@@ -235,7 +268,8 @@ html:is(.se-store, .se-community) :is(div.filterselect_options, div.dayselect_op
 /* Opening: the theme's own list's entrance (Steam shows these by switching display on, which
    restarts the animation each time) */
 @media (prefers-reduced-motion: no-preference) {
-  html:is(.se-store, .se-community) :is(#blotter_appselect_app_options, .dselect_container .dropcontainer ul) {
+  :where(html:is(.se-store, .se-community)) #blotter_appselect_app_options:not(.se-none):not(se-none),
+  :where(html:is(.se-store, .se-community) .dselect_container .dropcontainer) ul:not(#se-none):not(.se-none) {
     animation: se-drop-in var(--se-dur) var(--se-ease);
   }
 }
@@ -243,7 +277,13 @@ html:is(.se-store, .se-community) :is(div.filterselect_options, div.dayselect_op
 /* An option. !important: Steam's own rules and the theme's shared community rules
    (web/community/shared/ui.css) set background, color, font, height, padding at equal or higher
    weight */
-html:is(.se-store, .se-community) :is(div.filterselect_options div.option, div.dayselect_options div.option, #quicklistselect_options :is(.option, .popup_menu_item), #blotter_appselect_app_options .option, .dselect_container .dropcontainer li a, #inventory_more_droplist a) {
+:where(html:is(.se-store, .se-community) div.filterselect_options) div.option:not(#se-none):not(.se-none),
+:where(html:is(.se-store, .se-community) div.dayselect_options) div.option:not(#se-none):not(.se-none),
+:where(html:is(.se-store, .se-community) #quicklistselect_options) .option:not(#se-none):not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community) #quicklistselect_options) .popup_menu_item:not(#se-none):not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community) #blotter_appselect_app_options) .option:not(#se-none):not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community) .dselect_container .dropcontainer li) a:not(#se-none):not(.se-none):not(.se-none),
+:where(html:is(.se-store, .se-community) #inventory_more_droplist) a:not(#se-none):not(.se-none):not(.se-none) {
   display: block;
   height: auto !important;
   margin: 0 !important;
@@ -274,18 +314,34 @@ html:is(.se-store, .se-community) :is(div.filterselect_options div.option, div.d
 }
 
 /* Hover and Steam's keyboard highlight */
-html:is(.se-store, .se-community) :is(div.filterselect_options div.option, div.dayselect_options div.option, #quicklistselect_options :is(.option, .popup_menu_item), #blotter_appselect_app_options .option, .dselect_container .dropcontainer li a, #inventory_more_droplist a):is(:hover, .active, .highlighted, .focus) {
+:where(html:is(.se-store, .se-community) div.filterselect_options) div.option:not(#se-none):not(.se-none):is(:hover, .active, .highlighted, .focus),
+:where(html:is(.se-store, .se-community) div.dayselect_options) div.option:not(#se-none):not(.se-none):is(:hover, .active, .highlighted, .focus),
+:where(html:is(.se-store, .se-community) #quicklistselect_options) .option:not(#se-none):not(.se-none):not(se-none):is(:hover, .active, .highlighted, .focus),
+:where(html:is(.se-store, .se-community) #quicklistselect_options) .popup_menu_item:not(#se-none):not(.se-none):not(se-none):is(:hover, .active, .highlighted, .focus),
+:where(html:is(.se-store, .se-community) #blotter_appselect_app_options) .option:not(#se-none):not(.se-none):not(se-none):is(:hover, .active, .highlighted, .focus),
+:where(html:is(.se-store, .se-community) .dselect_container .dropcontainer li) a:not(#se-none):not(.se-none):not(.se-none):is(:hover, .active, .highlighted, .focus),
+:where(html:is(.se-store, .se-community) #inventory_more_droplist) a:not(#se-none):not(.se-none):not(.se-none):is(:hover, .active, .highlighted, .focus) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
 /* The current choice, where Steam marks it */
-html:is(.se-store, .se-community) :is(#blotter_appselect_app_options .option.selected, .dselect_container .dropcontainer li a.highlighted_selection) {
+:where(html:is(.se-store, .se-community) #blotter_appselect_app_options) .option.selected:not(#se-none):not(.se-none):not(se-none),
+:where(html:is(.se-store, .se-community) .dselect_container .dropcontainer li) a.highlighted_selection:not(#se-none):not(.se-none):not(.se-none) {
   background: var(--se-accent-surface) !important;
   color: var(--se-white) !important;
 }
 
-html:is(.se-store, .se-community) :is(div.filterselect_options div.option, div.dayselect_options div.option, #quicklistselect_options :is(.option, .popup_menu_item), #blotter_appselect_app_options .option, .dselect_container .dropcontainer li a, #inventory_more_droplist a):focus-visible {
+:where(html:is(.se-store, .se-community) div.filterselect_options) div.option:not(#se-none):not(.se-none):focus-visible,
+:where(html:is(.se-store, .se-community) div.dayselect_options) div.option:not(#se-none):not(.se-none):focus-visible,
+:where(html:is(.se-store, .se-community) #quicklistselect_options) .option:not(#se-none):not(.se-none):not(se-none):focus-visible,
+:where(html:is(.se-store, .se-community) #quicklistselect_options) .popup_menu_item:not(#se-none):not(.se-none):not(se-none):focus-visible,
+:where(html:is(.se-store, .se-community) #blotter_appselect_app_options) .option:not(#se-none):not(.se-none):not(se-none):focus-visible,
+:where(html:is(.se-store, .se-community) .dselect_container .dropcontainer li) a:not(#se-none):not(.se-none):not(.se-none):focus-visible,
+:where(html:is(.se-store, .se-community) #inventory_more_droplist) a:not(#se-none):not(.se-none):not(.se-none):focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: calc(-1 * var(--se-focus-offset));
 }

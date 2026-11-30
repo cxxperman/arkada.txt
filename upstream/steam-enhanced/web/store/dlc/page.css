@@ -66,7 +66,7 @@ html.se-store-dlc:not(#se-none) .se-dlc-hero__art {
   inset: -80px;
   z-index: var(--se-z-under);
   background: var(--se-dlc-art) center / cover no-repeat;
-  filter: blur(60px) saturate(1.5);
+  filter: var(--se-blur-ambient) saturate(1.5);
   opacity: .5;
   pointer-events: none;
 }
@@ -144,9 +144,6 @@ html.se-store-dlc:not(#se-none) [data-se-dlc-hero] img.curator_avatar {
 /* !important: width can come inline from Steam's markup or scripts */
 html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .curator_details {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--se-space-3);
   width: auto !important;
   overflow: visible;
   text-shadow: none;
@@ -208,7 +205,9 @@ html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .curator_details {
   gap: var(--se-space-3) var(--se-space-3);
 }
 
-html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .curator_details > :is(h4, h2, .se-dlc-hero__stats) {
+html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .curator_details > h4:not(.se-none),
+html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .curator_details > h2:not(.se-none),
+html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .curator_details > .se-dlc-hero__stats {
   flex: 0 0 100%;
 }
 
@@ -268,7 +267,9 @@ html.se-store-dlc:not(#se-none) .se-dlc-hero__store::after {
   width: 12px;
   height: 12px;
   background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  rotate: -90deg; /* the down chevron, pointing on */
   transition: translate var(--se-dur) var(--se-ease);
 }
 
@@ -340,8 +341,8 @@ html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .follow_btn > span.following 
 /* !important: the theme's shared rules (web/store/shared/rows.css) set background, box-shadow, color
    with !important */
 html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .follow_btn > span.following:hover {
-  background: rgba(229, 115, 122, .14) !important;
-  box-shadow: inset 0 0 0 1px rgba(229, 115, 122, .45) !important;
+  background: var(--se-danger-surface) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-danger) 45%, transparent) !important;
   color: var(--se-danger) !important;
 }
 
@@ -385,14 +386,15 @@ html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .follow_btn > span > span::be
   width: 14px;
   height: 14px;
   background: currentColor;
+  -webkit-mask: var(--se-dlc-follow-icon) center / contain no-repeat;
   mask: var(--se-dlc-follow-icon) center / contain no-repeat;
-  --se-dlc-follow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  --se-dlc-follow-icon: var(--se-icon-plus);
 }
 
 html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .follow_btn > span.following > span::before {
-  --se-dlc-follow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --se-dlc-follow-icon: var(--se-icon-check);
 }
 
 html.se-store-dlc:not(#se-none) [data-se-dlc-hero] .follow_btn > span.following:hover > span::before {
-  --se-dlc-follow-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  --se-dlc-follow-icon: var(--se-icon-close-sm);
 }

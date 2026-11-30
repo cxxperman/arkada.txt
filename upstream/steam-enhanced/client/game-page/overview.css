@@ -1,7 +1,7 @@
 /*
  * Game page › overview: the links row, About, the featured news card, the collection label
  * and the review prompt.
- * Game page styles load in order: layout, play-bar, overview, achievements, friends, cards, activity.
+ * Game page styles load in client/loader.js's order.
  */
 
 /*
@@ -86,7 +86,9 @@
   padding: 0 !important;
 }
 
-._3-V8vjmrwuJM6Ws3tsjFJj :is(a, .DY4_wSF8h9T5o46hO5I9V, ._7k4qmaN8SUMvv6u-L81uk) {
+._3-V8vjmrwuJM6Ws3tsjFJj a:not(.se-none),
+._3-V8vjmrwuJM6Ws3tsjFJj .DY4_wSF8h9T5o46hO5I9V,
+._3-V8vjmrwuJM6Ws3tsjFJj ._7k4qmaN8SUMvv6u-L81uk {
   /* Anchor, LinkInner */
   display: inline-flex !important;
   flex: none !important;
@@ -123,7 +125,7 @@
 
 /*
  * About (the game info panel). Its wrappers are dissolved into the page grid (display:
- * contents, above), so only inherited text color and the pieces' own styles apply here.
+ * contents, layout.css), so only inherited text color and the pieces' own styles apply here.
  */
 ._2jPMy2QZr8bWi6yrk5ZzHA {
   /* ConciseContainer */
@@ -260,6 +262,11 @@
   display: none !important;
 }
 
+/* The label (Label): without its icon, Steam's 5 px gap after it set the words off centre */
+._2jPMy2QZr8bWi6yrk5ZzHA .nkIX48cHLbjc0eaP5CNmM > * > :not(svg, img) {
+  margin: 0;
+}
+
 /* Cards: news, activity, side column */
 /* Featured news: Steam's bright blue bar becomes a small accent label */
 .UVeN0kaD3zv1feMj_mMw5._3xi-HLpFVHaakihoqhQ_6C {
@@ -293,6 +300,9 @@
 .LibriMVXcLl1HB60ZUp78:hover,
 ._1HZy7BvOZuPT8feUwadL4W:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /*
@@ -348,11 +358,14 @@
   overflow: hidden !important;
   background: var(--se-surface-2) !important;
   box-shadow: var(--se-edge) !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 ._2Dbxm-Lv_YU2jN88HErlMS .LibriMVXcLl1HB60ZUp78:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Contents */
@@ -365,7 +378,7 @@
 
 /* Blurred backdrop */
 ._2Dbxm-Lv_YU2jN88HErlMS .fGDsmh9vz8h0RMEoRoAvF._3cX_vEKsN9S9EmR0O5w1Ol {
-  filter: blur(40px) saturate(.5) brightness(.5) opacity(.22) !important;
+  filter: var(--se-blur-ambient) saturate(.5) brightness(.5) opacity(.22) !important;
 }
 
 /* ImageContainer */
@@ -564,7 +577,7 @@
   color: var(--se-text-strong) !important;
 }
 
-._1HS4twEHtDJ_8MWgJT4VBd:focus {
+._1HS4twEHtDJ_8MWgJT4VBd:focus-visible {
   background: var(--se-text-strong) !important;
   color: var(--se-bg-ink) !important;
 }
@@ -706,7 +719,8 @@
 }
 
 /* Yes · No · Maybe Later: pills (CompactThumbButton, ReviewThumbButton) */
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6):not(#se-none) {
+._3LE-6w1ItIAB4CKJFCa3Od ._1kCN0pAntrcGCSmcc-vYdk:not(#se-none),
+._3LE-6w1ItIAB4CKJFCa3Od ._35_OgqfHHZfSzTYfv367K6:not(#se-none) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center;
@@ -721,12 +735,16 @@
   box-shadow: none !important;
   font: 600 var(--se-fs-base) var(--se-font) !important;
   color: var(--se-text) !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 /* A pill the JS hasn't named (up / down / later) keeps the plain hover and selected fills */
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6):not([data-se-rv-btn], .Z3L6KGVxi4ZjGUzbYUjBC):hover:not(#se-none) {
+._3LE-6w1ItIAB4CKJFCa3Od ._1kCN0pAntrcGCSmcc-vYdk:not([data-se-rv-btn], .Z3L6KGVxi4ZjGUzbYUjBC):hover:not(#se-none),
+._3LE-6w1ItIAB4CKJFCa3Od ._35_OgqfHHZfSzTYfv367K6:not([data-se-rv-btn], .Z3L6KGVxi4ZjGUzbYUjBC):hover:not(#se-none) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6).Z3L6KGVxi4ZjGUzbYUjBC:not([data-se-rv-btn]):not(#se-none) {
@@ -748,7 +766,8 @@
   display: none !important;
 }
 
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6):not([data-se-rv-btn="later"])::before {
+._3LE-6w1ItIAB4CKJFCa3Od ._1kCN0pAntrcGCSmcc-vYdk:not([data-se-rv-btn="later"])::before,
+._3LE-6w1ItIAB4CKJFCa3Od ._35_OgqfHHZfSzTYfv367K6:not([data-se-rv-btn="later"])::before {
   content: '';
   flex: none;
   width: 18px;

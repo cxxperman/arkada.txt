@@ -1,0 +1,5 @@
+/* Theme setting (client/shared/settings/settings.js): Queue, Hidden. No strip under the Stage card: the
+   waiting toasts still play in turn (client/toasts/toasts.css). Its selector is toasts.css's. */
+.se-tst-tray[data-queue] .se-tst-strip {
+  display: none;
+}

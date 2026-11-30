@@ -1,0 +1,911 @@
+/*
+ * Settings › page specifics: Account, Friends & Chat, Family, Security, Library, Downloads,
+ * Game Recording, Voice, Storage. Parts, listed after it: pages-notifications.css,
+ * pages-interface.css, pages-store.css, pages-library.css, pages-downloads.css, pages-cloud.css,
+ * pages-ingame.css, pages-accessibility.css, pages-hero.css (the pages' hero card),
+ * pages-controller.css, pages-gamerecording.css, pages-voice.css, pages-remoteplay.css,
+ * pages-broadcast.css, pages-music.css, each named for its page.
+ * Settings styles load in order: layout, controls, pages, storage, search, game-properties (and its parts), spacing.
+ */
+
+/*
+ * Account (client/settings/dialog/account.js): a profile banner over Steam's own order.
+ *
+ *   [ your profile background ······························· ]
+ *   [ (avatar) NVHT                    [$5.00] [View Profile] ]
+ *   [ Add Funds ]  [ Privacy Settings ]  [ Account Details ]
+ *   ACCOUNT
+ *   [ Friend code  [copy] [Add Friends] / Email (blurred) / VAC ]
+ *
+ * Scoped by the page's route (the content's id), the same in every language. !important here
+ * beats the theme's own field and tile rules (layout.css, controls.css), themselves !important
+ * against Steam's.
+ */
+
+/* The banner: Steam's header row over the art */
+[id$="/settings/account_Content"] .Field[data-se-acct-banner]:not(#se-none) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 208px !important;
+  align-items: flex-end !important;
+  margin: var(--se-space-5) 0 0 !important;
+  padding: var(--se-space-6) !important;
+  border-radius: var(--se-radius-xl) !important;
+  background: var(--se-surface) !important;
+  box-shadow: var(--se-edge) !important;
+}
+
+[data-se-acct-banner] > :not(.se-acct-art) {
+  position: relative;
+  z-index: var(--se-z-raised);
+  align-self: flex-end;
+}
+
+/* The art fills the whole banner (a dialog's art only its top: dialogs-rebuilt.css) */
+[data-se-acct-banner] > .se-acct-art {
+  inset: 0;
+  height: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+[data-se-acct-banner] > .se-acct-art[data-ready] img,
+[data-se-acct-banner] > .se-acct-art[data-ready] video {
+  opacity: .9;
+}
+
+/* One even shade from the foot up, so the name and buttons read on any background (two crossed
+   gradients pooled into a dark patch in the corner) */
+[data-se-acct-banner] > .se-acct-art::after {
+  background: linear-gradient(0deg, color-mix(in srgb, var(--se-bg-ink) 88%, transparent) 0%, color-mix(in srgb, var(--se-bg-ink) 55%, transparent) 40%, transparent 80%);
+}
+
+/* The name as the banner's title; the status stays in its colour under it */
+[data-se-acct-banner] .playerName:not(#se-none) {
+  font: 800 var(--se-fs-3xl) / 1.2 var(--se-font) !important;
+  color: var(--se-text-strong) !important;
+}
+
+[data-se-acct-banner] .FieldRightColumn:not(#se-none) {
+  gap: var(--se-space-2);
+  max-width: none !important;
+}
+
+/* The wallet: its balance on a glass button ($0.00 when empty), which opens Add Funds (account.js) */
+.se-acct-wallet {
+  box-sizing: border-box;
+  display: inline-flex;
+  margin: 0;
+  border: 0;
+  cursor: pointer;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-ctl);
+  padding: 0 var(--se-space-3);
+  border-radius: var(--se-radius-control);
+  background: var(--se-glass-chip);
+  backdrop-filter: var(--se-blur-chip);
+  font: 600 var(--se-fs-sm) var(--se-font);
+  color: var(--se-text-strong);
+  white-space: nowrap;
+  transition: background-color var(--se-dur) var(--se-ease);
+}
+
+.se-acct-wallet:hover {
+  background: var(--se-glass-btn-hover);
+}
+
+.se-acct-wallet:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+.se-acct-wallet::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-wallet) center / contain no-repeat;
+  mask: var(--se-icon-wallet) center / contain no-repeat;
+}
+
+/* The friend code's copy button (SE.copyButton, dialog-controls.css): beside Add Friends, at the
+   buttons' height */
+[id$="/settings/account_Content"] .se-acct-copy {
+  --se-copy-size: var(--se-ctl);
+}
+
+[id$="/settings/account_Content"] .Field[data-se-c] .FieldRightColumn:has(> .se-acct-copy):not(#se-none) {
+  gap: var(--se-space-2);
+}
+
+/* The email, blurred until hovered or focused (screenshots, streams) */
+[data-se-private] .EntryValue {
+  filter: blur(5px);
+  transition: filter var(--se-dur) var(--se-ease);
+}
+
+[data-se-private]:is(:hover, :focus-within) .EntryValue {
+  filter: none;
+}
+
+/* Add Funds' tile with no balance: its empty line goes, so the label centres (account.js) */
+[id$="/settings/account_Content"] .FatButton[data-se-acct-empty] .Details:not(#se-none) {
+  display: none !important;
+}
+
+[id$="/settings/account_Content"] .FatButton[data-se-acct-empty] > .Label:not(#se-none) {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+/*
+ * Friends & Chat (client/settings/dialog/friends.js): a header over a wall of your friends'
+ * pictures, then Steam's sections as cards in two columns, the font size under
+ * Chat so both columns run about as long.
+ *
+ *   [ (friends' pictures) 38 friends · 6 online ················ ]
+ *   FRIENDS LIST                  CHAT
+ *   [ toggles ·············· ]   [ toggles ·············· ]
+ *   [ ······················ ]   [ Chat font size  S M L  ]  (Chat's last row)
+ *
+ * Narrower, one column.
+ */
+[id$="/settings/friends_Content"] .DialogBody:not(#se-none) {
+  display: grid !important; /* !important: the theme's DialogBody reset (layout.css) */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* header, Chat, the font size: the friends list spans the last two, and its extra length goes
+     to the last row, so the font size sits right under Chat */
+  grid-template-rows: auto auto 1fr;
+  gap: var(--se-space-4);
+  align-content: start; /* the body has a fixed height: rows stay their own size */
+  align-items: start;
+}
+
+/* A page heading Steam draws inside the body: a row of its own above the header */
+[id$="/settings/friends_Content"] .DialogBody:has(> .DialogHeader):not(#se-none) {
+  grid-template-rows: auto auto auto 1fr;
+}
+
+[id$="/settings/friends_Content"] .DialogBody > .DialogHeader {
+  grid-column: 1 / -1;
+}
+
+[id$="/settings/friends_Content"] .DialogBody > .DialogControlsSection:not(#se-none) {
+  min-width: 0;
+  margin: 0 !important; /* !important: the sections' stacking gap (layout.css); the grid spaces them */
+}
+
+/* The friends list: the left column, beside Chat and the font size (the one unlabelled section) */
+[id$="/settings/friends_Content"] .DialogBody > .DialogControlsSection:not(.DialogLabelledControlsSection) {
+  grid-row: span 2;
+}
+
+/* The font size's own section label (blank: its row names it) would hold it off Chat */
+[id$="/settings/friends_Content"] .DialogBody > .DialogControlsSection:last-child > [data-se-sec]:not(#se-none) {
+  display: none !important; /* !important: the section labels' display (layout.css) */
+}
+
+/*
+ * The font size joins Chat's card: its row is Chat's last, under a hairline (Steam keeps it a
+ * section of its own). !important: the card rows' corners, edges and gap (layout.css).
+ */
+[id$="/settings/friends_Content"] .DialogBody > .DialogControlsSection:last-child:not(#se-none) {
+  margin-top: calc(-1 * var(--se-space-4)) !important; /* the grid's gap */
+}
+
+[id$="/settings/friends_Content"] .DialogBody > .DialogLabelledControlsSection:not(:last-child) [data-se-c~="l"]:not(#se-none) {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  box-shadow: inset 1px 0 0 var(--se-hairline), inset -1px 0 0 var(--se-hairline) !important;
+}
+
+[id$="/settings/friends_Content"] .DialogBody > .DialogControlsSection:last-child [data-se-c~="f"]:not(#se-none) {
+  margin-top: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  background-image: linear-gradient(var(--se-hairline), var(--se-hairline)) !important;
+  box-shadow: inset 0 -1px 0 var(--se-hairline), inset 1px 0 0 var(--se-hairline), inset -1px 0 0 var(--se-hairline) !important;
+}
+
+/* Steam's sample friend under "Append nicknames": its name cut short inside the card */
+[id$="/settings/friends_Content"] .FakeFriend,
+[id$="/settings/friends_Content"] .FakeFriend > :last-child,
+[id$="/settings/friends_Content"] .FakeFriend .statusAndName {
+  max-width: 100%;
+  min-width: 0;
+}
+
+[id$="/settings/friends_Content"] .FakeFriend .playerName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 760px) {
+  [id$="/settings/friends_Content"] .DialogBody:not(#se-none),
+  [id$="/settings/friends_Content"] .DialogBody:has(> .DialogHeader):not(#se-none) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  [id$="/settings/friends_Content"] .DialogBody > .DialogControlsSection:not(.DialogLabelledControlsSection) {
+    grid-row: auto;
+  }
+}
+
+/* The header: a wall of your friends' pictures under one shade, the count over it */
+.se-fc-head {
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  min-height: 112px;
+  margin-top: var(--se-space-5);
+  padding: var(--se-space-5);
+  box-sizing: border-box;
+  border-radius: var(--se-radius-xl);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+}
+
+.se-fc-wall {
+  position: absolute;
+  inset: 0;
+  z-index: var(--se-z-under);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 36px);
+  grid-auto-rows: 36px;
+  gap: var(--se-space-1);
+  justify-content: center;
+  align-content: center;
+  pointer-events: none;
+}
+
+.se-fc-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--se-bg-ink) 90%, transparent) 0%, color-mix(in srgb, var(--se-bg-ink) 40%, transparent) 60%, transparent 100%);
+}
+
+/* Online friends bright, offline ones faded into the wall */
+.se-fc-wall img {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--se-avatar-radius);
+  object-fit: cover;
+  opacity: .25;
+}
+
+.se-fc-wall img[data-on] {
+  opacity: .85;
+}
+
+.se-fc-count {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 var(--se-fs-md) var(--se-font);
+  color: var(--se-text-strong);
+}
+
+.se-fc-online {
+  color: var(--se-online);
+}
+
+/*
+ * Family (client/settings/dialog/family.js): the Steam Families intro as a hero over your
+ * library's art, its button under the text; Family View below.
+ *
+ *   [ Steam Families                          (your games' art  ) ]
+ *   [ Use the Steam Families feature to…       (in rows, fading ) ]
+ *   [ [Create or Join a Steam Family]          (in from the left) ]
+ *   RESTRICTIONS
+ *   [ Family View ··································· [Manage] ]
+ *
+ * In a family Steam drops the intro's button, the body isn't marked, and the page keeps the
+ * plain layout.
+ */
+[id$="/settings/family_Content"] [data-se-family]:not(#se-none) {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: var(--se-space-6) minmax(0, 400px) minmax(0, 1fr);
+  align-content: start !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+  margin: var(--se-space-5) 0 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+
+/* The hero's card, under the art (a library without art keeps the plain card) */
+[id$="/settings/family_Content"] [data-se-family]::after {
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: 1 / span 2;
+  isolation: isolate;
+  border-radius: var(--se-radius-xl);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+}
+
+[id$="/settings/family_Content"] [data-se-family] > * {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: var(--se-z-raised-2);
+}
+
+/* Your games' capsules in rows on the right, fading in from the text's side */
+[id$="/settings/family_Content"] [data-se-family] > .se-fam-art {
+  grid-row: 1 / span 2;
+  z-index: var(--se-z-raised);
+  overflow: hidden;
+  border-radius: var(--se-radius-xl);
+  pointer-events: none;
+}
+
+.se-fam-wall {
+  position: absolute;
+  top: 50%;
+  right: calc(-1 * var(--se-space-6));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--se-space-2);
+  width: 60%;
+  transform: translateY(-50%);
+}
+
+.se-fam-wall img {
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  border-radius: var(--se-radius-md);
+  object-fit: cover;
+  opacity: .75;
+}
+
+.se-fam-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--se-surface) 38%, color-mix(in srgb, var(--se-surface) 55%, transparent) 62%, transparent 100%);
+}
+
+[id$="/settings/family_Content"] [data-se-family] > :first-child:not(.WIVHxIb79kMHNG7iA_Q9H) {
+  grid-column: 2;
+  grid-row: 1;
+  padding: var(--se-space-6) 0 var(--se-space-4) !important;
+  margin: 0 !important;
+  font: 500 var(--se-fs-base)/1.45 var(--se-font) !important;
+  color: var(--se-text-muted) !important;
+}
+
+[id$="/settings/family_Content"] [data-se-family] > :first-child[data-se-head]::before {
+  content: attr(data-se-head);
+  display: block;
+  margin-bottom: var(--se-space-1);
+  font: 800 var(--se-fs-2xl) var(--se-font);
+  color: var(--se-text-strong);
+}
+
+[id$="/settings/family_Content"] [data-se-family] a {
+  color: var(--se-accent) !important;
+}
+
+[id$="/settings/family_Content"] .WIVHxIb79kMHNG7iA_Q9H:not(#se-none) {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  margin: 0 !important;
+  padding: 0 0 var(--se-space-6) !important;
+  display: flex !important;
+}
+
+[id$="/settings/family_Content"] .WIVHxIb79kMHNG7iA_Q9H ._3W3GOfKp-DI8NI_UMouX-S {
+  display: none !important;
+}
+
+/* Create or Join: the page's one primary action */
+[id$="/settings/family_Content"] .QXpTLSmzoZutYgh3fp02Y:not(#se-none):not(#se-p) {
+  width: auto !important;
+  background: var(--se-accent) !important;
+  color: var(--se-bg-ink) !important;
+}
+
+/*
+ * Security (client/settings/dialog/security.js): the hero card (pages-hero.css) saying how
+ * protected the account is, tinted by it, over Steam's own rows.
+ *
+ *   [ Protected                                            ]
+ *   [ 2FA protection on via the Steam Mobile App…          ]
+ *   SIGN-IN
+ *   [ Account Name (blurred)  [Change Password] / Don't save credentials ]
+ *   STEAM GUARD
+ *   [ Steam Guard [Manage] / … / Deauthorize (danger) ]
+ */
+.se-page-hero[data-sec-state] {
+  --se-sec-tone: var(--se-success);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--se-sec-tone) 12%, var(--se-surface)) 0%, var(--se-surface) 60%);
+}
+
+.se-page-hero[data-sec-state="email"] {
+  --se-sec-tone: var(--se-warning);
+}
+
+.se-page-hero[data-sec-state="off"] {
+  --se-sec-tone: var(--se-danger);
+}
+
+/*
+ * How the codes come, on the card's right (security.js): a phone with a Steam Guard code and the
+ * bar that runs out before the next one (app), an envelope with a code (email), an empty dashed
+ * phone (off). The phone rises from the card's foot, cut by its edge.
+ */
+.se-page-hero[data-sec-state] > .se-page-hero-side {
+  top: var(--se-space-4);
+  align-items: flex-start;
+}
+
+.se-sec-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--se-space-2);
+  width: 92px;
+  height: 160px;
+  box-sizing: border-box;
+  padding: var(--se-space-6) var(--se-space-3) 0;
+  border: 1.5px solid var(--se-text-faint);
+  border-radius: var(--se-radius-xl);
+}
+
+/* The phone's speaker slot */
+.se-sec-art::before {
+  content: "";
+  position: absolute;
+  top: var(--se-space-2);
+  left: 50%;
+  width: 22px;
+  height: 4px;
+  border-radius: var(--se-radius-pill);
+  background: var(--se-text-faint);
+  translate: -50% 0;
+}
+
+.se-sec-code {
+  font: 700 var(--se-fs-md) / 1 var(--se-font-mono);
+  letter-spacing: .12em;
+  color: var(--se-text-strong);
+}
+
+/* The time left on the code: a fill running out (scaleX) */
+.se-sec-bar {
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--se-radius-pill);
+  background: var(--se-white-14);
+}
+
+.se-sec-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--se-sec-tone);
+  transform-origin: left center;
+  animation: se-drain 30s linear infinite;
+}
+
+/* Email: an envelope instead of the phone, the code under it */
+.se-sec-device {
+  display: none;
+  width: 56px;
+  height: 56px;
+  background: var(--se-text-faint);
+  -webkit-mask: var(--se-ic-mail) center / contain no-repeat;
+  mask: var(--se-ic-mail) center / contain no-repeat;
+}
+
+.se-page-hero[data-sec-state="email"] .se-sec-art {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+
+.se-page-hero[data-sec-state="email"] .se-sec-art::before {
+  content: none;
+}
+
+.se-page-hero[data-sec-state="email"] .se-sec-device {
+  display: block;
+}
+
+/* Off: the phone empty, dashed */
+.se-page-hero[data-sec-state="off"] .se-sec-art {
+  border-style: dashed;
+}
+
+.se-page-hero[data-sec-state="off"] .se-sec-code,
+.se-page-hero[data-sec-state="off"] .se-sec-bar {
+  visibility: hidden;
+}
+
+/* Reduced motion: the bar stands (no new code without its turn) */
+@media (prefers-reduced-motion: reduce) {
+  .se-sec-bar > span {
+    animation: none;
+  }
+}
+
+/* Deauthorize: the danger button without Delete's bin (it signs devices out, deletes nothing) */
+[id$="/settings/security_Content"].CFTLX2wIKOK3hNV-fS7_V button.DialogButton[data-se-danger]::before {
+  display: none !important; /* !important: the bin's display (game-properties-extras.css) */
+}
+
+/* Library: the three actions become tiles with an icon. */
+.CFTLX2wIKOK3hNV-fS7_V .RoSh6WoygUX6LLAoB20f3 {
+  display: flex !important;
+  gap: var(--se-space-2) !important;
+  margin: var(--se-space-5) 0 0 !important;
+  padding: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .RoSh6WoygUX6LLAoB20f3 button.DialogButton:not(#se-none):not(#se-t1):not(#se-t2) {
+  position: relative;
+  flex: 1 1 0 !important;
+  height: auto !important;
+  min-height: 74px !important;
+  padding: var(--se-space-4) var(--se-space-4) var(--se-space-4) 72px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: var(--se-space-half);
+  border-radius: var(--se-radius-lg) !important;
+  background-color: var(--se-surface) !important;
+  box-shadow: var(--se-edge) !important;
+  text-align: left !important;
+  text-shadow: none !important;
+  font: 700 var(--se-fs-md)/18px var(--se-font) !important;
+  color: var(--se-text) !important;
+  white-space: normal !important;
+}
+
+/* The tile's icon chip (the icon from --se-tile-ic: a --se-ic-* of core/icons-ui.css, set in client/settings/dialog/storage.css): one mask in the
+   muted text tone, the icon over a faint fill of the same tone.
+   !important: client/dialogs/dialogs.css hides a button's ::before with !important, and
+   Steam's button styles place it */
+.CFTLX2wIKOK3hNV-fS7_V .RoSh6WoygUX6LLAoB20f3 button.DialogButton[data-se-tile]::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 50% auto auto var(--se-space-4) !important;
+  width: 42px;
+  height: 42px;
+  opacity: 1 !important;
+  transform: translateY(-50%) !important;
+  border-radius: var(--se-radius-md);
+  background: var(--se-text-muted);
+  -webkit-mask: var(--se-tile-ic) center / 21px 21px no-repeat, linear-gradient(rgb(0 0 0 / .09) 0 0);
+  mask: var(--se-tile-ic) center / 21px 21px no-repeat, linear-gradient(rgb(0 0 0 / .09) 0 0);
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .RoSh6WoygUX6LLAoB20f3 button.DialogButton:not(#se-none):not(#se-t1):not(#se-t2):hover {
+  background-color: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .RoSh6WoygUX6LLAoB20f3 button.DialogButton[data-se-sub]::after {
+  content: attr(data-se-sub);
+  display: block;
+  font: 500 var(--se-fs-sm)/16px var(--se-font);
+  color: var(--se-text-muted);
+}
+
+/* Downloads: "Game update timing" (a FakeContainer: title, description, dropdown row) becomes a row of its card. */
+.CFTLX2wIKOK3hNV-fS7_V ._3Vl2zkYPoCpw1q_1n28D3z[data-se-c]:not(#se-none) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--se-space-3);
+  align-items: center;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._3Vl2zkYPoCpw1q_1n28D3z > ._1RCWDLVLFja1TdD1P53BMq,
+.CFTLX2wIKOK3hNV-fS7_V ._3Vl2zkYPoCpw1q_1n28D3z > .SettingsDialogBodyText {
+  grid-column: 1;
+  margin: 0 !important;
+  padding: 0 !important;
+  font: 600 var(--se-fs-md)/19px var(--se-font) !important;
+  color: var(--se-text) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._3Vl2zkYPoCpw1q_1n28D3z > ._3w92Ej5Kq7nbt5WACQ6jwI {
+  grid-column: 1;
+  margin: var(--se-space-half) 0 0 !important;
+  padding: 0 !important;
+  font: 500 var(--se-fs-base)/1.4 var(--se-font) !important;
+  color: var(--se-text-muted) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._3Vl2zkYPoCpw1q_1n28D3z a {
+  color: var(--se-accent) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._3Vl2zkYPoCpw1q_1n28D3z > ._1m4hl8tdIUyt1rAnE4y5ZQ {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Game Recording: the three modes as selectable cards in a row. */
+.CFTLX2wIKOK3hNV-fS7_V ._2KgeKsqRFBSwJXDDLlYFj7 {
+  margin: var(--se-space-5) 0 0 !important;
+  padding: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2KgeKsqRFBSwJXDDLlYFj7 > ._1RCWDLVLFja1TdD1P53BMq {
+  display: none !important;
+}
+
+/* "Select your recording mode:" (the page description says it) */
+.CFTLX2wIKOK3hNV-fS7_V ._1EntoGyxFp22pF4skClUbC {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--se-space-2) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._7EGqd8bdiXJBd2fj5Hh8r:not(#se-none) {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: var(--se-space-3) !important;
+  margin: 0 !important;
+  padding: var(--se-space-4) var(--se-space-4) !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-lg) !important;
+  background: var(--se-surface) !important;
+  box-shadow: var(--se-edge) !important;
+  cursor: pointer;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._7EGqd8bdiXJBd2fj5Hh8r:not(#se-none):hover {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._7EGqd8bdiXJBd2fj5Hh8r.MYyvJ6lNQZtM4MHwS-Y3g:not(#se-none) {
+  background: var(--se-accent-tint) !important;
+  box-shadow: inset 0 0 0 1.5px var(--se-accent-strong) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2sQtvR60AbFF5UzDwY9hit:not(#se-none) {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px;
+  margin: 1px 0 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: inset 0 0 0 2px var(--se-control-off) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2sQtvR60AbFF5UzDwY9hit._1gKI37LOWj1Df3QSnxvKyF:not(#se-none) {
+  box-shadow: inset 0 0 0 5px var(--se-accent) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2sQtvR60AbFF5UzDwY9hit::before,
+.CFTLX2wIKOK3hNV-fS7_V ._2sQtvR60AbFF5UzDwY9hit::after {
+  display: none !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._3HgL0eRQXwU6dIEXXK6qba {
+  min-width: 0;
+  font: 500 var(--se-fs-base)/1.45 var(--se-font) !important;
+  color: var(--se-text-muted) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._3HgL0eRQXwU6dIEXXK6qba > ._1RUoX0kTOBfqpwCaBZGDLJ {
+  margin: 0 0 var(--se-space-1) !important;
+  font: 700 var(--se-fs-md)/19px var(--se-font) !important;
+  color: var(--se-text) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._3HgL0eRQXwU6dIEXXK6qba b {
+  color: var(--se-text);
+}
+
+/* Voice: microphone level meter. */
+.CFTLX2wIKOK3hNV-fS7_V ._2Dptk9e7W_k4zYB5wfRTcp {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--se-space-2) !important;
+  margin: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .Qeg4qAFIMLaYd3mHOBndS {
+  flex: 1 1 auto;
+  height: 6px !important;
+  min-width: 160px;
+  border-radius: var(--se-radius-sm) !important;
+  overflow: hidden;
+  background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  border: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .Qeg4qAFIMLaYd3mHOBndS > * {
+  height: 100% !important;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-running) !important;
+}
+
+/* Storage: a drive card (name, size, usage bar, legend), then the installed items. */
+.CFTLX2wIKOK3hNV-fS7_V ._18pPl6a2EhE7NRoba3yw7L {
+  /* DriveDropdownControl */
+  margin: var(--se-space-5) 0 0 !important;
+  padding: var(--se-space-4) var(--se-space-4) var(--se-space-1) !important;
+  border-radius: var(--se-radius-lg) var(--se-radius-lg) 0 0 !important;
+  background: var(--se-surface) !important;
+  box-shadow: inset 0 1px 0 var(--se-hairline), inset 1px 0 0 var(--se-hairline), inset -1px 0 0 var(--se-hairline) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._18pPl6a2EhE7NRoba3yw7L .DialogDropDown:not(#se-none):not(#se-dd):not(#se-dd2),
+.CFTLX2wIKOK3hNV-fS7_V ._18pPl6a2EhE7NRoba3yw7L .v8oJcDOQF6xmlVTw4VhOr:not(#se-none):not(#se-dd):not(#se-dd2),
+.CFTLX2wIKOK3hNV-fS7_V ._18pPl6a2EhE7NRoba3yw7L .iFalJAi3VT9vGdVVOLNgA:not(#se-none):not(#se-dd):not(#se-dd2) {
+  width: 100% !important;
+  height: 44px !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._18pPl6a2EhE7NRoba3yw7L ._1rihlgVMF4Q_fFZDnXeVt5,
+.CFTLX2wIKOK3hNV-fS7_V ._1LvKJs5FKB30xbur_XL2DL ._1rihlgVMF4Q_fFZDnXeVt5 {
+  font: 700 var(--se-fs-md) var(--se-font) !important;
+  color: var(--se-text) !important;
+  text-decoration: none !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._5bG9Iwr014pu3H1SPRwYh {
+  font: 700 var(--se-fs-base) var(--se-font) !important;
+  color: var(--se-text) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [data-se-drive]:not(#se-none) {
+  /* The row holding DriveUsage and the "…" button */
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: var(--se-space-3) !important;
+  margin: var(--se-join, 0px) 0 0 !important;
+  padding: var(--se-space-1) var(--se-space-4) var(--se-space-4) !important;
+  border-radius: 0 0 var(--se-radius-lg) var(--se-radius-lg) !important;
+  background: var(--se-surface) !important;
+  box-shadow: inset 0 -1px 0 var(--se-hairline), inset 1px 0 0 var(--se-hairline), inset -1px 0 0 var(--se-hairline) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._1LvKJs5FKB30xbur_XL2DL:not(#se-none) {
+  /* DriveUsage */
+  flex: 1 1 auto !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._18pPl6a2EhE7NRoba3yw7L:not(#se-none) {
+  margin-bottom: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._1LvKJs5FKB30xbur_XL2DL > ._1rihlgVMF4Q_fFZDnXeVt5 {
+  margin: 0 0 var(--se-space-3) !important;
+  font: 500 var(--se-fs-sm) var(--se-font) !important;
+  color: var(--se-text-muted) !important;
+  text-transform: none !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._1EubJAK9z7JtdGks5M2f8t {
+  height: 10px !important;
+  border-radius: var(--se-radius-sm) !important;
+  overflow: hidden;
+  background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+/* indicator */
+.CFTLX2wIKOK3hNV-fS7_V .wEM7Q5RG3mzmns1x1Zjux {
+  height: 10px !important;
+  border-radius: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._22KCiI1IJ7Op5fP8OZtqa- {
+  background: var(--se-accent) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2W7tN4vCUKpfU8L0WFTIJT {
+  background: var(--se-kind-violet) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._1W6jWiFmoiCg9NZKWnF1sn {
+  background: var(--se-running) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._3mzewepCzbFGOjI5X0u_Xh {
+  background: var(--se-online) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._1GOFGeTHq8sYkjxutW5G-a {
+  background: var(--se-kind-pink) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2h-2O3n134sdwgtdM_Fuqr {
+  background: var(--se-text) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._1SwNAeBlLusPoHHiJK1PGk {
+  background: var(--se-gold) !important;
+}
+
+/* The keys in even columns, three a row: six never fit one line, and a lone key wrapping looks stray */
+.CFTLX2wIKOK3hNV-fS7_V ._2g2Ot3OPmLYBoz7PgpMnu6 {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, max-content));
+  gap: var(--se-space-1) var(--se-space-6) !important;
+  margin: var(--se-space-2) 0 0 !important;
+}
+
+/* labels */
+.CFTLX2wIKOK3hNV-fS7_V .GKxgpfNV7qATpOCAVTZhM {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--se-space-1) !important;
+  margin: 0 !important;
+  font: 600 var(--se-fs-sm) var(--se-font) !important;
+  color: var(--se-text-muted) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2jcmNE7U-Ujkk6nmPxvC1r {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 50% !important;
+  margin: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._181OY9APZJDARykJ_KOFPE {
+  color: var(--se-text) !important;
+  font-weight: 600 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._1WKUOT3FdB9-48MMP0Tz9l:not(#se-none) {
+  background: var(--se-surface-2) !important;
+  border-radius: var(--se-radius-sm) !important;
+}

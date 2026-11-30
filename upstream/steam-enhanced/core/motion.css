@@ -12,9 +12,15 @@
     scroll-behavior: auto !important;
   }
 
-  /* Menus just appear (the library's right-click menus: client/library/game-menu.css) */
+  /* Menus just appear (the library's right-click menus: client/library/game-menu.css), and so do
+     theme settings coming and going (client/settings/theme/theme-settings.css), an expanded
+     shelf's rows (client/library/library-home.css) and a shelf's hover card (shelf-hover.css) */
   html:is(.Steam_Root_Menu, .Account_Menu) ._2EstNjFIIZm_WUSKm5Wt7n,
   [data-se-lib-menu],
+  [data-se-ts-appear],
+  [data-se-ts-leave],
+  .V7RuDNUxhxoBRaiGWbk3B ._1IbFazcMmDTDEKFF0UG34d [role="row"] > *,
+  html[data-se-shelf-hot] ._3vg1vYU7iTWqONciv9cuJN ._2sGn0cBsD44TjnUIh-lx9d,
   .se-menu {
     animation: none !important;
   }
@@ -23,9 +29,10 @@
 /*
  * A menu opening and closing: a short fade as it settles 4 px down into place, and back up as it
  * goes, a little quicker. The Steam menu, the account menu (client/header/steam-menu.css,
- * account-menu.css), the theme's own menus (client/shared/popup-layer.css) and Brew Hub's use
- * them; closing is [data-se-closing], held until it ends (SE.layer.closeWith,
- * client/shared/popup-layer.js). The web's counterpart is se-drop-in (web/shared/base.css).
+ * account-menu.css), the theme's own menus (client/shared/popups/popup-layer.css) and Brew Hub's use
+ * them, and a theme setting coming and going in its window (client/settings/theme/theme-settings.css);
+ * closing is [data-se-closing], held until it ends (SE.layer.closeWith,
+ * client/shared/popups/popup-layer.js). The web's counterpart is se-drop-in (web/shared/base.css).
  * Under reduced motion (here and options/appearance/motion-reduced.css) menus just appear and go.
  */
 @keyframes se-menu-in {
@@ -52,10 +59,52 @@
   }
 }
 
-/* Something arriving: a plain fade in (a Home stage cell, the drag tray) */
+/* Something arriving: a plain fade in (a Home stage cell, the drag tray). Web pages' copy:
+   web/shared/base.css */
 @keyframes se-fade-in {
   from {
     opacity: 0;
+  }
+}
+
+/* A countdown filling from its start edge, linear over its time (a toast's timer bar; set
+   transform-origin). Web pages' copy: web/shared/base.css */
+@keyframes se-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The same countdown running out: full to empty (a code's lifetime, a compact toast's time) */
+@keyframes se-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Indeterminate progress: a bar crossing its track (a page loading, a preview's run) */
+@keyframes se-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* Something live, breathing at half strength (a game launching). Web pages' copy:
+   web/shared/base.css */
+@keyframes se-pulse {
+  50% {
+    opacity: .35;
+  }
+}
+
+/* Something unfolding sideways from the edge it belongs to: --se-unfold-from is the clip it
+   starts as (by default from its left edge; a Home shelf's hover card, client/home/shelf-hover.css) */
+@keyframes se-unfold {
+  from {
+    clip-path: var(--se-unfold-from, inset(0 100% 0 0));
   }
 }
 
@@ -91,7 +140,15 @@
  * web/shared/base.css): one ring, from the focus tokens. A control that draws focus another way
  * (a field's edge) sets its own rule; this is the floor for every other one.
  */
-:is(button, a, select, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], [tabindex]):is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible {
+button:not(.se-none):is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible,
+a:not(.se-none):is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible,
+select:not(.se-none):is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible,
+summary:not(.se-none):is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible,
+[role="button"]:is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible,
+[role="tab"]:is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible,
+[role="menuitem"]:is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible,
+[role="option"]:is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible,
+[tabindex]:is([class^="se-"], [class*=" se-"], [data-se-own]):focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }

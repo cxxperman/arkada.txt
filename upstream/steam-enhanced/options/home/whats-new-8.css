@@ -1,0 +1,8 @@
+/* Theme setting (client/shared/settings/settings.js): What's New, Cards across, 8. Eight news cards fill the row
+   at any width (client/home/whats-new.css sizes them from --se-wn-cards), their summaries two
+   lines. */
+._3YO5BpDmZERh_G8kaWbaSJ {
+  /* PartnerEventRowCapsule */
+  --se-wn-cards: 8;
+  --se-wn-summary-lines: 2;
+}

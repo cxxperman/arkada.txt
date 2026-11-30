@@ -66,7 +66,7 @@
   box-shadow: none;
   font: 600 var(--se-fs-base) var(--se-font);
   color: var(--se-text);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 ._28eIRmQ229ntDIyQXTn3Ub._1qOXVgKq89avM0v873Oo9t:not(#se-none) {
@@ -82,17 +82,24 @@
 
 ._28eIRmQ229ntDIyQXTn3Ub._32Lfwcdolc3ByZWItfR3ni.QE3sHW9puNTAjiRDY71Xy:not(#se-none):is(:hover, .gpfocus) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
   box-shadow: none;
 }
 
-._28eIRmQ229ntDIyQXTn3Ub._32Lfwcdolc3ByZWItfR3ni.QE3sHW9puNTAjiRDY71Xy:not(#se-none):is(:hover, .gpfocus) :is(._2X6Uf9dpYzWmrq3hGfefrI, svg) {
+._28eIRmQ229ntDIyQXTn3Ub._32Lfwcdolc3ByZWItfR3ni.QE3sHW9puNTAjiRDY71Xy:not(#se-none):is(:hover, .gpfocus) ._2X6Uf9dpYzWmrq3hGfefrI,
+._28eIRmQ229ntDIyQXTn3Ub._32Lfwcdolc3ByZWItfR3ni.QE3sHW9puNTAjiRDY71Xy:not(#se-none):is(:hover, .gpfocus) svg:not(.se-none) {
   color: var(--se-text-strong);
   fill: currentColor;
 }
 
 ._28eIRmQ229ntDIyQXTn3Ub._32Lfwcdolc3ByZWItfR3ni.QE3sHW9puNTAjiRDY71Xy:not(#se-none):active {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._28eIRmQ229ntDIyQXTn3Ub.QE3sHW9puNTAjiRDY71Xy._36CGU2t5Vavx0_9dwem6kb:not(#se-none) {
@@ -100,7 +107,8 @@
   opacity: 1;
 }
 
-._28eIRmQ229ntDIyQXTn3Ub._36CGU2t5Vavx0_9dwem6kb:not(#se-none) :is(svg, ._2X6Uf9dpYzWmrq3hGfefrI) {
+._28eIRmQ229ntDIyQXTn3Ub._36CGU2t5Vavx0_9dwem6kb:not(#se-none) svg:not(.se-none),
+._28eIRmQ229ntDIyQXTn3Ub._36CGU2t5Vavx0_9dwem6kb:not(#se-none) ._2X6Uf9dpYzWmrq3hGfefrI {
   color: var(--se-white-25);
   fill: currentColor;
 }
@@ -110,7 +118,8 @@
   color: var(--se-bg-ink);
 }
 
-._28eIRmQ229ntDIyQXTn3Ub._2kVw_wgJd5TfnNePlpwmN:not(#se-none) :is(._2X6Uf9dpYzWmrq3hGfefrI, svg) {
+._28eIRmQ229ntDIyQXTn3Ub._2kVw_wgJd5TfnNePlpwmN:not(#se-none) ._2X6Uf9dpYzWmrq3hGfefrI,
+._28eIRmQ229ntDIyQXTn3Ub._2kVw_wgJd5TfnNePlpwmN:not(#se-none) svg:not(.se-none) {
   color: var(--se-bg-ink);
   fill: currentColor;
 }
@@ -175,6 +184,9 @@
 
 ._2tKr_CSDskG6HFUPMfBQrc .G3_eozBlouid6uYGgY2Lf:not(#se-none):is(:hover, .gpfocus) {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -447,6 +459,9 @@
 
 .gOv9M_tdWa0CEJbaLhOKY:not(#se-none):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .gOv9M_tdWa0CEJbaLhOKY:not(#se-none):active {

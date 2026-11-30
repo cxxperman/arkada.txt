@@ -34,6 +34,9 @@
 
 ._2rxrVvbku0AC8Qbequ4-z9 button._1jEPp-_Fn1YtGfHenAZ7fT:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
   box-shadow: none !important;
 }
@@ -70,6 +73,9 @@
 
 ._2rxrVvbku0AC8Qbequ4-z9 ._2X_ZpO2X_CIOIEfml3ZTcX .DialogDropDown:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._2rxrVvbku0AC8Qbequ4-z9 ._2X_ZpO2X_CIOIEfml3ZTcX .DialogDropDown svg {
@@ -107,10 +113,6 @@
   padding: var(--se-space-1) 0;
 }
 
-._2rxrVvbku0AC8Qbequ4-z9 ._2_4_nZy-T2C3pHa81tGH76 ::-webkit-scrollbar {
-  width: 10px !important;
-}
-
 ._2rxrVvbku0AC8Qbequ4-z9 ._3mCrTKGesl-jD-k-buQ13_:not(#se-none) {
   display: flex;
   align-items: center;
@@ -122,11 +124,14 @@
   border-radius: var(--se-radius-sm);
   background: transparent !important;
   color: var(--se-text-muted);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out !important;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease) !important;
 }
 
 ._2rxrVvbku0AC8Qbequ4-z9 ._3mCrTKGesl-jD-k-buQ13_:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -136,11 +141,14 @@
   border-radius: var(--se-radius-sm);
   color: var(--se-text-dim);
   font: 500 var(--se-fs-base) var(--se-font);
-  transition: background-color var(--se-dur-fast) ease-out;
+  transition: background-color var(--se-dur-fast) var(--se-ease);
 }
 
 ._2rxrVvbku0AC8Qbequ4-z9 .c8HfPY9sQZdSZtTna_qYB:not(#se-none):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -210,7 +218,7 @@
   box-shadow: var(--se-edge);
   /* Layout transition on purpose: a fold has to move what sits below it, which a transform can't.
      It runs only while [data-se-folding] / a fold is in progress. */
-  transition: height var(--se-dur-relaxed) ease-in-out, opacity var(--se-dur-relaxed) ease-in-out, padding var(--se-dur-relaxed) ease-in-out, margin var(--se-dur-relaxed) ease-in-out !important;
+  transition: height var(--se-dur-relaxed) var(--se-ease-inout), opacity var(--se-dur-relaxed) var(--se-ease-inout), padding var(--se-dur-relaxed) var(--se-ease-inout), margin var(--se-dur-relaxed) var(--se-ease-inout) !important;
 }
 
 ._2rxrVvbku0AC8Qbequ4-z9 ._1EKWPcG8fTbIjt4XH51i5B._1ezaeFk0i2IVfJTyujGL3-:not(#se-none) {
@@ -273,6 +281,9 @@
 ._2rxrVvbku0AC8Qbequ4-z9 button._30Bn7zCGRm9mu2m62-VXOF:not(#se-none):hover,
 ._2rxrVvbku0AC8Qbequ4-z9 button._30Bn7zCGRm9mu2m62-VXOF.L3t04yaV4NIy6qhVIquGp:not(#se-none) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
   box-shadow: none !important;
 }

@@ -11,7 +11,8 @@
 /* Steam pins the avatar (top: 18px) and the text (bottom: 31px, max-height: 65px, overflow
    hidden) absolutely inside fixed heights (215px / 102px, 111px on .profile_subpage_column
    pages). Both go back in flow and every height is freed, so the card sizes to its content. */
-html.se-community-ui :is(.profile_small_header_avatar, .profile_small_header_text) {
+html.se-community-ui .profile_small_header_avatar,
+html.se-community-ui .profile_small_header_text {
   position: static !important;
   inset: auto !important;
   max-height: none !important;
@@ -23,7 +24,8 @@ html.se-community-ui .profile_subpage_column .profile_small_header_bg {
   background-image: none !important;
 }
 
-html.se-community-ui :is(.profile_small_header_bg, .profile_small_header_texture) {
+html.se-community-ui .profile_small_header_bg,
+html.se-community-ui .profile_small_header_texture {
   flex: none !important;
   min-height: 0 !important;
   max-height: none !important;
@@ -115,11 +117,11 @@ html.se-community-ui .profile_small_header_avatar .playerAvatar > picture img {
 }
 
 html.se-community-ui .profile_small_header_avatar .playerAvatar.online > picture img {
-  box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px #57cbde;
+  box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px var(--se-online);
 }
 
 html.se-community-ui .profile_small_header_avatar .playerAvatar.in-game > picture img {
-  box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px #90ba3c;
+  box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px var(--se-running);
 }
 
 /* Breadcrumbs: the persona and any parent pages ("Friend Activity") as a small eyebrow row,

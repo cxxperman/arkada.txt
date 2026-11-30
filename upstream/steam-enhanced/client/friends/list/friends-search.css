@@ -22,7 +22,8 @@
  * data-se-favorites); searching stays on the magnifier. Steam's wrappers add no space of their
  * own, and its label's fades are undone so the type matches the headers below.
  */
-.friendlist:not(.GamepadMode) :is(.socialTabSearchContainer, .socialTabContainer) {
+.friendlist:not(.GamepadMode) .socialTabSearchContainer,
+.friendlist:not(.GamepadMode) .socialTabContainer {
   margin: 0 !important;
   padding: 0 !important;
   opacity: 1 !important;
@@ -40,11 +41,14 @@
   border-radius: var(--se-radius-sm);
   background: none !important;
   opacity: 1 !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 .friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .tabLabel {
@@ -78,18 +82,24 @@
  * The bar's buttons in the Group Chats button's size (friends-chats.css): 26 px with 18 px
  * icons, inside the 30 px row. The requests count is a small pill ringed in the fill.
  */
-.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) :is(.friendListButton, .friendRequestButton, .TabSearchButton .searchIconButton) {
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .friendListButton:not(.se-none),
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .friendRequestButton:not(.se-none),
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .TabSearchButton .searchIconButton {
   width: 26px !important;
   height: 26px !important;
 }
 
 /* No tiles: the row lights on hover and a button's icon brightens (as Group Chats' does); the
    requests button, while its view is open, shows it in the accent alone */
-.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) :is(.friendListButton, .friendRequestButton, .TabSearchButton .searchIconButton):is(:hover, .friendRequestViewActive) {
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .friendListButton:not(.se-none):is(:hover, .friendRequestViewActive),
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .friendRequestButton:not(.se-none):is(:hover, .friendRequestViewActive),
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .TabSearchButton .searchIconButton:is(:hover, .friendRequestViewActive) {
   background: none !important;
 }
 
-.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) :is(.friendListButton, .friendRequestButton, .TabSearchButton .searchIconButton)::before {
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .friendListButton:not(.se-none)::before,
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .friendRequestButton:not(.se-none)::before,
+.friendlist:not(.GamepadMode) .socialListTab:not(.TabSearchActive) .TabSearchButton .searchIconButton::before {
   width: 18px;
   height: 18px;
   -webkit-mask-size: 18px 18px;
@@ -150,7 +160,7 @@
   border-bottom: 1.75px solid currentColor;
   /* Offset by transform, not margin, so the turn animates on the compositor */
   transform: translateY(-3px) rotate(45deg);
-  transition: transform var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease);
 }
 
 .friendlist:not(.GamepadMode) .friendListHeaderContainer[data-se-favorites="folded"] .socialListTab:not(.TabSearchActive) .tabLabel::before {
@@ -279,6 +289,9 @@
 
 .friendlist:not(.GamepadMode) .socialListTab .friendSearchClear:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -325,6 +338,9 @@
 
 .friendlist:not(.GamepadMode) .quickAccessFriends .friend.quickAccessFriend:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .friendlist:not(.GamepadMode) .quickAccessFriend > div {
@@ -429,7 +445,8 @@
  * the tile's foot; here it covers the tile and the dot sits from the centred avatar
  * (--se-fav-av, its size; its top is the tile's top padding).
  */
-.friendlist:not(.GamepadMode) .quickAccessFriends :is(.favoriteElement, .friend.quickAccessFriend) {
+.friendlist:not(.GamepadMode) .quickAccessFriends .favoriteElement:not(.se-none),
+.friendlist:not(.GamepadMode) .quickAccessFriends .friend.quickAccessFriend {
   position: relative;
 }
 
@@ -494,12 +511,14 @@
   transform: none !important;
 }
 
-.friendlist:not(.GamepadMode) .quickAccessFriends.compactQuickAccess .friend .avatarHolder :is(img.avatar, .avatar) {
+.friendlist:not(.GamepadMode) .quickAccessFriends.compactQuickAccess .friend .avatarHolder img.avatar,
+.friendlist:not(.GamepadMode) .quickAccessFriends.compactQuickAccess .friend .avatarHolder .avatar:not(se-none) {
   width: 100% !important;
   box-shadow: 0 0 0 2px var(--se-sidebar), 0 0 0 3.5px var(--se-fd-ring) !important;
 }
 
-.friendlist:not(.GamepadMode) .quickAccessFriends.compactQuickAccess .friend.awayOrSnooze .avatarHolder :is(img.avatar, .avatar) {
+.friendlist:not(.GamepadMode) .quickAccessFriends.compactQuickAccess .friend.awayOrSnooze .avatarHolder img.avatar,
+.friendlist:not(.GamepadMode) .quickAccessFriends.compactQuickAccess .friend.awayOrSnooze .avatarHolder .avatar:not(se-none) {
   box-shadow: none !important;
   outline-width: 1.5px !important;
 }

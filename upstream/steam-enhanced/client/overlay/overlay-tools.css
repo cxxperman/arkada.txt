@@ -110,11 +110,14 @@ html[data-se-ov] .se-ov-format-btn {
   font: 600 var(--se-fs-md)/1 var(--se-font);
   text-shadow: none;
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-format-btn:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html[data-se-ov] .se-ov-format-btn:focus-visible {
@@ -133,7 +136,7 @@ html[data-se-ov] .se-ov-format-btn:focus-visible {
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--se-radius-lg);
-  background: rgba(var(--se-ov-ink), 0.6);
+  background: color-mix(in srgb, var(--se-bg-ink) 60%, transparent);
   box-shadow: var(--se-edge-soft);
   color: var(--se-text-strong);
   font: 500 var(--se-fs-md)/1.55 var(--se-font);
@@ -242,7 +245,7 @@ html[data-se-ov] .se-ov-achl-chip {
   font: 600 var(--se-fs-xs)/1 var(--se-font);
   text-shadow: none;
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, box-shadow var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-achl-chip:hover {
@@ -278,7 +281,7 @@ html[data-se-ov] .se-ov-achl-chip[aria-pressed='true'] {
   padding: 0 var(--se-search-pad);
   box-sizing: border-box;
   border-radius: var(--se-search-radius);
-  background: rgba(var(--se-ov-ink), 0.7);
+  background: color-mix(in srgb, var(--se-bg-ink) 70%, transparent);
   box-shadow: var(--se-edge-mid);
   color: var(--se-search-icon-color);
   cursor: text;
@@ -334,7 +337,7 @@ html[data-se-ov] .se-ov-achl-tab {
   font: 600 var(--se-fs-sm)/1 var(--se-font);
   white-space: nowrap;
   cursor: pointer;
-  transition: color var(--se-dur) ease-out;
+  transition: color var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-achl-tab:hover {
@@ -346,7 +349,8 @@ html[data-se-ov] .se-ov-achl-tab[aria-selected='true'] {
   color: var(--se-text-strong);
 }
 
-html[data-se-ov] :is(.se-ov-achl-chip, .se-ov-achl-tab):focus-visible {
+html[data-se-ov] .se-ov-achl-chip:focus-visible,
+html[data-se-ov] .se-ov-achl-tab:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
@@ -360,35 +364,6 @@ html[data-se-ov] :is(.se-ov-achl-chip, .se-ov-achl-tab):focus-visible {
   overscroll-behavior: contain;
   list-style: none;
   mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 28px), transparent);
-}
-
-/* The theme's thin scrollbar (core/scrollbars.css isn't loaded in the
-   overlay): no `scrollbar-width` here, which would switch Chromium back to
-   its native bar and ignore these. */
-.se-ov-achl-list::-webkit-scrollbar {
-  width: 8px;
-  background: transparent;
-}
-
-.se-ov-achl-list::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.se-ov-achl-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.se-ov-achl-list::-webkit-scrollbar-thumb {
-  min-height: 40px;
-  border: 2px solid transparent;
-  border-radius: var(--se-radius-pill);
-  background: var(--se-white-18) padding-box;
-}
-
-.se-ov-achl-list::-webkit-scrollbar-thumb:hover {
-  background: var(--se-white-32) padding-box;
 }
 
 .se-ov-achl-row {
@@ -546,11 +521,14 @@ html[data-se-ov] .se-ov-chip-btn {
   font: 600 var(--se-fs-sm)/16px var(--se-font);
   text-shadow: none;
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-chip-btn:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -565,11 +543,14 @@ html[data-se-ov] .se-ov-chip-btn:hover {
   align-items: center;
   gap: var(--se-space-1);
   border-radius: var(--se-radius-md);
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 .se-ov-web-tab:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html[data-se-ov] .se-ov-web-open {
@@ -619,7 +600,7 @@ html[data-se-ov] .se-ov-web-close {
   color: var(--se-text-dim);
   opacity: 0;
   cursor: pointer;
-  transition: opacity var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: opacity var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .se-ov-web-tab:is(:hover, :focus-within) .se-ov-web-close {
@@ -635,7 +616,9 @@ html[data-se-ov] .se-ov-web-close:hover {
   height: 12px;
 }
 
-html[data-se-ov] :is(.se-ov-chip-btn, .se-ov-web-open, .se-ov-web-close):focus-visible {
+html[data-se-ov] .se-ov-chip-btn:focus-visible,
+html[data-se-ov] .se-ov-web-open:focus-visible,
+html[data-se-ov] .se-ov-web-close:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
   opacity: 1;

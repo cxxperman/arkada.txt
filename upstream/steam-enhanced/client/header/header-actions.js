@@ -1,6 +1,7 @@
 /*
  * Proxy bottom-bar actions into the title bar (Settings into the rail) while keeping native
- * components mounted.
+ * components mounted. Part 2 of 2: the keyboard shortcuts, Reload UI and what the Settings menu
+ * opens are client/header/header-shortcuts.js, listed just before.
  */
 ((SE) => {
   const { C } = SE;
@@ -18,13 +19,15 @@
   const decorated = new Map();
   const nativeClasses = [C.Button, C.AnnouncementsButton];
   const styled = new Map();
-  const savedVariables = new Map();
+  const setVariables = new Set(); // the SE.chromeVars this file wrote, cleared by destroy()
   const coloredDividers = new Set();
 
   let settingsButton;
   let gamesButton;
+  let homeButton;
   let observer;
   let menuObserver;
+  let offSettings; // the Rail buttons setting's listener
   let frame = 0;
   let group;
   let styleReference;
@@ -33,6 +36,7 @@
   let downloadSource;
   let homeReference;
   let homeResizeObserver;
+  let homeRead = null; // SE.rectsOf's handle while the Home button's size is on its way
   let stripObserver;
   let stripKey = '';
   /*
@@ -47,13 +51,10 @@
   };
   const stripLists = new Set();
 
-  function setBodyProperty(property, value) {
-    if (!savedVariables.has(property)) {
-      savedVariables.set(property, document.body.style.getPropertyValue(property));
-    }
-    if (document.body.style.getPropertyValue(property) !== value) {
-      document.body.style.setProperty(property, value);
-    }
+  // Scoped to the boxes that read them (SE.chromeVars): on <body> each change restyled the window
+  function setChromeVar(property, value) {
+    setVariables.add(property);
+    SE.chromeVars.set(property, value);
   }
 
   function makeActionButton(key, label, onActivate) {
@@ -114,6 +115,17 @@
     return null;
   }
 
+  /*
+   * A Steam button's words, one entry per text block: Steam splits its status line into blocks
+   * ("Downloading 1 of 2", "21%"), which textContent runs together ("1 of 221%").
+   */
+  function textBlocks(source) {
+    const leaves = source.firstElementChild
+      ? [...source.querySelectorAll('*')].filter((node) => !node.firstElementChild)
+      : [source];
+    return leaves.map((node) => node.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  }
+
   function footerDownloadPercent(source) {
     const progress = source.querySelector('[role="progressbar"], progress');
     if (progress && (progress.hasAttribute('aria-valuenow') || progress.hasAttribute('value'))) {
@@ -121,7 +133,11 @@
       const maximum = Number(progress.getAttribute('aria-valuemax') ?? progress.getAttribute('max') ?? 100);
       if (Number.isFinite(value) && maximum > 0) return clampPercent((value / maximum) * 100);
     }
-    return parsePercent(source.textContent);
+    for (const text of textBlocks(source)) {
+      const value = parsePercent(text);
+      if (value !== null) return value;
+    }
+    return null;
   }
 
   function readDownloadProgress(source) {
@@ -291,7 +307,7 @@
     referenceObserver?.disconnect();
 
     const measure = () => {
-      let headerSurface = '#171d25';
+      let headerSurface = 'var(--se-bg)';
       for (let header = document.querySelector(`.${C.TopBar}`); header; header = header.parentElement) {
         const color = window.getComputedStyle(header).backgroundColor;
         if (!color || color === 'transparent') continue;
@@ -302,8 +318,8 @@
         }
       }
 
-      setBodyProperty('--se-announcement-header-surface', headerSurface);
-      setBodyProperty('--se-announcement-color', getComputedStyle(announcement).color);
+      setChromeVar('--se-announcement-header-surface', headerSurface);
+      setChromeVar('--se-announcement-color', getComputedStyle(announcement).color);
     };
 
     measure();
@@ -343,7 +359,13 @@
           element.classList.add('se-menu-icon');
         }
         applyNativeButtonClasses(element);
-        const label = element.textContent.replace(/\s+/g, ' ').trim();
+        // Steam's own text only: the rail label (syncRailLabels) inside it repeats the name
+        const label = [...element.childNodes]
+          .filter((node) => !node.classList?.contains('se-rail-label'))
+          .map((node) => node.textContent)
+          .join('')
+          .replace(/\s+/g, ' ')
+          .trim();
         SE.mark(element, 'data-se-icon', names[index]);
         if (label) {
           SE.unmark(element, 'title');
@@ -369,11 +391,16 @@
       }
     }
     if (!home || !menu || !geometryDirty) return;
-    const rect = home.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    for (const [key, number] of Object.entries({ width: rect.width, height: rect.height, inset: 6 })) {
-      setBodyProperty(`--se-steam-home-${key}`, `${number}px`);
-    }
+    // From the next rendering: read in the pass, after its writes, it forced a layout of them.
+    // A newer change replaces a read still on its way.
+    homeRead?.cancel();
+    homeRead = SE.rectsOf([home], ([rect]) => {
+      homeRead = null;
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
+      for (const [key, number] of Object.entries({ width: rect.width, height: rect.height })) {
+        setChromeVar(`--se-steam-home-${key}`, `${number}px`);
+      }
+    });
   }
 
   function createFallbackIcon(isDownloads) {
@@ -419,26 +446,29 @@
       }
     };
 
-    // Friends & Chat: a click opens its menu, a right-click shows or folds the dock at once
-    button.addEventListener('click', (event) => {
-      const dock = action.key === 'friends' && window.__seFriendsDock;
+    /*
+     * Friends & Chat: a click opens its menu, a right-click shows or folds the dock at once; the
+     * other way round with "Click opens: Page" (client/shared/settings/settings.js), read at each click
+     */
+    const friendsPress = (event, secondary) => {
+      const dock = window.__seFriendsDock;
       if (!dock) {
         forwardNative(event);
         return;
       }
       event.preventDefault();
       event.stopPropagation();
-      toggleFriendsMenu(button, () => dock.openWindow(() => forwardNative(event)));
+      if (secondary !== (SE.settings?.get('click-opens') === 'page')) onFriends();
+      else toggleFriendsMenu(button, () => dock.openWindow(() => forwardNative(event)));
+    };
+    button.addEventListener('click', (event) => {
+      if (action.key === 'friends') friendsPress(event, false);
+      else forwardNative(event);
     });
 
     if (action.key === 'friends') {
       button.setAttribute('aria-haspopup', 'menu');
-      button.addEventListener('contextmenu', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (window.__seFriendsDock) onFriends();
-        else forwardNative(event);
-      });
+      button.addEventListener('contextmenu', (event) => friendsPress(event, true));
     }
 
     button.addEventListener('keydown', (event) => {
@@ -458,7 +488,7 @@
     entry.source = source;
     const icon =
       source.querySelector('svg') || (action.key === 'downloads' ? null : source.querySelector('img'));
-    const label = source.textContent.replace(/\s+/g, ' ').trim() || action.label;
+    const label = textBlocks(source).join(' · ') || action.label;
     const signature = `${label}|${icon?.outerHTML || ''}|${source.className}`;
 
     if (signature !== entry.signature) {
@@ -585,70 +615,15 @@
     if (!friendsMenu) openWindow();
   }
 
-  function openSteamSettings() {
-    if (SE.run(() => window.SteamClient?.URL?.ExecuteSteamURL?.('steam://open/settings')) !== undefined) {
-      return;
-    }
-    location.href = 'steam://open/settings';
-  }
-
-  function openMillennium() {
-    if (!window.__seMillenniumWindow?.openDirect?.()) {
-      window.__seMillenniumWindow?.showError?.();
-    }
-  }
-
-  const reloadUI = () => SE.steamCall('Browser', 'RestartJSContext');
-  // false: a plain restart, as Steam's own Restart buttons make it (true is another kind of restart)
-  const restartSteam = () => SE.steamCall('User', 'StartRestart', false);
+  // What the Settings menu opens (client/header/header-shortcuts.js, listed just before)
+  const parts = window.__seHeaderActionsParts || {};
+  const { openSteamSettings, openMillennium, openLibraryManager } = parts;
 
   /*
-   * Keyboard shortcuts, in the main window: Ctrl+` Steam Settings, Ctrl+1 Millennium (beside
-   * Millennium's own Ctrl+2, the Library Manager), Ctrl+R Reload UI, Ctrl+Shift+R Restart Steam
-   * (shown on the Settings menu's and the Steam menu's rows). By the key's place (event.code),
-   * so they work on any keyboard layout.
-   */
-  const SHORTCUTS = {
-    Backquote: openSteamSettings,
-    Digit1: openMillennium,
-    KeyR: reloadUI,
-    'Shift+KeyR': restartSteam,
-  };
-
-  function onShortcut(event) {
-    if (!event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
-    const action = SHORTCUTS[(event.shiftKey ? 'Shift+' : '') + event.code];
-    if (!action) return;
-    event.preventDefault();
-    event.stopPropagation();
-    action();
-  }
-
-  addEventListener('keydown', onShortcut, true);
-
-  function openLibraryManager() {
-    if (window.__seMillenniumWindow?.openLibraryManager) {
-      window.__seMillenniumWindow.openLibraryManager();
-      return;
-    }
-    SE.run(() =>
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', {
-          key: '2',
-          code: 'Digit2',
-          ctrlKey: true,
-          bubbles: true,
-          cancelable: true,
-        })
-      )
-    );
-  }
-
-  /*
-   * Settings: one button at the rail's foot, opening Steam Settings, Millennium and the Library
-   * Manager as a menu beside it, its foot on the button's (the popup layer's menu,
-   * client/shared/popup-layer.js): Steam's and Millennium's in two groups, each row with its
-   * icon and a line on what it opens.
+   * Settings: one button at the rail's foot, opening Steam Settings, the theme's settings
+   * (client/settings/theme/), Millennium and the Library Manager as a menu beside it, its foot on
+   * the button's (the popup layer's menu, client/shared/popups/popup-layer.js): Steam's, the theme's and
+   * Millennium's in three groups, each row with its icon and a line on what it opens.
    */
   let settingsMenu = null;
 
@@ -662,6 +637,9 @@
       [
         { heading: 'Steam' },
         { label: 'Settings', hint: 'Account, downloads, display', icon: '--se-icon-settings', keys: 'Ctrl+`', run: openSteamSettings },
+        { separator: true },
+        { heading: 'Steam Enhanced' },
+        { label: 'Theme settings', hint: 'Look, startup, toasts, web pages', icon: '--se-icon-sliders', keys: 'Ctrl+Shift+`', run: () => window.__seThemeSettings?.open() },
         { separator: true },
         { heading: 'Millennium' },
         { label: 'Millennium', hint: 'Themes, plugins, updates', icon: '--se-icon-millennium', keys: 'Ctrl+1', run: openMillennium },
@@ -689,14 +667,58 @@
     window.__seRailNav?.toggleGames(gamesButton);
   }
 
+  /*
+   * "Menus open on hover" (client/shared/settings/settings.js): resting on a foot button opens its menu,
+   * whose leave-closer closes it as for a clicked one. One wait for the rail's foot.
+   */
+  const footHover = SE.hoverIntent((button, show) => show(), '--se-rail-hover-delay');
+  function hoverOpens(button, show) {
+    button.addEventListener('pointerenter', () => {
+      if (SE.settings?.get('menu-hover') === 'on') footHover.enter(button, show);
+    });
+    button.addEventListener('pointerleave', footHover.cancel);
+    button.addEventListener('click', footHover.cancel);
+  }
+
+  /*
+   * Home: a switch beside Friends & Chat between the theme's Home stage and Steam's own Home
+   * (the Home setting, client/shared/settings/settings.js; client/home/stage/home-mode.js), its state the
+   * line under the icon as Friends & Chat shows the dock's. A right click opens the Home stage's
+   * own settings menu while the stage shows (client/home/stage/stage-settings.js).
+   */
+  const homeOn = () => SE.settings?.get('home') !== 'steam';
+  function onHome() {
+    SE.settings?.set('home', homeOn() ? 'steam' : 'theme');
+  }
+  function onHomeMenu(event) {
+    event.preventDefault();
+    const stage = window.__seHomeStageParts;
+    if (homeOn() && stage?.live?.stage) stage.openStageMenu(homeButton);
+  }
+  function syncHomeButton() {
+    const friends = proxies.get('friends')?.button;
+    if (homeButton.parentElement !== group || homeButton.nextElementSibling !== friends) group.insertBefore(homeButton, friends || null);
+    const on = homeOn();
+    SE.attr(homeButton, 'aria-pressed', String(on));
+    SE.attr(homeButton, 'data-se-tip', on ? 'Steam Enhanced Home: on' : 'Steam Enhanced Home: off');
+  }
+
   function ensureExtraButtons(target) {
+    if (!homeButton) {
+      homeButton = makeActionButton('home', 'Steam Enhanced Home', onHome);
+      homeButton.addEventListener('contextmenu', onHomeMenu);
+    }
     if (!settingsButton) {
       settingsButton = makeActionButton('settings', 'Settings', onSettings);
       settingsButton.setAttribute('aria-haspopup', 'menu');
+      hoverOpens(settingsButton, () => {
+        if (!settingsMenu || settingsMenu.released) onSettings();
+      });
     }
     if (!gamesButton) {
       gamesButton = makeActionButton('games', 'Games', onGames);
       gamesButton.setAttribute('aria-haspopup', 'menu');
+      hoverOpens(gamesButton, () => window.__seRailNav?.showGames(gamesButton));
     }
     if (settingsButton.parentElement !== target) target.appendChild(settingsButton);
     if (gamesButton.parentElement !== target) target.appendChild(gamesButton);
@@ -714,6 +736,7 @@
       group?.remove();
       settingsButton?.remove();
       gamesButton?.remove();
+      homeButton?.remove();
       document.body?.classList.remove('se-header-actions-ready');
       return;
     }
@@ -740,9 +763,97 @@
     ensureExtraButtons(target);
     PROXY_ACTIONS.forEach((action, index) => syncProxyButton(action, sources[index]));
     syncFriendsButton();
+    syncHomeButton();
     decorateMenuIcons();
+    syncRailLabels();
+    syncRailButtons();
     if (!document.body.classList.contains('se-header-actions-ready')) {
       document.body.classList.add('se-header-actions-ready');
+    }
+  }
+
+  /*
+   * Rail labels: each rail button's name in a <span class="se-rail-label"> inside it, drawn only
+   * with the Rail labels setting on (options/appearance/rail-labels.css). Steam's page buttons
+   * give their own (localized) name; the foot's buttons a fixed one. The avatar has its own.
+   */
+  const RAIL_NAMES = [
+    [`.${C.NotificationsButton}`, 'Alerts'], // "Notifications" overflows the 60 px rail
+    [ANNOUNCEMENT_SELECTOR, 'News'],
+    ['.se-header-action[data-se-action="games"]', 'Games'],
+    ['.se-header-action[data-se-action="downloads"]', 'Downloads'],
+    ['.se-header-action[data-se-action="settings"]', 'Settings'],
+  ];
+  const railLabels = new Set();
+
+  function railLabel(button, name) {
+    if (!button || !name) return;
+    let label = button.querySelector(':scope > .se-rail-label');
+    if (!label) {
+      label = document.createElement('span');
+      label.className = 'se-rail-label';
+      label.setAttribute('aria-hidden', 'true');
+      button.append(label);
+      railLabels.add(label);
+    }
+    SE.setText(label, name);
+  }
+
+  // Steam's page names come in capitals ("STORE"): shown as the foot's are ("Store")
+  const sentenceCase = (text) => {
+    const lower = (text || '').toLocaleLowerCase();
+    return lower.charAt(0).toLocaleUpperCase() + lower.slice(1);
+  };
+
+  function syncRailLabels() {
+    for (const button of document.querySelectorAll(`.${C.SuperNavBar} .se-menu-icon[data-se-icon]`)) {
+      // Profile's own text is your name, which the avatar at the rail's foot already shows
+      const name = button.dataset.seIcon === 'profile' ? 'Profile' : button.getAttribute('aria-label');
+      railLabel(button, name === name?.toLocaleUpperCase() ? sentenceCase(name) : name);
+    }
+    for (const [selector, name] of RAIL_NAMES) railLabel(document.querySelector(selector), name);
+  }
+
+  /*
+   * Rail buttons (client/shared/settings/settings.js): each one the setting turns off is marked
+   * data-se-rail-off (nav-rail.css hides it). The foot's buttons are placed by their number from
+   * the bottom (--se-foot-n: the avatar 0, Settings 1, then these), renumbered past hidden ones.
+   */
+  const FOOT_BUTTONS = [
+    ['downloads', () => document.querySelector('.se-header-action[data-se-action="downloads"]')],
+    ['games', () => gamesButton],
+    ['news', () => document.querySelector(ANNOUNCEMENT_SELECTOR)],
+    ['alerts', () => document.querySelector(`.${C.NotificationsButton}`)],
+  ];
+  const railOff = new Set();
+
+  // The element the rail places: the button itself, or its slot among the title-bar controls
+  const footSlot = (button) =>
+    button?.classList.contains('se-header-action')
+      ? button
+      : button?.closest(`:is(.${C.BranchBar_TitleBarControls}, .TitleBarControls) > *`);
+
+  function markRail(el, off) {
+    if (!el) return;
+    SE.attr(el, 'data-se-rail-off', off);
+    if (off) railOff.add(el);
+    else railOff.delete(el);
+  }
+
+  function syncRailButtons() {
+    const on = SE.settings?.get('rail-buttons');
+    if (!on) return;
+    for (const button of document.querySelectorAll(`.${C.SuperNavBar} .se-menu-icon[data-se-icon]`)) {
+      const key = button.dataset.seIcon;
+      if (key !== 'console') markRail(button.closest(`.${C.SuperNavMenu}`), !on.includes(key));
+    }
+    let n = 2;
+    for (const [key, find] of FOOT_BUTTONS) {
+      const slot = footSlot(find());
+      if (!slot) continue;
+      const shown = on.includes(key);
+      markRail(slot, !shown);
+      SE.cssVar(slot, '--se-foot-n', shown ? String(n++) : null);
     }
   }
 
@@ -758,6 +869,7 @@
   function start() {
     addEventListener('resize', remeasure);
     observer = SE.watch(update, { throttle: 200 });
+    offSettings = SE.settings?.on(schedule);
     // Steam's menu buttons get our icon classes; React rewriting their className would drop
     // them, so class changes inside the menu bars repaint the icons before the next paint.
     menuObserver = SE.watch(decorateMenuIcons, {
@@ -769,21 +881,30 @@
   }
 
   state.destroy = () => {
+    footHover.cancel();
+    offSettings?.();
+    for (const el of railOff) el.removeAttribute('data-se-rail-off');
+    railOff.clear();
+    for (const [, find] of FOOT_BUTTONS) SE.cssVar(footSlot(find()), '--se-foot-n', null);
+    for (const label of railLabels) label.remove();
+    railLabels.clear();
     for (const divider of coloredDividers) divider.classList.remove('se-library-strip');
     coloredDividers.clear();
     observer?.disconnect();
     menuObserver?.disconnect();
     homeResizeObserver?.disconnect();
+    homeRead?.cancel();
+    homeRead = null;
     stripObserver?.disconnect();
     stripLists.clear();
     referenceObserver?.disconnect();
     downloadObserver?.disconnect();
     if (frame) cancelAnimationFrame(frame);
     removeEventListener('DOMContentLoaded', start);
-    removeEventListener('keydown', onShortcut, true);
     settingsMenu?.release();
     friendsMenu?.release();
     group?.remove();
+    homeButton?.remove();
     settingsButton?.remove();
     gamesButton?.remove();
     removeEventListener('resize', remeasure);
@@ -803,10 +924,8 @@
     for (const [element, classes] of styled) {
       element.classList.remove('se-native-header-button', ...classes);
     }
-    for (const [property, value] of savedVariables) {
-      if (value) document.body.style.setProperty(property, value);
-      else document.body.style.removeProperty(property);
-    }
+    for (const property of setVariables) SE.chromeVars.set(property, null);
+    setVariables.clear();
     delete window.__seHeaderActions;
   };
 

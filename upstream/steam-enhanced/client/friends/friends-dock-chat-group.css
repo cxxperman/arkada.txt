@@ -1,0 +1,439 @@
+/*
+ * Friends dock chat, continued (client/friends/friends-dock-chat.css): a group chat's header
+ * controls, its call bar and the channel and member menus. Loaded right after friends-dock-chat.css.
+ */
+
+/*
+ * Channels and members (flyouts.js): two tiles in a row before Steam's bell, invite and settings
+ * (Steam stacks its controls in a column, sp.css .chatRoomGroupControls), the row as wide as
+ * they are; the name gives way
+ */
+.se-fdock .chatWindow[data-se-flyout-group] .chatRoomGroupControls {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  flex: none !important;
+  width: auto !important;
+  max-width: none !important;
+  gap: var(--se-space-half);
+}
+
+.se-fdock .se-fd-group-tools {
+  display: flex;
+  gap: var(--se-space-half);
+}
+
+/*
+ * The call (flyouts.js .se-fd-group-call): a one-to-one call's bar (calls.css --se-call-bar-*)
+ * under the header: the channel, its faces, then mic, headphones and a red leave
+ */
+.se-fdock .se-fd-group-call {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  flex: 0 0 auto;
+  padding: var(--se-space-2) var(--se-space-3) var(--se-space-2) var(--se-chat-gutter);
+  background: var(--se-call-bar-bg);
+  box-shadow: var(--se-call-bar-edge);
+}
+
+.se-fdock .se-fd-group-call[hidden] {
+  display: none;
+}
+
+.se-fd-group-call .se-fd-call-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 var(--se-fs-sm) / 1.3 var(--se-font);
+  color: var(--se-running);
+}
+
+.se-fd-group-call .se-fd-call-name::before {
+  content: '';
+  display: inline-block;
+  width: var(--se-icon-sm);
+  height: var(--se-icon-sm);
+  margin-inline-end: var(--se-space-1);
+  vertical-align: -2px;
+  background: currentColor;
+  -webkit-mask: var(--se-chat-ico-speaker) center / contain no-repeat;
+  mask: var(--se-chat-ico-speaker) center / contain no-repeat;
+}
+
+.se-fd-group-call .se-fd-call-faces {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--se-space-1);
+  min-width: 0;
+}
+
+.se-fd-group-call .se-fd-call-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: var(--se-avatar-radius);
+  background: var(--se-initials-bg);
+  box-shadow: var(--se-initials-edge);
+  font: var(--se-initials-weight) var(--se-fs-2xs) / 1 var(--se-font);
+  letter-spacing: var(--se-initials-spacing);
+  color: var(--se-initials-ink);
+}
+
+.se-fd-group-call .se-fd-call-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* In a call the message box loses its own voice buttons (they're on the bar) */
+.se-fdock .chatWindow[data-se-flyout-group][data-se-in-call] .chatEntry .ChatMessageEntryVoice {
+  display: none !important;
+}
+
+/*
+ * Channels and members open Steam's own lists as a small menu under the header: the panel's look
+ * (--se-panel-*), as tall as its rows. The call lives on the bar (its faces and controls), so a
+ * voice channel is one row: no participants, "no one else" line, pin, glow, or its own text chat.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomGroupNavColumn,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn {
+  position: absolute !important;
+  display: flex !important;
+  top: var(--se-space-2) !important;
+  bottom: auto !important;
+  width: min(240px, calc(100% - 2 * var(--se-space-3))) !important;
+  min-width: 0 !important;
+  max-width: calc(100% - 2 * var(--se-space-3)) !important;
+  height: auto !important;
+  max-height: calc(100% - 2 * var(--se-space-2)) !important;
+  padding: var(--se-space-1) !important;
+  box-sizing: border-box;
+  z-index: var(--se-z-dropdown); /* over the log, a later sibling Steam stacks above it */
+  background: var(--se-panel-bg) !important;
+  background-image: none !important;
+  border: 0;
+  border-radius: var(--se-radius-ml);
+  /* !important: voice.css takes the columns' shadow off (a column in the full chat window); a
+     menu needs its edge, or the log under it reads as inside it */
+  box-shadow: var(--se-panel-shadow) !important;
+  overflow: auto;
+}
+
+/*
+ * Steam's list as the menu's column: rows from the top (sp.css spreads them, space-between), and
+ * seen even for a group with only its default channel (sp.css .defaultChatOnly: no width, no
+ * opacity). Placed in the chat's body (ChatRoomGroupDialog_contents, positioned), under the header.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomGroupNavColumn {
+  inset-inline-start: var(--se-space-3) !important;
+  inset-inline-end: auto !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomGroupNavColumn > * {
+  flex: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/*
+ * Members: as tall as their rows (flyouts.js sets --se-members-rows, the virtualized list's total:
+ * it has no height of its own), up to about ten rows, less in a short flyout. The list's box
+ * starts at that height and shrinks under the cap, so Steam's list then scrolls.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn {
+  inset-inline-end: var(--se-space-3) !important;
+  inset-inline-start: auto !important;
+  height: auto !important;
+  max-height: min(400px, calc(100% - 2 * var(--se-space-2))) !important;
+  -webkit-backdrop-filter: var(--se-blur-panel);
+  backdrop-filter: var(--se-blur-panel);
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn > .Panel {
+  flex: 0 1 var(--se-members-rows, 400px) !important; /* Steam's inline flex: 1 1 0% */
+  min-height: 0;
+}
+
+/*
+ * A member as a menu row: the face ringed in its status (members.css's ring, a step lighter: a
+ * thinner gap and ring), the name in the menu's weight, the game line under it. The rows keep
+ * Steam's 36 px slots (its list is virtualized).
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn .friend .avatarHolder img.avatar,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn .friend .avatarHolder .avatar:not(se-none) {
+  box-shadow: 0 0 0 1.5px var(--se-panel-bg), 0 0 0 3px var(--se-chat-ring, var(--se-border-strong)) !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn .friend .playerName {
+  font: 500 var(--se-fs-md) / 1.3 var(--se-font) !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn .friend .richPresenceLabel {
+  font: var(--se-type-small) !important;
+}
+
+/*
+ * Steam's compact member list (faces only, the toggle at its top): a strip of faces, centred in
+ * their rows. The column keeps stretching its children: Steam's list is virtualized, and drawn
+ * narrower than the strip it lays out no rows.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact {
+  width: 56px !important;
+  min-width: 56px !important;
+}
+
+/*
+ * The strip's header: the members tile's glyph (calls.css .se-call-tool, --se-icon-friends) and the
+ * count beside it, in place of Steam's group picture. !important: members.css's group label
+ * padding, itself over Steam's.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact .groupName {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--se-space-1);
+  padding: 0 !important;
+  color: var(--se-text-muted) !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact .groupName .groupLabelsContainer:not(se-none),
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact .groupName .groupIcon > svg {
+  display: none;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact .groupIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-friends) center / contain no-repeat;
+  mask: var(--se-icon-friends) center / contain no-repeat;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact .groupCountCollapsed {
+  position: static;
+  margin: 0;
+  transform: none; /* sp.css tucks it under the icon's corner */
+  font: 600 var(--se-fs-xs) / 1 var(--se-font);
+  color: inherit;
+}
+
+/*
+ * A strip long enough to scroll: no bar, as the rail's (friends-dock.css), or its 10 px took the
+ * faces' room and pushed them off centre; the wheel still scrolls it.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact > .Panel {
+  --se-bar: none;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact .friend {
+  justify-content: center;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/*
+ * A step smaller in the strip: members.css's 28 px face and its ring filled the 36 px slot, the
+ * rings touching; at 24 px they keep a gap. !important: members.css's size, itself over Steam's.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="members"] .MemberListColumn.MemberListViewCompact .friend .avatarHolder {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupNavCollapseExpand,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupNavColumn .activeVoiceControls:not(.se-none),
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupNavColumn .chatRoomVoiceChannelIconGlow:not(.se-none),
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupNavColumn .VoiceChannelParticipants:not(.se-none),
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupNavColumn .emptyChannelNotice:not(.se-none),
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupNavColumn .chatPinRoom:not(.se-none),
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupNavColumn .ScratchPadConnect:not(.se-none),
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupNavColumn .chatRoomVoiceChannel .chatRoomTextChannel {
+  display: none !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannelName,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannelName {
+  display: block !important;
+  opacity: 1 !important;
+}
+
+/*
+ * The channel menu's rows, as the action menu's (shared/popups/menu.css): two quiet sections, "Text" and
+ * "Voice" (Steam's titles, "Text Channel" and "Add Voice Channel", give way: theirs is the add
+ * button's job), rows at the menu's height, the open text channel on a tile, the voice channel
+ * you're in green. The voice title keeps Steam's add button, as a small tile at its end.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomGroupNavColumn {
+  -webkit-backdrop-filter: var(--se-blur-panel);
+  backdrop-filter: var(--se-blur-panel);
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannelsGroup,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannelsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannelsGroup {
+  margin-top: var(--se-space-1) !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .ChannelTypeTitle {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--se-tile-sm);
+  margin: 0 !important;
+  padding: var(--se-space-1) var(--se-space-2) 0 !important;
+  opacity: 1 !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .ChannelTypeLabel {
+  display: block !important;
+  opacity: 1 !important;
+  font-size: 0 !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .ChannelTypeLabel::before {
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-label-color);
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannelsGroup .ChannelTypeLabel::before {
+  content: 'Text';
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannelsGroup .ChannelTypeLabel::before {
+  content: 'Voice';
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .ChatRoomAddRoomBtn {
+  /* !important: sp.css lays it absolute with no offsets (so at the title's start, its + over the
+     label) and stretches it (flex: 1); here a tile at the title's end */
+  position: static !important;
+  flex: none !important;
+  width: var(--se-tile-sm) !important;
+  height: var(--se-tile-sm) !important;
+  margin: 0 0 0 auto !important;
+  opacity: 1 !important;
+  color: var(--se-text-muted);
+}
+
+/* No + where you may not add a channel (Steam marks the title's label NoPermission) */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .ChannelTypeTitle:has(.NoPermission) .ChatRoomAddRoomBtn {
+  display: none !important;
+}
+
+/*
+ * Both kinds of row on one grid: the menu's full width, a 20 px icon, the name after it in the
+ * flow. Steam places the names absolutely, a text channel's 42 px in and a voice channel's 24
+ * (sp.css), and sizes the text row itself, so the two rows drifted apart.
+ */
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannel,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannel {
+  position: relative !important;
+  inset: auto !important;
+  box-sizing: border-box;
+  width: auto !important;
+  align-self: stretch;
+  min-height: var(--se-menu-row-h) !important;
+  margin: 0 !important;
+  padding: 0 var(--se-space-2) !important;
+  border-radius: var(--se-radius-sm) !important;
+  background: none !important;
+  transform: none !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannel,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannelNameContainer {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--se-space-3);
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannelIcon,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannelIcon {
+  flex: none;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannel {
+  display: flex !important;
+  align-items: center;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannelNameContainer {
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannelName,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannelName {
+  font: 500 var(--se-fs-md) / 1.3 var(--se-font) !important;
+  color: var(--se-text) !important;
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  opacity: 1 !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannel.ActiveTextChannel {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannel.ActiveTextChannel .chatRoomTextChannelName {
+  color: var(--se-text-strong) !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannel.ActiveVoiceChannel .chatRoomVoiceChannelName,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannel.ActiveVoiceChannel .chatRoomVoiceChannelIcon {
+  color: var(--se-running) !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomTextChannel:hover,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group][data-se-group-panel="channels"] .chatRoomVoiceChannel:hover {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .MemberListColumn.MemberListViewCompact .labelHolder,
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .MemberListColumn.MemberListViewCompact .statusAndName {
+  display: flex !important;
+  min-width: 0;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .chatRoomGroupStats {
+  display: none !important;
+}
+
+.se-fdock[data-chat="1"] .chatWindow.MultiUserChat[data-se-flyout-group] .statMembersInGame {
+  display: none !important;
+}

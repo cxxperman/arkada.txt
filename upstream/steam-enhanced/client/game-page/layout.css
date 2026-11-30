@@ -4,28 +4,27 @@
  * Dissolves Steam's nested two-column wrappers (`display: contents`) into a
  * unified CSS Grid where left-column cards (dock width) and right-column sections
  * stack independently via measured `--se-span` row spans. Styles the hero
- * banner, floating play bar, link pills, game
+ * banner, play bar, link pills, game
  * info summary, achievements, Friends Who Play tabs, left-column grids (DLC,
  * trading cards, screenshots, Workshop), and the activity feed. Paired with
  * `client/game-page/main.js` and its parts.
  *
- * This file: the banner, the logo and the page grid. Game page styles load in order:
- * layout, play-bar, overview, achievements, friends, cards, activity.
+ * This file: the banner, the logo and the page grid. Game page styles load in
+ * client/loader.js's order.
  */
 /*
  * Banner
- * A taller banner, the game's logo centered near its
- * bottom, the play bar floating over its lower edge, the art fading into the page.
+ * A taller banner, the game's logo centered near its bottom, the art fading into the page and
+ * the play bar under it, clear of the art and the logo.
  */
-:root {
-  --se-gp-overlap: 52px;
-  /* How far the play bar rises into the banner */
-}
 
 ._2gZXhRmKUk68pA28-5ZmGQ {
   /* Header */
   container-type: inline-size;
   position: relative;
+  /* Above the content's background, painted after it: the logo's drop shadow falls past the
+     art's foot, and was cut there in a line (the play bar, z 3 in the content, stays on top) */
+  z-index: var(--se-z-raised);
 }
 
 ._2gZXhRmKUk68pA28-5ZmGQ .NZMJ6g2iVnFsOOp-lDmIP.NZMJ6g2iVnFsOOp-lDmIP:not(._1amMH3zqcKV3WYkLKNId8R) {
@@ -66,22 +65,31 @@
   background-position: center top !important;
 }
 
-/* Paint above the artwork and below the logo (z-index: 2). */
-._2gZXhRmKUk68pA28-5ZmGQ::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  /* Overlap the page edge to hide gaps at fractional scroll offsets. */
-  bottom: -2px;
-  height: calc(62% + 2px);
-  z-index: var(--se-z-raised);
-  pointer-events: none;
-  background: linear-gradient(0deg,
-      var(--se-bg) 2px,
-      color-mix(in srgb, var(--se-bg) 78%, transparent) 28%,
-      color-mix(in srgb, var(--se-bg) 32%, transparent) 62%,
-      transparent 100%);
+/*
+ * Steam's blurred copies of the art (ImgBlur, an img or a canvas: the one behind it, 130% tall,
+ * and the flipped reflection, ImgBlurBackdrop) hang below the art into the page. The art fills
+ * its box and fades out itself (below), so they only drew a band under it, kept from the game
+ * shown before.
+ */
+._2gZXhRmKUk68pA28-5ZmGQ .HNbe3eZf6H7dtJ042x1vM.HSQWw9HUAP6jtA2OZjS-u {
+  display: none;
+}
+
+/*
+ * One page colour behind the hero and the content: Steam's Glassy body (a lighter gradient, sp.css)
+ * showed behind the art, then the content's --se-bg started under it in a hard line.
+ */
+._2Nq6ov7A1hGcHXVOXNt_OE ._3lDczhulqraStjCitLYJ1K._3FmxxjyWNHU1PrBGnBe6tm {
+  /* AppDetailsMain Body (Glassy) */
+  background: var(--se-bg);
+}
+
+/*
+ * No parallax: HighPerfMode (sp.css, div.HighPerfMode HeaderBackgroundImage) sets the art back in
+ * 3D so it scrolls at half speed; scrolled, its faded foot slid down under the content, cut off.
+ */
+._2gZXhRmKUk68pA28-5ZmGQ .NZMJ6g2iVnFsOOp-lDmIP ._1IX7FPSY9Jb82KhBVBSkZa {
+  transform: none;
 }
 
 /* Steam caps the artwork container at 320px and its image at 1660px. */
@@ -101,47 +109,26 @@
   height: 100% !important;
   max-width: none !important;
   object-fit: contain !important;
+  /*
+   * The art fades into the page itself, from a third down, easing out to nothing: a straight fade
+   * ending in flat colour reads as a line. The page shows through (its body is --se-bg, below).
+   * Steam's own mask (test_hero_image_mask.png) also faded the sides, onto its blurred copy.
+   */
+  -webkit-mask: linear-gradient(#000 34%, rgb(0 0 0 / .86) 46%, rgb(0 0 0 / .66) 57%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .13) 84%, rgb(0 0 0 / .05) 91%, rgb(0 0 0 / .01) 96%, transparent);
+  mask: linear-gradient(#000 34%, rgb(0 0 0 / .86) 46%, rgb(0 0 0 / .66) 57%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .13) 84%, rgb(0 0 0 / .05) 91%, rgb(0 0 0 / .01) 96%, transparent);
 }
 
 /*
- * Center the game logo above the play bar. Steam's logo editor draws its own box.
+ * The game logo (BoxSizer) above the art. Where it sits is the Logo place setting: centred
+ * above the play bar (options/library/logo-centred.css) or where Steam puts it.
  */
 ._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 {
-  /* BoxSizer */
-  left: 50% !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: calc(var(--se-gp-overlap) + 2px) !important;
-  transform: translateX(-50%);
   z-index: var(--se-z-raised-2);
 }
 
-._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 ._2DVdg_N1qLNDdnxJqN-RBX {
-  /* TitleImageContainer */
-  justify-content: center !important;
-  align-items: flex-end !important;
-}
-
+/* TitleLogo */
 ._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 ._3NBxSLAZLbbbnul8KfDFjw {
-  /* TitleLogo */
-  left: 50% !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: 0 !important;
-  margin: 0 !important;
-  transform: translateX(-50%);
-  object-position: bottom center !important;
   filter: drop-shadow(0 6px 24px var(--se-black-60));
-}
-
-/* Fit logo artwork into a common box, shrinking it on narrow game pages. */
-._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 img._3NBxSLAZLbbbnul8KfDFjw {
-  width: min(580px, 78cqw) !important;
-  height: min(172px, 23cqw) !important;
-  max-width: none !important;
-  max-height: none !important;
-  object-view-box: var(--se-logo-crop, none) !important;
-  object-fit: contain !important;
 }
 
 /*
@@ -172,7 +159,7 @@
   transform-style: flat !important;
 }
 
-:where(._27RcNu8aXKBpYkHcNNrt-X > *, ._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > ._37mmOlZM_8n5yJAG5CHiW7 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > :is(._2aor4XVOYzN1PBSREk0UbO, ._1sZgBDTw5NH-yuVDZK1SUU) > *) {
+:where(._27RcNu8aXKBpYkHcNNrt-X > *, ._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > *, ._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > ._37mmOlZM_8n5yJAG5CHiW7 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > :is(._2aor4XVOYzN1PBSREk0UbO, ._1sZgBDTw5NH-yuVDZK1SUU) > *) {
   grid-column: 2 / -1;
   grid-row-end: span var(--se-span, 1);
   min-width: 0;
@@ -204,7 +191,7 @@
   grid-column: 1 !important;
   align-self: start;
   order: 0;
-  margin-top: calc(-1 * var(--se-gp-overlap, 52px)) !important;
+  margin-top: 0 !important;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X > ._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- {
@@ -220,7 +207,7 @@
   inset: auto !important;
   translate: none !important;
   margin-inline: auto !important;
-  margin-top: calc(-1 * var(--se-gp-overlap, 52px)) !important;
+  margin-top: 0 !important;
   margin-bottom: var(--se-space-1) !important;
 }
 
@@ -279,6 +266,15 @@
   order: 19;
 }
 
+/* Steam's notes beside the info card (layout.js tags them notice): a shortcut's explanation, Steam
+   Play's tool on Linux (CompatToolContainer, white-space: pre in Steam's rule), wrapped */
+._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > [data-se-sec="notice"] {
+  white-space: normal;
+  font-size: var(--se-fs-sm);
+  line-height: 1.5;
+  color: var(--se-text-muted);
+}
+
 /* Description */
 ._27RcNu8aXKBpYkHcNNrt-X ._2AMl0koRXkR77BaY7Sa3Ie {
   order: 20;
@@ -306,6 +302,16 @@
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"] {
   order: 24;
+  transition: opacity var(--se-dur-fast) var(--se-ease-standard);
+}
+
+/*
+ * Hidden while it has no banner of the theme's (achievements.js; one whose data never comes is
+ * marked data-se-ach-ready after 0.7 s): Steam's plain card showed for a moment as the page built,
+ * and on a return to the page, when Steam renders its insides anew. Its room is kept.
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"]:not([data-se-ach-ready], :has(.se-ach-banner)) {
+  opacity: 0;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="activityrollup"] {
@@ -416,11 +422,13 @@
  * The game info pieces carry grid-area names from Steam's card layout (the card itself is
  * dissolved by display: contents above): placed here instead.
  */
-._27RcNu8aXKBpYkHcNNrt-X :is(._1Id6ZFEUVa5PKEMIvSg4nE, ._3cntzF30xAuwn1ARWJjvCb):not(#se-none) {
+._27RcNu8aXKBpYkHcNNrt-X ._1Id6ZFEUVa5PKEMIvSg4nE:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X ._3cntzF30xAuwn1ARWJjvCb:not(#se-none) {
   grid-row: auto / span var(--se-span, 1) !important;
 }
 
-._27RcNu8aXKBpYkHcNNrt-X :is(._2AMl0koRXkR77BaY7Sa3Ie, .nkIX48cHLbjc0eaP5CNmM):not(#se-none) {
+._27RcNu8aXKBpYkHcNNrt-X ._2AMl0koRXkR77BaY7Sa3Ie:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X .nkIX48cHLbjc0eaP5CNmM:not(#se-none) {
   grid-row: auto / span var(--se-span, 1) !important;
   grid-column: 2 / -1 !important;
 }
@@ -668,6 +676,9 @@
 .lO1IF132jJ1gc9yz2HYvV ._3qDWQGB0rtwM3qpXTb11Q-:hover,
 .lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 

@@ -140,7 +140,9 @@ html.se-community-market:not(#se-none) .market_listing_whoactedwith_name_block {
 }
 
 /* Steam frames the history table inside the card: one card only */
-html.se-community-market:not(#se-none) #tabContentsMyMarketHistory :is(.market_content_block, .market_home_listing_table, [id$="Table"]) {
+html.se-community-market:not(#se-none) #tabContentsMyMarketHistory .market_content_block,
+html.se-community-market:not(#se-none) #tabContentsMyMarketHistory .market_home_listing_table,
+html.se-community-market:not(#se-none) #tabContentsMyMarketHistory [id$="Table"] {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -154,7 +156,8 @@ html.se-community-market .market_paging_summary {
   order: -1;
 }
 
-html.se-community-market:not(#se-none) #tabContentsMyMarketHistory :is(.market_paging, [id$="_ctn"]) {
+html.se-community-market:not(#se-none) #tabContentsMyMarketHistory .market_paging,
+html.se-community-market:not(#se-none) #tabContentsMyMarketHistory [id$="_ctn"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -200,6 +203,9 @@ html.se-community-market:not(#se-none) .market_paging_controls .pagebtn {
 
 html.se-community-market:not(#se-none) .market_paging_controls .pagebtn:not(.disabled):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-community-market:not(#se-none) .market_paging_controls .pagebtn.disabled {

@@ -8,10 +8,16 @@
  *   [ Unsaved game data may be lost.                  ]
  *   [                   [ Keep playing ] [ Exit game ] ]
  *
- * The art and the eyebrow are the shared ones (.se-dialog-art, the eyebrow in dialogs.css). The
+ * The art and the eyebrow are the shared ones (.se-dialog-art, the eyebrow in dialogs-rebuilt.css). The
  * buttons are Steam's Cancel and Confirm, their words swapped at no size (their aria-labels read
  * the new words), Exit game in the destroying red as Delete Collection's Delete is.
  */
+
+/* The overlay's popped-out window (exit-game.js): Steam paints its body black
+   (sp.css html.client_chat_frame body), which showed past the card's rounded corners */
+html[data-se-exitgame-window] body:not(#se-none) {
+  background: transparent;
+}
 
 /* Room for the art behind the eyebrow and the name */
 [data-se-exitgame]:not(#se-none) {
@@ -22,13 +28,6 @@
 /* The game's name, between the eyebrow (Steam's header) and the warning */
 .se-exitgame-name {
   margin: 0 0 var(--se-space-1);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font: 800 var(--se-fs-2xl) / 1.2 var(--se-font);
-  color: var(--se-text-strong);
-  text-shadow: var(--se-text-shadow-art);
 }
 
 [data-se-exitgame] .DialogBodyText:not(#se-none) {

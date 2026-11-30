@@ -1,0 +1,9 @@
+/* Theme setting (client/shared/settings/settings.js): Pause on hover, Off. A toast's countdown keeps
+   running under the pointer: this undoes client/toasts/card.css's hover pause with its own
+   selectors, later in the cascade, and scan.js and stage.js hold no time while it's Off. */
+.se-tst-tray:hover .se-tst-layer[data-on] .se-tst-arc,
+.se-tst-tray:hover .se-tst-layer[data-on] .se-tst-lead,
+.se-tst-tray:hover .se-tst-layer[data-on] .se-tst-hero,
+.se-tst-tray:hover .se-tst-thumb[data-on]::after {
+  animation-play-state: running;
+}

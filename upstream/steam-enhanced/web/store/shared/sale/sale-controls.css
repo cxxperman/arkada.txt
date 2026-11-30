@@ -247,6 +247,9 @@ html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-::after {
 /* !important: another rule in this file sets color with !important */
 html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-:not(.f1tg24vfjWA-):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
@@ -282,7 +285,8 @@ html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- > a > div:not(.Cap
   position: relative;
 }
 
-html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- :is(.HeroCapsuleImageContainer, .CapsuleImageCtn) {
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- .HeroCapsuleImageContainer,
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- .CapsuleImageCtn {
   flex: 1 1 auto;
 }
 
@@ -371,7 +375,8 @@ html.se-store:not(#se-none) .contenthubmaincarousel .tYEw8zCMszM- {
    Discounts & Events); they sit on the page colour like the rest of the hub. */
 /* !important: the theme's shared rules (web/store/awards/archive.css, web/store/nextfest/page.css) set
    background-color, background-image with !important */
-html.se-store:not(#se-none) .ContentHubSalePage :is(.SaleSectionCtn, .SaleSectionForCustomCSS) {
+html.se-store:not(#se-none) .ContentHubSalePage .SaleSectionCtn,
+html.se-store:not(#se-none) .ContentHubSalePage .SaleSectionForCustomCSS {
   background-color: transparent !important;
   background-image: none !important;
 }

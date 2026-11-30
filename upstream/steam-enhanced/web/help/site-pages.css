@@ -190,19 +190,46 @@ html.se-help :where(.no_vac_bans_header, .help_request_state_msg b) {
 
 /* ---------- Panels: help.css's dark translucent boxes as the theme's cards ---------- */
 
-html.se-help :is(
-  .help_page_section_ctn, .help_page_purchasetoprove, .help_wizard_button_notes, .loginbox_background,
-  .help_refund_request_area, .purchase_gift_message_box, .purchase_rma_details_box, .refund_info_box, .info_box,
-  .refund_game_block, .remove_games_block, .help_game_guides_box, .help_game_refund_box,
-  .help_itempurchase_detail_box, .help_issue_details, .help_notinlibrary_details, .help_missingrefund_details,
-  .help_cannot_launch_game_details, .help_cannot_install_game_details,
-  .help_before_contacting_steam_support_details, .help_issue_delete, .help_vacorgameban_account,
-  .account_recovery_box, .account_select_row > div:not(.account_reset_column), .accountname_area,
-  .help_section_content, .help_login_nag, .create_help_request_form, .help_request_track_shipping,
-  .help_request_legal_dmca_instructions, .help_restrictedaccount_instructions, .help_chargeback_box,
-  .data_removed_box, .help_game_highlight_details, .help_request_footerbox, .attachment_upload_targetarea,
-  .help_official_box, .help_purchase_failure_box, .login_signin_msg, .system_report_details_inner
-) {
+html.se-help .help_page_section_ctn:not(.se-none):not(se-none),
+html.se-help .help_page_purchasetoprove:not(.se-none):not(se-none),
+html.se-help .help_wizard_button_notes:not(.se-none):not(se-none),
+html.se-help .loginbox_background:not(.se-none):not(se-none),
+html.se-help .help_refund_request_area:not(.se-none):not(se-none),
+html.se-help .purchase_gift_message_box:not(.se-none):not(se-none),
+html.se-help .purchase_rma_details_box:not(.se-none):not(se-none),
+html.se-help .refund_info_box:not(.se-none):not(se-none),
+html.se-help .info_box:not(.se-none):not(se-none),
+html.se-help .refund_game_block:not(.se-none):not(se-none),
+html.se-help .remove_games_block:not(.se-none):not(se-none),
+html.se-help .help_game_guides_box:not(.se-none):not(se-none),
+html.se-help .help_game_refund_box:not(.se-none):not(se-none),
+html.se-help .help_itempurchase_detail_box:not(.se-none):not(se-none),
+html.se-help .help_issue_details:not(.se-none):not(se-none),
+html.se-help .help_notinlibrary_details:not(.se-none):not(se-none),
+html.se-help .help_missingrefund_details:not(.se-none):not(se-none),
+html.se-help .help_cannot_launch_game_details:not(.se-none):not(se-none),
+html.se-help .help_cannot_install_game_details:not(.se-none):not(se-none),
+html.se-help .help_before_contacting_steam_support_details:not(.se-none):not(se-none),
+html.se-help .help_issue_delete:not(.se-none):not(se-none),
+html.se-help .help_vacorgameban_account:not(.se-none):not(se-none),
+html.se-help .account_recovery_box:not(.se-none):not(se-none),
+html.se-help .account_select_row > div:not(.account_reset_column),
+html.se-help .accountname_area:not(.se-none):not(se-none),
+html.se-help .help_section_content:not(.se-none):not(se-none),
+html.se-help .help_login_nag:not(.se-none):not(se-none),
+html.se-help .create_help_request_form:not(.se-none):not(se-none),
+html.se-help .help_request_track_shipping:not(.se-none):not(se-none),
+html.se-help .help_request_legal_dmca_instructions:not(.se-none):not(se-none),
+html.se-help .help_restrictedaccount_instructions:not(.se-none):not(se-none),
+html.se-help .help_chargeback_box:not(.se-none):not(se-none),
+html.se-help .data_removed_box:not(.se-none):not(se-none),
+html.se-help .help_game_highlight_details:not(.se-none):not(se-none),
+html.se-help .help_request_footerbox:not(.se-none):not(se-none),
+html.se-help .attachment_upload_targetarea:not(.se-none):not(se-none),
+html.se-help .help_official_box:not(.se-none):not(se-none),
+html.se-help .help_purchase_failure_box:not(.se-none):not(se-none),
+html.se-help .login_signin_msg:not(.se-none):not(se-none),
+html.se-help .system_report_details_inner:not(.se-none):not(se-none) {
   border: 0 !important;
   border-radius: var(--se-radius-card) !important;
   background: var(--se-surface) !important;
@@ -210,12 +237,19 @@ html.se-help :is(
 }
 
 /* A card inside a card steps down a shade */
-html.se-help :is(.help_app_header, .help_issue_details, .help_section_content, .help_refund_request_area, .help_page_section_ctn) :is(.info_box, .refund_info_box, .help_game_highlight_details, .purchase_rma_details_box, .purchase_gift_message_box, .refund_game_block, .remove_games_block) {
+html.se-help :is(.help_app_header, .help_issue_details, .help_section_content, .help_refund_request_area, .help_page_section_ctn) .info_box,
+html.se-help :is(.help_app_header, .help_issue_details, .help_section_content, .help_refund_request_area, .help_page_section_ctn) .refund_info_box,
+html.se-help :is(.help_app_header, .help_issue_details, .help_section_content, .help_refund_request_area, .help_page_section_ctn) .help_game_highlight_details,
+html.se-help :is(.help_app_header, .help_issue_details, .help_section_content, .help_refund_request_area, .help_page_section_ctn) .purchase_rma_details_box,
+html.se-help :is(.help_app_header, .help_issue_details, .help_section_content, .help_refund_request_area, .help_page_section_ctn) .purchase_gift_message_box,
+html.se-help :is(.help_app_header, .help_issue_details, .help_section_content, .help_refund_request_area, .help_page_section_ctn) .refund_game_block,
+html.se-help :is(.help_app_header, .help_issue_details, .help_section_content, .help_refund_request_area, .help_page_section_ctn) .remove_games_block {
   background: var(--se-surface-2) !important;
 }
 
 /* Official and featured boxes: a soft accent wash */
-html.se-help :is(.help_official_box, .help_purchase_failure_box) {
+html.se-help .help_official_box,
+html.se-help .help_purchase_failure_box {
   background: linear-gradient(135deg, var(--se-accent-surface), var(--se-surface) 60%) !important;
 }
 
@@ -225,17 +259,24 @@ html.se-help .help_official_box .help_highlight_text.help_highlight_text {
 }
 
 /* Notices with a coloured edge: warnings and alerts keep their meaning */
-html.se-help :is(.help_issue_warning, .help_section_alert, .help_important_info_box, .help_event_limiteduser, .help_page_trade_box) {
+html.se-help .help_issue_warning,
+html.se-help .help_section_alert,
+html.se-help .help_important_info_box,
+html.se-help .help_event_limiteduser,
+html.se-help .help_page_trade_box {
   border: 0 !important;
   border-radius: var(--se-radius-card) !important;
   background: var(--se-surface) !important;
 }
 
-html.se-help :is(.help_section_alert, .help_important_info_box) {
+html.se-help .help_section_alert,
+html.se-help .help_important_info_box {
   box-shadow: inset 3px 0 0 var(--se-danger), inset 0 0 0 1px var(--se-hairline) !important;
 }
 
-html.se-help :is(.help_issue_warning, .help_event_limiteduser, .help_page_trade_box) {
+html.se-help .help_issue_warning,
+html.se-help .help_event_limiteduser,
+html.se-help .help_page_trade_box {
   box-shadow: inset 3px 0 0 var(--se-gold), inset 0 0 0 1px var(--se-hairline) !important;
 }
 
@@ -246,11 +287,14 @@ html.se-help .help_page_trade_header {
 }
 
 /* Messages: errors red, notes accent, both as tinted rounded strips */
-html.se-help :is(#verify_code_error_msg, #changepw_error_msg, #search_error_msg, #form_submit_error) {
+html.se-help #verify_code_error_msg,
+html.se-help #changepw_error_msg,
+html.se-help #search_error_msg,
+html.se-help #form_submit_error {
   border: 0 !important;
   border-radius: var(--se-radius-md) !important;
-  background: rgba(229, 115, 122, .12) !important;
-  box-shadow: inset 0 0 0 1px rgba(229, 115, 122, .35);
+  background: color-mix(in srgb, var(--se-danger) 12%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-danger) 35%, transparent);
   color: var(--se-text) !important;
 }
 
@@ -279,11 +323,16 @@ html.se-help .password_tag::before {
 }
 
 /* Dividers */
-html.se-help :is(.help_app_header_divider, .hardware_serial_divider) {
+html.se-help .help_app_header_divider,
+html.se-help .hardware_serial_divider {
   background: var(--se-divider) !important;
 }
 
-html.se-help :is(.help_page_section_hr, .refund_token_balance_hr, .purchase_totals .line_break, .search_error_hr, .help_page_trade_footer) {
+html.se-help .help_page_section_hr:not(.se-none),
+html.se-help .refund_token_balance_hr:not(.se-none),
+html.se-help .purchase_totals .line_break,
+html.se-help .search_error_hr:not(.se-none),
+html.se-help .help_page_trade_footer:not(.se-none) {
   border-color: var(--se-divider) !important;
 }
 

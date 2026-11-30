@@ -1,7 +1,7 @@
 /*
  * Millennium Settings window styles.
  *
- * Extends the Steam settings styles (`client/settings/layout.css` … `spacing.css`) for `html[data-se-mill]` pages:
+ * Extends the Steam settings styles (`client/settings/dialog/layout.css` … `spacing.css`) for `html[data-se-mill]` pages:
  * Themes grid cards, inline Quick CSS code editor (`.se-qc`) and the General page
  * (millennium-general.css); Plugins, Updates and Logs have files of their own
  * (millennium-plugins.css, -updates.css, -logs.css). Paired with
@@ -68,6 +68,9 @@ html[data-se-mill] body,
 
 .MillenniumSettings .MillenniumButtonsSection .DialogButton:hover:not(#se-none):not(#se-p2) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Header icons: duotone masks in place of Millennium's own (Install a theme, then the folder). */
@@ -327,6 +330,9 @@ html[data-se-mill] body,
 .MillenniumSettings .MillenniumUpdates_CheckForUpdates:hover:not(#se-none):not(#se-p2),
 .MillenniumSettings .MillenniumLogs_LogItemButton:hover:not(#se-none):not(#se-p2) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Logs: the plugin buttons as a wrapped row of chips; the log itself in a recessed container. */
@@ -345,7 +351,8 @@ html[data-se-mill] body,
  * Logs lists its plugins in a buttons section too: keep it in the page, under its label, not
  * lifted into the title's corner, and don't shrink its last chip to an icon.
  */
-.MillenniumSettings :is([data-se-mill-page="logs"] .MillenniumButtonsSection, .MillenniumButtonsSection:has(.MillenniumLogs_LogItemButton)):not(#se-none) {
+.MillenniumSettings [data-se-mill-page="logs"] .MillenniumButtonsSection:not(#se-none),
+.MillenniumSettings .MillenniumButtonsSection:has(.MillenniumLogs_LogItemButton):not(#se-none) {
   position: static !important;
   flex-wrap: wrap !important;
   margin: var(--se-space-2) 0 0 !important;

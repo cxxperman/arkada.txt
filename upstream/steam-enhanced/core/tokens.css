@@ -5,6 +5,11 @@
  * The font face and the theme-wide font rule are core/font.css.
  */
 :root {
+  /*
+   * The base palette: surfaces, lines and text. A colour preset or Custom palette re-points
+   * these (client/shared/settings/settings.js); every other colour of the theme's own derives from them
+   * or is a fixed status, brand or art colour.
+   */
   /* Surface hierarchy (darkest to lightest) */
   --se-bg: #171a20;
   --se-sidebar: #1d2128;
@@ -19,14 +24,15 @@
   --se-border-strong: #4a525e;
   --se-field: #15181d;
   --se-check: var(--se-white-07);
-  --se-chip: rgba(12, 14, 18, .55);
-  --se-chip-hover: rgba(12, 14, 18, .75);
+  --se-chip: color-mix(in srgb, var(--se-bg-ink) 55%, transparent);
+  --se-chip-hover: color-mix(in srgb, var(--se-bg-ink) 75%, transparent);
 
   /* Typography colors */
   --se-text: #e6e8eb;
   --se-text-muted: #a2acb7; /* 4.6:1 on --se-selected (AA text) */
   --se-text-dim: #b8c0c8;
-  --se-text-faint: #8994a2; /* 4.6:1 on --se-surface-2 (AA text) */
+  --se-text-faint: #8994a2; /* 4.6:1 on --se-surface-2 (AA text); a rule painting --se-hover or
+     --se-selected re-points it, --se-label-color and --se-offline to --se-text-muted (design-check) */
   --se-text-strong: #fff;
   --se-white: var(--se-text-strong);
   --se-bg-ink: #0f1115;
@@ -34,7 +40,7 @@
   --se-on-danger: var(--se-bg-ink); /* text on a danger fill (a count badge, a mention): 8:1 */
 
   /* Semantic & status accents */
-  /* The accent is a theme setting: --se-color-accent, from core/colors.css (skin.json RootColors) */
+  /* The accent is a theme setting: --se-color-accent, set by client/shared/settings/settings.js when not the default */
   --se-accent: var(--se-color-accent, #7cc4ff);
   --se-accent-hover: color-mix(in srgb, var(--se-accent), #fff 25%);
   --se-accent-surface: color-mix(in srgb, var(--se-accent) 18%, var(--se-bg));
@@ -44,7 +50,8 @@
   --se-gold-surface: color-mix(in srgb, var(--se-gold) 16%, transparent);
   --se-running: #6cc24a;
   --se-online: #4cb4ff;
-  --se-offline: #848e99; /* 4.7:1 on --se-surface (AA text) */
+  --se-offline: #8e98a3; /* 4.5:1 on every preset's --se-surface-2 (AA text); on hover and selected,
+     muted (re-pointed where those paint, design-check) */
   /* Away (and snoozing): the status colour faded, as a solid ring, everywhere */
   --se-away: color-mix(in srgb, var(--se-online) 50%, transparent);
   --se-away-ingame: color-mix(in srgb, var(--se-running) 50%, transparent);
@@ -53,6 +60,10 @@
   --se-accent-strong: color-mix(in srgb, var(--se-accent) 55%, transparent);
   --se-danger: #ef8f95; /* 4.5:1 on --se-selected (AA text) */
   --se-warning: #f0c060;
+  /* A good state (an account protected): the in-game green */
+  --se-success: var(--se-running);
+  /* A positive review score: the default accent, fixed (scores never follow a colour preset) */
+  --se-review-positive: #7cc4ff;
   /* Status accents beyond the core set */
   --se-broadcast: #9c8fd4;
   --se-hidden: #edc4fd;
@@ -66,7 +77,7 @@
   --se-mc-bad: #ff6874;
   /* Text and glass over game art */
   --se-on-art: #d0d7de;
-  --se-glass: rgba(16, 18, 23, .8);
+  --se-glass: color-mix(in srgb, var(--se-bg-ink) 80%, transparent);
   --se-danger-text: #ffb0b3;
   --se-danger-surface: color-mix(in srgb, var(--se-danger) 16%, var(--se-bg));
   /* The danger button (Delete, Leave, Revoke): a red tint, deep red on hover. One recipe, read
@@ -86,17 +97,20 @@
   --se-live: #ff4d5e;
 
   /* Glass: chips on art (flags, DLC, price, titles) and round buttons (carousel arrows) */
-  --se-glass-chip: rgba(10, 12, 16, .62);
+  --se-glass-chip: color-mix(in srgb, var(--se-bg-ink) 62%, transparent);
   --se-glass-chip-line: var(--se-white-10);
   --se-glass-btn: color-mix(in srgb, var(--se-bg) 78%, transparent);
-  --se-glass-btn-hover: rgba(44, 52, 64, .9);
+  --se-glass-btn-hover: color-mix(in srgb, var(--se-hover) 90%, transparent);
   --se-glass-btn-line: var(--se-white-12);
   --se-blur-chip: blur(10px) saturate(1.4);
   --se-blur-panel: blur(16px);
   --se-blur-scrim: blur(6px); /* the page dimmed behind a dialog (client and web) */
   --se-glass-bar: color-mix(in srgb, var(--se-bg) 72%, transparent); /* a bar floating over art (the game page's play bar) */
   --se-blur-bar: blur(18px) saturate(1.15);
+  --se-blur-glow: blur(28px) saturate(1.2); /* a small picture blown up into a soft glow (a game's capsule as its hero) */
   --se-blur-ambient: blur(48px); /* a picture blurred into its own backdrop (the Home stage's fill) */
+  --se-blur-private: blur(4.5px); /* a private value hidden until clicked (System Information); not glass, so Glass effects Off keeps it */
+  --se-blur-mini: blur(1.5px) saturate(.8); /* a blurred picture drawn small (Theme settings' Startup background tiles: the Wall); not glass, so Glass effects Off keeps it */
   /* Glass round buttons on art ("•••" options, share): the dots, light at rest, ink on accent */
   --se-icon-dots-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Ccircle cx='6' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='18' cy='12' r='1.8'/%3E%3C/svg%3E");
   --se-icon-dots-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f1115'%3E%3Ccircle cx='6' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='18' cy='12' r='1.8'/%3E%3C/svg%3E");
@@ -109,6 +123,7 @@
   --se-icon-lg: 22px;
   --se-icon-xl: 24px;
   --se-icon-duo: .32; /* a duotone icon's soft fill (fill-opacity), under its outline */
+  --se-dim-others: .4; /* the rest set back while one is looked at (a Home shelf's covers under a hover card) */
 
   /* Achievement rarity tiers, by global unlock rate */
   --se-tier-legendary: #f0c060;
@@ -128,6 +143,7 @@
   --se-space-7: 48px;
 
   /* Radii, sizing, and elevation */
+  --se-scrollbar: 10px; /* an overlay scrollbar's thumb, its 3 px clear edge included (core/scrollbars.css) */
   --se-radius-xs: 4px;
   --se-radius-sm: 8px;
   --se-radius-md: 10px;
@@ -184,7 +200,7 @@
    */
   --se-price-h: 36px;
   /* The chip's own surface: a lifted slate on cards, still frosted (with the glass blur) over art */
-  --se-price-bg: rgba(42, 47, 55, .82);
+  --se-price-bg: color-mix(in srgb, var(--se-surface-2) 82%, transparent);
   --se-price-edge: inset 0 0 0 1px var(--se-white-10);
   --se-price-radius: var(--se-radius-md);
   --se-price-pct-h: 24px;
@@ -218,8 +234,8 @@
   --se-pop-room-side: var(--se-space-6);
   --se-pop-room-bottom: var(--se-space-7);
   --se-shadow-hero: 0 20px 50px -20px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .06);
-  /* Hovered cover/card: accent ring plus lift */
   --se-shadow-tooltip: 0 10px 24px -8px rgba(0, 0, 0, .8), inset 0 0 0 1px var(--se-hairline);
+  /* Hovered cover/card: accent ring plus lift */
   --se-shadow-ring: 0 0 0 2px var(--se-accent), 0 18px 30px -12px rgba(0, 0, 0, .85);
   --se-shadow-sm: 0 6px 16px -8px rgba(0, 0, 0, .9);
   --se-shadow-md: 0 18px 40px -16px rgba(0, 0, 0, .9);
@@ -229,15 +245,23 @@
   --se-shadow-underline: inset 0 -1px 0 currentColor; /* a text link's underline, drawn as a shadow */
   --se-glass-btn-shadow: var(--se-shadow-sm);
   /* Pop-up panels (menus, dropdowns, tooltips, hover cards): one recipe everywhere */
-  --se-panel-bg: rgba(31, 36, 43, .96);
+  --se-panel-bg: color-mix(in srgb, var(--se-surface) 96%, transparent);
   --se-panel-shadow: inset 0 0 0 1px var(--se-hairline), var(--se-shadow-lg);
-  --se-menu-width: 320px; /* the settings menu and the picker (.se-mn, client/shared/menu.css) */
+  --se-menu-width: 320px; /* the settings menu and the picker (.se-mn, client/shared/popups/menu.css) */
   --se-menu-row-h: var(--se-control-h); /* a row of either menu (.se-menu, .se-mn); taller with a hint */
   /* Hover cards (game and friend, client and web): width, inner padding, art banner height */
   --se-hc-width: 320px;
   --se-hc-pad: 12px;
   --se-hc-banner: 132px;
   --se-hc-broadcast: var(--se-broadcast);
+  /* Initials standing in for a missing picture (a group chat, a friend): one tile everywhere
+     (the Friends dock, the friends list's group chats, the group menu's header); its size sets
+     the type size */
+  --se-initials-bg: linear-gradient(145deg, var(--se-accent-surface), var(--se-surface-2));
+  --se-initials-edge: var(--se-edge-accent);
+  --se-initials-ink: var(--se-accent);
+  --se-initials-weight: 700;
+  --se-initials-spacing: .02em;
   --se-play-hover: #44a028;
   --se-play-glow: rgba(80, 180, 50, .55);
   --se-play-fill: linear-gradient(180deg, color-mix(in srgb, var(--se-play) 72%, #b6f07a 28%), var(--se-play)); /* Play button face */
@@ -256,26 +280,22 @@
   --se-stop-tint: color-mix(in srgb, var(--se-stop) 45%, transparent);
   --se-stop-tint-hover: color-mix(in srgb, var(--se-stop) 65%, transparent);
   --se-lime: #c6ef5a; /* a bright label on dark art (Labs, sale tiers) */
-  --se-control-off: #4b5866; /* a checkbox that is on but disabled, and its unchecked ring */
-  --se-text-halo: 0 0 3px #0b0d10, 0 1px 2px #0b0d10; /* text-shadow for small text over art */
-  --se-art-scrim: rgba(8, 10, 14, .55); /* the dark end of a scrim over art */
+  --se-control-off: var(--se-border-strong); /* a checkbox that is on but disabled, and its unchecked ring */
+  --se-text-halo: 0 0 3px var(--se-bg-ink), 0 1px 2px var(--se-bg-ink); /* text-shadow for small text over art */
+  --se-art-scrim: color-mix(in srgb, var(--se-bg-ink) 55%, transparent); /* the dark end of a scrim over art */
   --se-media-bg: #000; /* behind video and screenshots (letterbox) */
 
-  /* Page art: drawn illustration, not UI. Startup's placeholder covers (one glow per cover slot)
-     and its cards; the store front's event dots. */
-  --se-art-cover-1: #3a6aa0;
-  --se-art-cover-2: #2a5284;
-  --se-art-cover-3: #4a7fb8;
-  --se-art-cover-4: #24466e;
-  --se-art-cover-5: #3f78b4;
-  --se-art-cover-6: #2e5a8e;
-  --se-art-cover-7: #5089c4;
-  --se-art-cover-8: #26507e;
-  --se-art-card: linear-gradient(160deg, #2c5280, #162a44);
-  --se-art-card-on: linear-gradient(160deg, #3a6aa0, #1a3150);
-  --se-art-floor: #141922; /* startup art's base, where the covers fade out */
+  /* Page art: drawn illustration, not UI. The store front's event dots. */
   --se-event-pink: #ff5fa2;
   --se-event-teal: #3ddbd0;
+  /* Steam's in-game performance monitor's labels, as it draws them (Settings › In Game's preview) */
+  --se-perf-fps: #f06a6a;
+  --se-perf-cpu: #c2d25e;
+  --se-perf-gpu: #7fd35a;
+  --se-perf-ram: #b7a2f0;
+  /* A toast's stage (client/toasts/card.css): the warm corner light on its art, the deep red behind an error */
+  --se-art-warm-light: #ffc496;
+  --se-art-error-wash: #28080a;
 
   /* White overlays on dark surfaces, weakest to strongest (.06 is --se-hairline, .08 --se-divider);
      .3 and up is translucent text and marks over art. */
@@ -318,7 +338,7 @@
   --se-focus-outline: 2px solid var(--se-accent);
   --se-focus-offset: 2px;
 
-  /* Sizes read by single features (were fallbacks only, so defined here once) */
+  /* Sizes read by single features, each defined here once */
   --se-link: var(--se-accent);           /* links in theme text (overlay notes) */
   --se-fr-ring-style: solid;             /* friend avatar status ring line */
   --se-steam-home-inset: 6px;            /* title-bar Steam/Home button inset */
@@ -332,13 +352,20 @@
   --se-ease-spring: cubic-bezier(.34, 1.56, .64, 1); /* a small overshoot: a control popping into place */
   --se-ease-in: cubic-bezier(.5, 0, .75, 0); /* speeding up as it leaves (a toast closing) */
   --se-ease-inout: cubic-bezier(.65, 0, .35, 1); /* symmetric: a looping move that eases both ways */
+  --se-ease-standard: cubic-bezier(.4, 0, .2, 1); /* quick start, long settle: a whole view fading (the splash) */
   --se-dur-fast: .12s;
   --se-dur: .15s;
   --se-dur-mid: .2s;
   --se-dur-slow: .25s;
   --se-dur-relaxed: .3s; /* a row or card settling (lists, toasts) */
+  --se-dur-settle: .35s; /* a view fading in or folding away (the splash, a toast's stage closing) */
   --se-dur-long: .4s;
+  --se-dur-rise: .45s; /* lines rising into place (a toast's content) */
   --se-dur-slower: .5s;
+  --se-dur-enter: .55s; /* a panel rising onto the screen (a toast's tray) */
+  --se-dur-reveal: .6s; /* art unveiled (a toast's stage opening like a letterbox) */
+  --se-dur-shine: .7s; /* a light running once along a bar (the splash's Ready) */
+  --se-dur-crossfade: .8s; /* one picture fading into the next (a spotlight's art) */
   --se-press-scale: .97; /* a pressed control (:active), the same everywhere */
   --se-dur-ambient: 1.2s; /* slow art drift (the age check's backdrop settling in) */
   /* Loops, by what they do */
@@ -346,11 +373,20 @@
   --se-dur-shimmer: 1.4s; /* a skeleton shimmer or a waiting pulse */
   --se-dur-pulse: 1.6s;   /* a live dot or a twinkle */
   --se-dur-breathe: 2.4s; /* a slow breathe (running, snoozed, the startup mark) */
+  --se-dur-ripple: 2.6s;  /* a status ring swelling and easing back (a toast's wireframe) */
   --se-dur-reduced: 3s;   /* a spinner slowed for reduced motion */
   --se-dur-glow: 4s;      /* a soft glow rising and falling */
   --se-dur-sweep: 4.5s;   /* a light sweep or a fade cycle across art */
+  --se-dur-pass: 5s;      /* a light passing over a drawing (a toast's wireframe) */
+  --se-dur-cycle: 7s;     /* a drawing stepping through its states (a toast's wireframe selection) */
+  --se-dur-drift: 6s;     /* art zooming in slowly while it shows (the DLC spotlight) */
+  --se-dur-drift-long: 8s; /* the same over a larger picture (the front page hero) */
+  --se-dur-wander: 40s;   /* a light roaming art slowly one way and back (a collection's header) */
   /* Hover intent: how long the pointer rests before a card opens; tips wait as Steam's do */
+  --se-stagger: .08s; /* the step between items entering one after another (a toast's lines) */
   --se-hover-delay: .15s;
+  --se-rail-hover-delay: var(--se-hover-delay); /* a rail menu's ("Hover delay", options/navigation/) */
+  --se-friend-card-delay: var(--se-hover-delay); /* a friend's card ("Card delay", options/friends/) */
   --se-tip-delay: .2s;
   /* Scroll to top: the game page's button and the web's, one design */
   --se-top-size: 48px;
@@ -364,9 +400,11 @@
   /* Stacking layers */
   --se-z-under: -1; /* behind its parent's content: washes and art layers */
   --se-z-under-2: -2; /* behind an --se-z-under layer (the dialogs' third capsule) */
+  --se-z-base: 0; /* its own stacking context, level with its siblings */
   --se-z-raised: 1;
   --se-z-raised-2: 2;
   --se-z-raised-3: 3;
+  --se-z-over-steam: 5; /* above Steam's own chat layers (z 2-3); +1, +2 for what stacks on it */
   --se-z-sticky: 20;
   --se-z-flyout: 40; /* the dock's game card, above the sticky bars */
   --se-z-dropdown: 100;
@@ -382,6 +420,12 @@
   --se-label-font: 700 var(--se-fs-xs)/var(--se-label-lh) var(--se-font);
   --se-label-spacing: .1em;
   --se-label-color: var(--se-text-faint);
+  /* An eyebrow: a title shrunk to spaced capitals over what it names (the rebuilt dialogs', the
+     Downloads header's, the achievements banner and lead, a collection's banner); each keeps its
+     own colour, the accent by default */
+  --se-eyebrow-font: 800 var(--se-fs-sm)/var(--se-label-lh) var(--se-font);
+  --se-eyebrow-spacing: .16em;
+  --se-eyebrow-color: var(--se-accent);
   /* Type scale (px): 10.5 / 11 / 12 / 13 / 14 / 16 / 18 / 20 / 24 / 30, then fluid titles */
   --se-fs-2xs: 10.5px;
   --se-fs-xs: 11px;
@@ -478,35 +522,19 @@
   --se-menu-item-font: 500 var(--se-fs-base)/1.3 var(--se-font);
   /* Cards: the dark surface every grouped block sits on */
   --se-card-bg: var(--se-surface);
+  --se-card-glass: color-mix(in srgb, var(--se-bg) 84%, transparent); /* a card over a profile's art */
   --se-card-edge: var(--se-edge);
   --se-card-radius: var(--se-radius-card);
 
-  /* Startup background: library | hero | mosaic | wall | plain | dots | steam */
-  --se-startup-background: library;
-
-  /*
-   * Window entrance, once a window has loaded:
-   *   splash  the main window plays the Steam Enhanced splash while the Library builds, and
-   *           reaches "Ready" as the Library shows; other windows use logo
-   *   logo    the theme's mark breathes while the window loads, then dissolves into it
-   *   fade    the window fades in
-   *   none    the window appears at once
-   */
-  --se-entrance: splash;
-
-  /* In-game overlay restyle: on | off; backdrop dim: 0.4-1.4 (edges black at 1, all black at 1.4) */
-  --se-overlay: on;
+  /* In-game overlay backdrop dim: 0.4-1.4 (edges black at 1, all black at 1.4) */
   --se-overlay-dim: 1.2;
-
-  /*
-   * Notification toasts: on | off; in game too: on | off.
-   * Style, desktop and in game: stage (bottom-centre Stage) | compact (restyled Steam toasts)
-   */
-  --se-toasts: on;
-  --se-toasts-ingame: on;
-  --se-toasts-style: stage;
-  /* Compact toasts: center (centre of the screen edge, Steam's stacking kept) | corner (Steam's corner) */
-  --se-toasts-position: center;
+  /* The overlay's left column (rail + drawer; client/overlay/), short of the game's own menu,
+     and the room Steam's Game Recording timeline leaves for it in its own window
+     (overlay-popups.css): the top section's side padding, the column, a gap. Off with the
+     restyle (options/overlay/restyle-off.css). */
+  --se-ov-col: 520px;
+  --se-ov-beside-start: calc(var(--se-space-6) * 2 + var(--se-ov-col));
+  --se-ov-beside-end: var(--se-space-6);
 
   /*
    * Theme branding (sources in assets/) lives with the only files that use it, so menus and

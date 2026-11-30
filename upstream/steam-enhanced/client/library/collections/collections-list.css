@@ -1,0 +1,415 @@
+/*
+ * Continues client/library/collections/collections.css: List view's table on both pages
+ * (`.se-clist`, `.se-cl-*`; client/library/collections/collections-list.js): Steam's grid hidden
+ * behind it, a collection's ledger (a column for each of Steam's orders, the one in force lit,
+ * headings that sort) and Your collections' rows. The review and Metacritic dot its cells share
+ * with the covers' lines stays in collections.css.
+ */
+/* List view (both pages) */
+[data-se-cpage="collection"][data-se-view="list"] .rz1mrOnj9WN6UErES7qsq > :not(.BpxCzVzPf5Y8EFlz5bZrP) {
+  display: none !important;
+}
+
+/*
+ * A collection's List view sorts by its headings: no sort picker (Steam's sort bar, kept as the
+ * source); the bar's ready to play button stays (client/library/ready-filter.js)
+ */
+[data-se-cpage="collection"][data-se-view="list"] .BpxCzVzPf5Y8EFlz5bZrP > ._1tBzypb5E2AwNuBuVns9Hl {
+  display: none;
+}
+
+[data-se-cpage="all"][data-se-view="list"] > :not([data-se-cbanner]):not(.se-clist) {
+  display: none !important;
+}
+
+[data-se-cpage]:not([data-se-view="list"]) > .se-clist {
+  display: none;
+}
+
+.se-clist {
+  margin: var(--se-space-2) var(--se-cb-pad, 34px) 0;
+  user-select: none;
+}
+
+.se-clist-head,
+.se-clist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-4);
+  padding: 0 var(--se-space-4);
+}
+
+.se-clist-head {
+  height: 36px;
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-label-color);
+}
+
+.se-clist-row {
+  min-height: 56px;
+  padding-top: var(--se-space-2);
+  padding-bottom: var(--se-space-2);
+  border-top: 1px solid var(--se-hairline);
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease);
+  /*
+   * Measured: a 1,172-game collection's list, every row drawn, scrolled in long frames
+   * (843 ms/s, worst 579 ms; the theme's JS 18 ms/s): rows off screen skip style, layout and
+   * paint, sized by their last height until drawn
+   */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 57px;
+}
+
+.se-clist-row:hover {
+  background: color-mix(in srgb, var(--se-accent) 6%, transparent);
+}
+
+.se-clist-empty {
+  padding: var(--se-space-4) var(--se-space-4);
+  border-top: 1px solid var(--se-hairline);
+  color: var(--se-text-muted);
+  font: 500 var(--se-fs-base) var(--se-font), sans-serif;
+}
+
+.se-cl-thumb {
+  flex: 0 0 52px;
+  display: flex;
+  justify-content: center;
+}
+
+.se-cl-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.se-cl-games {
+  flex: 0 0 80px;
+}
+
+/* The grid's sections (Recent, 2018, Over 100 hours …) as group titles */
+.se-clist-group {
+  padding: var(--se-space-4) var(--se-space-4) var(--se-space-2);
+  border-top: 1px solid var(--se-hairline);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-text-dim);
+  background: var(--se-white-02);
+}
+
+.se-cl-date,
+.se-cl-inst {
+  flex: 0 0 110px;
+}
+
+.se-cl-act {
+  flex: 0 0 100px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/*
+ * A collection's List view as a ledger (collections-list.js): the game's icon and name, a column
+ * for each of Steam's orders (the one in force lit), Play at the row's end; Install shows while
+ * the row is pointed at or focused. A narrower list drops the least read columns, never the lit
+ * one: Added and Released first, then Metacritic and Friends.
+ */
+.se-clist[data-kind="collection"] {
+  container: se-clist / inline-size;
+}
+
+.se-clist[data-kind="collection"] .se-clist-head,
+.se-clist[data-kind="collection"] .se-clist-row {
+  gap: var(--se-space-3);
+}
+
+.se-clist[data-kind="collection"] .se-cl-thumb {
+  flex: 0 0 32px;
+}
+
+.se-clist[data-kind="collection"] .se-clist-row {
+  min-height: 48px;
+}
+
+.se-clist[data-kind="collection"] .se-cl-main {
+  flex: 1 1 200px;
+}
+
+.se-cl-val {
+  flex: 0 0 96px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.se-cl-val[data-col="friends"],
+.se-cl-val[data-col="hours"],
+.se-cl-val[data-col="review"] {
+  flex-basis: 72px;
+}
+
+/* METACRITIC, its heading, whole */
+.se-cl-val[data-col="mc"] {
+  flex-basis: 88px;
+}
+
+.se-cl-val[data-col="ach"] {
+  flex-basis: 104px;
+}
+
+.se-cl-val[data-col="size"] {
+  flex-basis: 80px;
+}
+
+@container se-clist (max-width: 1180px) {
+  .se-cl-val[data-col="added"]:not([data-lit]),
+  .se-cl-val[data-col="release"]:not([data-lit]) {
+    display: none;
+  }
+}
+
+@container se-clist (max-width: 940px) {
+  .se-cl-val[data-col="mc"]:not([data-lit]),
+  .se-cl-val[data-col="friends"]:not([data-lit]) {
+    display: none;
+  }
+}
+
+.se-clist-row .se-cl-val {
+  font: 500 var(--se-fs-base) var(--se-font), sans-serif;
+  color: var(--se-text-muted);
+}
+
+.se-clist-row .se-cl-val[data-lit] {
+  font-weight: 700;
+  color: var(--se-text);
+}
+
+.se-clist-row .se-cl-val[data-tone="muted"] {
+  color: var(--se-text-faint);
+}
+
+
+/* Faint text on the row's hover tint (a hover row's text, as everywhere) */
+.se-clist-row:hover .se-cl-val[data-tone="muted"],
+.se-clist-row:hover .se-cl-sub {
+  color: var(--se-text-muted);
+}
+
+/* Achievements: "22%" and a 3 px line beside it, filled as far; gold when all are done */
+.se-cl-val[data-fill] {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+.se-cl-val[data-fill]::after {
+  content: "";
+  flex: 0 0 36px;
+  height: 3px;
+  border-radius: var(--se-radius-pill);
+  background:
+    linear-gradient(var(--se-accent), var(--se-accent)) left / var(--se-cl-fill, 0%) 100% no-repeat,
+    var(--se-white-12);
+}
+
+.se-cl-val[data-fill="done"]::after {
+  background: var(--se-gold);
+}
+
+.se-cl-icon,
+.se-cl-initials {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--se-radius-sm);
+}
+
+.se-cl-icon {
+  object-fit: cover;
+}
+
+/* A game without an icon: its initials (the one initials tile's look) */
+.se-cl-initials {
+  display: grid;
+  place-items: center;
+  background: var(--se-initials-bg);
+  box-shadow: var(--se-initials-edge);
+  font: var(--se-initials-weight) var(--se-fs-xs)/1 var(--se-font), sans-serif;
+  letter-spacing: var(--se-initials-spacing);
+  color: var(--se-initials-ink);
+}
+
+/*
+ * A heading that sets its order: the label as a button across its cell and half the gap each side
+ * (no dead strip between headings), the order in force lit
+ */
+.se-cl-sorthead {
+  position: relative;
+  display: block;
+  box-sizing: content-box;
+  width: 100%;
+  height: var(--se-hit);
+  margin-inline: calc(var(--se-space-3) / -2);
+  padding: 0 calc(var(--se-space-3) / 2);
+  text-align: start;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* A heading's cell lets its button reach into the gaps (the button ellipsizes its own label) */
+.se-clist-head .se-cl-val {
+  overflow: visible;
+}
+
+.se-cl-sorthead:hover {
+  color: var(--se-text);
+}
+
+.se-cl-sorthead:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+  border-radius: var(--se-radius-xs);
+}
+
+.se-clist-head [data-lit] .se-cl-sorthead {
+  color: var(--se-accent);
+}
+
+.se-clist-row .se-cl-install {
+  opacity: 0;
+  transition: opacity var(--se-dur) var(--se-ease);
+}
+
+.se-clist-row:hover .se-cl-install,
+.se-clist-row:focus-within .se-cl-install {
+  opacity: 1;
+}
+
+.se-clist-row .se-cl-games {
+  font: 600 var(--se-fs-base) var(--se-font), sans-serif;
+  color: var(--se-text-dim);
+}
+
+.se-clist-row .se-cl-date,
+.se-clist-row .se-cl-inst {
+  font: 500 var(--se-fs-base) var(--se-font), sans-serif;
+  color: var(--se-text-muted);
+}
+
+.se-cl-name {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 var(--se-fs-md)/1.35 var(--se-font), sans-serif;
+  color: var(--se-text);
+}
+
+.se-cl-sub {
+  font: 500 var(--se-fs-sm)/1.35 var(--se-font), sans-serif;
+  color: var(--se-text-faint);
+}
+
+.se-cl-sub:empty {
+  display: none;
+}
+
+.se-cl-fav {
+  display: flex;
+  color: var(--se-accent);
+}
+
+.se-cl-cover {
+  display: block;
+  width: 36px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: var(--se-radius-sm);
+}
+
+.se-cl-stack {
+  position: relative;
+  width: 52px;
+  height: 56px;
+}
+
+.se-cl-stack .se-cl-cover {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  opacity: .7;
+}
+
+.se-cl-stack .se-cl-cover:last-child {
+  top: 0;
+  left: 14px;
+  opacity: 1;
+  box-shadow: -4px 0 10px var(--se-black-60);
+}
+
+.se-cl-btn {
+  position: relative;
+  height: 30px;
+  padding: 0 var(--se-space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  color: var(--se-text-dim);
+  font: 700 var(--se-fs-base)/1 var(--se-font), sans-serif;
+  cursor: pointer;
+}
+
+/* The hit area grows to --se-hit above and below; the look stays */
+.se-cl-btn::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--se-hit)) / 2) 0;
+}
+
+.se-cl-btn:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+/*
+ * Play and Install as everywhere else (the game page's, Home stage's): their faces, white text,
+ * one width (Install's), so the column's buttons line up
+ */
+.se-cl-btn.se-cl-play,
+.se-cl-btn.se-cl-install {
+  min-width: 96px;
+  justify-content: center;
+  background: var(--se-play-fill);
+  box-shadow: inset 0 1px 0 var(--se-white-25);
+  color: var(--se-text-strong);
+}
+
+.se-cl-btn.se-cl-install {
+  background: var(--se-install-fill);
+}
+
+.se-cl-btn.se-cl-play:hover,
+.se-cl-btn.se-cl-install:hover {
+  filter: brightness(1.08);
+}

@@ -1,6 +1,6 @@
 /*
  * The account menu (your avatar at the rail's foot), in the Settings menu's language
- * (client/shared/popup-layer.css): group headings, an 18px duotone glyph per row, a hint line.
+ * (client/shared/popups/popup-layer.css): group headings, an 18px duotone glyph per row, a hint line.
  * Its rows and sections come from client/header/menu/account.js; this is loaded in every window
  * because Steam's menus open in their own popup windows.
  */
@@ -30,12 +30,14 @@ html.Account_Menu ._2EstNjFIIZm_WUSKm5Wt7n:not(#se-none) {
 }
 
 html.Account_Menu ._2EstNjFIIZm_WUSKm5Wt7n[data-se-closing]:not(#se-none) {
-  animation: se-menu-out var(--se-dur-fast) ease-in forwards;
+  animation: se-menu-out var(--se-dur-fast) var(--se-ease-in) forwards;
   pointer-events: none;
 }
 
 /* Steam's separators go: the headings divide the groups */
-[data-se-avatar-menu] :is(.WUOrULWKkGLl3ZUQdDXg8, .IjIBR_wDDi2N77Oz4KAT4, hr) {
+[data-se-avatar-menu] .WUOrULWKkGLl3ZUQdDXg8,
+[data-se-avatar-menu] .IjIBR_wDDi2N77Oz4KAT4,
+[data-se-avatar-menu] hr:not(.se-none) {
   display: none !important;
 }
 
@@ -63,18 +65,23 @@ html.Account_Menu ._2EstNjFIIZm_WUSKm5Wt7n[data-se-closing]:not(#se-none) {
   gap: var(--se-space-2);
   min-height: 32px;
   padding: 0 var(--se-space-2) !important;
-  /* The Settings menu's row type (client/shared/popup-layer.css) */
+  /* The Settings menu's row type (client/shared/popups/popup-layer.css) */
   font: 600 var(--se-fs-base) var(--se-font) !important;
 }
 
 /* Keyboard focus (Steam's arrow keys, or a focused row) is the hover highlight, as in the
    Settings menu: no ring. */
-:root [data-se-avatar-menu] :is([data-se-acct-icon], .se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI):is(:focus, :focus-visible) {
+:root [data-se-avatar-menu] [data-se-acct-icon]:not(.se-none):is(:focus, :focus-visible),
+:root [data-se-avatar-menu] .se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI:is(:focus, :focus-visible) {
   outline: none !important;
 }
 
-:root [data-se-avatar-menu] :is([data-se-acct-icon], .se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI):is(:focus-visible, .gpfocus) {
+:root [data-se-avatar-menu] [data-se-acct-icon]:not(.se-none):is(:focus-visible, .gpfocus),
+:root [data-se-avatar-menu] .se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI:is(:focus-visible, .gpfocus) {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
   box-shadow: none !important;
 }
@@ -158,7 +165,8 @@ html.Account_Menu ._2EstNjFIIZm_WUSKm5Wt7n[data-se-closing]:not(#se-none) {
 [data-se-acct-icon="signout"] { --se-acct-mask: var(--se-icon-sign-out); }
 [data-se-acct-icon="dnd"] { --se-acct-mask: var(--se-icon-moon); }
 
-:root [data-se-avatar-menu] :is([data-se-acct-icon="dnd"], [data-se-acct-icon="edit"]) {
+:root [data-se-avatar-menu] [data-se-acct-icon="dnd"],
+:root [data-se-avatar-menu] [data-se-acct-icon="edit"] {
   min-height: 38px;
   padding: var(--se-space-1) var(--se-space-2) !important;
 }
@@ -189,7 +197,7 @@ html.Account_Menu ._2EstNjFIIZm_WUSKm5Wt7n[data-se-closing]:not(#se-none) {
   height: 16px;
   border-radius: var(--se-radius-pill);
   background: var(--se-white-10);
-  transition: background var(--se-dur-fast) ease;
+  transition: background var(--se-dur-fast) var(--se-ease-standard);
 }
 
 .se-acct-switch::after {
@@ -201,7 +209,7 @@ html.Account_Menu ._2EstNjFIIZm_WUSKm5Wt7n[data-se-closing]:not(#se-none) {
   height: 12px;
   border-radius: 50%;
   background: var(--se-text-dim);
-  transition: transform var(--se-dur-fast) ease, background var(--se-dur-fast) ease;
+  transition: transform var(--se-dur-fast) var(--se-ease-standard), background var(--se-dur-fast) var(--se-ease-standard);
 }
 
 [aria-checked="true"] > .se-acct-switch {
@@ -243,7 +251,8 @@ html.Account_Menu ._2EstNjFIIZm_WUSKm5Wt7n[data-se-closing]:not(#se-none) {
 .se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI::before,
 .se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI::after,
 .se-acct-seg ._1GNJUJrGs0xUpASde60jQh > ._32b_aVF7OElQOPG70LjdrJ,
-.se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI :is(svg, img) {
+.se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI svg,
+.se-acct-seg ._1n7Wloe5jZ6fSuvV18NNWI img {
   display: none !important;
 }
 

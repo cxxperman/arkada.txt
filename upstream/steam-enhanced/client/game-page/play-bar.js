@@ -1,6 +1,6 @@
 /*
- * Header: play bar icons, stat kinds, the game status, the "and N more" developer names,
- * labels, the main button's STOP state and the game logo sized to its visible pixels
+ * Header: play bar icons, stat kinds, a non-Steam game's stats, the game status, the "and N more" developer names,
+ * labels, the main button's STOP and busy states and the game logo sized to its visible pixels
  * (--se-logo-crop).
  */
 ((SE) => {
@@ -21,17 +21,42 @@
     ['info', (el) => holds(el, `.${C.GameInfoButton}, .${C.DotDotDot}`)],
   ];
 
-  // Read once per element: measuring every control on each page pass forced a layout each time
+  /*
+   * A control Steam gives no class (a plugin's) is a button by its size: icon-sized, holding an
+   * icon. Its size comes from a ResizeObserver's entry, never a read: measured in the page's
+   * pass, the first read paid the style pass of a page still being drawn, and Steam's own
+   * ResizeObserver callbacks dirty it again before any after-layout read. Until its entry
+   * arrives a control counts as a wrapper (walked into); the entry marks the bar again.
+   */
   const buttonLike = new WeakMap();
+  const sized = new WeakSet();
+  const { live } = ns;
+  live.iconSizer = undefined;
   function isButton(el) {
     if (el.matches(UNIT)) return true;
-    let known = buttonLike.get(el);
-    if (known === undefined) {
-      const r = el.getBoundingClientRect();
-      known = r.width >= 20 && r.width <= 64 && r.height >= 20 && r.height <= 64 && Boolean(el.querySelector('svg, img'));
-      if (r.width) buttonLike.set(el, known);
+    const known = buttonLike.get(el);
+    if (known !== undefined) return known;
+    if (!sized.has(el)) {
+      sized.add(el);
+      live.iconSizer ??= new ResizeObserver(onIconSizes);
+      live.iconSizer.observe(el);
     }
-    return known;
+    return false;
+  }
+
+  function onIconSizes(entries) {
+    let found = false;
+    for (const { target, borderBoxSize } of entries) {
+      const { inlineSize: w, blockSize: h } = borderBoxSize?.[0] ?? {};
+      // Not drawn yet: its next size comes as another entry. Removed: let it go.
+      if (!w && target.isConnected) continue;
+      live.iconSizer.unobserve(target);
+      if (!w) continue;
+      const known = w >= 20 && w <= 64 && h >= 20 && h <= 64 && Boolean(target.querySelector('svg, img'));
+      buttonLike.set(target, known);
+      found ||= known;
+    }
+    if (found) placePlayBarIcons();
   }
 
   function markIcon(el) {
@@ -44,7 +69,7 @@
   function placePlayBarIcons() {
     for (const controls of document.querySelectorAll(RIGHT_CONTROLS)) {
       if (!controls.querySelector(APP_BUTTONS)) continue;
-      const widget = window.__seHltb?.widgetSelector;
+      const widget = window.__seHltbParts?.widgetSelector;
       const walk = (el) => {
         for (const child of el.children) {
           if (widget && child.matches(widget)) continue;
@@ -89,6 +114,63 @@
       const kind = statKind(el);
       if (kind) mark(el, 'data-se-stat', kind);
       else unmark(el, 'data-se-stat');
+    }
+  }
+
+  /*
+   * A non-Steam game's stats. Steam draws Last Played and Play Time only once it has been played
+   * (nPlaytimeForever), and a shortcut has no cloud, achievements or install size: the bar held
+   * PLAY alone. The theme adds the program it runs (strShortcutExe, the whole path as its tip)
+   * and, until Steam's own stats show (a minute played), Last played: its date or Never.
+   */
+  const SHORTCUT = 1073741824; // k_EAppType_Shortcut
+  const SC_STAT = 'se-sc-stat';
+  const SC_ROW = `.${C.InPage} .${C.GameStatsSection}`;
+  // Steam keeps the target quoted ("C:\…\app.exe")
+  const unquote = (path) => String(path || '').trim().replace(/^"([^"]*)".*$/, '$1');
+
+  function scStat(row, kind, label, value, tip) {
+    let el = row.querySelector(`:scope > .${SC_STAT}[data-se-sc="${kind}"]`);
+    if (!value) {
+      drop(el);
+      return;
+    }
+    if (!el) {
+      el = own('div', `${SC_STAT} ${C.GameStat}`);
+      el.dataset.seSc = kind;
+      // Inside our own stat, so plain elements: own() would list Steam's label classes for
+      // destroy() to remove
+      const text = document.createElement('span');
+      text.className = `${SC_STAT}-text`;
+      for (const name of [C.PlayBarLabel, C.PlayBarDetailLabel]) {
+        const part = document.createElement('span');
+        part.className = name;
+        text.append(part);
+      }
+      text.firstChild.textContent = label;
+      el.append(text);
+    }
+    const valueEl = el.firstChild.lastChild;
+    if (valueEl.textContent !== value) valueEl.textContent = value;
+    if (tip) mark(el, 'data-se-tip', tip);
+    else unmark(el, 'data-se-tip');
+    // After Steam's stats only: a badge with an id (the player count, a plugin's) that also keeps
+    // itself last would trade places with ours on every pass, a flicker
+    let next = el.nextElementSibling;
+    while (next?.classList.contains(SC_STAT)) next = next.nextElementSibling;
+    if (el.parentNode !== row || (next && !next.id)) row.appendChild(el);
+  }
+
+  function placeShortcutStats() {
+    for (const row of document.querySelectorAll(SC_ROW)) {
+      const props = SE.fromProps(row, 4, (p) => (p.details && p.overview ? p : undefined), { live: true });
+      const shortcut = props?.overview.app_type === SHORTCUT;
+      const path = shortcut ? unquote(props.details.strShortcutExe) : '';
+      // Steam's Last Played needs a minute of play too; a shorter run still sets the date
+      const { nPlaytimeForever: minutes, rtLastTimePlayed: last } = props?.details ?? {};
+      const played = last >= 31536000 ? SE.day(last, { recent: true }) : 'Never';
+      scStat(row, 'played', 'Last played', shortcut && !minutes ? played : '');
+      scStat(row, 'program', 'Program', path.split(/[\\/]/).pop(), path);
     }
   }
 
@@ -176,10 +258,41 @@
   const PLAY_CONTAINER = `.${C.PlayButtonContainer}`;
   const PLAY_GREEN = `.${C.Green}`;
 
+  /*
+   * No action while Steam works on the game (Validating…): Steam draws an empty button with
+   * only its throbber. The button is marked data-se-busy and gets the theme's ring and the
+   * game's status word (the Status stat's, Steam's own and localized) in place of the throbber.
+   */
+  const PLAY_BUTTON = `.${C.ButtonChild_PlayButton}`;
+  const PLAY_THROBBER = `.${C.ThrobberContainer}`;
+  const PLAY_ROW = `.${C.AchievementCountLabel_Row}`;
+  const BUSY = 'se-play-busy';
+
+  function placeBusy(container) {
+    const button = container.querySelector(`:scope > ${PLAY_BUTTON}`);
+    let busy = button?.querySelector(`:scope > .${BUSY}`);
+    if (!button?.querySelector(PLAY_THROBBER)) {
+      drop(busy);
+      unmark(container, 'data-se-busy');
+      return;
+    }
+    const word = container.closest(PLAY_ROW)?.querySelector(`${STATUS} > div`)?.textContent.trim() || '';
+    if (!busy) {
+      busy = own('span', BUSY);
+      busy.append(own('i', `${BUSY}-ring se-spin-arc`), own('span', `${BUSY}-word`));
+      busy.firstChild.setAttribute('aria-hidden', 'true');
+    }
+    if (busy.lastChild.textContent !== word) busy.lastChild.textContent = word;
+    // Appended last: React inserts its own children before ours
+    if (button.lastElementChild !== busy) button.appendChild(busy);
+    mark(container, 'data-se-busy');
+  }
+
   function placePlayAction() {
     for (const el of document.querySelectorAll(PLAY_CONTAINER)) {
       if (!el.matches(PLAY_GREEN) && SE.isRunning(SE.appOf(el)?.appid)) mark(el, 'data-se-action', 'stop');
       else unmark(el, 'data-se-action');
+      placeBusy(el);
     }
   }
 
@@ -216,20 +329,42 @@
     else setTimeout(run, 200);
   });
 
-  function measureLogoCrop(img) {
+  /*
+   * The logo shrunk to the sample's size off the main thread: createImageBitmap decodes and scales
+   * a fetched file (a Blob) there, while from an <img> it works on the main thread. Drawn full
+   * size into the canvas, the decode and scale took ~140 ms of one idle callback, a long task.
+   * A file the fetch can't have (no CORS) is shrunk from the image itself.
+   */
+  async function sampleOf(img, source) {
     const scale = Math.min(1, LOGO_SAMPLE / Math.max(img.naturalWidth, img.naturalHeight));
-    const width = Math.max(1, Math.round(img.naturalWidth * scale));
-    const height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const size = {
+      resizeWidth: Math.max(1, Math.round(img.naturalWidth * scale)),
+      resizeHeight: Math.max(1, Math.round(img.naturalHeight * scale)),
+      resizeQuality: 'low',
+    };
+    try {
+      const response = await fetch(source);
+      if (response.ok) return await createImageBitmap(await response.blob(), size);
+    } catch { /* art that won't load: drawn uncropped */ }
+    return createImageBitmap(img, size);
+  }
+
+  function measureLogoCrop(bitmap) {
+    const { width, height } = bitmap;
     const canvas = Object.assign(document.createElement('canvas'), { width, height });
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return '';
+    if (!ctx) {
+      bitmap.close();
+      return '';
+    }
     let data;
     try {
-      ctx.drawImage(img, 0, 0, width, height);
+      ctx.drawImage(bitmap, 0, 0);
       ({ data } = ctx.getImageData(0, 0, width, height));
     } finally {
-      // Free the backing store now rather than at the next GC.
+      // Free the backing stores now rather than at the next GC.
       canvas.width = canvas.height = 0;
+      bitmap.close();
     }
 
     let left = width;
@@ -259,7 +394,8 @@
 
   async function readLogoCrop(img, source) {
     try {
-      return await whenIdle(() => measureLogoCrop(img));
+      const bitmap = await sampleOf(img, source);
+      return await whenIdle(() => measureLogoCrop(bitmap));
     } catch (error) {
       if (error.name !== 'SecurityError') return '';
     }
@@ -270,7 +406,8 @@
     copy.src = source;
     try {
       await copy.decode();
-      return await whenIdle(() => measureLogoCrop(copy));
+      const bitmap = await sampleOf(copy, source);
+      return await whenIdle(() => measureLogoCrop(bitmap));
     } catch {
       return '';
     }
@@ -294,13 +431,17 @@
     });
   }
 
+  // The centred and free logos are trimmed (options/library/logo-centred.css, logo-free.css): Steam's
+  // place draws it whole
+  const centredLogo = () => SE.settings?.get('logo-place') !== 'steam';
+
   function sizeLogos() {
-    if (logoSizingActive) document.querySelectorAll(LOGO).forEach(sizeLogo);
+    if (logoSizingActive && centredLogo()) document.querySelectorAll(LOGO).forEach(sizeLogo);
   }
 
   function onLogoLoad(event) {
     const img = event.target;
-    if (!logoSizingActive || !img.matches?.(LOGO)) return;
+    if (!logoSizingActive || !centredLogo() || !img.matches?.(LOGO)) return;
     logoSources.delete(img);
     sizeLogo(img);
   }
@@ -313,6 +454,6 @@
 
   Object.assign(ns, {
     LOGO_CROP, onLogoLoad, placeLabels, placeMoreNames, placePlayAction, placePlayBarIcons,
-    placeStatKinds, placeStatus, sizeLogos, stopLogos,
+    placeShortcutStats, placeStatKinds, placeStatus, sizeLogos, stopLogos,
   });
 })(window.__se);

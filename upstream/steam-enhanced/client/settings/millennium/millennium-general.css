@@ -40,17 +40,20 @@
  * pages give sections, rows and headers): the strip joins the card, Notifications joins
  * Checks & alerts, and the panels and Network sit a step below.
  */
-.MillenniumSettings [data-se-mgen] > :is(.se-mgen-hero, [data-se-mgsec]):not(#se-none):not(#se-p2):not(#se-p3) {
+.MillenniumSettings [data-se-mgen] > .se-mgen-hero:not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mgen] > [data-se-mgsec]:not(#se-none):not(#se-p2):not(#se-p3) {
   margin: 0 !important;
 }
 
-.MillenniumSettings [data-se-mgen] > :is([data-se-mgsec="start"], [data-se-mgsec="themes"], [data-se-mgsec="net"]):not(#se-none):not(#se-p2):not(#se-p3) {
+.MillenniumSettings [data-se-mgen] > [data-se-mgsec="start"]:not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mgen] > [data-se-mgsec="themes"]:not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mgen] > [data-se-mgsec="net"]:not(#se-none):not(#se-p2):not(#se-p3) {
   margin-top: var(--se-space-4) !important;
 }
 
 /*
  * The card starts where the other settings pages start theirs: below the title's line by a
- * section label's height and its margins (client/settings/layout.css: 22 above, 10 below).
+ * section label's height and its margins (client/settings/dialog/layout.css: 22 above, 10 below).
  */
 .MillenniumSettings [data-se-mgen] > .se-mgen-hero:not(#se-none):not(#se-p2):not(#se-p3) {
   margin-top: calc(22px + var(--se-label-lh) + 10px) !important;
@@ -197,7 +200,9 @@
 }
 
 /* The label spans its row, so it starts at the dropdown's left edge */
-.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] :is(._2tALpM7z8naXJ35Pp5fNAG, ._2tALpM7z8naXJ35Pp5fNAG > div, ._3jMlJm4PQCA8SfNlUR99Fo):not(#se-none):not(#se-p2):not(#se-p3) {
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] ._2tALpM7z8naXJ35Pp5fNAG:not(se-none):not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] ._2tALpM7z8naXJ35Pp5fNAG > div:not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] ._3jMlJm4PQCA8SfNlUR99Fo:not(se-none):not(#se-none):not(#se-p2):not(#se-p3) {
   align-self: stretch !important;
   width: 100% !important;
   text-align: left !important;
@@ -216,7 +221,12 @@
 }
 
 /* Label and dropdown stacked at the row's start (Steam pushes the control to the right) */
-.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] :is(._2tALpM7z8naXJ35Pp5fNAG, ._2tALpM7z8naXJ35Pp5fNAG > div, ._3jMlJm4PQCA8SfNlUR99Fo, .PSZtxj2h3MlyYv-c9dgke, .PSZtxj2h3MlyYv-c9dgke > div, .PSZtxj2h3MlyYv-c9dgke > div > div):not(#se-none):not(#se-p2) {
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] ._2tALpM7z8naXJ35Pp5fNAG:not(se-none):not(se-none):not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] ._2tALpM7z8naXJ35Pp5fNAG > div:not(se-none):not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] ._3jMlJm4PQCA8SfNlUR99Fo:not(se-none):not(se-none):not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] .PSZtxj2h3MlyYv-c9dgke:not(se-none):not(se-none):not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] .PSZtxj2h3MlyYv-c9dgke > div:not(se-none):not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="upd"] [data-se-c] .PSZtxj2h3MlyYv-c9dgke > div > div:not(#se-none):not(#se-p2) {
   flex: none !important;
   width: auto !important;
   margin: 0 !important;
@@ -259,14 +269,19 @@
 .MillenniumSettings [data-se-mgsec="themes"] { grid-area: themes; }
 .MillenniumSettings [data-se-mgsec="net"] { grid-area: net; }
 
-.MillenniumSettings :is([data-se-mgsec="start"], [data-se-mgsec="notif"], [data-se-mgsec="themes"], [data-se-mgsec="net"]):not(#se-none):not(#se-p2) {
+.MillenniumSettings [data-se-mgsec="start"]:not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="notif"]:not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="themes"]:not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="net"]:not(#se-none):not(#se-p2) {
   position: relative;
   overflow: hidden;
   background: var(--se-surface) !important; /* the settings pages clear native wrappers' backgrounds */
   box-shadow: var(--se-edge);
 }
 
-.MillenniumSettings :is([data-se-mgsec="start"], [data-se-mgsec="themes"], [data-se-mgsec="net"]) {
+.MillenniumSettings [data-se-mgsec="start"],
+.MillenniumSettings [data-se-mgsec="themes"],
+.MillenniumSettings [data-se-mgsec="net"] {
   border-radius: var(--se-radius-lg);
 }
 
@@ -282,7 +297,9 @@
 }
 
 /* The panel's header: its icon tile (::before) and icon (::after) sit on the section */
-.MillenniumSettings :is([data-se-mgsec="start"], [data-se-mgsec="themes"], [data-se-mgsec="net"])::before {
+.MillenniumSettings [data-se-mgsec="start"]::before,
+.MillenniumSettings [data-se-mgsec="themes"]::before,
+.MillenniumSettings [data-se-mgsec="net"]::before {
   content: "";
   position: absolute;
   top: var(--se-space-4);
@@ -293,7 +310,9 @@
   background: var(--se-surface-2);
 }
 
-.MillenniumSettings :is([data-se-mgsec="start"], [data-se-mgsec="themes"], [data-se-mgsec="net"])::after {
+.MillenniumSettings [data-se-mgsec="start"]::after,
+.MillenniumSettings [data-se-mgsec="themes"]::after,
+.MillenniumSettings [data-se-mgsec="net"]::after {
   content: "";
   position: absolute;
   top: calc(var(--se-space-4) + (var(--se-tile-sm) - var(--se-icon-glyph)) / 2);
@@ -408,14 +427,19 @@
   justify-content: flex-start !important;
 }
 
-.MillenniumSettings [data-se-mgsec="net"] [data-se-mgfield="proxy"] :is(input, .DialogInput, .DialogTextInputBase):not(#se-none):not(#se-p2) {
+.MillenniumSettings [data-se-mgsec="net"] [data-se-mgfield="proxy"] input:not(.se-none):not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="net"] [data-se-mgfield="proxy"] .DialogInput:not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="net"] [data-se-mgfield="proxy"] .DialogTextInputBase:not(#se-none):not(#se-p2) {
   width: 100% !important;
   max-width: none !important;
   height: var(--se-control-h) !important;
 }
 
 /* Set username / Set password: as wide as their label (Steam fixes the button's width) */
-.MillenniumSettings [data-se-mgsec="net"] :is([data-se-mgfield="user"], [data-se-mgfield="pass"]) :is(.PSZtxj2h3MlyYv-c9dgke, .PSZtxj2h3MlyYv-c9dgke div, .DialogButton, button):not(#se-none):not(#se-p2) {
+.MillenniumSettings [data-se-mgsec="net"] :is([data-se-mgfield="user"], [data-se-mgfield="pass"]) .PSZtxj2h3MlyYv-c9dgke:not(se-none):not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="net"] :is([data-se-mgfield="user"], [data-se-mgfield="pass"]) .PSZtxj2h3MlyYv-c9dgke div:not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="net"] :is([data-se-mgfield="user"], [data-se-mgfield="pass"]) .DialogButton:not(se-none):not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="net"] :is([data-se-mgfield="user"], [data-se-mgfield="pass"]) button:not(.se-none):not(#se-none):not(#se-p2) {
   flex: none !important;
   width: max-content !important;
   min-width: max-content !important;
@@ -423,7 +447,8 @@
   margin: 0 !important;
 }
 
-.MillenniumSettings [data-se-mgsec="net"] :is([data-se-mgfield="user"], [data-se-mgfield="pass"]) :is(.DialogButton, button):not(#se-none):not(#se-p2) {
+.MillenniumSettings [data-se-mgsec="net"] :is([data-se-mgfield="user"], [data-se-mgfield="pass"]) .DialogButton:not(#se-none):not(#se-p2),
+.MillenniumSettings [data-se-mgsec="net"] :is([data-se-mgfield="user"], [data-se-mgfield="pass"]) button:not(.se-none):not(#se-none):not(#se-p2) {
   padding: 0 var(--se-space-4) !important;
   white-space: nowrap;
 }

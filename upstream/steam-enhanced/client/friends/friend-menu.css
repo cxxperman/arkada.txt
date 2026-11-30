@@ -7,7 +7,8 @@
  * Steam wraps each game section's rows in a box (contextMenuSectionContent); the box steps
  * aside (display: contents) so its hidden rows take no place. Places, by kind: the bar
  * (Message, Voice, Profile, Favorite, Remove) 2, its divider 10, a chat tab's and a stranger's
- * rows 12–13, Manage's and Trading's rows 30–36, anything else 38, the divider 39, Block 41.
+ * rows 12–13, the game they play's rows and your game's invites 20–25 (unless Game actions
+ * hides them), Manage's and Trading's rows 30–36, anything else 38, the divider 39, Block 41.
  *
  * The panel's rules (its width, its room, its hidden rows) also serve the friends list's other
  * menus ([data-se-lib-menu^='friend']: friend-game, friend-category, friend-chat;
@@ -32,7 +33,7 @@
  * (the window's edge would cut the shadow in a hard line), and the rows' box (contextMenuContents)
  * wears the panel's face and opening instead. Padding, not a margin: Steam sizes the window by the
  * box (its width, its scrollHeight), and a margin would collapse out of it. The box takes its
- * content's width (CLAUDE.md, section 7); friend-menu.js moves the menu's place back by the room,
+ * content's width (Steam's menu window follows its box); friend-menu.js moves the menu's place back by the room,
  * toward the side it opens to, so the panel opens at the pointer. Closing still fades the box ([data-se-closing], game-menu.css).
  * !important: the right-click panel's surface, corners, edge and clipping (client/dialogs/
  * dialogs.css) and the game menu's panel face, which this box no longer wears.
@@ -65,8 +66,8 @@
 }
 
 /*
- * Steam's rows the menu doesn't show (friend-menu.js): the game they play (its label and rows),
- * Find Games to Play Together, your game's invites, Recent Names. !important: the game menu's
+ * Steam's rows the menu doesn't show (friend-menu.js): the game sections' title rows, Find
+ * Games to Play Together, Recent Names, and the game rows while Game actions is Hidden. !important: the game menu's
  * row rule draws every row (display: grid !important, game-menu.css).
  */
 :root [data-se-lib-menu^='friend'] [data-se-fm-hide]:not(#se-none) {
@@ -77,11 +78,35 @@
   display: contents;
 }
 
+/* Its rows are the list's grid items now: across every column, as the list's own children are
+   (game-menu.css), not one bar column each */
+[data-se-lib-menu^='friend'] [data-se-gm-list] .contextMenuSectionContent > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Launch and Join carry Steam's own play icon ahead of their words (contextMenuPlayButton): the
+   row's glyph (--se-gm-icon) stands in for it */
+[data-se-lib-menu^='friend'] .contextMenuPlayButton > * {
+  display: none;
+}
+
 /* ---------- Places ---------- */
 
 [data-se-lib-menu='friend'] [data-se-gm-place='bar'] { order: 2; }
 [data-se-lib-menu='friend'] [data-se-gm='closetab'] { order: 12; }
-[data-se-lib-menu='friend'] :is([data-se-gm='accept'], [data-se-gm='ignore'], [data-se-gm='add'], [data-se-gm='cancel']) { order: 13; }
+[data-se-lib-menu='friend'] [data-se-gm='accept'],
+[data-se-lib-menu='friend'] [data-se-gm='ignore'],
+[data-se-lib-menu='friend'] [data-se-gm='add'],
+[data-se-lib-menu='friend'] [data-se-gm='cancel'] { order: 13; }
+[data-se-lib-menu='friend'] [data-se-gm='launch'],
+[data-se-lib-menu='friend'] [data-se-gm='join'],
+[data-se-lib-menu='friend'] [data-se-gm='get'] { order: 20; }
+[data-se-lib-menu='friend'] [data-se-gm='watch'] { order: 21; }
+[data-se-lib-menu='friend'] [data-se-gm='info'] { order: 22; }
+[data-se-lib-menu='friend'] [data-se-gm='store'] { order: 23; }
+[data-se-lib-menu='friend'] [data-se-gm='hub'] { order: 24; }
+[data-se-lib-menu='friend'] [data-se-gm='invite'] { order: 25; }
 [data-se-lib-menu='friend'] [data-se-gm='nickname'] { order: 30; }
 [data-se-lib-menu='friend'] [data-se-gm='categorize'] { order: 32; }
 [data-se-lib-menu='friend'] [data-se-gm='notifications'] { order: 33; }
@@ -98,7 +123,8 @@
 [data-se-gm='voice'] { --se-gm-icon: var(--se-icon-mic); }
 [data-se-gm='closetab'] { --se-gm-icon: var(--se-icon-window-close); }
 [data-se-gm='accept'] { --se-gm-icon: var(--se-icon-check); }
-:is([data-se-gm='ignore'], [data-se-gm='cancel']) { --se-gm-icon: var(--se-icon-close-sm); }
+[data-se-gm='ignore'],
+[data-se-gm='cancel'] { --se-gm-icon: var(--se-icon-close-sm); }
 [data-se-gm='add'] { --se-gm-icon: var(--se-icon-friends); }
 [data-se-gm='profile'] { --se-gm-icon: var(--se-icon-user); }
 [data-se-gm='nickname'] { --se-gm-icon: var(--se-icon-edit); }
@@ -107,6 +133,8 @@
 [data-se-gm='notifications'] { --se-gm-icon: var(--se-icon-bell); }
 [data-se-gm='inventory'] { --se-gm-icon: var(--se-icon-inventory); }
 [data-se-gm='tradeoffer'] { --se-gm-icon: var(--se-icon-send); }
+[data-se-lib-menu='friend'] [data-se-gm='invite'] { --se-gm-icon: var(--se-icon-friends); }
 [data-se-gm='report'] { --se-gm-icon: var(--se-icon-flag); }
+[data-se-gm='roles'] { --se-gm-icon: var(--se-icon-badge); }
 [data-se-gm='removefriend'] { --se-gm-icon: var(--se-icon-trash); }
 [data-se-gm='block'] { --se-gm-icon: var(--se-icon-exclude); }

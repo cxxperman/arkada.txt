@@ -25,6 +25,9 @@
 
 .friendGroup .groupName:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
@@ -63,6 +66,9 @@
 
 .friendGroup .friend:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .friend .avatarHolder,
@@ -83,6 +89,9 @@
 
 .quickAccessFriends .friend:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   border-radius: var(--se-radius-md);
 }
 
@@ -121,12 +130,6 @@
 .friendlist:not(.GamepadMode),
 .friendlist:not(.GamepadMode) * {
   scrollbar-width: none !important;
-}
-
-.friendlist:not(.GamepadMode) ::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
 }
 
 /*
@@ -176,7 +179,7 @@
   box-shadow: var(--se-edge-accent) !important;
   color: var(--se-accent) !important;
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 [data-se-banner="invite"]:not(#se-none):hover {
@@ -284,7 +287,9 @@
   --se-fd-ico-settings: var(--se-icon-settings);
 }
 
-.friendlist:not(.GamepadMode) :is(.friendListButton, .friendRequestButton, .TabSearchButton .searchIconButton) {
+.friendlist:not(.GamepadMode) .friendListButton:not(.se-none),
+.friendlist:not(.GamepadMode) .friendRequestButton:not(.se-none),
+.friendlist:not(.GamepadMode) .TabSearchButton .searchIconButton {
   position: relative;
   flex: none;
   display: flex !important;
@@ -304,13 +309,29 @@
   cursor: pointer;
 }
 
-.friendlist:not(.GamepadMode) :is(.friendListButton, .friendRequestButton, .TabSearchButton .searchIconButton):hover {
+.friendlist:not(.GamepadMode) .friendListButton:not(.se-none):hover,
+.friendlist:not(.GamepadMode) .friendRequestButton:not(.se-none):hover,
+.friendlist:not(.GamepadMode) .TabSearchButton .searchIconButton:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
 /* Keyboard focus on every control the theme restyles, matching the rest of the theme */
-.friendlist:not(.GamepadMode) :is(.friendListButton, .friendRequestButton, .TabSearchButton .searchIconButton, .friendSearchClear, .friendInviteButton, .confirmInviteButton, .cancelAddFriends, .createChatRoomButton, .openGroupButton, .groupName, .friend, .ChatRoomListGroupItem_header):focus-visible {
+.friendlist:not(.GamepadMode) .friendListButton:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .friendRequestButton:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .TabSearchButton .searchIconButton:focus-visible,
+.friendlist:not(.GamepadMode) .friendSearchClear:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .friendInviteButton:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .confirmInviteButton:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .cancelAddFriends:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .createChatRoomButton:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .openGroupButton:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .groupName:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .friend:not(.se-none):focus-visible,
+.friendlist:not(.GamepadMode) .ChatRoomListGroupItem_header:not(.se-none):focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
@@ -324,7 +345,9 @@
   display: none !important;
 }
 
-.friendlist:not(.GamepadMode) :is(.friendListButton, .friendRequestButton, .TabSearchButton .searchIconButton)::before {
+.friendlist:not(.GamepadMode) .friendListButton:not(.se-none)::before,
+.friendlist:not(.GamepadMode) .friendRequestButton:not(.se-none)::before,
+.friendlist:not(.GamepadMode) .TabSearchButton .searchIconButton::before {
   content: "";
   width: 20px;
   height: 20px;

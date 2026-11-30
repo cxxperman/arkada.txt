@@ -6,6 +6,7 @@
 
   const { C } = SE;
   const CACHE_TTL_MS = 60000;
+  const SHORTCUT = 1073741824; // k_EAppType_Shortcut
   const cache = new Map();
   const numberFormat = new Intl.NumberFormat();
 
@@ -14,6 +15,7 @@
   let hostRow = null;
   let currentAppId = 0;
   let activeRequest = null;
+  let shownWait = 0; // the appid whose badge waits for its visibility read (SE.settled)
   let destroyed = false;
   // The row's fiber walk is cached until the row or the route changes (React reuses the row).
   let resolved = { target: null, route: '', id: 0 };
@@ -28,7 +30,7 @@
           owner.location?.pathname ||
           '';
         if (/\/app\/\d+(?:\/|$)/.test(path)) return path;
-      } catch {}
+      } catch { /* a module or window that throws when read is skipped */ }
     }
     return '';
   };
@@ -135,7 +137,7 @@
               return candidate;
             }
           }
-        } catch {}
+        } catch { /* a module or window that throws when read is skipped */ }
       }
     }
     return null;
@@ -148,7 +150,7 @@
         if (typeof cm?.SendMsgAndAwaitResponse !== 'function') continue;
         const Message = resolveMessageType();
         if (Message) return { cm, Message };
-      } catch {}
+      } catch { /* a module or window that throws when read is skipped */ }
     }
     return null;
   };
@@ -256,15 +258,7 @@
   };
 
   const refreshBadge = async () => {
-    if (
-      destroyed ||
-      !currentAppId ||
-      !badge?.isConnected ||
-      !SE.visible(badge) ||
-      document.visibilityState === 'hidden'
-    ) {
-      return;
-    }
+    if (destroyed || !currentAppId || !badge?.isConnected || document.visibilityState === 'hidden') return;
 
     const id = currentAppId;
     const cached = cache.get(id);
@@ -272,7 +266,14 @@
       renderBadge(cached);
       return;
     }
-    if (activeRequest?.id === id) return;
+    if (activeRequest?.id === id || shownWait === id) return;
+    // Only a request asks whether the badge shows, after the next layout (SE.settled): asked
+    // here, right after the page pass mounted it, the read paid the page's style pass. One wait
+    // at a time: each pass of a page build calls here, and each wait keeps a 1 s backstop
+    shownWait = id;
+    const shown = await new Promise((done) => SE.settled(() => done(!!badge && SE.visible(badge))));
+    if (shownWait === id) shownWait = 0;
+    if (!shown || destroyed || currentAppId !== id || !badge?.isConnected || activeRequest?.id === id) return;
 
     abortActiveRequest();
     const job = { id, controller: new AbortController(), timeout: null, timedOut: false };
@@ -357,6 +358,9 @@
     renderBadge(cache.get(currentAppId));
   };
 
+  let placedRoute = null; // the route the badge's row was found for
+  let settling = false; // in the after-layout pass that settles a tie
+  let settleQueued = false;
   const update = () => {
     if (destroyed) return;
     if (document.visibilityState === 'hidden') {
@@ -380,16 +384,47 @@
       return;
     }
 
-    // One visibility check per stats row, not one per stat.
-    const target = [...document.querySelectorAll(`.${C.InPage} .${C.GameStatsSection}`)].find(
-      row => [...row.querySelectorAll(`.${C.GameStat}`)].some(node => node !== badge) && SE.visible(row)
+    // Placed already, in a row still there, the route unchanged: only kept in its place. A
+    // visibility check (checkVisibility) is a style pass, and this runs on every class change in
+    // the game page while it builds: the rows are checked again only when the route changes.
+    const route = routePath();
+    if (badge?.isConnected && hostRow?.isConnected && hostRow.contains(badge) && route === placedRoute) {
+      positionBadge(hostRow);
+      void refreshBadge();
+      return;
+    }
+
+    // The stats row of the game on show: Steam keeps an earlier game's page mounted, hidden, and
+    // its row's game isn't the route's (resolveSelectedAppId gives 0). A tie (the same game's page
+    // twice) is settled by visibility, checked right after the next layout (SE.afterLayout): in
+    // the pass, while the page builds, each check was a style pass of its own.
+    // A non-Steam game has no player count: its row (the theme's stats, play-bar.js) is skipped
+    const rows = [...document.querySelectorAll(`.${C.InPage} .${C.GameStatsSection}`)].filter(
+      row => [...row.querySelectorAll(`.${C.GameStat}`)].some(node => node !== badge) &&
+        SE.fromProps(row, 4, (p) => p.overview?.app_type) !== SHORTCUT &&
+        resolveSelectedAppId(row)
     );
+    if (rows.length > 1 && !settling) {
+      if (!settleQueued) {
+        settleQueued = true;
+        SE.afterLayout(document.body, () => {
+          settleQueued = false;
+          settling = true;
+          update();
+          settling = false;
+        });
+      }
+      return;
+    }
+    const target = rows.length > 1 ? rows.find((row) => SE.visible(row)) : rows[0];
     const nextAppId = target && resolveSelectedAppId(target);
 
     if (!target || !nextAppId) {
       unmountBadge();
+      placedRoute = null;
       return;
     }
+    placedRoute = route;
     if (nextAppId !== currentAppId || target !== hostRow || !badge?.isConnected) {
       unmountBadge();
       currentAppId = nextAppId;

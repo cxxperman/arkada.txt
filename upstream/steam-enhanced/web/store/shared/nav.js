@@ -22,6 +22,7 @@
 
     const ATTR = 'data-se-nav';
     const PANEL_ATTR = 'data-se-p';
+    const INNER_ATTR = 'data-se-p-in';
     const PAGE_GUTTER = 28; // shared/layout.css --se-page-gutter
     const PAGE_MAX = 1760; // shared/layout.css --se-page-max
 
@@ -189,6 +190,18 @@
     };
 
     /*
+     * The boxes inside a link, button or mosaic tile (pictures aside), for nav-panel.css's reset of
+     * Steam's inner washes: keyed by this mark, the rule is tried on them alone, not on every
+     * element of every Store page (~15 ms a style pass on the front page).
+     */
+    const markInner = (root) => {
+      const hosts = root.querySelectorAll(`[${PANEL_ATTR}="link"], [${PANEL_ATTR}="button"], [${PANEL_ATTR}="mosaic"]`);
+      for (const host of hosts) {
+        for (const node of host.querySelectorAll(':not(img, svg, svg *)')) mark(node, INNER_ATTR, '');
+      }
+    };
+
+    /*
      * Steam gives the menu body a fixed height (main.css: height 250px) sized for its own
      * full-width layout. At the capsule's width the content wraps taller, so any box in the
      * panel shorter than its content may grow. The box Steam animates open/closed (inline height
@@ -225,6 +238,7 @@
           dom.setVar(surface, '--se-nav-panel-w', `${Math.round(barBox.width - chrome)}px`);
         }
         tagPanelTree(panel);
+        markInner(panel);
         unclipPanel(panel);
       }
     };
@@ -287,6 +301,7 @@
       if (!surface) return;
       tag(surface, 'sug-box');
       tagPanelTree(surface);
+      markInner(surface);
       tagTextPrices(box);
       tagRecentArt(box);
     };
@@ -381,13 +396,17 @@
       while (walker.nextNode()) found.push(walker.currentNode);
       for (const node of found) node.setAttribute('data-se-wide', '');
     };
+    // Debounced, then walked right after the next layout (dom.afterLayout): walked when the
+    // timer fired, its first read paid the style pass of a page still being drawn
     let columnTimer = 0;
+    const columnsAfterLayout = dom.afterLayout(widenColumns);
     const scheduleColumns = () => {
       clearTimeout(columnTimer);
-      columnTimer = setTimeout(widenColumns, 120);
+      columnTimer = setTimeout(columnsAfterLayout, 120);
     };
     life.add(() => {
       clearTimeout(columnTimer);
+      columnsAfterLayout.cancel();
       document.querySelectorAll('[data-se-wide]').forEach((node) => node.removeAttribute('data-se-wide'));
     });
 
@@ -539,7 +558,7 @@
       document.querySelectorAll(`[${ATTR}="band"]`).forEach((node) => node.style.removeProperty('--se-nav-bar-x'));
       document.querySelectorAll(`[${ATTR}="panel"] > div`).forEach((node) => node.style.removeProperty('--se-nav-panel-w'));
       document.querySelectorAll('[data-se-recent-art]').forEach((node) => node.style.removeProperty('--se-recent-art'));
-      for (const name of [ATTR, PANEL_ATTR, 'data-se-icon', 'data-se-price-text', 'data-se-recent-art']) {
+      for (const name of [ATTR, PANEL_ATTR, INNER_ATTR, 'data-se-icon', 'data-se-price-text', 'data-se-recent-art']) {
         document.querySelectorAll(`[${name}]`).forEach((node) => node.removeAttribute(name));
       }
     };

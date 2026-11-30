@@ -27,7 +27,13 @@
  * controls (Showcase's Achievements / Stats tabs, Classic's sort): clicks there moved the window.
  * Controls opt out of it.
  */
-.amw-root :is(button, input, [role="button"], .DialogDropDown, .v8oJcDOQF6xmlVTw4VhOr, .amx-seg, .amw-tools) {
+.amw-root button:not(.se-none),
+.amw-root input:not(.se-none),
+.amw-root [role="button"],
+.amw-root .DialogDropDown,
+.amw-root .v8oJcDOQF6xmlVTw4VhOr,
+.amw-root .amx-seg,
+.amw-root .amw-tools {
   -webkit-app-region: no-drag;
 }
 
@@ -67,15 +73,19 @@
 }
 
 /* Status line: theme tones */
-.amw-root :is(.amw-status, .amx-status):not(#se-none) {
+.amw-root .amw-status:not(#se-none),
+.amw-root .amx-status:not(#se-none) {
   color: var(--se-text-muted);
   font: 500 var(--se-fs-sm)/18px var(--se-font);
   opacity: 1;
 }
 
-.amw-root :is(.amw-status.amw-ok, .amx-ok):not(#se-none) { color: var(--se-running); }
-.amw-root :is(.amw-status.amw-bad, .amx-bad):not(#se-none) { color: var(--se-danger-text); }
-.amw-root :is(.amw-status.amw-warn, .amx-warn):not(#se-none) { color: var(--se-warning); }
+.amw-root .amw-status.amw-ok:not(#se-none),
+.amw-root .amx-ok:not(.se-none):not(#se-none) { color: var(--se-running); }
+.amw-root .amw-status.amw-bad:not(#se-none),
+.amw-root .amx-bad:not(.se-none):not(#se-none) { color: var(--se-danger-text); }
+.amw-root .amw-status.amw-warn:not(#se-none),
+.amw-root .amx-warn:not(.se-none):not(#se-none) { color: var(--se-warning); }
 
 /*
  * Achievement icons as on the game page: rounded, a hairline edge, the tier's aura when unlocked,
@@ -87,7 +97,7 @@
   background: var(--se-surface-2);
   box-shadow: 0 0 0 1px var(--se-divider);
   object-fit: cover;
-  transition: filter var(--se-dur) ease-out, box-shadow var(--se-dur) ease-out;
+  transition: filter var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
 }
 
 .amw-root [data-se-tier]:not([data-se-tier-locked]) img.amw-rowicon:not(#se-none) {
@@ -146,9 +156,10 @@
 
 /*
  * Steam's dropdowns (sort, filter) and text fields as in the Settings window: the theme styles
- * them inside Settings pages only (client/settings/controls.css), so the same rules here.
+ * them inside Settings pages only (client/settings/dialog/controls.css), so the same rules here.
  */
-.amw-root :is(.v8oJcDOQF6xmlVTw4VhOr, .DialogDropDown):not(#se-none):not(#se-dd) {
+.amw-root .v8oJcDOQF6xmlVTw4VhOr:not(#se-none):not(#se-dd),
+.amw-root .DialogDropDown:not(#se-none):not(#se-dd) {
   min-width: 150px !important;
   height: 34px !important;
   min-height: 34px !important;
@@ -164,8 +175,12 @@
   transition: background-color var(--se-dur-fast);
 }
 
-.amw-root :is(.v8oJcDOQF6xmlVTw4VhOr, .DialogDropDown):not(#se-none):not(#se-dd):hover {
+.amw-root .v8oJcDOQF6xmlVTw4VhOr:not(#se-none):not(#se-dd):hover,
+.amw-root .DialogDropDown:not(#se-none):not(#se-dd):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .amw-root ._3OHR1e3u08hK7hMx4fFy_L {
@@ -193,7 +208,8 @@
   fill: currentColor;
 }
 
-.amw-root :is(.DialogTextInputBase, ._3ZR32BdxJUNwAA6Fu6n00p):not(#se-none) {
+.amw-root .DialogTextInputBase:not(#se-none),
+.amw-root ._3ZR32BdxJUNwAA6Fu6n00p:not(#se-none) {
   height: 34px !important;
   padding: 0 var(--se-space-3) !important;
   box-sizing: border-box !important;
@@ -242,6 +258,9 @@
 
 .amw-root .amw-step:not(#se-none):hover:enabled {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -253,7 +272,8 @@
  * No search: a game's list is short enough to scan, and the filters and sort cover the rest. The
  * row it sat in keeps the sort (Classic) or the filters (the others), or goes when that was all.
  */
-.amw-root :is(.amw-search, .amx-search):not(#se-none) {
+.amw-root .amw-search:not(#se-none),
+.amw-root .amx-search:not(#se-none) {
   display: none !important;
 }
 
@@ -287,7 +307,8 @@
   padding-right: 248px;
 }
 
-.amw-root :is(.amw-tools, .amx-row):not(:has(> :not(.amw-search, .amx-search))):not(#se-none) {
+.amw-root .amw-tools:not(:has(> :not(.amw-search, .amx-search))):not(#se-none),
+.amw-root .amx-row:not(:has(> :not(.amw-search, .amx-search))):not(#se-none) {
   display: none !important;
 }
 
@@ -296,7 +317,7 @@
 /*
  * The navigation column is built from the Settings window's parts (PageListColumn, Title,
  * PageList, PageListItem), so it takes the theme's Settings sidebar as is
- * (client/settings/layout.css): 248 px, the game's name as its title, 34 px rows, the accent
+ * (client/settings/dialog/layout.css): 248 px, the game's name as its title, 34 px rows, the accent
  * tint on the open one. Added here, as in Settings: the open row's accent bar, a duotone icon per row
  * (achievement-manager.js tags them [data-se-am-nav]), the separator, the counts and the note.
  */
@@ -316,7 +337,7 @@
   height: 18px;
   background: var(--se-text-muted);
   -webkit-mask: var(--se-am-ic) center / 18px 18px no-repeat;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 .amw-root .amw-nav-item[data-se-am-nav]:hover::after {
@@ -328,7 +349,7 @@
 }
 
 /*
- * The open row's accent bar at the column's edge, as in Settings (client/settings/game-properties.css
+ * The open row's accent bar at the column's edge, as in Settings (client/settings/dialog/game-properties.css
  * draws it there with ::after, which carries the icon here; Settings hides ::before, so this
  * outranks that).
  */
@@ -765,6 +786,9 @@
 
 .amw-root .amx-srow:not(#se-none):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .amw-root .amx-srow.amx-picked:not(#se-none) {

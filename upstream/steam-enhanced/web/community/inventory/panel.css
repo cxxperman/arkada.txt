@@ -1,11 +1,12 @@
 /*
  * Continues page.css (in order, see web/community/loader.js): Item panel; Below Steam's
- * breakpoint; Item panel.
+ * breakpoint; Item panel: Steam's React version.
  */
 
 /* ---------- Item panel ---------- */
 
-html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) {
+html.se-community-inventory .inventory_iteminfo:not(.se-none),
+html.se-community-inventory .inventory_page_right > [id^="iteminfo"] {
   --se-q: var(--se-accent);
   position: relative !important;
   inset: auto !important;
@@ -123,19 +124,22 @@ html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id
 }
 
 /* Descriptions, owner notes and tags: one block each, divided by hairlines */
-html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) :is(.item_desc_descriptors, [id$="_item_tags"]) {
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_desc_descriptors,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) [id$="_item_tags"] {
   margin: 0 !important;
   padding: var(--se-space-4) 0 0 !important;
   border-top: 1px solid var(--se-divider);
   color: var(--se-text-dim) !important;
 }
 
-html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) :is(.item_desc_descriptors, [id$="_item_tags"]):empty,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_desc_descriptors:empty,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) [id$="_item_tags"]:empty,
 html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) :is(.item_desc_descriptors, [id$="_item_tags"])[style*="display: none"] {
   display: none !important;
 }
 
-html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) :is(.item_desc_descriptors, [id$="_item_tags"]) + :is(.item_desc_descriptors, [id$="_item_tags"]) {
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) :is(.item_desc_descriptors, [id$="_item_tags"]) + .item_desc_descriptors,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) :is(.item_desc_descriptors, [id$="_item_tags"]) + [id$="_item_tags"] {
   margin-top: var(--se-space-4) !important;
 }
 
@@ -160,7 +164,9 @@ html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id
 }
 
 /* Actions */
-html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) :is(.item_actions, .item_owner_actions, .item_scrap_actions) {
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_actions,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_owner_actions,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_scrap_actions {
   display: flex !important;
   flex-wrap: wrap;
   gap: var(--se-space-2);
@@ -168,7 +174,9 @@ html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id
   padding: 0 !important;
 }
 
-html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) :is(.item_actions, .item_owner_actions, .item_scrap_actions):empty {
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_actions:empty,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_owner_actions:empty,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_scrap_actions:empty {
   display: none !important;
 }
 
@@ -196,13 +204,13 @@ html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id
 html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_market_action_button {
   display: inline-flex !important;
   align-items: center;
-  height: var(--se-ctl);
+  height: var(--se-btn-h);
   margin-top: var(--se-space-3) !important;
-  padding: 0 var(--se-space-4) !important;
+  padding: var(--se-btn-pad) !important;
   border-radius: var(--se-radius-control) !important;
   background: var(--se-cart) !important;
-  color: var(--se-on-accent) !important;
-  font: var(--se-type-control) !important;
+  color: var(--se-btn-primary-color) !important;
+  font: var(--se-btn-font) !important;
   text-decoration: none !important;
   transition: filter var(--se-dur);
 }
@@ -211,7 +219,8 @@ html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id
   filter: brightness(1.1);
 }
 
-html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_market_action_button :is(.item_market_action_button_edge, .item_market_action_button_preload) {
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_market_action_button .item_market_action_button_edge,
+html.se-community-inventory :is(.inventory_iteminfo, .inventory_page_right > [id^="iteminfo"]) .item_market_action_button .item_market_action_button_preload {
   display: none !important;
 }
 
@@ -263,7 +272,7 @@ html.se-community-inventory .se-inv-empty-icon::before {
   position: absolute;
   inset: 15px;
   background: var(--se-text-faint);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cg fill='black' fill-opacity='.32' stroke='none'%3E%3Cpath d='M12 2.5 21 7v10l-9 4.5L3 17V7z'%3E%3C/path%3E%3C/g%3E%3Cpath d='M12 2.5 21 7v10l-9 4.5L3 17V7z'%3E%3C/path%3E%3Cpath d='M3 7l9 4.5L21 7M12 11.5v10'%3E%3C/path%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-inventory) center / contain no-repeat;
 }
 
 /* ---------- Below Steam's breakpoint: colours only ---------- */
@@ -279,7 +288,7 @@ html.se-community-inventory .se-inv-empty-icon::before {
 }
 
 /* ---------- Item panel: Steam's React version ----------
- * Steam now renders the item panel with its own components inside #iteminfo0 / #iteminfo1
+ * Steam renders the item panel with its own components inside #iteminfo0 / #iteminfo1
  * (hashed classes, no .inventory_iteminfo). The card above holds it; inside, its own panels
  * go clear so the card shows through, and the name, links and tags take the theme's type.
  * --se-q is the name's colour (inventory/page.js).
@@ -337,7 +346,8 @@ html.se-community-inventory .inventory_page_right > [id^="iteminfo"]:not(.invent
   font: inherit !important;
 }
 
-html.se-community-inventory .inventory_page_right > [id^="iteminfo"]:not(.inventory_iteminfo) :is(span, div) {
+html.se-community-inventory .inventory_page_right > [id^="iteminfo"]:not(.inventory_iteminfo) span,
+html.se-community-inventory .inventory_page_right > [id^="iteminfo"]:not(.inventory_iteminfo) div {
   font-family: var(--se-font) !important;
 }
 
@@ -360,14 +370,14 @@ html.se-community-inventory:not(#se-none) .inventory_page_right > [id^="iteminfo
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-height: var(--se-ctl);
-  padding: 0 var(--se-space-4) !important;
+  min-height: var(--se-btn-h);
+  padding: var(--se-btn-pad) !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-pill) !important;
+  background: var(--se-btn-bg) !important;
   box-shadow: var(--se-btn-edge) !important;
-  color: var(--se-text) !important;
-  font: var(--se-type-control) !important;
+  color: var(--se-btn-color) !important;
+  font: var(--se-btn-font) !important;
   text-decoration: none !important;
   text-shadow: none !important;
   cursor: pointer;
@@ -375,8 +385,8 @@ html.se-community-inventory:not(#se-none) .inventory_page_right > [id^="iteminfo
 }
 
 html.se-community-inventory:not(#se-none) .inventory_page_right > [id^="iteminfo"] [data-se-btn]:hover {
-  background: var(--se-hover) !important;
-  color: var(--se-white) !important;
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
 }
 
 html.se-community-inventory:not(#se-none) .inventory_page_right > [id^="iteminfo"] [data-se-btn] * {
@@ -394,5 +404,5 @@ html.se-community-inventory:not(#se-none) .inventory_page_right > [id^="iteminfo
 
 html.se-community-inventory:not(#se-none) .inventory_page_right > [id^="iteminfo"] [data-se-btn="primary"]:hover {
   background: var(--se-btn-primary-bg-hover) !important;
-  color: var(--se-on-accent) !important;
+  color: var(--se-btn-primary-color) !important;
 }

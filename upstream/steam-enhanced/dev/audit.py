@@ -13,23 +13,25 @@ Flags (each one is a fix before the release):
   - scrollbar-width or scrollbar-color other than none/auto (it drops core/scrollbars.css for
     Chromium's native bar)
   - a vendor file without its license beside it, or without a row in the README's Licenses
+  - runtime rules with no comment saying why: a `setInterval` (SE.poll pauses
+    while hidden), a `new MutationObserver` outside core/runtime.js and web/shared/dom.js (one
+    shared observer per window), an empty `catch`
 
 Notes (look, then decide; names can be built at runtime, sizes can be fine):
   - theme classes (.se-*) a stylesheet styles that no script or other stylesheet names
   - files past the ~40 KB split size
-  - skin.json's version not past the last release tag (a release needs the bump)
+  - skin.json's version not past CHANGELOG.md's newest entry (a release needs the bump)
 
-Skips .git, .claude, dev/ and __pycache__; comments are stripped before reading code.
+Skips hidden folders, dev/ and __pycache__; comments are stripped before reading code.
 """
 import json
 import os
 import re
-import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEME_DIRS = ('client', 'core', 'web', 'compat', 'options')
-SKIP_DIRS = {'.git', '.claude', 'dev', '__pycache__'}
+SKIP_DIRS = {'dev', '__pycache__'}
 SPLIT_SIZE = 40 * 1024
 
 CSS_COMMENT = re.compile(r'/\*.*?\*/', re.S)
@@ -50,7 +52,7 @@ def read(path):
 def walk():
     """Every file of the theme, as root-relative paths."""
     for base, dirs, names in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith('.')]
         for name in names:
             yield rel(os.path.join(base, name))
 
@@ -311,10 +313,42 @@ def unnamed_classes(files):
     return notes
 
 
+# Left whole, never split: a generated file, and client/loader.js (Millennium patches it as
+# one file, so it can't split)
+WHOLE_FILES = {'client/settings/theme/spinner-previews.css', 'client/loader.js'}
+
+
+WHY_LINES = 3  # how far above a call its why may sit
+SHARED_OBSERVERS = {'core/runtime.js', 'web/shared/dom.js'}
+
+
+def runtime_rules(files):
+    """Timers, own observers and empty catches, each needing a comment that says why."""
+    flags = []
+    for f in files:
+        if not f.endswith('.js') or 'vendor/' in f or f.split('/')[0] not in THEME_DIRS:
+            continue
+        lines = read(os.path.join(ROOT, f)).split('\n')
+
+        def explained(i):
+            near = lines[max(0, i - WHY_LINES):i + 1]
+            return any(re.search(r'//|/\*|^\s*\*', line) for line in near)
+
+        for i, line in enumerate(lines):
+            code = re.sub(r'//.*$', '', line)
+            if re.search(r'\bsetInterval\(', code) and not explained(i):
+                flags.append(f'setInterval: {f}:{i + 1}: a timer with no why (SE.poll pauses while hidden)')
+            if re.search(r'\bnew\s+(?:\w+\.)*MutationObserver\(', code) and f not in SHARED_OBSERVERS and not explained(i):
+                flags.append(f'observer: {f}:{i + 1}: an own MutationObserver with no why (SE.watch, or web observe)')
+            if re.search(r'\bcatch\s*(?:\([^)]*\))?\s*\{\s*\}', line) and not re.search(r'\}\s*(//|/\*)', line):
+                flags.append(f'catch: {f}:{i + 1}: an empty catch with no why (catch {{ /* why */ }})')
+    return flags
+
+
 def big_files(files):
     notes = []
     for f in files:
-        if f.endswith(('.js', '.css')) and 'vendor/' not in f and f != 'core/classmap.js':
+        if f.endswith(('.js', '.css')) and 'vendor/' not in f and f != 'core/classmap.js' and f not in WHOLE_FILES:
             size = os.path.getsize(os.path.join(ROOT, f))
             if size > SPLIT_SIZE:
                 notes.append(f'size: {f} is {size // 1024} KB (split at ~40 KB)')
@@ -322,23 +356,22 @@ def big_files(files):
 
 
 def version():
-    """skin.json's version against the last release tag: a release needs it bumped past the tag."""
+    """skin.json's version against CHANGELOG.md's newest entry (## X.Y.Z): a release needs it bumped past it."""
     skin = json.loads(read(os.path.join(ROOT, 'skin.json'))).get('version', '')
     try:
-        tags = subprocess.run(['git', 'tag', '--list'], cwd=ROOT, capture_output=True, text=True,
-                              check=True).stdout.split()
-    except (OSError, subprocess.CalledProcessError):
+        changelog = read(os.path.join(ROOT, 'CHANGELOG.md'))
+    except OSError:
         return []
     key = lambda v: tuple(int(n) for n in v.split('.'))
-    releases = sorted((t for t in tags if re.fullmatch(r'\d+\.\d+\.\d+', t)), key=key)
-    if releases and re.fullmatch(r'\d+\.\d+\.\d+', skin) and key(skin) <= key(releases[-1]):
-        return [f'version: skin.json says {skin}, the last release is {releases[-1]} (bump it before releasing)']
+    released = re.findall(r'^## (\d+\.\d+\.\d+)\b', changelog, re.M)
+    if released and re.fullmatch(r'\d+\.\d+\.\d+', skin) and key(skin) <= key(max(released, key=key)):
+        return [f'version: skin.json says {skin}, CHANGELOG.md is at {max(released, key=key)} (bump it before releasing)']
     return []
 
 
 def main():
     files = sorted(walk())
-    flags = loading(files) + unused_tokens(files) + dead_exports(files) + leftovers(files) + vendor(files)
+    flags = loading(files) + unused_tokens(files) + dead_exports(files) + leftovers(files) + vendor(files) + runtime_rules(files)
     notes = unnamed_classes(files) + big_files(files) + version()
     for line in flags:
         print(line)

@@ -3,9 +3,11 @@
  *
  * Loaded across all Steam windows to style detached dropdown menus
  * (CollectionDropDown, SortingDropDown, DialogDropDownMenu), desktop context
- * menus, What's New settings, the PartnerEvent news reader, and standard
+ * menus, the PartnerEvent news reader (What's New settings: whats-new-settings.css), and standard
  * confirmation / installation / EULA modals. Hover cards (game, friend) live in
- * client/shared/hover-cards.css.
+ * client/shared/hover-cards.css. What rebuilt dialogs share (About Steam until it's rebuilt, the
+ * modal frame, the hero art, eyebrow, game name and capsules) is in dialogs-rebuilt.css, listed
+ * right after.
  */
 :root ._2Sj4-UDM-dHSxtxwQ_Pwwz._2Sj4-UDM-dHSxtxwQ_Pwwz ._DialogInputContainer,
 :root ._1ZpBQtDqcKBbfIIv01Vs1R > div,
@@ -34,86 +36,11 @@
 :root ._1ZpBQtDqcKBbfIIv01Vs1R ._1ZtpSq62fy_8W-_0pMn5cu:is(:focus, :hover),
 :root ._2oAiZidGyUxL-hfupFDQ2m:is(:focus, :hover) {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
   outline: none !important;
-}
-
-/*
- * What's New settings (the gear on What's New)
- * WhatsNewSettingsContainer holds Steam's generic dialog parts (DialogHeader,
- * DialogLabel, _DialogInputContainer, DialogToggle), so they are styled only in here.
- */
-div:has(> ._2JKpGzeAiwmBdY73bfRXz-) {
-  border-radius: var(--se-radius-lg) !important;
-  overflow: hidden;
-}
-
-._2JKpGzeAiwmBdY73bfRXz- {
-  /* WhatsNewSettingsContainer */
-  background: var(--se-surface) !important;
-  border-radius: var(--se-radius-lg);
-  box-shadow: 0 24px 60px -16px var(--se-black-90), inset 0 0 0 1px var(--se-hairline);
-}
-
-._1I-uT20jYsj5wUT4VIGjW8 {
-  /* WhatsNewSettingsContent */
-  padding: var(--se-space-5) var(--se-space-6) !important;
-}
-
-._2JKpGzeAiwmBdY73bfRXz- .DialogHeader {
-  font-size: var(--se-fs-3xl) !important;
-  font-weight: 700 !important;
-  letter-spacing: -.01em !important;
-  text-transform: none !important;
-  color: var(--se-text) !important;
-  margin-bottom: var(--se-space-2) !important;
-}
-
-._2JKpGzeAiwmBdY73bfRXz- .DialogLabel {
-  /* "VISIBILITY SETTINGS", "PRIORITY SETTINGS" */
-  margin: var(--se-space-5) 0 var(--se-space-2) !important;
-  text-transform: uppercase !important;
-  font: var(--se-label-font) !important;
-  letter-spacing: var(--se-label-spacing) !important;
-  color: var(--se-label-color) !important;
-}
-
-._2JKpGzeAiwmBdY73bfRXz- .DialogLabel._3Hf53stS1-9flruoPqwO0O:not(#se-none) {
-  /* The explainer paragraphs (DialogLabelSoft) */
-  margin: 0 0 var(--se-space-2) !important;
-  font: 400 var(--se-fs-md)/1.55 var(--se-font) !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-  color: var(--se-text-muted) !important;
-}
-
-._2JKpGzeAiwmBdY73bfRXz- ._DialogInputContainer {
-  /* Each setting row */
-  margin: 0 0 var(--se-space-2) !important;
-  padding: var(--se-space-3) var(--se-space-4) !important;
-  border: 0 !important;
-  border-radius: var(--se-radius-lg) !important;
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge) !important;
-}
-
-._2JKpGzeAiwmBdY73bfRXz- ._DialogInputContainer._25JfLo9lwRM2V_2fUDsAaA {
-  /* WhatsNewPriorityContainer: empty lists, quieter */
-  background: var(--se-black-20) !important;
-  color: var(--se-text-muted) !important;
-  font-size: var(--se-fs-md) !important;
-}
-
-._2JKpGzeAiwmBdY73bfRXz- .DialogToggle_Label {
-  font-size: var(--se-fs-md) !important;
-  font-weight: 500 !important;
-  color: var(--se-text) !important;
-}
-
-._2JKpGzeAiwmBdY73bfRXz- .DialogToggle_Description {
-  margin-top: var(--se-space-half) !important;
-  font-size: var(--se-fs-base) !important;
-  color: var(--se-text-muted) !important;
 }
 
 /*
@@ -209,9 +136,12 @@ div:has(> ._2JKpGzeAiwmBdY73bfRXz-) {
   box-shadow: var(--se-edge);
 }
 
-._3Kelh1-_v6xHfRjF68n7NB :is(.DialogButton, button),
-._16xC0mtOWoLbvSQbmo_ycv :is(.DialogButton, button),
-._3ctGqQID5-8adtd7HlZ3YM :is(.DialogButton, button) {
+._3Kelh1-_v6xHfRjF68n7NB .DialogButton,
+._3Kelh1-_v6xHfRjF68n7NB button:not(.se-none),
+._16xC0mtOWoLbvSQbmo_ycv .DialogButton,
+._16xC0mtOWoLbvSQbmo_ycv button:not(.se-none),
+._3ctGqQID5-8adtd7HlZ3YM .DialogButton,
+._3ctGqQID5-8adtd7HlZ3YM button:not(.se-none) {
   min-width: 0 !important;
   margin: 0 !important;
   border: 0 !important;
@@ -221,10 +151,16 @@ div:has(> ._2JKpGzeAiwmBdY73bfRXz-) {
   color: var(--se-text) !important;
 }
 
-._3Kelh1-_v6xHfRjF68n7NB :is(.DialogButton, button):hover,
-._16xC0mtOWoLbvSQbmo_ycv :is(.DialogButton, button):hover,
-._3ctGqQID5-8adtd7HlZ3YM :is(.DialogButton, button):hover {
+._3Kelh1-_v6xHfRjF68n7NB .DialogButton:hover,
+._3Kelh1-_v6xHfRjF68n7NB button:not(.se-none):hover,
+._16xC0mtOWoLbvSQbmo_ycv .DialogButton:hover,
+._16xC0mtOWoLbvSQbmo_ycv button:not(.se-none):hover,
+._3ctGqQID5-8adtd7HlZ3YM .DialogButton:hover,
+._3ctGqQID5-8adtd7HlZ3YM button:not(.se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -272,6 +208,9 @@ div:has(> ._2JKpGzeAiwmBdY73bfRXz-) {
 ._1_vCR1dPfyJ7_yukwDqblf:hover,
 ._1t_97P9KMsEBaPq9y-6OUl:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._1t_97P9KMsEBaPq9y-6OUl._2a5oSdTIcFV3c3ymUNsu6l img {
@@ -315,6 +254,9 @@ div:has(> ._2JKpGzeAiwmBdY73bfRXz-) {
 .rHz7G5xZ3qXUYUcBW2bzX:hover,
 ._3ctGqQID5-8adtd7HlZ3YM > *:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -327,8 +269,10 @@ div:has(> ._2JKpGzeAiwmBdY73bfRXz-) {
   fill: currentColor !important;
 }
 
-.rHz7G5xZ3qXUYUcBW2bzX :is(span, ._3P2XeK0HGdzGWS3fRQ4_vX),
-._3ctGqQID5-8adtd7HlZ3YM > * :is(span, ._3P2XeK0HGdzGWS3fRQ4_vX) {
+.rHz7G5xZ3qXUYUcBW2bzX span:not(.se-none),
+.rHz7G5xZ3qXUYUcBW2bzX ._3P2XeK0HGdzGWS3fRQ4_vX,
+._3ctGqQID5-8adtd7HlZ3YM > * span:not(.se-none),
+._3ctGqQID5-8adtd7HlZ3YM > * ._3P2XeK0HGdzGWS3fRQ4_vX {
   line-height: 1 !important;
 }
 
@@ -429,6 +373,9 @@ body.ContextMenuPopupBody div:has(._2yAm5LY_eu-Vg_52l0HFlM) {
 :root ._1n7Wloe5jZ6fSuvV18NNWI:is(:hover, ._18z-3vkWndCBO5WJgFldRK) {
   /* Hover, active */
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -491,18 +438,12 @@ body.ContextMenuPopupBody div:has(._2yAm5LY_eu-Vg_52l0HFlM) {
   scrollbar-width: none !important;
 }
 
-._2Sj4-UDM-dHSxtxwQ_Pwwz::-webkit-scrollbar,
-._1ZpBQtDqcKBbfIIv01Vs1R::-webkit-scrollbar,
-._30wJO3MC4x-I1OWpy1TAeE::-webkit-scrollbar,
-.PP7LM0Ow1K5qkR8WElLpt::-webkit-scrollbar,
-._2Sj4-UDM-dHSxtxwQ_Pwwz *::-webkit-scrollbar,
-._1ZpBQtDqcKBbfIIv01Vs1R *::-webkit-scrollbar,
-._30wJO3MC4x-I1OWpy1TAeE *::-webkit-scrollbar,
-.PP7LM0Ow1K5qkR8WElLpt *::-webkit-scrollbar,
-._2Sj4-UDM-dHSxtxwQ_Pwwz._2Sj4-UDM-dHSxtxwQ_Pwwz ._DialogInputContainer::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
+/* No drawn bar either (core/scrollbars.js), in their inner scrollers too */
+._2Sj4-UDM-dHSxtxwQ_Pwwz,
+._1ZpBQtDqcKBbfIIv01Vs1R,
+._30wJO3MC4x-I1OWpy1TAeE,
+.PP7LM0Ow1K5qkR8WElLpt {
+  --se-bar: none;
 }
 
 /*
@@ -519,6 +460,9 @@ body.ContextMenuPopupBody div:has(._2yAm5LY_eu-Vg_52l0HFlM) {
   border: 0 !important;
   border-radius: var(--se-radius-sm) !important;
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
   text-shadow: none !important;
   font: 500 var(--se-fs-base)/1.45 var(--se-font) !important;
@@ -530,17 +474,18 @@ body.ContextMenuPopupBody div:has(._2yAm5LY_eu-Vg_52l0HFlM) {
  * still closing after it left one (client/header/header-tooltips.js sets the attributes).
  */
 /* !important: another rule in this file sets display with !important */
-body[data-se-tip-muted] :is(._2FxbHJzYoH024ko7zqcJOf, ._3XGRklQrZMakU2xaYB0cLD),
+body[data-se-tip-muted] ._2FxbHJzYoH024ko7zqcJOf,
+body[data-se-tip-muted] ._3XGRklQrZMakU2xaYB0cLD,
 :is(._2FxbHJzYoH024ko7zqcJOf, ._3XGRklQrZMakU2xaYB0cLD)[data-se-tip-muted] {
   display: none !important;
 }
 
-:is(._3XGRklQrZMakU2xaYB0cLD) :is(._1LhVfNukndDa_XWzq0vdg1) {
+:is(._3XGRklQrZMakU2xaYB0cLD) ._1LhVfNukndDa_XWzq0vdg1 {
   color: var(--se-text-strong) !important;
   font-weight: 600;
 }
 
-:is(._3XGRklQrZMakU2xaYB0cLD) :is(.i4LuYcvtfPgYKx3qqvKUq) {
+:is(._3XGRklQrZMakU2xaYB0cLD) .i4LuYcvtfPgYKx3qqvKUq {
   color: var(--se-text-muted) !important;
   margin: var(--se-space-1) var(--se-space-half) !important;
 }
@@ -566,11 +511,14 @@ body[data-se-tip-muted] :is(._2FxbHJzYoH024ko7zqcJOf, ._3XGRklQrZMakU2xaYB0cLD),
   background: transparent !important;
   color: var(--se-text-dim) !important;
   font: 500 var(--se-fs-md) var(--se-font) !important;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .EDl_mzaY3WxkgmYVD8W4d ._1BAKXmqQdWRWmWX9_CbhuY:hover:not(._1MAuQug6YmX05JxGIy637e) {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -658,7 +606,8 @@ body[data-se-tip-muted] :is(._2FxbHJzYoH024ko7zqcJOf, ._3XGRklQrZMakU2xaYB0cLD),
   color: var(--se-label-color) !important;
 }
 
-:is(.DialogTextInputBase, ._DialogInputContainer.DialogTextInputBase):not(#se-none) {
+.DialogTextInputBase:not(.se-none):not(#se-none),
+._DialogInputContainer.DialogTextInputBase:not(#se-none) {
   min-height: var(--se-control-h);
   box-sizing: border-box;
   border: 0 !important;
@@ -668,10 +617,10 @@ body[data-se-tip-muted] :is(._2FxbHJzYoH024ko7zqcJOf, ._3XGRklQrZMakU2xaYB0cLD),
   box-shadow: var(--se-edge) !important;
   color: var(--se-text) !important;
   font: 400 var(--se-fs-md) var(--se-font) !important;
-  transition: box-shadow var(--se-dur) ease-out !important;
+  transition: box-shadow var(--se-dur) var(--se-ease) !important;
 }
 
-:is(.DialogTextInputBase):not(#se-none):is(:hover, :focus, :focus-within) {
+.DialogTextInputBase:not(#se-none):is(:hover, :focus, :focus-within) {
   background: var(--se-field) !important;
   box-shadow: var(--se-search-edge-focus) !important;
 }
@@ -694,7 +643,7 @@ button.DialogButton:not(#se-none) {
   font: 600 var(--se-fs-base) var(--se-font) !important;
   text-shadow: none !important;
   box-shadow: none !important;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out !important;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease) !important;
 }
 
 button.DialogButton::before {
@@ -703,11 +652,17 @@ button.DialogButton::before {
 
 button.DialogButton:not(#se-none):is(:hover, .gpfocus):enabled {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
 button.DialogButton:not(#se-none):enabled:active {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   scale: 1 !important;
 }
 
@@ -737,15 +692,16 @@ button.DialogButton.Primary:not(#se-none):is(:disabled, .Disabled) {
 }
 
 /*
- * A dialog whose one action destroys (Exit Game, Delete Collection): its Primary in the
- * destroying red. !important: the Primary button above.
+ * A dialog whose one action destroys (Exit Game, Delete Collection, Steam's confirms it flags
+ * .Destructive: delete an invite or channel, revoke, unban…): its Primary in the destroying red.
+ * !important: the Primary button above.
  */
-:is([data-se-exitgame], [data-se-delcoll]) .DialogFooter .DialogButton.Primary:not(#se-none) {
+:is([data-se-exitgame], [data-se-delcoll], .ModalPosition.Destructive) .DialogFooter .DialogButton.Primary:not(#se-none) {
   background: var(--se-danger-btn-bg) !important;
   color: var(--se-danger-btn-fg) !important;
 }
 
-:is([data-se-exitgame], [data-se-delcoll]) .DialogFooter .DialogButton.Primary:not(#se-none):is(:hover, :focus-visible, .gpfocus):enabled {
+:is([data-se-exitgame], [data-se-delcoll], .ModalPosition.Destructive) .DialogFooter .DialogButton.Primary:not(#se-none):is(:hover, :focus-visible, .gpfocus):enabled {
   background: var(--se-danger-btn-bg-hover) !important;
   color: var(--se-danger-btn-fg-hover) !important;
 }
@@ -756,12 +712,14 @@ button.DialogButton.Primary:not(#se-none):is(:disabled, .Disabled) {
  * the button.DialogButton skin above misses. Same skin and card here; Big Picture (.GamepadMode)
  * keeps Steam's look, the overlay (html[data-se-ov]) always takes the theme's.
  */
-:is(html[data-se-ov] .ModalPosition_Content, .ModalPosition_Content:not(.GamepadMode *)):has(div.DialogButton):not(#se-none),
+html[data-se-ov] .ModalPosition_Content:has(div.DialogButton):not(#se-none),
+.ModalPosition_Content:not(.GamepadMode *):not(se-none):has(div.DialogButton):not(#se-none),
 :is(html[data-se-ov] .ModalPosition_Content, .ModalPosition_Content:not(.GamepadMode *)):has(div.DialogButton) > :not(#se-none) {
   background: var(--se-surface) !important;
 }
 
-:is(html[data-se-ov] div.DialogButton, div.DialogButton:not(.GamepadMode *)):not(#se-none) {
+html[data-se-ov] div.DialogButton:not(#se-none),
+div.DialogButton:not(.GamepadMode *):not(se-none):not(#se-none) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -774,15 +732,20 @@ button.DialogButton.Primary:not(#se-none):is(:disabled, .Disabled) {
   font: 600 var(--se-fs-base) var(--se-font) !important;
   text-shadow: none !important;
   color: var(--se-text) !important;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out !important;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease) !important;
 }
 
-:is(html[data-se-ov] div.DialogButton, div.DialogButton:not(.GamepadMode *)):not(#se-none)::before {
+html[data-se-ov] div.DialogButton:not(#se-none)::before,
+div.DialogButton:not(.GamepadMode *):not(se-none):not(#se-none)::before {
   display: none !important;
 }
 
-:is(html[data-se-ov] div.DialogButton, div.DialogButton:not(.GamepadMode *)):not(#se-none):is(:hover, .gpfocus):not(.Disabled) {
+html[data-se-ov] div.DialogButton:not(#se-none):is(:hover, .gpfocus):not(.Disabled),
+div.DialogButton:not(.GamepadMode *):not(se-none):not(#se-none):is(:hover, .gpfocus):not(.Disabled) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -803,7 +766,8 @@ button.DialogButton.Primary:not(#se-none):is(:disabled, .Disabled) {
 
 /* Keyboard focus: the theme's ring on every control skinned in this file */
 button.DialogButton:not(#se-none):focus-visible,
-:is(html[data-se-ov] div.DialogButton, div.DialogButton:not(.GamepadMode *)):not(#se-none):focus-visible {
+html[data-se-ov] div.DialogButton:not(#se-none):focus-visible,
+div.DialogButton:not(.GamepadMode *):not(se-none):not(#se-none):focus-visible {
   outline: var(--se-focus-outline) !important;
   outline-offset: var(--se-focus-offset);
 }
@@ -879,7 +843,8 @@ button.DialogButton:not(#se-none):focus-visible,
   color: var(--se-text-faint) !important;
 }
 
-:is(._3b5iWfynCg_r6hD9d08oXV, .mzaiXpVN6CA3ShKkuc-Kp):is(._1zuuucB7YqhY_RMCWAJp6G, ._3-UE4mB4gOy3AWNuY8o1qm) {
+._3b5iWfynCg_r6hD9d08oXV:is(._1zuuucB7YqhY_RMCWAJp6G, ._3-UE4mB4gOy3AWNuY8o1qm),
+.mzaiXpVN6CA3ShKkuc-Kp:is(._1zuuucB7YqhY_RMCWAJp6G, ._3-UE4mB4gOy3AWNuY8o1qm) {
   color: var(--se-accent) !important;
 }
 
@@ -917,173 +882,4 @@ button.DialogButton:not(#se-none):focus-visible,
 ._2bMOoAzbbOJ3mQGF4jDCvp {
   border-radius: var(--se-radius-lg) !important;
   overflow: hidden;
-}
-
-/*
- * About Steam, until about-steam.js rebuilds it (normally the first frame): labels muted,
- * values brighter, a little more line height.
- */
-.FFIKUQ7BGKw6vO1voazlr ._32eeZuly3nnz3cMXdSgyj9 {
-  color: var(--se-text) !important;
-  font: 400 var(--se-fs-md)/1.85 var(--se-font) !important;
-}
-
-.FFIKUQ7BGKw6vO1voazlr ._2yhBdvNsgdBGL_UjfmTDGH {
-  color: var(--se-text-muted) !important;
-  font-weight: 500;
-}
-
-.FFIKUQ7BGKw6vO1voazlr ._3QhXBKJwISpG-AmpbOQgLQ {
-  font: 700 var(--se-fs-3xl)/28px var(--se-font) !important;
-}
-
-/* Restore From Backup: field and Browse on one line, same height. */
-.YmQ9vcw08n7STkTEQLiYW .cBVQzUqhygc4rrsrAVaAf {
-  gap: var(--se-space-2);
-  align-items: center;
-}
-
-.YmQ9vcw08n7STkTEQLiYW .v71Rz05Rte4GxZMKzvwAO {
-  margin: 0 !important;
-}
-
-/*
- * Modal frame (Install and EULA live in client/dialogs/install.css and eula.css)
- * Steam's modals sit in ModalPosition_Content with a blue gradient line on top
- * (ModalPosition_TopBar): the theme's rounded card with a 1px divider instead.
- */
-div.ModalPosition_TopBar:not(#se-none) {
-  display: none !important;
-}
-
-.ModalPosition_Content:not(#se-none) {
-  border-radius: var(--se-radius-lg);
-  overflow: hidden;
-  box-shadow: var(--se-shadow-pop), inset 0 0 0 1px var(--se-white-07) !important;
-}
-
-.ModalPosition_Content .DialogContent:not(#se-none) {
-  border-radius: inherit;
-}
-
-/*
- * Hero art behind the top of a rebuilt dialog (Install, Uninstall, EULA, Mark as Private,
- * New Collection, Exit Game), under everything else. client/dialogs/dialog-art.js appends it; [data-ready] once loaded.
- */
-.DialogContent:has(> .se-dialog-art):not(#se-none) {
-  position: relative;
-  isolation: isolate;
-}
-
-.DialogContent:has(> .se-dialog-art) > :not(.se-dialog-art) {
-  position: relative;
-  z-index: var(--se-z-raised);
-}
-
-.se-dialog-art {
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--se-dialog-art-h);
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, var(--se-black-55) 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, var(--se-black-55) 55%, transparent 100%);
-}
-
-.se-dialog-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 30%;
-  opacity: 0;
-  transform: scale(1.06);
-  filter: saturate(1.1);
-  transition: opacity var(--se-dur-slow) var(--se-ease), transform var(--se-dur-ambient) var(--se-ease);
-}
-
-.se-dialog-art[data-ready] img {
-  opacity: .5;
-  transform: scale(1.01);
-}
-
-/* Keeps the title readable on bright art */
-.se-dialog-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--se-bg) 70%, transparent) 0%, color-mix(in srgb, var(--se-bg) 15%, transparent) 70%),
-    linear-gradient(180deg, transparent 40%, var(--se-surface) 100%);
-}
-
-/*
- * A rebuilt dialog's title as an eyebrow over its game (Install, Uninstall, EULA, Mark as
- * Private, New Collection with games, Exit Game): small, spaced capitals in the accent. !important: the
- * theme's DialogHeader above, itself !important against Steam's.
- */
-:is([data-se-inst], [data-se-uninst], [data-se-eula], [data-se-private], [data-se-newcoll-games], [data-se-exitgame]) .DialogHeader:not(#se-none) {
-  margin: 0 0 var(--se-space-3) !important;
-  padding: 0 !important;
-  font: 800 var(--se-fs-sm)/14px var(--se-font) !important;
-  letter-spacing: .16em !important;
-  text-transform: uppercase !important;
-  color: var(--se-accent) !important;
-  text-shadow: var(--se-text-shadow-art);
-}
-
-/*
- * A rebuilt dialog's game capsules (Uninstall, EULA, Mark as Private, New Collection; built by
- * client/dialogs/dialog-art.js): the first game's wide cover, the next two stepping out to its
- * right, smaller and dimmer, so several games read as several. The stack keeps room on its
- * right for them. A capsule is marked [data-ready] once loaded.
- */
-.se-dialog-capsules {
-  display: grid;
-  isolation: isolate;
-  width: 172px;
-  height: 80px;
-}
-
-/* Room for the covers behind: each reaches ~19 / ~31 px past the first */
-.se-dialog-capsules:has(> :nth-child(2)) {
-  margin-inline-end: var(--se-space-5);
-}
-
-.se-dialog-capsules:has(> :nth-child(3)) {
-  margin-inline-end: var(--se-space-6);
-}
-
-.se-dialog-capsule {
-  grid-area: 1 / 1;
-  width: 172px;
-  height: 80px;
-  overflow: hidden;
-  border-radius: var(--se-radius-md);
-  background: var(--se-surface-2);
-  box-shadow: var(--se-shadow-card), 0 0 0 1px var(--se-white-10);
-}
-
-.se-dialog-capsule:nth-child(2) {
-  z-index: var(--se-z-under);
-  transform: translateX(28px) scale(.9);
-  filter: brightness(.6);
-}
-
-.se-dialog-capsule:nth-child(3) {
-  z-index: var(--se-z-under-2);
-  transform: translateX(48px) scale(.8);
-  filter: brightness(.4);
-}
-
-.se-dialog-capsule img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity var(--se-dur) var(--se-ease);
-}
-
-.se-dialog-capsule[data-ready] img {
-  opacity: 1;
 }

@@ -1,0 +1,158 @@
+/*
+ * Game page › the logo editor (Logo place: Free; client/game-page/logo-free.js): an outline round
+ * the drawn logo, draggable, a handle on each corner to size it, a guide across or down the art
+ * while it snaps to a line, and a bar of Reset, Cancel and Done over the art.
+ */
+
+/*
+ * BoxSizer while editing: its box is wider or taller than the logo (it keeps one shape), so only
+ * the outline takes the pointer; its presses reach the box's listener. Steam's logo box lets it
+ * through anyway.
+ */
+._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66[data-se-logo-editing] {
+  touch-action: none;
+  user-select: none;
+}
+
+/* Round the drawn logo: it sits at the box's foot, centred (--se-fit-w / -h, logo-free.js) */
+.se-logo-edit-outline {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--se-fit-w, 100%);
+  height: var(--se-fit-h, 100%);
+  translate: -50% 0;
+  outline: 1.5px dashed var(--se-accent);
+  outline-offset: var(--se-space-1);
+  border-radius: var(--se-radius-sm);
+  pointer-events: auto;
+  cursor: move;
+}
+
+/* A handle on each corner (data-corner: tl, tr, bl, br), out on the outline */
+.se-logo-edit-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-accent);
+  box-shadow: 0 0 0 2px var(--se-bg);
+  cursor: nwse-resize;
+}
+
+.se-logo-edit-handle[data-corner^="t"] {
+  top: calc(-7px - var(--se-space-1));
+}
+
+.se-logo-edit-handle[data-corner^="b"] {
+  bottom: calc(-7px - var(--se-space-1));
+}
+
+.se-logo-edit-handle[data-corner$="l"] {
+  left: calc(-7px - var(--se-space-1));
+}
+
+.se-logo-edit-handle[data-corner$="r"] {
+  right: calc(-7px - var(--se-space-1));
+}
+
+.se-logo-edit-handle[data-corner="tr"],
+.se-logo-edit-handle[data-corner="bl"] {
+  cursor: nesw-resize;
+}
+
+/* A 32 px target around the 14 px square */
+.se-logo-edit-handle::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.se-logo-edit {
+  position: absolute;
+  inset: 0;
+  z-index: var(--se-z-raised-3);
+  pointer-events: none;
+}
+
+/* The snap guides: down the art (x) or across it (y), where logo-free.js puts them */
+.se-logo-edit-guide {
+  position: absolute;
+  opacity: 0;
+  transition: opacity var(--se-dur-fast) var(--se-ease-standard);
+}
+
+.se-logo-edit-guide[data-axis="x"] {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--se-accent);
+}
+
+.se-logo-edit-guide[data-axis="y"] {
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--se-accent);
+}
+
+.se-logo-edit-guide[data-on] {
+  opacity: 1;
+}
+
+.se-logo-edit-bar {
+  position: absolute;
+  top: var(--se-space-4);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  padding: var(--se-space-2) var(--se-space-2) var(--se-space-2) var(--se-space-4);
+  border-radius: var(--se-radius-md);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+.se-logo-edit-tip {
+  margin-inline-end: var(--se-space-2);
+  white-space: nowrap;
+  font: var(--se-fs-sm) var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-logo-edit-btn {
+  height: var(--se-btn-h);
+  padding: var(--se-btn-pad);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-btn-font);
+  cursor: pointer;
+}
+
+.se-logo-edit-btn:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+.se-logo-edit-btn[data-primary] {
+  background: var(--se-btn-primary-bg);
+  box-shadow: none;
+  color: var(--se-btn-primary-color);
+}
+
+.se-logo-edit-btn[data-primary]:hover {
+  background: var(--se-btn-primary-bg-hover);
+}
+
+.se-logo-edit-btn:active {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-logo-edit-btn:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}

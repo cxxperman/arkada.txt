@@ -2,7 +2,7 @@
  * Community UI: what every redesigned Community page shares (html.se-community-ui, set by
  * web/community/loader.js on the inventory, profile, activity, discussions and hub pages).
  *
- *   - Page frame: the theme's page colour on the root (behind the page scrollbar) and behind
+ *   - Page frame: the theme's page colour on the root and behind
  *     Steam's frames, and one page width.
  *   - Buttons: Steam's classic button classes (.btn_*, .btnv6_*, .btn_profile_action) as
  *     the web's one button (core/tokens.css --se-btn-*); the green "do it" buttons as the accent.
@@ -40,8 +40,8 @@ html.se-community-ui {
 
 /* ---------- Page frame ---------- */
 
-/* The root too: scrollbar tracks are transparent (core/scrollbars.css), and the page's own
-   scrollbar gutter shows the root's background, which is otherwise the window's black */
+/* The root too: wherever the body doesn't reach, the root's background shows, otherwise the
+   window's black */
 html.se-community-ui {
   background-color: var(--se-bg);
 }
@@ -49,7 +49,9 @@ html.se-community-ui {
 /* !important: the theme's shared rules (web/community/profile/page.css) set background-color with
    !important */
 html.se-community-ui body,
-html.se-community-ui :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content) {
+html.se-community-ui .responsive_page_frame,
+html.se-community-ui .responsive_page_content,
+html.se-community-ui .responsive_page_template_content {
   background-color: var(--se-bg) !important;
   color: var(--se-text-dim);
   font-family: var(--se-font);
@@ -60,31 +62,31 @@ html.se-community-ui :is(.pagecontent, #BG_bottom, #mainContents) {
   background-image: none;
 }
 
-html.se-community-ui :is(a.whiteLink, .whiteLink a) {
+html.se-community-ui a.whiteLink,
+html.se-community-ui .whiteLink a {
   transition: color var(--se-dur);
 }
 
 /* !important: the theme's shared rules (web/community/inventory/page.css, web/community/market/page.css)
    set color with !important */
-html.se-community-ui :is(a.whiteLink, .whiteLink a):hover {
+html.se-community-ui a.whiteLink:hover,
+html.se-community-ui .whiteLink a:hover {
   color: var(--se-accent) !important;
 }
 
 /* ---------- Buttons (the web's one button: core/tokens.css --se-btn-*) ---------- */
 
 /* !important: display, padding can come inline from Steam's markup or scripts */
-html.se-community-ui :is(
-  .btn_profile_action,
-  [class*="btnv6_"],
-  .btn_green_white_innerfade,
-  .btn_grey_white_innerfade,
-  .btn_darkblue_white_innerfade,
-  .btn_blue_white_innerfade,
-  .btn_green_steamui,
-  .btn_grey_black,
-  .btn_grey_grey,
-  .btn_black
-) {
+html.se-community-ui .btn_profile_action,
+html.se-community-ui [class*="btnv6_"],
+html.se-community-ui .btn_green_white_innerfade,
+html.se-community-ui .btn_grey_white_innerfade,
+html.se-community-ui .btn_darkblue_white_innerfade,
+html.se-community-ui .btn_blue_white_innerfade,
+html.se-community-ui .btn_green_steamui,
+html.se-community-ui .btn_grey_black,
+html.se-community-ui .btn_grey_grey,
+html.se-community-ui .btn_black {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -105,18 +107,16 @@ html.se-community-ui :is(
   transition: background-color var(--se-dur), color var(--se-dur), box-shadow var(--se-dur), filter var(--se-dur);
 }
 
-html.se-community-ui :is(
-  .btn_profile_action,
-  [class*="btnv6_"],
-  .btn_green_white_innerfade,
-  .btn_grey_white_innerfade,
-  .btn_darkblue_white_innerfade,
-  .btn_blue_white_innerfade,
-  .btn_green_steamui,
-  .btn_grey_black,
-  .btn_grey_grey,
-  .btn_black
-):hover {
+html.se-community-ui .btn_profile_action:hover,
+html.se-community-ui [class*="btnv6_"]:hover,
+html.se-community-ui .btn_green_white_innerfade:hover,
+html.se-community-ui .btn_grey_white_innerfade:hover,
+html.se-community-ui .btn_darkblue_white_innerfade:hover,
+html.se-community-ui .btn_blue_white_innerfade:hover,
+html.se-community-ui .btn_green_steamui:hover,
+html.se-community-ui .btn_grey_black:hover,
+html.se-community-ui .btn_grey_grey:hover,
+html.se-community-ui .btn_black:hover {
   background: var(--se-btn-bg-hover);
   color: var(--se-btn-color-hover);
 }
@@ -133,7 +133,9 @@ html.se-community-ui:not(#se-none) .btnv6_blue_hoverfade:hover {
 }
 
 /* !important: padding can come inline from Steam's markup or scripts */
-html.se-community-ui :is(.btn_small, .btn_small_thin, .btn_small_tall) {
+html.se-community-ui .btn_small,
+html.se-community-ui .btn_small_thin,
+html.se-community-ui .btn_small_tall {
   height: var(--se-ctl-sm);
   padding: 0 var(--se-space-3) !important;
   font: var(--se-type-label);
@@ -169,7 +171,9 @@ html.se-community-ui :is(
 /* Primary: Steam's green buttons (Add Friend, Post Comment, Post, Submit...) */
 /* !important: Steam's own rules (shared_gamepad.css) set background, color at equal or higher
    weight; another rule in this file sets background, color with !important */
-html.se-community-ui:not(#se-none) :is(.btn_green_white_innerfade, .btnv6_green_white_innerfade, .btn_green_steamui) {
+html.se-community-ui:not(#se-none) .btn_green_white_innerfade,
+html.se-community-ui:not(#se-none) .btnv6_green_white_innerfade,
+html.se-community-ui:not(#se-none) .btn_green_steamui {
   background: var(--se-btn-primary-bg) !important;
   box-shadow: none;
   color: var(--se-btn-primary-color) !important;
@@ -177,12 +181,16 @@ html.se-community-ui:not(#se-none) :is(.btn_green_white_innerfade, .btnv6_green_
 
 /* !important: Steam's own rules (shared_gamepad.css) set background, color at equal or higher
    weight; another rule in this file sets background, color with !important */
-html.se-community-ui:not(#se-none) :is(.btn_green_white_innerfade, .btnv6_green_white_innerfade, .btn_green_steamui):hover {
+html.se-community-ui:not(#se-none) .btn_green_white_innerfade:hover,
+html.se-community-ui:not(#se-none) .btnv6_green_white_innerfade:hover,
+html.se-community-ui:not(#se-none) .btn_green_steamui:hover {
   background: var(--se-btn-primary-bg-hover) !important;
   color: var(--se-btn-primary-color) !important;
 }
 
-html.se-community-ui :is(.btn_disabled, .btn_profile_action_disabled, [disabled]):is(.btn_profile_action, [class*="btn_"], [class*="btnv6_"]) {
+html.se-community-ui .btn_disabled:is(.btn_profile_action, [class*="btn_"], [class*="btnv6_"]),
+html.se-community-ui .btn_profile_action_disabled:is(.btn_profile_action, [class*="btn_"], [class*="btnv6_"]),
+html.se-community-ui [disabled]:is(.btn_profile_action, [class*="btn_"], [class*="btnv6_"]) {
   opacity: var(--se-btn-disabled-opacity);
   cursor: default;
   pointer-events: none;
@@ -241,7 +249,14 @@ html.se-community-ui .profile_avatar_frame {
 /* Steam's classic popups (.popup_block) frame their content (.shadow_content) with nine
    shadow images: the content is the panel, the frame goes */
 /* !important: Steam's own rules (shared_global.css) set display at equal or higher weight */
-html.se-community-ui .popup_block > :is(.shadow_ul, .shadow_top, .shadow_ur, .shadow_left, .shadow_right, .shadow_bl, .shadow_bottom, .shadow_br) {
+html.se-community-ui .popup_block > .shadow_ul,
+html.se-community-ui .popup_block > .shadow_top,
+html.se-community-ui .popup_block > .shadow_ur,
+html.se-community-ui .popup_block > .shadow_left,
+html.se-community-ui .popup_block > .shadow_right,
+html.se-community-ui .popup_block > .shadow_bl,
+html.se-community-ui .popup_block > .shadow_bottom,
+html.se-community-ui .popup_block > .shadow_br {
   display: none !important;
 }
 
@@ -291,6 +306,9 @@ html.se-community-ui :is(.ugc_options_tooltip, .popup_block > .shadow_content) >
 html.se-community-ui .popup_menu .popup_menu_item:hover,
 html.se-community-ui :is(.ugc_options_tooltip, .popup_block > .shadow_content) > .option:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -348,13 +366,18 @@ html.se-community-ui :is(.commentthread_paging, .forum_paging_controls, .pageLin
    set background with !important */
 html.se-community-ui :is(.commentthread_paging, .forum_paging_controls, .pageLinks, .workshopBrowsePagingControls) .pagebtn:not(.disabled):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-community-ui :is(.commentthread_paging, .forum_paging_controls, .pageLinks, .workshopBrowsePagingControls) .pagebtn.disabled {
   opacity: .3;
 }
 
-html.se-community-ui :is(.commentthread_pagelinks, .forum_paging_pagelinks, .se-page-gap) {
+html.se-community-ui .commentthread_pagelinks,
+html.se-community-ui .forum_paging_pagelinks,
+html.se-community-ui .se-page-gap {
   color: var(--se-text-faint);
   font: 700 var(--se-fs-sm)/32px var(--se-font);
   letter-spacing: .1em;
@@ -380,7 +403,9 @@ html.se-community-ui :is(.commentthread_pagelink, .forum_paging_pagelink, .works
 }
 
 /* !important: another rule in this file sets color with !important */
-html.se-community-ui :is(.commentthread_pagelink, .forum_paging_pagelink, .workshopBrowsePagingControls .pagelink):hover {
+html.se-community-ui .commentthread_pagelink:not(.se-none):hover,
+html.se-community-ui .forum_paging_pagelink:not(.se-none):hover,
+html.se-community-ui .workshopBrowsePagingControls .pagelink:hover {
   background: var(--se-pill);
   color: var(--se-text) !important;
 }

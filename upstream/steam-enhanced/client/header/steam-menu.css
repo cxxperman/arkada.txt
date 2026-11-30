@@ -1,6 +1,6 @@
 /*
  * The Steam menu (the title bar's Steam button), in the Settings menu's language
- * (client/shared/popup-layer.css): group headings (the account menu's, client/header/
+ * (client/shared/popups/popup-layer.css): group headings (the account menu's, client/header/
  * account-menu.css), an 18px duotone glyph per row and a hint line. Its rows are Steam's own menu
  * items drawn with the theme's content (client/header/menu/actions.js); loaded in every window
  * because Steam's menus open in their own popup windows.
@@ -41,8 +41,17 @@ html.Steam_Root_Menu ._2EstNjFIIZm_WUSKm5Wt7n:not(#se-none) {
 }
 
 html.Steam_Root_Menu ._2EstNjFIIZm_WUSKm5Wt7n[data-se-closing]:not(#se-none) {
-  animation: se-menu-out var(--se-dur-fast) ease-in forwards;
+  animation: se-menu-out var(--se-dur-fast) var(--se-ease-in) forwards;
   pointer-events: none;
+}
+
+/*
+ * Steam's own rows: hidden, the theme's section left (client/header/menu/actions.js), rows Steam
+ * or a plugin adds later too. By CSS, so they never paint: hidden from script, the first open
+ * after a reload showed them a frame. !important: Steam's menu items set their display.
+ */
+html.Steam_Root_Menu :has(> [data-se-steam-menu]) > :not([data-se-steam-menu]):not(#se-none) {
+  display: none !important;
 }
 
 /*
@@ -145,16 +154,9 @@ html.Steam_Root_Menu ._2EstNjFIIZm_WUSKm5Wt7n[data-se-closing]:not(#se-none) {
   gap: 0 !important;
 }
 
-/* A row's shortcut at its end, as the Settings menu's (.se-menu-keys, client/shared/popup-layer.css) */
-.se-sm-keys {
-  margin-left: auto;
-  padding-left: var(--se-space-4);
-  font: 600 var(--se-fs-xs) / 1 var(--se-font);
-  color: var(--se-text-faint);
-  white-space: nowrap;
-}
-
-:is(:hover, :focus-visible, .gpfocus) > .se-sm-row :is(.se-sm-hint, .se-sm-keys) {
+/* A row's shortcut at its end is the menus' .se-menu-keys (client/shared/popups/popup-layer.css) */
+:is(:hover, :focus-visible, .gpfocus) > .se-sm-row .se-sm-hint,
+:is(:hover, :focus-visible, .gpfocus) > .se-sm-row .se-menu-keys {
   color: var(--se-text-muted);
 }
 

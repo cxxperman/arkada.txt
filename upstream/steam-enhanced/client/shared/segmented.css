@@ -1,15 +1,14 @@
 /*
  * The segmented control, the theme's only one: a row of mutually exclusive buttons on a
  * field-coloured track, the chosen one raised. Used by the Library Manager, the Millennium
- * settings window (Plugins filter, Logs level), the settings menus (client/shared/menu.js), the
+ * settings window (Plugins filter, Logs level), the settings menus (client/shared/popups/menu.js), the
  * Home board's widths, the collections pages' view switch and sort, Add Non-Steam Game's sort
  * and view, and System Report's Details | Raw. Markup:
  *   <div class="se-seg" role="group" aria-label="…"><button type="button" data-on>All <b>12</b></button>…</div>
  * The chosen button carries whichever its role says: data-on (plain buttons), aria-checked
  * (radios), aria-pressed (toggles) or aria-selected (tabs). A <b> inside a button is its count,
  * in the faint tone; an <svg> is its icon, in the button's tone. Layout (grid, stretch, a taller
- * track) belongs to the caller; this file is the look and the states. The library's sort bar
- * (client/library/sort-segments.css) draws Steam's own bar in the same look.
+ * track) belongs to the caller; this file is the look and the states.
  */
 .se-seg {
   display: inline-flex;
@@ -53,6 +52,9 @@
 
 .se-seg button:is([data-on], [aria-checked="true"], [aria-pressed="true"], [aria-selected="true"]) {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 

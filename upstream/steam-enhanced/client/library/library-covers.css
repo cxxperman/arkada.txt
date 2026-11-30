@@ -76,7 +76,7 @@
   z-index: 14;
   /* Width on purpose: the button grows across one cover on hover (absolutely placed, so the
      relayout stays inside it); a scale would stretch its label */
-  transition: width var(--se-dur) ease-out, background var(--se-dur) ease-out, box-shadow var(--se-dur) ease-out;
+  transition: width var(--se-dur) var(--se-ease), background var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
 }
 
 ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not(._2mDBhx6RW__a_uRpmFziSW) svg {
@@ -140,14 +140,6 @@
 :is(.WYgDg9NyCcMIVuMyZ_NBC:hover, .WYgDg9NyCcMIVuMyZ_NBC:hover ~ *, :has(> .WYgDg9NyCcMIVuMyZ_NBC):hover, ._1esfEVxhqNfh8fzr_kEGKa:hover, ._31TK9DDDCRTzSsZCPgqtxX:hover, :has(> ._3AjoLnMNKxYmNTGTJCLfgs):hover) ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._1_Bo2Ied5s2Od4YKYTOsau::before,
 ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._1_Bo2Ied5s2Od4YKYTOsau:hover::before {
   content: "Play";
-}
-
-/* The two lines inside it carry Steam's box rules too (width, negative margins): reset */
-._3VOR2AeYATx3qSE0I-Pm-5 ._2d1hSvdpY5L2-GN1EnUb9Z > ._3bkuozxKIatrWG3aeisthc ._3bkuozxKIatrWG3aeisthc {
-  width: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 1.35 !important;
 }
 
 /*

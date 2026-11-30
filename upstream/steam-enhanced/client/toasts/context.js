@@ -3,7 +3,7 @@
  * (`notificationtoasts_<n>_desktop`) and in game, where the overlay opens its own
  * (`notificationtoasts_uid<appid>-<n>`, drawn into the game).
  *
- * Two styles, `--se-toasts-style`, the same on the desktop and in game:
+ * Two styles (the Toast style setting), the same on the desktop and in game:
  *
  * Stage (the default): a miniature Library Home stage at the bottom centre of the screen.
  *
@@ -22,17 +22,18 @@
  * to Steam's own toast and buttons, so what they do, and the language they're in, stay Steam's.
  *
  * Fail-safe: a Steam toast is hidden only once it's queued; a toast this script can't read
- * stays as Steam drew it. `--se-toasts: off` (core/tokens.css) turns it all off.
+ * stays as Steam drew it. Restyle toasts at Off (client/shared/settings/settings.js) turns it all off.
  * Debug, in a toast window's console: `__seToasts.why()` shows the shared queue, which window
  * is the stage and the placement; `__seToasts.probe()` shows the React components and props
  * above the window's text.
  *
  * Plain scripts, listed part by part in client/loader.js and run in this order, sharing
- * window.__seToastsParts (values parts reassign live on its `live`):
+ * window.__seToastsParts (values parts reassign live on its `live`), after card.js (SE.toastCard:
+ * the kinds, their glyphs and drawing a toast, shared with Settings › Notifications' sample):
  * - context.js    which window this is (this one: outside a toast window nothing goes on)
- * - config.js     attributes, sizes, toast kinds and their glyphs, the settings
+ * - config.js     attributes, sizes, the rules that tell a toast's kind, the settings
  * - steam.js      reading Steam's toasts: React props, text, buttons, achievements
- * - stage.js      the view: dock, tray, stage and strip, and drawing a toast on it
+ * - stage.js      the view: dock, tray, stage and strip, and playing toasts on it
  * - hub.js        the queue the toast windows share, and which window is the stage
  * - placement.js  where the toast window goes, wrapping Steam's moves and sizes
  * - scan.js       clicks and hovers on the dock, scanning for new toasts, the watchers
@@ -65,7 +66,9 @@
   live.steamRect = null; // where and how big Steam made the window
   live.lastScan = null; // for __seToasts.why()
   live.compactWatcher = null;
-  live.spotHold = null; // { W, native, wrapped, lastDpi }
+  live.trayFollow = null; // Linux: the window following the tray's height (placement.js)
+  live.trayH = 0; // and that height, as last seen
+  live.spotHold = null; // { W, native, wrapped, lastDpi, moves, early: the loader's hold }
   live.replaceTimer = 0;
   live.syncTimer = 0;
 
@@ -79,5 +82,16 @@
     ? `game:${/_uid(\d+)$/.exec(window.name || '')?.[1] || /uid(\d+)/.exec(document.title || '')?.[1] || '0'}`
     : 'desktop';
 
-  Object.assign(ns, { IN_GAME, SURFACE, root });
+  /*
+   * Linux (X11, XWayland): Steam reports a toast window's place as 0,0 wherever it is, so a move
+   * can't be checked (placement.js takes it as landed), and a window can't be see-through: its
+   * clear parts draw black, so the stage's window is the tray's size exactly and solid
+   * (data-se-tst-solid, toasts.css).
+   */
+  const LINUX = /\bLinux\b/.test(navigator.userAgent);
+
+  // A line in the toast recorder (client/loader.js; armed from dev/toast-preview.js)
+  const note = (text) => SE.run(() => window.__seClient?.toastLog?.(text));
+
+  Object.assign(ns, { IN_GAME, LINUX, SURFACE, note, root });
 })(window.__se);

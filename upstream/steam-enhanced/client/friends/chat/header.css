@@ -1,12 +1,13 @@
 /*
  * Chat › the header: the group and its actions.
- * Chat styles load in order: tabs, header, messages, input, voice, members, icons, groups.
+ * Chat styles load in order: tabs, header, messages, bubbles, input, voice, calls, members, icons,
+ * groups.
  */
 
 /*
- * Header: the group and its actions
- * Only group chats fill.chatHeader (as.chatHeader.titleBarContainer). In a one-to-one chat
- * Steam renders it as an empty div; the friend is shown by the tab, so it folds away.
+ * Header: the group and its actions. Only group chats fill .chatHeader (as
+ * .chatHeader.titleBarContainer); in a one-to-one chat Steam renders it as an empty div, which
+ * folds away unless chat.js draws the friend into it (below).
  */
 .multiChatDialog[data-se-chat] .chatWindow .chatHeader:not(.titleBarContainer) {
   min-height: 0 !important;
@@ -16,7 +17,7 @@
   overflow: hidden;
 }
 
-/* Features/friends/chat.js draws the friend into it: avatar with ring, name, status or game, three tiles */
+/* chat.js (.se-chat-head) draws the friend into it: avatar with ring, name, status or game, tiles */
 .multiChatDialog[data-se-chat] .chatWindow .chatHeader:not(.titleBarContainer):has(> .se-chat-head) {
   display: block !important;
   height: auto !important;
@@ -124,11 +125,14 @@
   background: transparent;
   color: var(--se-text-muted);
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .se-chat-head .se-chat-tile:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -147,11 +151,16 @@
   stroke-linejoin: round;
 }
 
-.se-chat-head .se-chat-tile svg .fill {
-  fill: currentColor;
-  fill-opacity: .32;
-  stroke: none;
+.se-chat-head .se-chat-tile .se-chat-tile-mask {
+  width: var(--se-tile-icon);
+  height: var(--se-tile-icon);
+  background: currentColor;
+  -webkit-mask: var(--se-chat-tile-mask) center / contain no-repeat;
+  mask: var(--se-chat-tile-mask) center / contain no-repeat;
 }
+
+.se-chat-tile-mask[data-icon="voice"] { --se-chat-tile-mask: var(--se-icon-phone); }
+.se-chat-tile-mask[data-icon="invite"] { --se-chat-tile-mask: var(--se-icon-invite); }
 
 .se-chat-head .se-chat-tile svg .dot {
   fill: currentColor;
@@ -211,7 +220,8 @@
   transform: none !important;
 }
 
-.multiChatDialog[data-se-chat] .chatHeader .friend .avatarHolder :is(img.avatar, .avatar) {
+.multiChatDialog[data-se-chat] .chatHeader .friend .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] .chatHeader .friend .avatarHolder .avatar:not(se-none) {
   width: 100% !important;
   height: 100% !important;
   border: 0 !important;
@@ -277,7 +287,7 @@
   margin: 0 !important;
   padding: var(--se-space-1) var(--se-chat-gutter) var(--se-space-1) calc(var(--se-chat-gutter) + var(--se-chat-avatar) + 12px) !important;
   border-radius: 0;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 .multiChatDialog[data-se-chat] .ChatMessageBlock:hover {
@@ -329,12 +339,28 @@
   height: 100% !important;
 }
 
+/*
+ * The face ringed in its status, as the header's (Steam marks the speaker line online, ingame or
+ * offline): a gap in the log's colour, then the ring
+ */
+.multiChatDialog[data-se-chat] .ChatSpeaker .speaker {
+  --se-chat-speaker-ring: var(--se-border-strong);
+}
+
+.multiChatDialog[data-se-chat] .ChatSpeaker .speaker.online {
+  --se-chat-speaker-ring: var(--se-online);
+}
+
+.multiChatDialog[data-se-chat] .ChatSpeaker .speaker.ingame {
+  --se-chat-speaker-ring: var(--se-running);
+}
+
 .multiChatDialog[data-se-chat] .ChatSpeaker :is(img.avatar, ._3h-QRJGxnVOIExtHD1R0f2 /* avatar */) {
   width: 100% !important;
   height: 100% !important;
   border: 0 !important;
   border-radius: var(--se-avatar-radius) !important;
-  box-shadow: none !important;
+  box-shadow: 0 0 0 2px var(--se-sidebar), 0 0 0 4px var(--se-chat-speaker-ring) !important;
 }
 
 .multiChatDialog[data-se-chat] .ChatSpeaker :is(.avatarFrame, .X_mJE4BYV5StDPwZhSiAu /* avatarFrame */) {

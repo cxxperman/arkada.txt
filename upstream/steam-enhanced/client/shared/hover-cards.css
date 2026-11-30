@@ -38,7 +38,8 @@
 /* ── Shared pieces ─────────────────────────────────────────────────────── */
 
 /* A playtime tile: value large on top, label small under it */
-:is(._1VGPO4xU5sgRK6DFt4t74O > div:not(.MIHa_O-B1JXrzkoGc255n), ._28NsonuduTy4g7L-pE1ocN > div):not(#se-none) {
+._1VGPO4xU5sgRK6DFt4t74O > div:not(.MIHa_O-B1JXrzkoGc255n):not(#se-none),
+._28NsonuduTy4g7L-pE1ocN > div:not(.se-none):not(#se-none) {
   min-width: 0;
   margin: 0 !important;
   padding: var(--se-space-2) var(--se-space-3);
@@ -143,6 +144,21 @@
   color: var(--se-label-color);
 }
 
+/*
+ * A line at zero ("0 min") goes, marked by hover-cards.js (shelf-hover.css's tiles leave it out
+ * too); a game with every line at zero says so once instead.
+ */
+._1VGPO4xU5sgRK6DFt4t74O > div[data-se-zero] {
+  display: none;
+}
+
+._1VGPO4xU5sgRK6DFt4t74O[data-se-unplayed]::after {
+  content: "Not played yet";
+  grid-column: 1 / -1;
+  font: 600 var(--se-fs-sm)/1.4 var(--se-font);
+  color: var(--se-text-muted);
+}
+
 /* Status lines (updated, installing, family copies): quiet text under the tiles */
 ._2sGn0cBsD44TjnUIh-lx9d .My_SveQxVY_oRxfkK5mqN:not(#se-none) {
   order: 4;
@@ -156,6 +172,63 @@
 
 ._2sGn0cBsD44TjnUIh-lx9d .My_SveQxVY_oRxfkK5mqN:empty {
   display: none;
+}
+
+/* A download in progress: its panel (DownloadStatus) names it over the bar, so the status line
+   repeating it under the name goes; "Updated …" (GameUpdatedContainer) stays */
+._2sGn0cBsD44TjnUIh-lx9d:has(._1KHOCigl8AaK2eHxQqPMlc) .My_SveQxVY_oRxfkK5mqN:not(.QO8XpcXyf6i06ZtmHfFA3) {
+  display: none;
+}
+
+/*
+ * The download panel (DownloadStatus ._1KHOCigl8AaK2eHxQqPMlc > DownloadContainer
+ * ._2RX1dsh68v-P0H9Am9Ufy1: StatusTitle ._2HOH927_SBdi8J559aStH6, Steam's progress bar,
+ * StatusDetails ._3ddJwYxqm61xYwptGOh8Me), drawn in the playtime tiles' place after the name:
+ * the state and Steam's speed line on one row in the card's quiet type, the bar under them
+ * across the card. Steam's is a fixed 190 px box of blue text with a narrower bar.
+ */
+._2sGn0cBsD44TjnUIh-lx9d ._1KHOCigl8AaK2eHxQqPMlc:not(#se-none) {
+  order: 3;
+  box-sizing: border-box;
+  width: auto;
+  margin: 0 var(--se-hc-pad);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+._2sGn0cBsD44TjnUIh-lx9d ._2RX1dsh68v-P0H9Am9Ufy1:not(#se-none) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--se-space-2);
+  width: 100%;
+}
+
+._2sGn0cBsD44TjnUIh-lx9d ._2RX1dsh68v-P0H9Am9Ufy1 ._2HOH927_SBdi8J559aStH6:not(#se-none) {
+  grid-area: 1 / 1;
+  width: auto;
+  margin: 0;
+  font: 600 var(--se-fs-sm)/1.4 var(--se-font);
+  color: var(--se-text-strong);
+}
+
+._2sGn0cBsD44TjnUIh-lx9d ._2RX1dsh68v-P0H9Am9Ufy1 ._3ddJwYxqm61xYwptGOh8Me:not(#se-none) {
+  grid-area: 1 / 2;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 500 var(--se-fs-sm)/1.4 var(--se-font);
+  color: var(--se-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Steam's bar: the container's second part, its class from another module */
+._2sGn0cBsD44TjnUIh-lx9d ._2RX1dsh68v-P0H9Am9Ufy1 > :nth-child(2):not(#se-none) {
+  grid-area: 2 / 1 / auto / -1;
+  margin: 0;
 }
 
 /* "Updated 21 hours ago": a footer row like "Friends playing", with the accent dot */
@@ -246,7 +319,9 @@
   padding: 0;
 }
 
-._301ftk7pLtiYAWjjxEG0Gu :is(._1_sHcxv9rQdANehiviVZR4, .nibodjvvrm86uCfnnAn4g, ._2JYwpg3-WbCSXH-w5h-zL_):not(#se-none) {
+._301ftk7pLtiYAWjjxEG0Gu ._1_sHcxv9rQdANehiviVZR4:not(#se-none),
+._301ftk7pLtiYAWjjxEG0Gu .nibodjvvrm86uCfnnAn4g:not(#se-none),
+._301ftk7pLtiYAWjjxEG0Gu ._2JYwpg3-WbCSXH-w5h-zL_:not(#se-none) {
   position: relative;
   width: 24px;
   height: 24px;
@@ -260,7 +335,8 @@
   margin-left: 0;
 }
 
-._301ftk7pLtiYAWjjxEG0Gu :is(._3qaudpkfSKoxlwfA-deQLX, ._3h-QRJGxnVOIExtHD1R0f2):not(#se-none),
+._301ftk7pLtiYAWjjxEG0Gu ._3qaudpkfSKoxlwfA-deQLX:not(#se-none),
+._301ftk7pLtiYAWjjxEG0Gu ._3h-QRJGxnVOIExtHD1R0f2:not(#se-none),
 ._301ftk7pLtiYAWjjxEG0Gu :is(._3qaudpkfSKoxlwfA-deQLX, ._3h-QRJGxnVOIExtHD1R0f2) img:not(#se-none) {
   width: 100%;
   height: 100%;
@@ -271,7 +347,10 @@
 }
 
 /* The status bar under each avatar: any empty div in the holder, whichever avatar module drew it */
-._301ftk7pLtiYAWjjxEG0Gu :is(._3pbKzT087jaL2EeQO1qsaR, ._3xUpb5DWXPFNcHHIcv-9pe, .avatarStatus, .AvatarStatus),
+._301ftk7pLtiYAWjjxEG0Gu ._3pbKzT087jaL2EeQO1qsaR,
+._301ftk7pLtiYAWjjxEG0Gu ._3xUpb5DWXPFNcHHIcv-9pe,
+._301ftk7pLtiYAWjjxEG0Gu .avatarStatus,
+._301ftk7pLtiYAWjjxEG0Gu .AvatarStatus,
 ._301ftk7pLtiYAWjjxEG0Gu :is(._1_sHcxv9rQdANehiviVZR4, .nibodjvvrm86uCfnnAn4g) > div:empty {
   display: none !important;
 }
@@ -283,6 +362,9 @@
   justify-content: center;
   padding: 0;
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   font: 700 var(--se-fs-2xs)/1 var(--se-font);
   color: var(--se-text-dim);
 }
@@ -305,7 +387,8 @@
 }
 
 /* Banner: the profile background (video or image), else the blurred avatar, fading into the card */
-._1xTATKELHR-lRS_s3A4yzd :is(._3MrYvAGQ-g7bNccn6VJNpK, ._3HzZhZyBuR0K4qXaQoHMxI):not(#se-none) {
+._1xTATKELHR-lRS_s3A4yzd ._3MrYvAGQ-g7bNccn6VJNpK:not(#se-none),
+._1xTATKELHR-lRS_s3A4yzd ._3HzZhZyBuR0K4qXaQoHMxI:not(#se-none) {
   bottom: auto;
   height: var(--se-hc-banner);
   background: var(--se-bg-ink);
@@ -313,7 +396,8 @@
   mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
 }
 
-._1xTATKELHR-lRS_s3A4yzd ._3MrYvAGQ-g7bNccn6VJNpK :is(video, img):not(#se-none) {
+._1xTATKELHR-lRS_s3A4yzd ._3MrYvAGQ-g7bNccn6VJNpK video:not(#se-none),
+._1xTATKELHR-lRS_s3A4yzd ._3MrYvAGQ-g7bNccn6VJNpK img:not(#se-none) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -366,7 +450,8 @@
   box-shadow: 0 0 0 2px var(--se-surface), 0 0 0 4px var(--se-hc-ring);
 }
 
-._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu :is(img:not(._2nPONxDUmK4rQXzK4Y3vG2), video):not(#se-none) {
+._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu img:not(._2nPONxDUmK4rQXzK4Y3vG2):not(#se-none),
+._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu video:not(.se-none):not(#se-none) {
   width: 100%;
   height: 100%;
   border-radius: var(--se-avatar-radius);
@@ -374,7 +459,10 @@
 }
 
 ._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu > :not(img, video, picture, ._2nPONxDUmK4rQXzK4Y3vG2):empty,
-._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu :is(._2nPONxDUmK4rQXzK4Y3vG2, ._1YdpXFoH7P9pEEXDMITSHu, .avatarStatus, .AvatarStatus) {
+._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu ._2nPONxDUmK4rQXzK4Y3vG2,
+._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu ._1YdpXFoH7P9pEEXDMITSHu,
+._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu .avatarStatus,
+._1xTATKELHR-lRS_s3A4yzd ._36eQg-jp1ebbdaE6PBniHu .AvatarStatus {
   display: none !important;
 }
 
@@ -425,7 +513,8 @@
 }
 
 /* Not friends / Blocked: a small chip in the corner */
-._1xTATKELHR-lRS_s3A4yzd :is(._3Ea91LEoevcAXAuoA2-uLa, ._39Jef4sV4jnGy6XES6JdVs):not(#se-none) {
+._1xTATKELHR-lRS_s3A4yzd ._3Ea91LEoevcAXAuoA2-uLa:not(#se-none),
+._1xTATKELHR-lRS_s3A4yzd ._39Jef4sV4jnGy6XES6JdVs:not(#se-none) {
   top: 10px;
   inset-inline-end: 10px;
   padding: var(--se-space-half) var(--se-space-2);

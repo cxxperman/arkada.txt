@@ -31,7 +31,8 @@ html.se-store-search {
 
 html.se-store-search:not(#se-none) body,
 html.se-store-search:not(#se-none) .responsive_page_template_content,
-html.se-store-search:not(#se-none) :is(.page_header_ctn, .page_content_ctn) {
+html.se-store-search:not(#se-none) .page_header_ctn,
+html.se-store-search:not(#se-none) .page_content_ctn {
   background: var(--se-bg); /* Steam's body.v6 navy and its header band image */
 }
 
@@ -50,7 +51,8 @@ html.se-store-search:not(#se-none) #advsearchform .page_content {
     gap: var(--se-space-6);
   }
 
-  html.se-store-search:not(#se-none) #advsearchform .page_content > :is(.leftcol, .rightcol) {
+  html.se-store-search:not(#se-none) #advsearchform .page_content > .leftcol,
+  html.se-store-search:not(#se-none) #advsearchform .page_content > .rightcol {
     float: none;
     width: auto;
     margin: 0;
@@ -89,7 +91,8 @@ html.se-store-search:not(#se-none) .termcontainer .pagesubheader {
 }
 
 /* A tag's remove button: Steam's sprite gives way to an × in the chip's colour. */
-html.se-store-search:not(#se-none) .termcontainer .searchtag :is(a, .btn_remove) {
+html.se-store-search:not(#se-none) .termcontainer .searchtag a:not(.se-none),
+html.se-store-search:not(#se-none) .termcontainer .searchtag .btn_remove {
   display: inline-block;
   width: var(--se-fs-sm);
   height: var(--se-fs-sm);
@@ -144,7 +147,7 @@ html.se-store-search:not(#se-none) #TagSuggest::placeholder {
 }
 
 html.se-store-search:not(#se-none) #TagSuggest:hover {
-  box-shadow: var(--se-edge-soft) !important; /* the shared field's ring is !important */
+  box-shadow: var(--se-field-edge-hover) !important; /* the shared field's ring is !important */
 }
 
 html.se-store-search:not(#se-none) #TagSuggest:focus-visible {
@@ -230,6 +233,16 @@ html.se-store-search:not(#se-none) #search_resultsRows > .search_result_row {
   text-decoration: none;
 }
 
+/* The preference filters (Hide items in my library, ignored, on my wishlist): Steam hides the
+   flagged rows (search.css .search_results.hide_owned .ds_owned...), which the row rule above
+   outweighs. */
+html.se-store-search:not(#se-none) .search_results.hide_owned #search_resultsRows > .search_result_row.ds_owned,
+html.se-store-search:not(#se-none) .search_results.hide_ignored #search_resultsRows > .search_result_row.ds_ignored,
+html.se-store-search:not(#se-none) .search_results.hide_ignored #search_resultsRows > .search_result_row.ds_excluded_by_preferences,
+html.se-store-search:not(#se-none) .search_results.hide_wishlist #search_resultsRows > .search_result_row.ds_wishlist {
+  display: none;
+}
+
 /* Hover: a light wash over the card, faded in. */
 html.se-store-search:not(#se-none) #search_resultsRows > .search_result_row::before {
   content: "";
@@ -295,7 +308,11 @@ html.se-store-search:not(#se-none) .search_result_row .responsive_search_name_co
   margin: 0;
 }
 
-html.se-store-search:not(#se-none) .search_result_row :is(.search_name, .search_platforms, .search_released, .search_reviewscore, .search_price_discount_combined) {
+html.se-store-search:not(#se-none) .search_result_row .search_name,
+html.se-store-search:not(#se-none) .search_result_row .search_platforms,
+html.se-store-search:not(#se-none) .search_result_row .search_released,
+html.se-store-search:not(#se-none) .search_result_row .search_reviewscore,
+html.se-store-search:not(#se-none) .search_result_row .search_price_discount_combined {
   float: none;
   width: auto;
   min-width: 0;
@@ -371,7 +388,7 @@ html.se-store-search:not(#se-none) .search_result_row .search_review_summary::be
 }
 
 html.se-store-search:not(#se-none) .search_result_row .search_review_summary.positive::before {
-  background: var(--se-accent);
+  background: var(--se-review-positive);
 }
 
 html.se-store-search:not(#se-none) .search_result_row .search_review_summary.mixed::before {
@@ -513,6 +530,9 @@ html.se-store-search:not(#se-none) .tab_filter_control {
 
 html.se-store-search:not(#se-none) .tab_filter_control:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -563,6 +583,9 @@ html.se-store-search:not(#se-none) .tab_filter_control_row:is(:hover, :focus-wit
 
 html.se-store-search:not(#se-none) .tab_filter_control_not:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store-search:not(#se-none) .tab_filter_control_not:active {

@@ -1,5 +1,5 @@
 /*
- * Theme setting (skin.json Conditions): Animations, Reduced. What prefers-reduced-motion does
+ * Theme setting (client/shared/settings/settings.js): Animations, Reduced. What prefers-reduced-motion does
  * (core/motion.css, web/shared/base.css), on demand: transitions end at once, so hovers, presses
  * and panels change state without moving. Animations keep running (spinners and the entrance
  * carry meaning, toasts wait on animationend), except the decorative ones listed below.
@@ -19,9 +19,15 @@
 }
 
 /* Menus open without their fade and drop (core/motion.css; the library's right-click menus,
-   client/library/game-menu.css; Brew Hub's, compat/brew-hub/brew-hub.css) */
+   client/library/game-menu.css; Brew Hub's, compat/brew-hub/brew-hub.css), and theme settings
+   come and go without it (client/settings/theme/theme-settings.css), as do an expanded shelf's
+   rows (client/library/library-home.css) and a shelf's hover card (client/home/shelf-hover.css) */
 html:is(.Steam_Root_Menu, .Account_Menu) ._2EstNjFIIZm_WUSKm5Wt7n,
 [data-se-lib-menu],
+[data-se-ts-appear],
+[data-se-ts-leave],
+.V7RuDNUxhxoBRaiGWbk3B ._1IbFazcMmDTDEKFF0UG34d [role="row"] > *,
+html[data-se-shelf-hot] ._3vg1vYU7iTWqONciv9cuJN ._2sGn0cBsD44TjnUIh-lx9d,
 .MillenniumSettings .bh-root .bh-menu,
 .se-menu {
   animation: none !important;

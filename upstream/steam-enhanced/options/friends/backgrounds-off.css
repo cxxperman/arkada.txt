@@ -1,0 +1,9 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Profile backgrounds, Off. Steam's own friend card
+ * (client/shared/hover-cards.css) shows no profile background; the blurred avatar banner stays.
+ * The theme's dialogs and toasts get none from SE.profileBackground. Its selector is
+ * hover-cards.css's banner rule's, later in the cascade.
+ */
+._1xTATKELHR-lRS_s3A4yzd ._3MrYvAGQ-g7bNccn6VJNpK:not(#se-none) {
+  display: none;
+}

@@ -1,0 +1,98 @@
+/*
+ * The one on/off switch on the web, as client/settings/dialog/controls.css draws it in the client: a
+ * track (--se-switch-w x --se-switch-h) with a knob (--se-switch-knob) that slides to the end,
+ * off a dark field with a grey knob, on the accent with a dark knob.
+ *
+ * Steam's own checkboxes become it in place (they stay the state and keep their scripts). The
+ * pages that turn theirs into a switch, each listed below:
+ *   - Store preferences (web/store/account/settings.css): every checkbox row, and the Store and
+ *     Community columns of mature content; the language lists take a square box over this
+ *     (web/store/account/newer.css)
+ *   - Family View setup (web/store/account/parental/page.css): its checkbox rows
+ *   - Store dialogs (web/store/shared/modals.css): the discovery queue's settings rows
+ *   - Friend Activity Settings (web/community/activity-settings/page.css): each setting's input,
+ *     checkbox or radio
+ * Page files keep only where the switch sits in its row.
+ */
+
+html.se-store-account .se-account-card .account_settings_container input[type="checkbox"],
+html.se-store-parental .feature_row > input[type="checkbox"]:not(.se-none),
+html.se-store .newmodal .dq_settings_checkrow > input[type="checkbox"],
+html.se-community-activity-settings .permissionRadio input:is([type="checkbox"], [type="radio"]):not(.se-none) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--se-switch-w);
+  height: var(--se-switch-h);
+  margin: 0;
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  cursor: pointer;
+  transition: background-color var(--se-dur), box-shadow var(--se-dur);
+}
+
+/* The knob */
+html.se-store-account .se-account-card .account_settings_container input[type="checkbox"]::after,
+html.se-store-parental .feature_row > input[type="checkbox"]:not(.se-none)::after,
+html.se-store .newmodal .dq_settings_checkrow > input[type="checkbox"]::after,
+html.se-community-activity-settings .permissionRadio input:is([type="checkbox"], [type="radio"]):not(.se-none)::after {
+  content: "";
+  position: absolute;
+  top: calc((var(--se-switch-h) - var(--se-switch-knob)) / 2);
+  left: calc((var(--se-switch-h) - var(--se-switch-knob)) / 2);
+  width: var(--se-switch-knob);
+  height: var(--se-switch-knob);
+  border-radius: 50%;
+  background: var(--se-text-muted);
+  transition: transform var(--se-dur) var(--se-ease), background-color var(--se-dur);
+}
+
+html.se-store-account .se-account-card .account_settings_container input[type="checkbox"]:hover:not(:checked, :disabled),
+html.se-store-parental .feature_row > input[type="checkbox"]:not(.se-none):hover:not(:checked, :disabled),
+html.se-store .newmodal .dq_settings_checkrow > input[type="checkbox"]:hover:not(:checked, :disabled),
+html.se-community-activity-settings .permissionRadio input:is([type="checkbox"], [type="radio"]):not(.se-none):hover:not(:checked, :disabled) {
+  box-shadow: var(--se-field-edge-hover);
+}
+
+html.se-store-account .se-account-card .account_settings_container input[type="checkbox"]:checked,
+html.se-store-parental .feature_row > input[type="checkbox"]:not(.se-none):checked,
+html.se-store .newmodal .dq_settings_checkrow > input[type="checkbox"]:checked,
+html.se-community-activity-settings .permissionRadio input:is([type="checkbox"], [type="radio"]):not(.se-none):checked {
+  background: var(--se-accent);
+  box-shadow: none;
+}
+
+html.se-store-account .se-account-card .account_settings_container input[type="checkbox"]:checked:hover:not(:disabled),
+html.se-store-parental .feature_row > input[type="checkbox"]:not(.se-none):checked:hover:not(:disabled),
+html.se-store .newmodal .dq_settings_checkrow > input[type="checkbox"]:checked:hover:not(:disabled),
+html.se-community-activity-settings .permissionRadio input:is([type="checkbox"], [type="radio"]):not(.se-none):checked:hover:not(:disabled) {
+  background: var(--se-accent-hover);
+}
+
+html.se-store-account .se-account-card .account_settings_container input[type="checkbox"]:checked::after,
+html.se-store-parental .feature_row > input[type="checkbox"]:not(.se-none):checked::after,
+html.se-store .newmodal .dq_settings_checkrow > input[type="checkbox"]:checked::after,
+html.se-community-activity-settings .permissionRadio input:is([type="checkbox"], [type="radio"]):not(.se-none):checked::after {
+  background: var(--se-on-accent);
+  transform: translateX(calc(var(--se-switch-w) - var(--se-switch-h)));
+}
+
+html.se-store-account .se-account-card .account_settings_container input[type="checkbox"]:focus-visible,
+html.se-store-parental .feature_row > input[type="checkbox"]:not(.se-none):focus-visible,
+html.se-store .newmodal .dq_settings_checkrow > input[type="checkbox"]:focus-visible,
+html.se-community-activity-settings .permissionRadio input:is([type="checkbox"], [type="radio"]):not(.se-none):focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+html.se-store-account .se-account-card .account_settings_container input[type="checkbox"]:disabled,
+html.se-store-parental .feature_row > input[type="checkbox"]:not(.se-none):disabled,
+html.se-store .newmodal .dq_settings_checkrow > input[type="checkbox"]:disabled,
+html.se-community-activity-settings .permissionRadio input:is([type="checkbox"], [type="radio"]):not(.se-none):disabled {
+  opacity: var(--se-btn-disabled-opacity);
+  cursor: default;
+}

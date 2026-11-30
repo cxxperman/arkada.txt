@@ -1,7 +1,7 @@
 /*
  * Game page › activity feed: screenshots, the trading card badge, feed layout, ratings,
  * comments and the scroll-to-top button.
- * Game page styles load in order: layout, play-bar, overview, achievements, friends, cards, activity.
+ * Game page styles load in client/loader.js's order.
  *
  * Continued, by section, in activity-feed.css, activity-comments.css (same folder), listed
  * after this file in client/loader.js: together they keep one file's order.
@@ -14,7 +14,8 @@
  * Screenshots: the large one beside three small ones, the last small one "+N".
  */
 /* AppActivityDate: the date with a 1px divider (Rule) running to the right */
-[data-se-sec="activity"] :is(._19LfMT7PFWg2xHOqNjR99q, .AppActivityDate):not(#se-none) {
+[data-se-sec="activity"] ._19LfMT7PFWg2xHOqNjR99q:not(#se-none),
+[data-se-sec="activity"] .AppActivityDate:not(#se-none) {
   display: flex !important;
   align-items: center;
   gap: var(--se-space-3);
@@ -36,7 +37,8 @@
 }
 
 /* Every event card is the full width and only as tall as its content */
-[data-se-sec="activity"] :is(.UVeN0kaD3zv1feMj_mMw5, .Event):not(#se-none) {
+[data-se-sec="activity"] .UVeN0kaD3zv1feMj_mMw5:not(#se-none),
+[data-se-sec="activity"] .Event:not(#se-none) {
   display: block !important;
   box-sizing: border-box;
   width: 100% !important;
@@ -212,10 +214,6 @@
   margin: calc(-1 * var(--se-space-half));
 }
 
-.se-shot-strip::-webkit-scrollbar {
-  display: none;
-}
-
 .se-shot {
   position: relative;
   aspect-ratio: 16 / 9;
@@ -227,7 +225,7 @@
   background: var(--se-surface-2);
   cursor: pointer;
   opacity: .55;
-  transition: opacity var(--se-dur) ease-out;
+  transition: opacity var(--se-dur) var(--se-ease);
 }
 
 .se-shot img {
@@ -387,11 +385,15 @@
 
 .se-shot-open:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Achievements in the feed: rounded icons, the theme's text */
 /* Always five columns, so two or three sit where five would; the theme's copies of Steam's tile look the same */
-[data-se-sec="activity"] :is(.yJLy7HDLJT44C1fcm6lPI, .ActivityAchievementUnlocked):not(#se-none) {
+[data-se-sec="activity"] .yJLy7HDLJT44C1fcm6lPI:not(#se-none),
+[data-se-sec="activity"] .ActivityAchievementUnlocked:not(#se-none) {
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   column-gap: var(--se-space-4) !important;
@@ -438,7 +440,9 @@
   object-fit: contain;
 }
 
-[data-se-sec="cards"] [data-se-badge] :is(.RPcyJMJC7chgPFkD4KWtO, ._1zopSLK5O_2X44s_Xy3IO-, .Badge):not(#se-none) {
+[data-se-sec="cards"] [data-se-badge] .RPcyJMJC7chgPFkD4KWtO:not(#se-none),
+[data-se-sec="cards"] [data-se-badge] ._1zopSLK5O_2X44s_Xy3IO-:not(#se-none),
+[data-se-sec="cards"] [data-se-badge] .Badge:not(#se-none) {
   flex: 0 0 52px !important;
   width: 52px !important;
   height: 52px !important;
@@ -449,21 +453,27 @@
   object-fit: contain;
 }
 
-[data-se-sec="cards"] :is([data-se-badge="crafted"], [data-se-badge="maxed"]) :is(.RPcyJMJC7chgPFkD4KWtO, ._1zopSLK5O_2X44s_Xy3IO-, .Badge):not(#se-none) {
+[data-se-sec="cards"] :is([data-se-badge="crafted"], [data-se-badge="maxed"]) .RPcyJMJC7chgPFkD4KWtO:not(#se-none),
+[data-se-sec="cards"] :is([data-se-badge="crafted"], [data-se-badge="maxed"]) ._1zopSLK5O_2X44s_Xy3IO-:not(#se-none),
+[data-se-sec="cards"] :is([data-se-badge="crafted"], [data-se-badge="maxed"]) .Badge:not(#se-none) {
   padding: var(--se-space-1) !important;
   background: radial-gradient(circle, color-mix(in srgb, var(--se-gold) 18%, transparent), color-mix(in srgb, var(--se-gold) 4%, transparent) 70%) !important;
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--se-gold) 55%, transparent) !important;
   border: 0 !important;
 }
 
-[data-se-sec="cards"] [data-se-badge="none"] :is(.RPcyJMJC7chgPFkD4KWtO, ._1zopSLK5O_2X44s_Xy3IO-, .Badge):not(#se-none) {
+[data-se-sec="cards"] [data-se-badge="none"] .RPcyJMJC7chgPFkD4KWtO:not(#se-none),
+[data-se-sec="cards"] [data-se-badge="none"] ._1zopSLK5O_2X44s_Xy3IO-:not(#se-none),
+[data-se-sec="cards"] [data-se-badge="none"] .Badge:not(#se-none) {
   border: 2px dashed var(--se-white-18) !important;
   position: relative;
   background: none !important;
 }
 
 /* Its placeholder icon: a mask in the muted text tone */
-[data-se-sec="cards"] [data-se-badge="none"] :is(.RPcyJMJC7chgPFkD4KWtO, ._1zopSLK5O_2X44s_Xy3IO-, .Badge)::after {
+[data-se-sec="cards"] [data-se-badge="none"] .RPcyJMJC7chgPFkD4KWtO::after,
+[data-se-sec="cards"] [data-se-badge="none"] ._1zopSLK5O_2X44s_Xy3IO-::after,
+[data-se-sec="cards"] [data-se-badge="none"] .Badge::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -473,7 +483,9 @@
   pointer-events: none;
 }
 
-[data-se-sec="cards"] [data-se-badge] :is(._3QrX3TTEetJIRvEW1x2Af2, ._36fG0uZyuCsYavuVvPrzst, .BadgeInfo):not(#se-none) {
+[data-se-sec="cards"] [data-se-badge] ._3QrX3TTEetJIRvEW1x2Af2:not(#se-none),
+[data-se-sec="cards"] [data-se-badge] ._36fG0uZyuCsYavuVvPrzst:not(#se-none),
+[data-se-sec="cards"] [data-se-badge] .BadgeInfo:not(#se-none) {
   display: flex !important;
   flex-direction: column;
   gap: var(--se-space-half);
@@ -482,7 +494,9 @@
   padding: 0 !important;
 }
 
-[data-se-sec="cards"] [data-se-badge] :is(._3QrX3TTEetJIRvEW1x2Af2, ._36fG0uZyuCsYavuVvPrzst, .BadgeInfo)::before {
+[data-se-sec="cards"] [data-se-badge] ._3QrX3TTEetJIRvEW1x2Af2::before,
+[data-se-sec="cards"] [data-se-badge] ._36fG0uZyuCsYavuVvPrzst::before,
+[data-se-sec="cards"] [data-se-badge] .BadgeInfo::before {
   content: 'Your badge';
   text-transform: uppercase;
   color: var(--se-gold-text);
@@ -490,22 +504,30 @@
   letter-spacing: var(--se-label-spacing) !important;
 }
 
-[data-se-sec="cards"] [data-se-badge="none"] :is(._3QrX3TTEetJIRvEW1x2Af2, ._36fG0uZyuCsYavuVvPrzst, .BadgeInfo)::before {
+[data-se-sec="cards"] [data-se-badge="none"] ._3QrX3TTEetJIRvEW1x2Af2::before,
+[data-se-sec="cards"] [data-se-badge="none"] ._36fG0uZyuCsYavuVvPrzst::before,
+[data-se-sec="cards"] [data-se-badge="none"] .BadgeInfo::before {
   content: 'Next badge';
   color: var(--se-text-faint);
 }
 
-[data-se-sec="cards"] [data-se-badge="maxed"] :is(._3QrX3TTEetJIRvEW1x2Af2, ._36fG0uZyuCsYavuVvPrzst, .BadgeInfo)::before {
+[data-se-sec="cards"] [data-se-badge="maxed"] ._3QrX3TTEetJIRvEW1x2Af2::before,
+[data-se-sec="cards"] [data-se-badge="maxed"] ._36fG0uZyuCsYavuVvPrzst::before,
+[data-se-sec="cards"] [data-se-badge="maxed"] .BadgeInfo::before {
   content: 'Max level';
 }
 
-[data-se-sec="cards"] [data-se-badge] :is(._3ca2d1qaIzPNm79jqRbi0J, .rmU5gSpGCyzzdzzL66_h, .BadgeName):not(#se-none) {
+[data-se-sec="cards"] [data-se-badge] ._3ca2d1qaIzPNm79jqRbi0J:not(#se-none),
+[data-se-sec="cards"] [data-se-badge] .rmU5gSpGCyzzdzzL66_h:not(#se-none),
+[data-se-sec="cards"] [data-se-badge] .BadgeName:not(#se-none) {
   margin: 0 !important;
   font: 700 var(--se-fs-md)/1.3 var(--se-font) !important;
   color: var(--se-text) !important;
 }
 
-[data-se-sec="cards"] [data-se-badge] :is(._2PMlMbFfEmv1xThuy6Vgqv, ._1p820T7Fx7HLM4wdPqJd3Z, .BadgeLevel):not(#se-none) {
+[data-se-sec="cards"] [data-se-badge] ._2PMlMbFfEmv1xThuy6Vgqv:not(#se-none),
+[data-se-sec="cards"] [data-se-badge] ._1p820T7Fx7HLM4wdPqJd3Z:not(#se-none),
+[data-se-sec="cards"] [data-se-badge] .BadgeLevel:not(#se-none) {
   margin: 0 !important;
   font: 500 var(--se-fs-sm)/1.3 var(--se-font) !important;
   color: var(--se-text-muted) !important;

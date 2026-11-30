@@ -3,7 +3,7 @@
  * library, under the page's browser view, where it can't be seen; so the Filters button there
  * opens Steam's filter component (the one inside its panel, given the same props: the library's
  * filter and its change handler) rendered by the theme in a popup-layer panel
- * (client/shared/popup-layer.js), under the title-bar search like the library's. Filters set here apply
+ * (client/shared/popups/popup-layer.js), under the title-bar search like the library's. Filters set here apply
  * to the library as if set in Steam's own panel. Both panels get a Clear button in their header.
  * client/navigation/filters-panel.css styles both.
  */
@@ -185,7 +185,7 @@
       }
       return unrender;
     });
-    // A panel whose window never came (client/shared/popup-layer.js gives up on it) falls back.
+    // A panel whose window never came (client/shared/popups/popup-layer.js gives up on it) falls back.
     giveUp = setTimeout(() => {
       giveUp = 0;
       if (panel === watched && (watched.released || !pane)) {

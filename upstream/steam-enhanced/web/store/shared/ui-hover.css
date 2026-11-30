@@ -1,17 +1,12 @@
 /*
- * Continues ui.css (in order, see web/store/loader.js): Game hover card; Steam's game hover
- * card; Game hover card; Theme-made parts shared across pages.
+ * Continues ui.css (in order, see web/store/loader.js): Game hover card; Theme-made parts shared
+ * across pages.
  */
 
 /* ==========================================================================
- * Game hover card
- * ========================================================================== */
-/*
- * Steam's game hover card (store.css .game_hover_box: the popup beside a hovered capsule) as a
+ * Game hover card: Steam's (store.css .game_hover_box, the popup beside a hovered capsule) as a
  * dark theme card, on every store page.
- */
-
-/* ---------- Game hover card (store.css .game_hover_box) ---------- */
+ * ========================================================================== */
 
 html.se-store:not(#se-none) .game_hover_box {
   width: 320px;
@@ -25,7 +20,8 @@ html.se-store:not(#se-none) .game_hover_box .content {
   padding: var(--se-space-4);
 }
 
-html.se-store:not(#se-none) .game_hover :is(.hover_arrow_left, .hover_arrow_right) {
+html.se-store:not(#se-none) .game_hover .hover_arrow_left,
+html.se-store:not(#se-none) .game_hover .hover_arrow_right {
   display: none;
 }
 
@@ -53,7 +49,9 @@ html.se-store:not(#se-none) .game_hover_box .hover_screenshots {
 }
 
 /* Blocks (reviews, friends who recommend): theme wells. */
-html.se-store:not(#se-none) .game_hover_box :is(.hover_review_summary, .hover_details_block_full, .hover_details_block) {
+html.se-store:not(#se-none) .game_hover_box .hover_review_summary,
+html.se-store:not(#se-none) .game_hover_box .hover_details_block_full,
+html.se-store:not(#se-none) .game_hover_box .hover_details_block {
   height: auto;
   margin: var(--se-space-3) 0;
   padding: var(--se-space-2) var(--se-space-3);
@@ -75,8 +73,8 @@ html.se-store:not(#se-none) .game_hover_box .hover_category_icon {
   margin: 0 var(--se-space-2) 0 0;
   vertical-align: -3px;
   background: var(--se-accent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10.5v9.5M7 10.5l3.6-6.4a1.8 1.8 0 0 1 3.3 1.2L13.2 9.5h5a2 2 0 0 1 2 2.3l-1.2 6.5a2 2 0 0 1-2 1.7H7m0-9.5H4.5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1H7' fill='black' fill-opacity='.32' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10.5v9.5M7 10.5l3.6-6.4a1.8 1.8 0 0 1 3.3 1.2L13.2 9.5h5a2 2 0 0 1 2 2.3l-1.2 6.5a2 2 0 0 1-2 1.7H7m0-9.5H4.5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1H7' fill='black' fill-opacity='.32' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-thumb) center / contain no-repeat;
+  mask: var(--se-icon-thumb) center / contain no-repeat;
 }
 
 html.se-store:not(#se-none) .game_hover_box .hover_category_icon img {
@@ -94,10 +92,10 @@ html.se-store:not(#se-none) .game_hover_box .hover_review_summary .game_review_s
 }
 
 html.se-store:not(#se-none) .game_hover_box .hover_body .positive {
-  color: var(--se-accent);
+  color: var(--se-review-positive);
 }
 
-/* User tags: pills. */
+/* User tags: the shared chips (ui.css). */
 html.se-store:not(#se-none) .game_hover_box .hover_tag_row {
   display: flex;
   flex-wrap: wrap;
@@ -109,8 +107,7 @@ html.se-store:not(#se-none) .game_hover_box .hover_tag_row {
 
 /* !important: the theme's shared rules (web/store/shared/modals.css) set background with !important */
 html.se-store:not(#se-none) .game_hover_box .hover_tag_row .app_tag {
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
+  background: var(--se-chip-bg) !important;
   line-height: 24px;
 }
 
@@ -120,7 +117,8 @@ html.se-store:not(#se-none) .game_hover_box .friend_blocks_row img {
   border-radius: var(--se-radius-sm);
 }
 
-html.se-store:not(#se-none) .game_hover_box :is(.playerAvatar, .friend_block_holder) {
+html.se-store:not(#se-none) .game_hover_box .playerAvatar,
+html.se-store:not(#se-none) .game_hover_box .friend_block_holder {
   border-radius: var(--se-radius-md);
   overflow: hidden;
 }
@@ -130,8 +128,13 @@ html.se-store:not(#se-none) .game_hover_box :is(.playerAvatar, .friend_block_hol
     animation: none;
   }
 
-  html.se-store-rows:not(#se-none) :is([data-se-tile], [data-se-tile-art] img, img[data-se-tile-art], [data-se-price-bar],
-    [data-se-arrow], .mzAzU7-I6qg- img, .nHdn-Ea4zSg- .e217oOT2n-w-) {
+  html.se-store-rows:not(#se-none) [data-se-tile]:not(.se-none),
+  html.se-store-rows:not(#se-none) [data-se-tile-art] img:not(.se-none),
+  html.se-store-rows:not(#se-none) img[data-se-tile-art]:not(.se-none),
+  html.se-store-rows:not(#se-none) [data-se-price-bar]:not(.se-none),
+  html.se-store-rows:not(#se-none) [data-se-arrow]:not(.se-none),
+  html.se-store-rows:not(#se-none) .mzAzU7-I6qg- img:not(.se-none),
+  html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- .e217oOT2n-w- {
     transition: none;
   }
 }
@@ -150,7 +153,7 @@ html.se-store:not(#se-none) .se-chips {
   overflow: hidden;
 }
 
-/* !important: another rule in this file sets font-size, padding with !important */
+/* !important: the shared chips (web/store/shared/ui.css) set font-size, padding with !important */
 html.se-store:not(#se-none) .se-chip-tag {
   height: 22px;
   padding: 0 var(--se-space-2) !important;

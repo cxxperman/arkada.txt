@@ -1,0 +1,608 @@
+/*
+ * System Report, as built by client/dialogs/system/system-report/. Applies only once the script has
+ * built the layout ([data-se-sysreport]); until then utility/base.css gives the stock dialog the
+ * theme's title and footer. Parts drawn the same as System Information's (icons, buttons, spec
+ * tiles, chips, filter, section cards, rows, empty state) share its rules in system-info.css,
+ * which loads first.
+ *
+ * Layout (900 × 800 window, resizable down to 600 × 300):
+ *   [ title ................................................. ]
+ *   [ description: Steam's status line ...................... ]
+ *   [ spec tiles: processor, graphics, memory, system ....... ]
+ *   [ chips ......................... ][ filter ][ ⇕ ][ Details | Raw ]
+ *   [ section cards, or the raw report (scrolls) ............ ]
+ *   [ maker · entries · size ][ ......... ][ Submit ][ Copy ][ Close ]
+ * SystemReportDialog _2TAQYpbxatDYN3Ex76KX5u, SystemReportContainer _7jaC6UFFrvcKq2UlJr1Pb.
+ * Every element from the root to DialogBody carries [data-se-sysreport-chain] and fills its parent.
+ */
+
+/* Steam centres dialog content: stretch it to the window instead */
+[data-se-sysreport]:not(#se-none) {
+  align-items: stretch;
+  justify-content: flex-start;
+  white-space: normal;
+}
+
+[data-se-sysreport-chain]:not(#se-none) {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-se-sysreport] .DialogBody[data-se-sysreport-chain]:not(#se-none) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: var(--se-space-4);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+[data-se-sysreport] .DialogBody > .DialogBodyText:not(#se-none) {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-3);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Steam's status line ("has gathered…", "please wait…", "Uploading…") under the title */
+[data-se-sysreport] .DialogBodyText > div[id]:not(#se-none) {
+  display: block;
+  flex: none;
+  margin-top: calc(-1 * var(--se-space-1));
+  font: 400 var(--se-fs-base)/1.45 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+/* Steam's report box stays mounted for React, out of sight */
+[data-se-sysreport] ._7jaC6UFFrvcKq2UlJr1Pb:not(#se-none) {
+  display: none !important;
+}
+
+[data-se-sysreport] .DialogBody > .DialogFooter:not(#se-none) {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+}
+
+[data-se-sysreport] .DialogFooter button.DialogButton:not(#se-none) {
+  flex: none;
+  width: auto;
+  min-width: 96px;
+}
+
+/* View */
+.se-sysreport-view {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  container-type: inline-size;
+}
+
+/* Spec tiles: two columns, four once the window is wide enough */
+.se-sysreport-specs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--se-space-2);
+}
+
+@container (min-width: 760px) {
+  .se-sysreport-specs[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Four across below 1000px: a smaller icon chip, so the names keep their room */
+@container (min-width: 760px) and (max-width: 999px) {
+  .se-sysreport-specs[data-count="4"] .se-sysreport-spec {
+    gap: var(--se-space-2);
+    padding: 0 var(--se-space-2) 0 var(--se-space-2);
+  }
+
+  .se-sysreport-specs[data-count="4"] .se-sysreport-spec-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--se-radius-sm);
+  }
+
+  .se-sysreport-specs[data-count="4"] .se-sysreport-spec-icon .se-sysinfo-icon {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@container (min-width: 760px) {
+
+
+  .se-sysreport-specs[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.se-sysreport-spec {
+  height: 56px;
+}
+
+.se-sysreport-spec-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.se-sysreport-spec-icon .se-sysinfo-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Toolbar: expand/collapse and Details | Raw */
+.se-sysreport-tool {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--se-radius-pill);
+  background: var(--se-field);
+  box-shadow: var(--se-edge);
+  color: var(--se-text-muted);
+}
+
+.se-sysreport-tool:hover {
+  background: var(--se-surface-2);
+  color: var(--se-text-strong);
+}
+
+.se-sysreport-tool-icon {
+  display: flex;
+}
+
+.se-sysreport-tool .se-sysinfo-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Details | Raw: the theme's segmented control (client/shared/segmented.css), as tall as the bar's tools */
+.se-sysreport-modes {
+  flex: none;
+  box-sizing: border-box;
+  height: 28px;
+}
+
+.se-sysreport-modes button {
+  height: 100%;
+  padding: 0 var(--se-space-2);
+  font-size: var(--se-fs-xs);
+}
+
+/* Label/value rows (the rest: system-info.css) */
+.se-sysreport-row {
+  grid-template-columns: minmax(110px, 36%) minmax(0, 1fr) 14px;
+}
+
+.se-sysreport-row-value {
+  white-space: pre-wrap;
+}
+
+.se-sysreport-row-value[data-kind="mono"] {
+  font-family: var(--se-font-mono);
+  font-size: var(--se-fs-sm);
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+
+.se-sysreport-row-value:is([data-kind="placeholder"], [data-kind="empty"]) {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--se-text-faint);
+}
+
+/* Yes / No as small pills */
+.se-sysreport-row-value:is([data-kind="yes"], [data-kind="no"]) {
+  justify-self: start;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-pill);
+  font: 700 var(--se-fs-2xs)/18px var(--se-font);
+}
+
+.se-sysreport-row-value[data-kind="yes"] {
+  background: var(--se-accent-tint);
+  color: var(--se-accent);
+}
+
+.se-sysreport-row-value[data-kind="no"] {
+  background: var(--se-white-04);
+  color: var(--se-text-muted);
+}
+
+/* Instruction sets: one chip per flag, supported ones lit */
+.se-sysreport-flags {
+  margin: 0 var(--se-space-1) var(--se-space-2);
+  padding: var(--se-space-2);
+  border-radius: var(--se-radius-md);
+  background: var(--se-white-04);
+}
+
+.se-sysreport-flags-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--se-space-3);
+  padding: 0 var(--se-space-half) var(--se-space-2);
+}
+
+.se-sysreport-flags-title {
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-label-color);
+}
+
+.se-sysreport-flags-count {
+  font: 600 var(--se-fs-xs)/14px var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-sysreport-flags-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--se-space-1);
+}
+
+.se-sysreport-flag {
+  min-width: 0;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  padding: 0 var(--se-space-2) 0 var(--se-space-1);
+  border-radius: var(--se-radius-xs);
+  background: transparent;
+  font: 600 var(--se-fs-2xs)/1 var(--se-font-mono);
+  letter-spacing: .02em;
+  color: var(--se-text-faint);
+  white-space: nowrap;
+}
+
+.se-sysreport-flag > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.se-sysreport-flag .se-sysinfo-icon {
+  width: 11px;
+  height: 11px;
+}
+
+.se-sysreport-flag[data-on] {
+  background: var(--se-bg);
+  box-shadow: var(--se-edge);
+  color: var(--se-text);
+}
+
+.se-sysreport-flag[data-on] .se-sysinfo-icon {
+  color: var(--se-accent);
+}
+
+.se-sysreport-flag:hover {
+  background: var(--se-surface-2);
+  color: var(--se-text-strong);
+}
+
+.se-sysreport-flag[data-copied] {
+  box-shadow: var(--se-edge-accent);
+}
+
+/* Nested blocks: collapsible groups */
+.se-sysreport-group {
+  margin: var(--se-space-half) 0;
+}
+
+.se-sysreport-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  min-height: var(--se-hit);
+  padding: 0 var(--se-space-2) 0 var(--se-space-1);
+  border-radius: var(--se-radius-sm);
+  font: 600 var(--se-fs-sm)/16px var(--se-font);
+  color: var(--se-text-dim);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-sysreport-group-head::-webkit-details-marker {
+  display: none;
+}
+
+.se-sysreport-group-head:hover {
+  background: var(--se-white-04);
+  color: var(--se-text-strong);
+}
+
+.se-sysreport-group-head > .se-sysinfo-icon {
+  width: 12px;
+  height: 12px;
+  color: var(--se-text-faint);
+  transition: transform var(--se-dur) var(--se-ease);
+}
+
+.se-sysreport-group[open] > .se-sysreport-group-head > .se-sysinfo-icon {
+  transform: rotate(90deg);
+}
+
+.se-sysreport-group-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.se-sysreport-group-body {
+  margin: 0 0 var(--se-space-1) var(--se-space-3);
+  padding-left: var(--se-space-1);
+  box-shadow: inset 1px 0 0 var(--se-hairline);
+}
+
+/* Raw: the report as written */
+.se-sysreport-raw {
+  --se-sysreport-gutter: 3ch;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--se-space-2) 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--se-radius-ml);
+  background: var(--se-bg);
+  box-shadow: var(--se-edge);
+  outline: 0;
+  font: 400 var(--se-fs-sm)/18px var(--se-font-mono);
+  color: var(--se-text-dim);
+  user-select: text;
+  tab-size: 4;
+}
+
+.se-sysreport-raw-line {
+  position: relative;
+  flex: none;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--se-space-4) 0 calc(var(--se-sysreport-gutter) + 30px);
+  white-space: pre;
+}
+
+.se-sysreport-raw-line::before {
+  content: attr(data-n);
+  position: absolute;
+  left: 0;
+  width: calc(var(--se-sysreport-gutter) + 14px);
+  text-align: right;
+  color: var(--se-text-faint);
+  opacity: .6;
+  user-select: none;
+}
+
+.se-sysreport-raw-line:hover {
+  background: var(--se-white-04);
+}
+
+.se-sysreport-raw-line[data-hit] {
+  background: var(--se-accent-tint);
+}
+
+.se-sysreport-raw-k {
+  color: var(--se-text);
+}
+
+.se-sysreport-raw-v {
+  color: var(--se-accent);
+}
+
+.se-sysreport-raw-n {
+  color: var(--se-gold-text);
+}
+
+.se-sysreport-raw-b,
+.se-sysreport-raw-c {
+  color: var(--se-text-faint);
+}
+
+.se-sysreport-raw-c {
+  font-style: italic;
+}
+
+/* Raw's empty message keeps the UI font */
+.se-sysreport-raw .se-sysreport-empty {
+  font-family: var(--se-font);
+}
+
+/* Loading: skeletons while Steam gathers the report */
+.se-sysreport-loading {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 56px 28px minmax(0, 1fr);
+  gap: var(--se-space-2);
+  overflow: hidden;
+}
+
+.se-sysreport-skeleton {
+  border-radius: var(--se-radius-ml);
+  background:
+    linear-gradient(100deg, transparent 30%, var(--se-white-04) 50%, transparent 70%) 0 0 / 200% 100%,
+    var(--se-bg);
+  animation: se-shimmer var(--se-dur-shimmer) linear infinite;
+}
+
+.se-sysreport-skeleton:nth-child(3) {
+  grid-column: 1 / -1;
+  width: 60%;
+  border-radius: var(--se-radius-pill);
+}
+
+.se-sysreport-skeleton:nth-child(4) {
+  grid-column: 1 / -1;
+}
+/* Uploading: an indeterminate bar along the top of the view, the report dimmed under it */
+.se-sysreport-busy {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  overflow: hidden;
+  border-radius: var(--se-radius-pill);
+  background: var(--se-white-04);
+  pointer-events: none;
+}
+
+.se-sysreport-busy-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  border-radius: inherit;
+  background: var(--se-accent);
+  animation: se-sysreport-busy var(--se-dur-busy) var(--se-ease-inout) infinite;
+}
+
+@keyframes se-sysreport-busy {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}
+
+/* Footer line: maker · entries · size */
+.se-sysreport-status {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  min-width: 0;
+  padding-top: var(--se-space-4); /* matches the footer's (utility/base.css) */
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font: 500 var(--se-fs-sm)/16px var(--se-font);
+  color: var(--se-text-faint);
+  white-space: nowrap;
+}
+
+.se-sysreport-status > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.se-sysreport-status > span:first-child {
+  flex: 0 1 auto;
+}
+
+.se-sysreport-status > span:not(:first-child) {
+  flex: none;
+}
+
+.se-sysreport-status > span + span::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 var(--se-space-2) var(--se-space-half);
+  border-radius: 50%;
+  background: var(--se-text-faint);
+  vertical-align: middle;
+}
+
+/* States */
+[data-se-sysreport]:not([data-se-sysreport-ready]) .se-sysreport-view > :not(.se-sysreport-loading),
+[data-se-sysreport][data-se-sysreport-ready] .se-sysreport-loading,
+[data-se-sysreport]:not([data-se-sysreport-busy]) .se-sysreport-busy,
+[data-se-sysreport][data-se-sysreport-mode="raw"] .se-sysreport-specs,
+[data-se-sysreport][data-se-sysreport-mode="raw"] .se-sysreport-chips,
+[data-se-sysreport][data-se-sysreport-mode="raw"] .se-sysreport-tool,
+[data-se-sysreport][data-se-sysreport-mode="raw"] .se-sysreport-list,
+[data-se-sysreport]:not([data-se-sysreport-mode="raw"]) .se-sysreport-raw,
+[data-se-sysreport]:not([data-se-sysreport-parsed]) .se-sysreport-specs,
+[data-se-sysreport]:not([data-se-sysreport-parsed]) .se-sysreport-chips,
+[data-se-sysreport]:not([data-se-sysreport-parsed]) .se-sysreport-tool {
+  display: none !important;
+}
+
+/* Raw keeps the toolbar's controls to the right */
+[data-se-sysreport][data-se-sysreport-mode="raw"] .se-sysreport-filter {
+  margin-left: auto;
+}
+
+[data-se-sysreport][data-se-sysreport-busy] .se-sysreport-list,
+[data-se-sysreport][data-se-sysreport-busy] .se-sysreport-raw,
+[data-se-sysreport][data-se-sysreport-busy] .se-sysreport-specs,
+[data-se-sysreport][data-se-sysreport-busy] .se-sysreport-bar {
+  opacity: .45;
+  pointer-events: none;
+}
+
+/* Narrow windows: a narrower filter, and the mode buttons drop their labels */
+@container (max-width: 640px) {
+  .se-sysreport-filter {
+    width: 132px;
+  }
+
+  .se-sysreport-mode > span {
+    display: none;
+  }
+}
+
+/* Short windows: slimmer tiles, so the report keeps most of the height */
+@media (max-height: 560px) {
+  .se-sysreport-spec {
+    height: 40px;
+  }
+
+  .se-sysreport-spec-sub {
+    display: none !important;
+  }
+
+  .se-sysreport-spec-icon {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: var(--se-radius-sm);
+  }
+
+  .se-sysreport-spec-icon .se-sysinfo-icon {
+    width: 14px !important;
+    height: 14px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-sysreport-group-head,
+  .se-sysreport-group-head > .se-sysinfo-icon {
+    transition: none;
+  }
+
+  .se-sysreport-skeleton,
+  .se-sysreport-busy-bar {
+    animation: none;
+  }
+}

@@ -1,6 +1,7 @@
 /*
  * Continues summary.css (in order, see web/store/loader.js): Screenshot viewer; Rail; The
- * theme's video player; Steam's store CSS styles every select and range input on the page.
+ * theme's video player; Steam's store CSS styles every select and range input on the page;
+ * Narrow strip.
  */
 
 /* ---------- Screenshot viewer (app/viewer.js) ---------- */
@@ -84,7 +85,7 @@ html.se-viewer-open {
 }
 
 .se-viewer__btn {
-  --se-viewer-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");
+  --se-viewer-ico: var(--se-icon-chevron);
 
   display: grid;
   place-items: center;
@@ -103,6 +104,7 @@ html.se-viewer-open {
   width: 22px;
   height: 22px;
   background: var(--se-text);
+  -webkit-mask: var(--se-viewer-ico) center / contain no-repeat;
   mask: var(--se-viewer-ico) center / contain no-repeat;
 }
 
@@ -117,15 +119,17 @@ html.se-viewer-open {
 .se-viewer__btn:focus-visible,
 .se-viewer__thumb:focus-visible {
   outline: var(--se-focus-outline);
-  outline-offset: 2px;
+  outline-offset: var(--se-focus-offset);
 }
 
 .se-viewer__btn--prev { grid-column: 1; }
 .se-viewer__btn--next { grid-column: 3; }
-.se-viewer__btn--next::before { transform: scaleX(-1); }
+/* The down chevron, turned to point back or on */
+.se-viewer__btn--prev::before { rotate: 90deg; }
+.se-viewer__btn--next::before { rotate: -90deg; }
 
 .se-viewer__btn--close {
-  --se-viewer-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  --se-viewer-ico: var(--se-icon-close-sm);
 
   width: 40px;
   height: var(--se-ctl);
@@ -138,8 +142,8 @@ html.se-viewer-open {
 
 /*
  * Rail: every shot, the current one ringed in the accent. Its scrollbar is the theme's overlay
- * thumb (core/scrollbars.css: clear track, no arrows, shown while scrolling); setting the
- * standard scrollbar-width here would switch that off for the system bar.
+ * thumb (core/scrollbars.js, shown while scrolling); a scrollbar-width other than auto here
+ * would bring back Chromium's bar (thin) or drop the thumb (none).
  */
 .se-viewer__rail {
   display: flex;
@@ -185,6 +189,8 @@ html.se-viewer-open {
   position: relative;
 }
 
+/* The dark chip (::before), the mark laid over it as a mask (::after) */
+.se-viewer__thumb[data-se-video]::before,
 .se-viewer__thumb[data-se-video]::after {
   content: "";
   position: absolute;
@@ -192,8 +198,17 @@ html.se-viewer-open {
   bottom: 6px;
   width: 16px;
   height: 16px;
+}
+
+.se-viewer__thumb[data-se-video]::before {
   border-radius: var(--se-radius-control);
-  background: rgb(10 12 16 / .75) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 6v12l10-6z' fill='white' fill-opacity='.32' stroke='white' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E") center / 10px no-repeat;
+  background: color-mix(in srgb, var(--se-bg-ink) 75%, transparent);
+}
+
+.se-viewer__thumb[data-se-video]::after {
+  background: var(--se-white);
+  -webkit-mask: var(--se-icon-play) center / 10px no-repeat;
+  mask: var(--se-icon-play) center / 10px no-repeat;
 }
 
 /* ---------- The theme's video player (app/player.js), in the viewer ---------- */
@@ -209,9 +224,10 @@ html.se-viewer-open {
 }
 
 .se-player {
-  --se-player-bar: rgb(10 12 16 / .78);
+  --se-player-bar: color-mix(in srgb, var(--se-bg-ink) 78%, transparent);
 
   position: relative;
+  container-type: inline-size; /* the quality list's height follows the player's (below) */
   aspect-ratio: 16 / 9;
   border-radius: var(--se-radius-md);
   overflow: hidden;
@@ -361,27 +377,27 @@ html.se-viewer-open {
 
 .se-player__btn--play,
 .se-player__btn--big {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l12.5-7.5z' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-play);
 }
 
 .se-player:not([data-se-paused]) .se-player__btn--play {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='5' width='4' height='14' rx='1' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/rect%3E%3Crect x='14' y='5' width='4' height='14' rx='1' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/rect%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-pause);
 }
 
 .se-player__btn--mute {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='%23000'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-sound);
 }
 
 .se-player[data-se-muted] .se-player__btn--mute {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='%23000'/%3E%3Cpath d='M16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-sound-off);
 }
 
 .se-player__btn--full {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-fullscreen);
 }
 
 .se-player[data-se-full] .se-player__btn--full {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'/%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-fullscreen-exit);
 }
 
 /* Volume: a short slider that opens beside the speaker on hover. */
@@ -485,6 +501,13 @@ html.se-viewer-open {
   margin-right: var(--se-space-1);
 }
 
+/* The bar sits at the player's foot and the player clips: the list opens upward, right-aligned
+   under the button's end, no taller than the player above the bar (56.25cqi: its 16:9 height) */
+.se-player__row .se-select__list {
+  inset: auto 0 calc(100% + var(--se-space-1)) auto;
+  max-height: min(var(--se-menu-max-h), calc(56.25cqi - 96px));
+}
+
 /*
  * Steam's store CSS styles every select and range input on the page (full width, its own
  * arrow, borders). The player's controls opt out with an ID-weight :not() and the few
@@ -503,7 +526,8 @@ html.se-viewer-open {
   white-space: nowrap;
 }
 
-.se-player:not(#se-none) :is(.se-player__seek, .se-player__volume) {
+.se-player:not(#se-none) .se-player__seek,
+.se-player:not(#se-none) .se-player__volume {
   display: block;
   box-sizing: border-box;
   height: var(--se-hit) !important;
@@ -531,7 +555,6 @@ html.se-viewer-open {
 
 @media (prefers-reduced-motion: reduce) {
   .se-viewer[open] { animation: none; }
-  .se-player[data-se-waiting]::after { animation-duration: 2s; }
 }
 
 /* Narrow strip: the details row's columns stack. */

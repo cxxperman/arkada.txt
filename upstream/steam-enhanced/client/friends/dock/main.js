@@ -118,6 +118,18 @@
   steamHost.addEventListener('click', onNativeChannelClick);
   steamHost.addEventListener('mouseover', ns.friendCard.over);
   steamHost.addEventListener('mouseout', ns.friendCard.out);
+  steamHost.addEventListener('pointerdown', ns.friendCard.press, true);
+
+  /*
+   * Over a Store or Community page, a menu Steam draws in the main window (its choice when it
+   * fits) lies under the page's native view, cut off where they meet. The dock's menus (group
+   * chats, sections, a chat's messages) open in a window of their own then, as the friend menu
+   * always does (Steam's bForcePopup).
+   */
+  const menuParts = window.__seSteamMenuParts;
+  const popOverPage = (element, options) =>
+    SE.browserShown() && element?.closest?.('.se-fdock') && !options.bForcePopup ? { ...options, bForcePopup: true } : null;
+  menuParts?.optionHooks.add(popOverPage);
   dock.addEventListener('mouseover', ns.friendCard.overRail);
   dock.addEventListener('mouseout', ns.friendCard.outRail);
   dock.addEventListener('pointerdown', ns.friendCard.pressRail);
@@ -190,6 +202,19 @@
   const chatWatcher = SE.watch(syncChatTabs, { scope: '.se-fd-steam', throttle: 100 });
   window.addEventListener('focus', onDesktopChatFocus);
   document.addEventListener('visibilitychange', requestChatHandoff);
+
+  // Offline friends and Offline group members, changed: the theme's own list (shown when Steam's
+  // can't be) drops or brings back its Offline section, and group members lists redraw
+  let offlineFriends = SE.settings?.get('offline-friends');
+  const offSettings = SE.settings?.on(() => {
+    const next = SE.settings.get('offline-friends');
+    if (next !== offlineFriends) {
+      offlineFriends = next;
+      state.sig = '';
+      render();
+    }
+    ns.syncGroupFlyouts();
+  });
   const focusRegistration = run(() => window.SteamClient?.System?.UI?.RegisterForFocusChangeEvents?.((event) => {
     const focused = event?.focusedApp;
     state.foregroundApp = focused ? { appid: Number(focused.appid), pid: Number(focused.pid) } : null;
@@ -311,6 +336,8 @@
       timer?.disconnect();
       if (live.frame) cancelAnimationFrame(live.frame);
       window.removeEventListener('focus', onDesktopChatFocus);
+      menuParts?.optionHooks.delete(popOverPage);
+      offSettings?.();
       document.removeEventListener('visibilitychange', requestChatHandoff);
       run(() => focusRegistration?.unregister?.());
       run(() => notificationRegistration?.unregister?.());
@@ -328,12 +355,14 @@
       document.removeEventListener('contextmenu', markDesktopInteraction, true);
       disposeSteam();
       unguardLibraryManagers();
+      ns.showOfflineMembers?.();
       restoreChatRouting();
       steamHost.removeEventListener('click', onNativeFriendClick, true);
       steamHost.removeEventListener('dblclick', onNativeFriendClick, true);
       steamHost.removeEventListener('click', onNativeChannelClick);
       steamHost.removeEventListener('mouseover', ns.friendCard.over);
       steamHost.removeEventListener('mouseout', ns.friendCard.out);
+      steamHost.removeEventListener('pointerdown', ns.friendCard.press, true);
       dock.removeEventListener('mouseover', ns.friendCard.overRail);
       dock.removeEventListener('mouseout', ns.friendCard.outRail);
       dock.removeEventListener('pointerdown', ns.friendCard.pressRail);

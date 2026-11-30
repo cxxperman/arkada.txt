@@ -31,10 +31,6 @@
   scrollbar-width: none;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa::-webkit-scrollbar {
-  display: none;
-}
-
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3Mbhnlk1Go2j8yCdjthzc7 {
   margin-top: var(--se-space-5) !important;
   padding-bottom: 0 !important;
@@ -144,7 +140,7 @@
   border-radius: var(--se-radius-lg) !important;
   background: var(--se-white-04) !important;
   box-shadow: var(--se-edge) !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._1VNuYHM6BPBOJspC6zPf5r:is(:hover, ._3-SbBb63lDnu6LzKV-q3Cg),
@@ -168,7 +164,8 @@
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ > *,
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ :is(div:has(> img), img) {
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ div:has(> img),
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ img:not(se-none) {
   width: 100% !important;
   height: 100% !important;
   max-width: none !important;
@@ -402,7 +399,7 @@
   color: var(--se-white-32);
   cursor: grab;
   touch-action: none;
-  transition: color var(--se-dur) ease-out, background-color var(--se-dur) ease-out;
+  transition: color var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dl-grip svg {
@@ -454,7 +451,7 @@
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-ghost] ._1VNuYHM6BPBOJspC6zPf5r {
-  background: rgba(36, 42, 51, .97) !important;
+  background: color-mix(in srgb, var(--se-surface-2) 97%, transparent) !important;
   box-shadow: inset 0 0 0 1px var(--se-white-12), 0 24px 48px -12px var(--se-black-90) !important;
   scale: 1.02;
   animation: se-dl-lift var(--se-dur) var(--se-ease);

@@ -1,6 +1,7 @@
 /*
  * Chat › members list.
- * Chat styles load in order: tabs, header, messages, input, voice, members, icons, groups.
+ * Chat styles load in order: tabs, header, messages, bubbles, input, voice, calls, members, icons,
+ * groups.
  */
 
 /*
@@ -24,6 +25,9 @@
 
 .multiChatDialog[data-se-chat] .MemberListColumn .friend:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .multiChatDialog[data-se-chat] .MemberListColumn .friend .avatarHolder {
@@ -36,7 +40,8 @@
   transform: none !important;
 }
 
-.multiChatDialog[data-se-chat] .MemberListColumn .friend .avatarHolder :is(img.avatar, .avatar) {
+.multiChatDialog[data-se-chat] .MemberListColumn .friend .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] .MemberListColumn .friend .avatarHolder .avatar:not(se-none) {
   width: 100% !important;
   height: 100% !important;
   border: 0 !important;
@@ -50,16 +55,21 @@
 }
 
 /* Steam can combine the in-game and away classes on the same persona. */
-.multiChatDialog[data-se-chat] .awayOrSnooze .avatarHolder :is(img.avatar, .avatar),
-.multiChatDialog[data-se-chat] .avatarHolder.awayOrSnooze :is(img.avatar, .avatar) {
+.multiChatDialog[data-se-chat] .awayOrSnooze .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] .awayOrSnooze .avatarHolder .avatar:not(se-none),
+.multiChatDialog[data-se-chat] .avatarHolder.awayOrSnooze img.avatar,
+.multiChatDialog[data-se-chat] .avatarHolder.awayOrSnooze .avatar:not(se-none) {
   box-shadow: none !important;
   outline: 2px solid var(--se-away) !important;
   outline-offset: 2px;
 }
 
-.multiChatDialog[data-se-chat] :is(.awayOrSnooze.ingame, .ingame .awayOrSnooze, .awayOrSnooze .ingame) .avatarHolder :is(img.avatar, .avatar),
-.multiChatDialog[data-se-chat] .ingame .avatarHolder.awayOrSnooze :is(img.avatar, .avatar),
-.multiChatDialog[data-se-chat] .avatarHolder.awayOrSnooze.ingame :is(img.avatar, .avatar) {
+.multiChatDialog[data-se-chat] :is(.awayOrSnooze.ingame, .ingame .awayOrSnooze, .awayOrSnooze .ingame) .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] :is(.awayOrSnooze.ingame, .ingame .awayOrSnooze, .awayOrSnooze .ingame) .avatarHolder .avatar:not(se-none),
+.multiChatDialog[data-se-chat] .ingame .avatarHolder.awayOrSnooze img.avatar,
+.multiChatDialog[data-se-chat] .ingame .avatarHolder.awayOrSnooze .avatar:not(se-none),
+.multiChatDialog[data-se-chat] .avatarHolder.awayOrSnooze.ingame img.avatar,
+.multiChatDialog[data-se-chat] .avatarHolder.awayOrSnooze.ingame .avatar:not(se-none) {
   outline-color: var(--se-away-ingame) !important;
 }
 
@@ -149,13 +159,15 @@
 }
 
 /* Steam dims these to 50%; at full strength they match the other tiles */
-.multiChatDialog[data-se-chat] :is(.MemberListOption.ToggleMemberListView, .chatRoomGroupNavColumn:not(.chatRoomGroupNavCollapsed) .chatRoomGroupNavCollapseExpand) {
+.multiChatDialog[data-se-chat] .MemberListOption.ToggleMemberListView:not(.se-none),
+.multiChatDialog[data-se-chat] .chatRoomGroupNavColumn:not(.chatRoomGroupNavCollapsed) .chatRoomGroupNavCollapseExpand {
   opacity: 1 !important;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out !important;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease) !important;
 }
 
 /* Steam pads both by 4 px, which made them 38 px: exactly the 30 px tile like the rest */
-.multiChatDialog[data-se-chat] :is(.MemberListOption.ToggleMemberListView, .chatRoomGroupNavCollapseExpand) {
+.multiChatDialog[data-se-chat] .MemberListOption.ToggleMemberListView,
+.multiChatDialog[data-se-chat] .chatRoomGroupNavCollapseExpand:not(.se-none) {
   box-sizing: border-box !important;
   width: var(--se-tile-sm) !important;
   height: var(--se-tile-sm) !important;
@@ -167,14 +179,10 @@
 
 .multiChatDialog[data-se-chat] .MemberListOption.ToggleMemberListView:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
-}
-
-.multiChatDialog[data-se-chat] .MemberListOption.ToggleMemberListView svg {
-  width: var(--se-tile-icon) !important;
-  height: var(--se-tile-icon) !important;
-  fill: currentColor !important;
-  stroke: currentColor;
 }
 
 .multiChatDialog[data-se-chat] .MemberListOptionsContainer .inputContainer {
@@ -255,6 +263,9 @@
 
 .multiChatDialog[data-se-chat] .MemberListOptionsContainer .friendSearchClear:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -267,12 +278,8 @@
   width: 12px;
   height: 12px;
   background: currentColor;
-  -webkit-mask: var(--se-chat-ico-close-sm) center / 12px 12px no-repeat;
-  mask: var(--se-chat-ico-close-sm) center / 12px 12px no-repeat;
-}
-
-.multiChatDialog[data-se-chat] {
-  --se-chat-ico-close-sm: var(--se-icon-close-sm);
+  -webkit-mask: var(--se-icon-close-sm) center / 12px 12px no-repeat;
+  mask: var(--se-icon-close-sm) center / 12px 12px no-repeat;
 }
 
 .multiChatDialog[data-se-chat] .chatRoomMembers .friendGroup .groupName {

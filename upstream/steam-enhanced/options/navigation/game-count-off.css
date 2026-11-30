@@ -1,0 +1,6 @@
+/* Theme setting (client/shared/settings/settings.js): Game count, Off. The Library's game count under the
+   title bar's Steam Enhanced goes; its selector is client/navigation/title-bar.css's show rule's,
+   later in the cascade. */
+html body.se-header-actions-ready[data-se-list]:not(.se-list-hidden) .se-list-brand-stat:not(:empty) {
+  display: none;
+}

@@ -3,12 +3,13 @@
  * (the game's art and name, a progress bar, percent, speed and time left; with nothing
  * downloading, the first queued game and how far it got), how many games are queued after it,
  * a Pause / Resume button and "Open Downloads"; a click again, a click elsewhere, Escape, or
- * the pointer leaving the button and the card closes it. A right click opens the Downloads page straight away (what a click did).
+ * the pointer leaving the button and the card closes it. A right click opens the Downloads page
+ * straight away; "Click opens: Page" swaps the two.
  *
- * Read from Steam's live download feeds (RegisterForDownloadOverview, RegisterForDownloadItems;
- * the download store as a fallback) and its app store, refreshed each second while open. Pause / Resume is Steam's own
+ * Read from Steam's live download feeds (SE.downloadFeed, client/shared/download-feed.js; the
+ * download store as a fallback) and its app store, redrawn on each feed update while open. Pause / Resume is Steam's own
  * SteamClient.Downloads.EnableAllDownloads. Drawn in a popup-layer panel
- * (client/shared/popup-layer.js), styled by client/header/downloads-card.css, opened as the
+ * (client/shared/popups/popup-layer.js), styled by client/header/downloads-card.css, opened as the
  * rail's other menus open: beside the rail, above the button.
  */
 ((SE) => {
@@ -27,34 +28,9 @@
   const appName = (appid) =>
     run(() => SE.global('appStore')?.GetAppOverviewByAppID(Number(appid))?.display_name) || '';
 
-  /*
-   * The queue's games still to come, in queue order. Steam's live feed gives a list per client
-   * ({ remote_client_id, ... } with the games in a list inside), the store a flat list, an
-   * observable array or a map depending on the build: every object with an appid within a few
-   * levels counts, once.
-   */
-  function queueItems(downloads) {
-    const found = new Map();
-    const seen = new Set();
-    const walk = (value, depth) => {
-      if (!value || typeof value !== 'object' || seen.has(value) || depth > 3) return;
-      seen.add(value);
-      if (Number(value.appid) && 'completed' in value) {
-        if (!found.has(Number(value.appid))) found.set(Number(value.appid), value);
-        return;
-      }
-      const children = Array.isArray(value)
-        ? value
-        : typeof value.values === 'function' && !(value instanceof String)
-          ? run(() => [...value.values()]) || Object.values(value)
-          : Object.values(value);
-      for (const child of children) walk(child, depth + 1);
-    };
-    walk(liveItems || run(() => downloads?.m_DownloadItems), 0);
-    return [...found.values()]
-      .filter((item) => !item.completed)
-      .sort((a, b) => (Number(a.queue_index) || 0) - (Number(b.queue_index) || 0));
-  }
+  // The queue's games still to come, in queue order (SE.downloadFeed.queue; the download store
+  // as a fallback)
+  const queueItems = (downloads) => SE.downloadFeed?.queue(run(() => downloads?.m_DownloadItems)) || [];
 
   const numberOrNull = (value) => (value == null || !Number.isFinite(Number(value)) ? null : Number(value));
   const percentOf = (done, total) => (total > 0 ? Math.min(100, (done / total) * 100) : null);
@@ -65,7 +41,7 @@
    */
   function readState() {
     const downloads = store();
-    const overview = liveOverview || window.__seDownloadsParts?.live?.liveOverview || downloads?.m_DownloadOverview || null;
+    const overview = feed?.overview || downloads?.m_DownloadOverview || null;
     const items = queueItems(downloads);
     const active = Number(overview?.update_appid) || 0;
     const appid = active || Number(items[0]?.appid) || 0;
@@ -123,26 +99,13 @@
   const queueText = (count) => (count ? `${count} ${count === 1 ? 'game' : 'games'} queued` : 'Nothing queued');
 
   /*
-   * Steam's live feeds (what its Downloads page reads): the store's copy can sit stale while no
-   * one subscribes, so the card keeps its own subscription from the start
+   * Steam's live feeds (SE.downloadFeed, client/shared/download-feed.js), watched from the start:
+   * the store's copy can sit stale while no one subscribes. The open card re-renders on each
+   * update, so it needs no timer of its own.
    */
-  let liveOverview = null;
-  let liveItems = null;
-  // The open card re-renders on each feed update (Steam sends them about once a second while
-  // something moves), so it needs no timer of its own
+  const feed = SE.downloadFeed;
   let onFeed = null;
-  const api = steamDownloads();
-  const subscriptions = [
-    run(() => api?.RegisterForDownloadOverview?.((overview) => {
-      liveOverview = overview;
-      onFeed?.();
-    })),
-    // (isDownloading, items) in the builds seen; whichever argument is the list
-    run(() => api?.RegisterForDownloadItems?.((...args) => {
-      liveItems = args.find((arg) => arg && typeof arg === 'object' && typeof arg !== 'boolean') ?? liveItems;
-      onFeed?.();
-    })),
-  ];
+  const unsubscribe = feed?.subscribe(() => onFeed?.());
 
   /* ---------- The card ---------- */
 
@@ -294,23 +257,39 @@
     open.show(layer.besideRail(button, { foot: true }), build);
   }
 
-  // A click toggles the card; the button's own click (the Downloads page) is held back
-  function onClick(event) {
+  /*
+   * A click toggles the card (the button's own click, the Downloads page, held back) and a right
+   * click opens the page at once; the other way round with "Click opens: Page"
+   * (client/shared/settings/settings.js), read at each click
+   */
+  function press(event, secondary) {
     const button = event.target.closest?.(BUTTON);
     if (!button || passThrough) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (open && !open.released) close();
+    hover.cancel();
+    if (secondary !== (SE.settings?.get('click-opens') === 'page')) openPage(button);
+    else if (open && !open.released) close();
     else show(button);
   }
+  const onClick = (event) => press(event, false);
+  const onContextMenu = (event) => press(event, true);
 
-  // A right click: the Downloads page, at once
-  function onContextMenu(event) {
+  /*
+   * "Menus open on hover" (client/shared/settings/settings.js): resting on the button opens the card, as
+   * it opens the rail's menus (their wait, --se-rail-hover-delay); its leave-closer closes it.
+   * Delegated: Steam may redraw the button.
+   */
+  const hover = SE.hoverIntent((button) => {
+    if (!open || open.released) show(button);
+  }, '--se-rail-hover-delay');
+  function onOver(event) {
     const button = event.target.closest?.(BUTTON);
-    if (!button) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    openPage(button);
+    if (!button || passThrough || button.contains(event.relatedTarget)) return;
+    if (SE.settings?.get('menu-hover') === 'on') hover.enter(button);
+  }
+  function onOut(event) {
+    if (hover.left(event)) hover.cancel();
   }
 
   // A press elsewhere closes the card (presses in its own window never reach here)
@@ -337,17 +316,23 @@
   addEventListener('contextmenu', onContextMenu, true);
   addEventListener('pointerdown', onDown, true);
   addEventListener('keydown', onKey, true);
+  addEventListener('pointerover', onOver, true);
+  addEventListener('pointerout', onOut, true);
 
   window.__seDownloadsCard = {
     destroy() {
       destroyed = true;
       close();
       markPoll?.disconnect?.();
-      for (const subscription of subscriptions) run(() => subscription?.unregister());
+      unsubscribe?.();
       removeEventListener('click', onClick, true);
       removeEventListener('contextmenu', onContextMenu, true);
       removeEventListener('pointerdown', onDown, true);
       removeEventListener('keydown', onKey, true);
+      removeEventListener('pointerover', onOver, true);
+      removeEventListener('pointerout', onOut, true);
+      hover.cancel();
+      delete window.__seDownloadsCard;
     },
   };
 })(window.__se);

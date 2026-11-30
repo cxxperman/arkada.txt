@@ -3,7 +3,7 @@
  * account/licenses/page.js:
  *
  *   [ Home › Account › Licenses and product key activations       ]
- *   [ connorn3794's Licenses                                       ]
+ *   [ AccountName's Licenses                                       ]
  *   [ Showing licenses 1-100 of 7283                     ( ‹ )( › ) ]
  *   [ ⌕ search this page ][ All ][ Steam Store ][ Retail ]  100 …   ]
  *   [ DATE        ITEM                           ACQUISITION METHOD ]  ← sticky
@@ -23,7 +23,10 @@ html.se-store-account-licenses:not(#se-none) #main_content {
   padding-bottom: 4rem !important;
 }
 
-html.se-store-account-licenses:not(#se-none) :is(.youraccount_pages, .youraccount_page, #main_content .block, .account_table_ctn) {
+html.se-store-account-licenses:not(#se-none) .youraccount_pages:not(#se-none),
+html.se-store-account-licenses:not(#se-none) .youraccount_page:not(#se-none),
+html.se-store-account-licenses:not(#se-none) #main_content .block,
+html.se-store-account-licenses:not(#se-none) .account_table_ctn:not(#se-none) {
   width: auto !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -52,25 +55,7 @@ html.se-store-account-licenses:not(#se-none) .license_paginator_ctn > span {
   margin-right: auto;
 }
 
-html.se-store-account-licenses:not(#se-none) .license_paginator_ctn a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--se-space-2);
-  height: 34px;
-  padding: 0 var(--se-space-4);
-  border-radius: var(--se-radius-control);
-  background: var(--se-surface-2);
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
-  font: var(--se-type-control);
-  text-decoration: none !important;
-  transition: background-color var(--se-dur);
-}
-
-html.se-store-account-licenses:not(#se-none) .license_paginator_ctn a:hover {
-  background: var(--se-hover);
-}
-
+/* Prev / next are shared/ui-buttons.css's buttons, the core chevron in place of Steam's arrow */
 html.se-store-account-licenses:not(#se-none) .license_paginator_ctn a[data-se-licenses-page] > img {
   display: none;
 }
@@ -81,11 +66,12 @@ html.se-store-account-licenses:not(#se-none) .license_paginator_ctn a[data-se-li
   width: 12px;
   height: 12px;
   background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  transform: rotate(-90deg); /* the core chevron points down */
 }
 
 html.se-store-account-licenses:not(#se-none) .license_paginator_ctn a[data-se-licenses-page="prev"]::before {
-  transform: scaleX(-1);
+  transform: rotate(90deg);
 }
 
 html.se-store-account-licenses:not(#se-none) .license_paginator_ctn a[data-se-licenses-page="prev"]::after {
@@ -126,12 +112,13 @@ html.se-store-account-licenses:not(#se-none) .free_license_remove_link {
 }
 
 html.se-store-account-licenses:not(#se-none) .free_license_remove_link a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 22px;
   padding: 0 var(--se-space-3);
   border-radius: var(--se-radius-control);
-  background: var(--se-pill);
+  background: var(--se-btn-bg);
   color: var(--se-text-muted) !important;
   font: var(--se-type-badge);
   text-decoration: none !important;
@@ -145,8 +132,15 @@ html.se-store-account-licenses:not(#se-none) .free_license_remove_link a:focus-v
 }
 
 html.se-store-account-licenses:not(#se-none) .free_license_remove_link a:hover {
-  background: color-mix(in srgb, var(--se-danger) 16%, transparent);
-  color: var(--se-danger) !important;
+  background: var(--se-danger-btn-bg);
+  color: var(--se-danger-btn-fg) !important;
+}
+
+/* A --se-hit tall hit box around the slim pill, so the row keeps its height */
+html.se-store-account-licenses:not(#se-none) .free_license_remove_link a::before {
+  content: "";
+  position: absolute;
+  inset: calc((22px - var(--se-hit)) / 2) 0;
 }
 
 @media (max-width: 760px) {

@@ -15,8 +15,7 @@
  */
 
 html.se-community-edit-profile {
-  --se-edit-card: color-mix(in srgb, var(--se-bg) 84%, transparent);
-  --se-edit-blur: blur(20px) saturate(1.25);
+  --se-edit-card: var(--se-card-glass);
 }
 
 /* ---------- Page frame ---------- */
@@ -104,7 +103,7 @@ html.se-community-edit-profile [data-se-edit="nav"] {
   border-radius: var(--se-radius-xl);
   background: var(--se-edit-card) !important;
   box-shadow: var(--se-edge);
-  backdrop-filter: var(--se-edit-blur);
+  backdrop-filter: var(--se-blur-bar);
 }
 
 html.se-community-edit-profile [data-se-edit="link"] {
@@ -128,6 +127,9 @@ html.se-community-edit-profile [data-se-edit="link"] {
 
 html.se-community-edit-profile [data-se-edit="link"]:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
@@ -176,11 +178,16 @@ html.se-community-edit-profile [data-se-edit="back"] a::before {
   width: 12px;
   height: 12px;
   background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  rotate: 90deg; /* the down chevron, pointing back */
 }
 
 html.se-community-edit-profile [data-se-edit="back"] a:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
@@ -219,11 +226,12 @@ html.se-community-edit-profile [data-se-edit="main"] {
   border-radius: var(--se-radius-xl);
   background: var(--se-edit-card) !important;
   box-shadow: var(--se-edge);
-  backdrop-filter: var(--se-edit-blur);
+  backdrop-filter: var(--se-blur-bar);
   color: var(--se-text-dim);
 }
 
-html.se-community-edit-profile [data-se-edit="main"] :is(form, .Panel) {
+html.se-community-edit-profile [data-se-edit="main"] form:not(.se-none),
+html.se-community-edit-profile [data-se-edit="main"] .Panel {
   width: auto !important;
   max-width: none !important;
 }
@@ -312,7 +320,11 @@ html.se-community-edit-profile [data-se-edit="main"] .DialogInput_Wrapper {
   box-shadow: none !important;
 }
 
-html.se-community-edit-profile [data-se-edit="main"] :is(.DialogInput, .DialogTextInputBase, textarea, select, .DialogDropDown) {
+html.se-community-edit-profile [data-se-edit="main"] .DialogInput,
+html.se-community-edit-profile [data-se-edit="main"] .DialogTextInputBase,
+html.se-community-edit-profile [data-se-edit="main"] textarea:not(.se-none),
+html.se-community-edit-profile [data-se-edit="main"] select:not(.se-none),
+html.se-community-edit-profile [data-se-edit="main"] .DialogDropDown {
   box-sizing: border-box;
   width: 100% !important;
   min-height: var(--se-ctl);
@@ -334,7 +346,10 @@ html.se-community-edit-profile [data-se-edit="main"] textarea {
   resize: vertical;
 }
 
-html.se-community-edit-profile [data-se-edit="main"] :is(.DialogInput, .DialogTextInputBase, textarea, select):focus,
+html.se-community-edit-profile [data-se-edit="main"] .DialogInput:focus,
+html.se-community-edit-profile [data-se-edit="main"] .DialogTextInputBase:focus,
+html.se-community-edit-profile [data-se-edit="main"] textarea:not(.se-none):focus,
+html.se-community-edit-profile [data-se-edit="main"] select:not(.se-none):focus,
 html.se-community-edit-profile [data-se-edit="main"] .DialogDropDown:is(:hover, :focus-within) {
   box-shadow: var(--se-field-edge-focus) !important;
 }
@@ -364,9 +379,9 @@ html.se-community-edit-profile [data-se-edit="main"] button.DialogButton {
   padding: 0 var(--se-space-5) !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-pill) !important;
+  background: var(--se-btn-bg) !important;
   box-shadow: var(--se-btn-edge) !important;
-  color: var(--se-text) !important;
+  color: var(--se-btn-color) !important;
   font: var(--se-type-control-lg) !important;
   text-transform: none !important;
   cursor: pointer;
@@ -374,8 +389,8 @@ html.se-community-edit-profile [data-se-edit="main"] button.DialogButton {
 }
 
 html.se-community-edit-profile [data-se-edit="main"] button.DialogButton:hover {
-  background: var(--se-hover) !important;
-  color: var(--se-white) !important;
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
 }
 
 html.se-community-edit-profile [data-se-edit="main"] button.DialogButton.Primary {
@@ -386,7 +401,7 @@ html.se-community-edit-profile [data-se-edit="main"] button.DialogButton.Primary
 
 html.se-community-edit-profile [data-se-edit="main"] button.DialogButton.Primary:hover {
   background: var(--se-btn-primary-bg-hover) !important;
-  color: var(--se-on-accent) !important;
+  color: var(--se-btn-primary-color) !important;
 }
 
 html.se-community-edit-profile [data-se-edit="main"] button.DialogButton:disabled {
@@ -394,7 +409,8 @@ html.se-community-edit-profile [data-se-edit="main"] button.DialogButton:disable
   cursor: default;
 }
 
-/* Save / Cancel: a bar that stays in view at the foot of the window */
+/* Save / Cancel: a bar that stays in view at the foot of the window. No backdrop-filter of its
+   own: the editor card around it already blurs, and its panel is near opaque */
 html.se-community-edit-profile [data-se-edit="actions"] {
   position: sticky !important;
   bottom: 16px;
@@ -410,7 +426,6 @@ html.se-community-edit-profile [data-se-edit="actions"] {
   border-radius: var(--se-radius-lg);
   background: var(--se-panel-bg) !important;
   box-shadow: var(--se-panel-shadow);
-  backdrop-filter: var(--se-blur-panel);
 }
 
 /* ---------- Below Steam's breakpoint ---------- */

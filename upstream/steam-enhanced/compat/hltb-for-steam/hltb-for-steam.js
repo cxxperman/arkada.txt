@@ -182,6 +182,7 @@
     };
   }
 
-  window.__seHltb = { createCard, widgetSelector: WIDGET };
+  // Parts the game page reads (client/game-page/layout.js, play-bar.js); the card it makes has its own destroy()
+  window.__seHltbParts = { createCard, widgetSelector: WIDGET };
   dispatchEvent(new Event('se-hltb-ready'));
 })();

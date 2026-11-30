@@ -131,7 +131,9 @@ html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_in
 }
 
 /* Steam's wrappers inside it carry their own height and spacing: the tile sizes to its content */
-html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats :is(.game_info_achievements_only_ctn, .game_info_achievements, .game_info_achievements_badge) {
+html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats .game_info_achievements_only_ctn,
+html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats .game_info_achievements,
+html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats .game_info_achievements_badge {
   min-height: 0 !important;
   height: auto !important;
   margin: 0 !important;
@@ -237,7 +239,8 @@ html.se-community-profile .favoritegroup_showcase_group .favoritegroup_avatar {
   box-shadow: var(--se-shadow-md);
 }
 
-html.se-community-profile .favoritegroup_showcase_group .favoritegroup_avatar :is(a, img) {
+html.se-community-profile .favoritegroup_showcase_group .favoritegroup_avatar a,
+html.se-community-profile .favoritegroup_showcase_group .favoritegroup_avatar img {
   display: block;
   width: 100% !important;
   height: 100% !important;
@@ -312,7 +315,8 @@ html.se-community-profile .showcase_stats_row[data-se-summary] {
 }
 
 /* Every box Steam wraps the games in: no panel behind the grid */
-html.se-community-profile :is(.showcase_content_bg:has(.showcase_achievementscompletionist_slots), .showcase_achievementscompletionist_slots) {
+html.se-community-profile .showcase_content_bg:has(.showcase_achievementscompletionist_slots),
+html.se-community-profile .showcase_achievementscompletionist_slots:not(.se-none) {
   padding: 0 !important;
   border: 0 !important;
   background: none !important;
@@ -395,7 +399,7 @@ html.se-community-profile .showcase_achievementscompletionist_game_bar {
   height: auto !important;
   margin: 0 !important;
   padding: var(--se-space-7) var(--se-space-4) var(--se-space-3) !important;
-  background: linear-gradient(180deg, transparent, rgba(10, 12, 16, .88)) !important;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--se-bg-ink) 88%, transparent)) !important;
   pointer-events: none;
 }
 
@@ -424,7 +428,8 @@ html.se-community-profile .showcase_achievementscompletionist_game_counts {
   text-align: right;
 }
 
-html.se-community-profile .showcase_achievementscompletionist_game_counts :is(.num_achievements, .group_name) {
+html.se-community-profile .showcase_achievementscompletionist_game_counts .num_achievements,
+html.se-community-profile .showcase_achievementscompletionist_game_counts .group_name {
   color: var(--se-white) !important;
   font: var(--se-type-control-lg) !important;
   text-shadow: 0 1px 6px var(--se-black-60);
@@ -517,7 +522,8 @@ html.se-community-profile .showcase_gamecollector_game.openslot {
 }
 
 /* Custom text: straight on the showcase card, like the other showcases */
-html.se-community-profile :is(.customtext_showcase, .showcase_notes) {
+html.se-community-profile .customtext_showcase,
+html.se-community-profile .showcase_notes {
   padding: 0 !important;
   border: 0 !important;
   background: none !important;
@@ -530,7 +536,9 @@ html.se-community-profile .showcase_notes {
 }
 
 html.se-community-profile .profile_customization :is(.screenshot_showcase_screenshot, .favorite_game_cap, .game_capsule, .showcase_slot, .item_showcase_item, .workshop_showcase_item_image) img,
-html.se-community-profile .profile_customization :is(.screenshot_showcase_screenshot, .showcase_slot, .item_showcase_item) {
+html.se-community-profile .profile_customization .screenshot_showcase_screenshot,
+html.se-community-profile .profile_customization .showcase_slot,
+html.se-community-profile .profile_customization .item_showcase_item {
   border-radius: var(--se-radius-sm);
 }
 
@@ -573,6 +581,9 @@ html.se-community-profile .showcase_stat {
 
 html.se-community-profile a.showcase_stat:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-community-profile .showcase_stat .value {

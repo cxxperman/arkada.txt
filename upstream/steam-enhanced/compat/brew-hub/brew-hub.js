@@ -3,22 +3,29 @@
  * paired with brew-hub.css, laid out like the other Millennium pages.
  *
  * The plugin's React owns every node, so nothing of its is moved or rebuilt. This marks the view
- * on the root ([data-se-bh] grid / detail), sizes the root to the window (--se-bh-h, through
- * millennium-pages.js's fillHeight), hides the cards off the current page ([data-se-bh-hide]:
- * a mark of its own, as leaving another Millennium page clears that page's data-se-hide across
- * the window) and adds four theme elements as the root's last children, where React's updates
+ * on the root ([data-se-bh] grid / unofficial / detail: Unofficial, 1.2 and later, is the tab of
+ * plugins added from GitHub, told by its add field, never by its localized name), sizes the
+ * root to the window (--se-bh-h, through millennium-pages.js's fillHeight), hides the cards off
+ * the current page ([data-se-bh-hide]: a mark of its own, as leaving another Millennium page
+ * clears that page's data-se-hide across the window) and adds four theme elements as the root's last children, where React's updates
  * never touch them ([data-se-bh-own]):
  * - the page title: a .DialogHeader with its sub-line, so it is every settings page's title. Its
  *   words are the page's entry in the settings dialog's MILL_PAGES list, which also gives the
  *   page its sidebar icon and the sub-line on the dialog's own passes;
- * - the segmented track behind the Themes | Plugins tabs, whose labels read "Themes 27"
+ * - the segmented track behind the Themes | Plugins | Unofficial tabs, whose labels read "Themes 27"
  *   ([data-se-name] / [data-se-count], drawn by brew-hub.css);
  * - a Sort dropdown standing in for the plugin's sort pills (choosing clicks the pill, so the
  *   plugin still does the sorting);
  * - the pager row: the pager and a Refresh that presses the plugin's own (hidden) and turns
  *   while it is busy. No label: the tab already says what is listed and how many. A page holds
  *   as many rows of cards as the window does; a new list (search, sort, tags, tab) goes back to
- *   page one.
+ *   page one. Unofficial isn't paged (a short list of the user's own, with a second list under
+ *   it): the page scrolls, and the row keeps only Refresh.
+ *
+ * Its own settings page (Millennium › Plugins › Brew Hub, .bhd-wrap): the section heads are
+ * role="button" with no tabindex, so the keyboard never reached them; given one, Enter and Space
+ * press them. Each row's Copy (a role="button" div whose only sign of working was the "… copied"
+ * strip) gives way to the theme's copy button (SE.copyButton), copying the row's selector.
  *
  * Classic script, listed after client/settings/millennium/ in client/loader.js: it reads the
  * icons and fillHeight from window.__seMillParts.
@@ -201,8 +208,14 @@
     }
 
     // The pager: one page of the cards the plugin shows, in its order
-    function syncPage() {
+    function syncPage(paged = true) {
       const list = cards();
+      if (!paged) {
+        listSig = null;
+        list.forEach((c) => SE.attr(c, HIDE, null));
+        SE.attr(pager, 'hidden', '');
+        return;
+      }
       const sig = list.map((c) => text(c.querySelector('.bh-name'))).join('\n');
       if (sig !== listSig) {
         listSig = sig;
@@ -277,9 +290,16 @@
       if (!frame) frame = win.requestAnimationFrame(layout);
     };
 
+    function viewOf() {
+      if (root.querySelector(':scope > .bh-detail')) return 'detail';
+      if (root.querySelector(':scope > .bh-bar2 > .bh-addinput')) return 'unofficial';
+      return 'grid';
+    }
+
     function sync() {
-      const detail = Boolean(root.querySelector(':scope > .bh-detail'));
-      SE.attr(root, 'data-se-bh', detail ? 'detail' : 'grid');
+      const view = viewOf();
+      const detail = view === 'detail';
+      SE.attr(root, 'data-se-bh', view);
       const mine = [head, track, sort, bar];
       if (mine.some((el, i) => el !== root.children[root.children.length - mine.length + i])) root.append(...mine);
       if (detail) {
@@ -287,7 +307,7 @@
       } else {
         syncTabs();
         syncSort();
-        syncPage();
+        syncPage(view === 'grid');
         syncRefresh();
       }
       relayout();
@@ -329,9 +349,76 @@
 
   const views = SE.mount('Brew Hub', () => document.querySelectorAll(ROOT), create, { scope: '.MillenniumSettings' });
 
+  /* ---------- The plugin's settings page ---------- */
+
+  const SETTINGS = '.MillenniumSettings .bhd-wrap';
+  const HEAD = '.bhd-head[role="button"]';
+  const SWAPPED = 'data-se-bhd-copy'; // a plugin Copy with the theme's beside it (hidden, brew-hub-settings.css)
+
+  function createSettings(wrap) {
+    const heads = new Set(); // heads given a tabindex here
+    const copies = new Map(); // the theme's copy button → the plugin's Copy it stands in for
+
+    function sync() {
+      for (const head of wrap.querySelectorAll(`${HEAD}:not([tabindex])`)) {
+        head.tabIndex = 0;
+        heads.add(head);
+      }
+      // A button whose plugin Copy React replaced goes; the new Copy gets its own
+      for (const [button, copy] of copies) {
+        if (button.isConnected && copy.isConnected && button.previousElementSibling === copy) continue;
+        button.remove();
+        copy.removeAttribute(SWAPPED);
+        copies.delete(button);
+      }
+      if (typeof SE.copyButton !== 'function') return;
+      for (const copy of wrap.querySelectorAll(`.bhd-copy:not([${SWAPPED}])`)) {
+        const sel = copy.closest('.bhd-item')?.querySelector('.bhd-sel');
+        if (!sel) continue;
+        const button = SE.copyButton({ text: () => text(sel), label: 'Copy selector' });
+        button.setAttribute('data-tone', 'button');
+        button.setAttribute(OWN, '');
+        copy.setAttribute(SWAPPED, '');
+        copy.after(button);
+        copies.set(button, copy);
+      }
+    }
+
+    function onKey(e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const head = e.target.closest?.(HEAD);
+      if (!head || !wrap.contains(head)) return;
+      e.preventDefault();
+      head.click();
+    }
+
+    wrap.addEventListener('keydown', onKey);
+    const changes = SE.onChange(wrap, sync, { ignore: isOwn });
+    sync();
+
+    return {
+      destroy() {
+        changes.disconnect();
+        wrap.removeEventListener('keydown', onKey);
+        for (const head of heads) head.removeAttribute('tabindex');
+        for (const [button, copy] of copies) {
+          button.remove();
+          copy.removeAttribute(SWAPPED);
+        }
+        heads.clear();
+        copies.clear();
+      },
+    };
+  }
+
+  const settingsViews = SE.mount('Brew Hub settings', () => document.querySelectorAll(SETTINGS), createSettings, {
+    scope: '.MillenniumSettings',
+  });
+
   window[KEY] = {
     destroy() {
       views.destroy();
+      settingsViews.destroy();
       delete window[KEY];
     },
   };

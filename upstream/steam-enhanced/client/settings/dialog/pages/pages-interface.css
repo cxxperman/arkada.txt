@@ -1,0 +1,434 @@
+/*
+ * Settings › page specifics, continued from pages.css: Interface, and its Taskbar Preferences.
+ */
+
+/*
+ * Interface (client/settings/dialog/interface.js): a hero over Steam's rows, a live preview of
+ * the client on its right and what it says on its left.
+ *
+ *   [ Opens on Library                  [ ·Beta·      (bell) 9:40 PM ] ]
+ *   [ When your computer starts         [ wireframe: the start page  ] ]
+ *   [ (English · Hello) (Drawn at 150%) [                            ] ]
+ *   [ Language ····························· [English] ]
+ *
+ * Narrower, the hero goes.
+ */
+/* Kept short (a 240px window) so Steam's rows below fit the window with it */
+[id$="/settings/interface_Content"] .DialogBody > .se-ifc-preview {
+  --se-ifc-w: 240px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--se-ifc-w);
+  align-items: center;
+  gap: var(--se-space-5);
+  margin-top: var(--se-space-4);
+  padding: var(--se-space-4) var(--se-space-5);
+  border-radius: var(--se-radius-xl);
+  background: linear-gradient(110deg, var(--se-surface) 40%, color-mix(in srgb, var(--se-accent) 10%, var(--se-surface)) 100%);
+  box-shadow: var(--se-edge);
+}
+
+/* The window: its bar, then the wireframe at the scale Steam draws at */
+.se-ifc-window {
+  --se-ifc-u: calc(var(--se-ifc-w) / 1920);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--se-radius-lg);
+  /* No ground of its own: the faint wireframe straight on the card, a faint outline around it */
+  box-shadow: inset 0 0 0 1px var(--se-white-14);
+}
+
+.se-ifc-window[data-scaled] {
+  --se-ifc-u: calc(var(--se-ifc-w) / 1920 * 1.25);
+}
+
+.se-ifc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--se-space-2);
+  height: 20px;
+  padding: 0 var(--se-space-2);
+  box-shadow: inset 0 -1px 0 var(--se-hairline);
+  font: 600 var(--se-fs-xs) / 1 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-ifc-beta {
+  display: none;
+  margin-right: auto;
+  padding: var(--se-space-half) var(--se-space-1);
+  border-radius: var(--se-radius-xs);
+  background: var(--se-accent-tint);
+  font: 700 var(--se-fs-2xs) / 1 var(--se-font);
+  color: var(--se-accent);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.se-ifc-beta[data-on] {
+  display: block;
+}
+
+/* The bell (its own pseudo-element), a dot on it when Steam may tell you about games */
+.se-ifc-bell {
+  position: relative;
+  width: 12px;
+  height: 12px;
+}
+
+.se-ifc-bell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-bell) center / contain no-repeat;
+  mask: var(--se-icon-bell) center / contain no-repeat;
+}
+
+.se-ifc-bell[data-on]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--se-accent);
+}
+
+.se-ifc-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.se-ifc-screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+/* The wireframe fills the screen: the window is its frame */
+.se-ifc-screen > .se-wf {
+  --u: var(--se-ifc-u);
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Ask which account: the picker over the client, as Steam opens */
+.se-ifc-account {
+  position: absolute;
+  inset: 20px 0 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--se-space-2);
+  background: color-mix(in srgb, var(--se-bg-ink) 78%, transparent);
+}
+
+.se-ifc-account[data-on] {
+  display: flex;
+}
+
+.se-ifc-account > b {
+  width: 28px;
+  height: 28px;
+  border-radius: 23%;
+  box-shadow: inset 0 0 0 2px var(--se-accent-line);
+}
+
+.se-ifc-account > b:first-child {
+  box-shadow: inset 0 0 0 2px var(--se-accent);
+}
+
+/* The left side: where and when Steam opens, then the chips */
+.se-ifc-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.se-ifc-title {
+  font: 800 var(--se-fs-2xl) / 1.3 var(--se-font);
+  color: var(--se-text-strong);
+}
+
+.se-ifc-line {
+  margin-top: var(--se-space-1);
+  font: 500 var(--se-fs-base) / 1.45 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-ifc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+  margin-top: var(--se-space-4);
+}
+
+.se-ifc-chip {
+  display: inline-flex;
+  align-items: center;
+  height: var(--se-chip-h);
+  padding: var(--se-chip-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  font: var(--se-chip-font);
+  color: var(--se-text-muted);
+}
+
+.se-ifc-chip:empty {
+  display: none;
+}
+
+/* A row hovered: its part lit, the rest of the preview quieter */
+.se-ifc-preview :is(.se-ifc-window, .se-ifc-chip, .se-ifc-title, .se-ifc-line, .se-ifc-bar > *) {
+  transition: opacity var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
+}
+
+.se-ifc-preview[data-focus] .se-ifc-chip:not([data-lit]) {
+  opacity: .5;
+}
+
+.se-ifc-preview[data-focus] .se-ifc-title:not([data-lit]),
+.se-ifc-preview[data-focus] .se-ifc-line:not([data-lit]) {
+  opacity: .5;
+}
+
+.se-ifc-preview :is(.se-ifc-title, .se-ifc-line)[data-lit] {
+  color: var(--se-accent);
+}
+
+.se-ifc-chip[data-lit] {
+  opacity: 1;
+  background: var(--se-chip-bg-on);
+  box-shadow: var(--se-chip-edge-on);
+  color: var(--se-text-strong);
+}
+
+/* The bell and the clock: a ring round them, not a fill */
+.se-ifc-bar > [data-lit] {
+  border-radius: var(--se-radius-xs);
+  outline: 2px solid var(--se-accent);
+  outline-offset: 2px;
+}
+
+.se-ifc-window[data-lit],
+.se-ifc-screen[data-lit] {
+  box-shadow: inset 0 0 0 2px var(--se-accent);
+}
+
+/* The screen's ring above the wireframe */
+.se-ifc-screen[data-lit]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--se-z-raised);
+  box-shadow: inset 0 0 0 2px var(--se-accent);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  [id$="/settings/interface_Content"] .DialogBody > .se-ifc-preview {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-ifc-preview :is(.se-ifc-window, .se-ifc-chip, .se-ifc-title, .se-ifc-line, .se-ifc-bar > *) {
+    transition: none;
+  }
+}
+
+/*
+ * Taskbar Preferences (client/settings/dialog/taskbar.js): the tray menu its switches build,
+ * beside them as you scroll, in the tray's look (client/tray/tray.css); each option's glyph is
+ * its --se-tray-icon (core/icons-nav.css). Narrower, the preview goes.
+ *
+ *   [ switches ··················· ]  [ (NV) NVHT              ]
+ *   [ ···························· ]  [ [▣] [▣] [▣] [▣] [▣]    ]
+ *   [ ···························· ]  [ [▣] [▣] [▣] [▣] [▣]    ]
+ *   [ ···························· ]  [ Exit Steam             ]
+ */
+[data-se-jl] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  column-gap: var(--se-space-5);
+  align-items: start;
+}
+
+[data-se-jl] > div:not(.se-jl) {
+  grid-column: 1;
+}
+
+/* Beside every row: Steam's sections and rows are the block's children, one grid row each */
+[data-se-jl] > .se-jl {
+  position: sticky;
+  top: var(--se-space-4);
+  grid-column: 2;
+  grid-row: 1 / span 40;
+}
+
+.se-jl-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  padding: var(--se-space-3);
+  border-radius: var(--se-radius-lg);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+}
+
+.se-jl-head {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  padding-bottom: var(--se-space-2);
+  box-shadow: inset 0 -1px 0 var(--se-hairline);
+}
+
+.se-jl-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--se-avatar-radius);
+  background: var(--se-initials-bg);
+  font: var(--se-initials-weight) var(--se-fs-xs) var(--se-font);
+  letter-spacing: var(--se-initials-spacing);
+  color: var(--se-initials-ink);
+}
+
+.se-jl-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.se-jl-who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+  min-width: 0;
+}
+
+.se-jl-name {
+  overflow: hidden;
+  font: 600 var(--se-fs-base) var(--se-font);
+  color: var(--se-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.se-jl-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--se-space-2);
+}
+
+.se-jl-statuses:empty {
+  display: none;
+}
+
+.se-jl-status {
+  font: 500 var(--se-fs-xs) var(--se-font);
+  color: var(--se-text-faint);
+}
+
+/* Pages and modes: icon tiles, five across, as in the tray */
+.se-jl-pages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--se-space-1);
+}
+
+.se-jl-tile {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+}
+
+/* Exit: a glyph and a word */
+
+.se-jl-pages[data-empty] {
+  display: none;
+}
+
+.se-jl-row {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: 30px;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-sm);
+  overflow: hidden;
+  font: 500 var(--se-fs-sm) var(--se-font);
+  color: var(--se-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.se-jl-exit {
+  color: var(--se-danger);
+}
+
+.se-jl-tile::before,
+.se-jl-row::before {
+  content: "";
+  flex: none;
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-tray-icon) center / contain no-repeat;
+  mask: var(--se-tray-icon) center / contain no-repeat;
+}
+
+.se-jl-tile::before {
+  width: var(--se-icon-glyph);
+  height: var(--se-icon-glyph);
+  color: var(--se-text);
+}
+
+.se-jl-note {
+  margin-top: var(--se-space-2);
+  font: 500 var(--se-fs-xs) / 1.4 var(--se-font);
+  color: var(--se-text-faint);
+}
+
+/* The hovered switch's part lit, the rest dimmed */
+.se-jl-tile,
+.se-jl-row,
+.se-jl-status,
+.se-jl-note {
+  transition: opacity var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-jl[data-focus] [data-se-tray-option]:not([data-lit]) {
+  opacity: .5;
+}
+
+.se-jl-tile[data-lit],
+.se-jl-row[data-lit] {
+  background: var(--se-accent-tint);
+  color: var(--se-accent);
+}
+
+.se-jl-tile[data-lit]::before,
+.se-jl-status[data-lit],
+.se-jl-note[data-lit] {
+  color: var(--se-accent);
+}
+
+@media (max-width: 900px) {
+  [data-se-jl] {
+    display: block;
+  }
+
+  [data-se-jl] > .se-jl {
+    display: none;
+  }
+}

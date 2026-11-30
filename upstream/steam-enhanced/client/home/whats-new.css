@@ -1,0 +1,317 @@
+/*
+ * What's New on Steam's Home, its row of news cards (PartnerEventRowCapsule): the art with the
+ * news's kind on it, a title that always takes two lines, and the game under it, so every card
+ * ends level. When it came out sits over the art, on a day's first card only, and on the
+ * first card in view when the row is paged inside a day (as Recent Games' dates;
+ * client/home/home-shelves.js marks them). On hover or focus
+ * (Steam marks keyboard and controller focus .gpfocus) the summary rises over the art's lower part and the art stays in view, instead of Steam's
+ * blurred, blue-tinted picture. The header, arrows and ⋯ button: client/library/library-home.css.
+ * !important: Steam's card rules (steamui sp.css: the capsule's parts and their :hover and
+ * .gpfocus states).
+ */
+
+/*
+ * Whole cards only: the cards share the row's width (EventRowCarousel, a container), six, or
+ * eight on a row 2000 px wide, or as many as the What's New Cards across setting says (options/home/, read
+ * after these), so the row ends on a card's edge. Steam's next page scrolls to the first
+ * card not wholly shown, so every page ends on one too. 4 px are left at the end for the hover
+ * ring. Steam fixes the section's height (UpdatesContainer, 300 or 324 px): it follows the
+ * cards instead.
+ */
+._17uEBe5Ri8TMsnfELvs8-N:has(._11cYvnWDwOeGdlUpfGNlYt) {
+  height: auto !important;
+  padding-bottom: var(--se-space-3) !important;
+}
+
+._11cYvnWDwOeGdlUpfGNlYt {
+  container-type: inline-size;
+}
+
+/*
+ * BoxCarouselContents, the scrolling strip, clips above its top (overflow-y: hidden): room
+ * there for a hovered card's lift and ring, the strip raised by as much so nothing moves
+ */
+._11cYvnWDwOeGdlUpfGNlYt > ._3CJctA7pLVdwHzNF5JmORE {
+  padding-top: var(--se-space-2);
+  margin-top: calc(-1 * var(--se-space-2));
+}
+
+@container (width < 2000px) {
+  ._3YO5BpDmZERh_G8kaWbaSJ {
+    --se-wn-cards: 6;
+  }
+}
+
+@container (width >= 2000px) {
+  ._3YO5BpDmZERh_G8kaWbaSJ {
+    --se-wn-cards: 8;
+    --se-wn-summary-lines: 2;
+  }
+}
+
+/* The card: its day, art, title, then the game */
+._3YO5BpDmZERh_G8kaWbaSJ {
+  /* PartnerEventRowCapsule */
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "time"
+    "art"
+    "title"
+    "game";
+  align-items: center;
+  /* Steam's 16 px between cards (margin-inline-end) counted in */
+  width: calc((100cqw - var(--se-space-1) - (var(--se-wn-cards, 6) - 1) * 16px) / var(--se-wn-cards, 6)) !important;
+  overflow: visible !important;
+  transition: transform var(--se-dur) var(--se-ease);
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:hover {
+  transform: translateY(-3px);
+}
+
+/*
+ * News Steam has no art for: an empty card. Zero wide rather than hidden, so Steam's paging,
+ * which walks the cards in order, still counts it as shown.
+ */
+._3YO5BpDmZERh_G8kaWbaSJ:empty {
+  width: 0 !important;
+  margin: 0 !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:focus-visible {
+  outline: none;
+}
+
+/*
+ * The art (PartnerEventRowCapsule_Container): a ring and shadow on a layer that fades in
+ * (composited), since the image box itself clips. Its other children, the summary and a timed
+ * event's dates, are placed over it.
+ */
+._3YO5BpDmZERh_G8kaWbaSJ .B-vCdL38RiJlhfSRgZv78 {
+  grid-area: art;
+  isolation: isolate;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ .B-vCdL38RiJlhfSRgZv78::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--se-z-under);
+  border-radius: var(--se-radius-md);
+  box-shadow: var(--se-shadow-ring);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--se-dur) var(--se-ease);
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:is(:hover, :focus-visible, .gpfocus) .B-vCdL38RiJlhfSRgZv78::before {
+  opacity: 1;
+}
+
+/* The picture stays sharp: a slow, small zoom instead of Steam's blur and darkening */
+._3YO5BpDmZERh_G8kaWbaSJ ._1-W_ZQ4XyImc86SJFamGha {
+  /* PartnerEventRowCapsule_MainImage */
+  filter: none !important;
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  transition: transform var(--se-dur-slow) var(--se-ease) !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:is(:hover, :focus-visible, .gpfocus) ._1-W_ZQ4XyImc86SJFamGha {
+  transform: scale(1.04) !important;
+}
+
+/* EventSummaryContainer: over the art, clear; its text rises from the foot */
+._3YO5BpDmZERh_G8kaWbaSJ ._3Rb_j3lgHaVVIud4Gla7_m {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: none !important;
+}
+
+/*
+ * EventSummaryType: the news's kind, always on the art, level with the ⋯ button across from
+ * it (library-home.css): the same 8 px in, height and corners
+ */
+._3YO5BpDmZERh_G8kaWbaSJ ._1vIlyxb5BAwKPUkOfO94qZ {
+  position: absolute;
+  top: var(--se-space-2);
+  inset-inline-start: var(--se-space-2);
+  box-sizing: border-box;
+  max-width: calc(100% - 56px);
+  height: 28px;
+  margin: 0 !important;
+  padding: 0 var(--se-space-2);
+  overflow: hidden;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-chip-hover);
+  font: var(--se-label-font);
+  line-height: 28px;
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--se-eyebrow-color) !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ ._1vIlyxb5BAwKPUkOfO94qZ:empty {
+  display: none;
+}
+
+/* Kinds Steam names at length ("Steam Award Nomination Request"), shortened by
+   client/home/home-shelves.js ("Steam Awards") */
+._3YO5BpDmZERh_G8kaWbaSJ ._1vIlyxb5BAwKPUkOfO94qZ[data-se-short] {
+  font-size: 0;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ ._1vIlyxb5BAwKPUkOfO94qZ[data-se-short]::after {
+  content: attr(data-se-short);
+  font: var(--se-label-font);
+  line-height: 28px;
+  /* in em: the tag's own size is 0 */
+  letter-spacing: var(--se-label-spacing);
+}
+
+/*
+ * EventSummaryText: hidden under the foot, rising on hover or focus. Its lines: the clamp
+ * clips at the padding's edge, so the space under them is a border in the panel's colour (a
+ * bottom padding would show the fourth line through it).
+ */
+._3YO5BpDmZERh_G8kaWbaSJ ._3XsLynGyI82XQfWQ8FBuOT {
+  max-height: none !important;
+  margin: 0 !important;
+  padding: var(--se-space-2) var(--se-space-3) 0 !important;
+  border-bottom: var(--se-space-2) solid var(--se-panel-bg);
+  background: var(--se-panel-bg);
+  background-clip: padding-box;
+  font-size: var(--se-fs-sm) !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  color: var(--se-text) !important;
+  /* by the cards' size: three at 6 across, two at 8, one at 10 (options/home/) */
+  -webkit-line-clamp: var(--se-wn-summary-lines, 3) !important;
+  filter: none !important;
+  opacity: 0;
+  transform: translateY(100%) !important;
+  transition: transform var(--se-dur-mid) var(--se-ease), opacity var(--se-dur-mid) var(--se-ease) !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:is(:hover, :focus-visible, .gpfocus) ._3XsLynGyI82XQfWQ8FBuOT {
+  opacity: 1;
+  transform: translateY(0) !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ ._3XsLynGyI82XQfWQ8FBuOT:empty {
+  display: none;
+}
+
+/*
+ * EventTimeSpan: a timed event's dates, a small pill on the art, out of the summary's way: one
+ * line in the corner (a long range wrapped, the pill spreading across the art), cut short with
+ * an ellipsis on a narrow card
+ */
+._3YO5BpDmZERh_G8kaWbaSJ ._3OSZu24hLN7YKjqGi7I2Xp {
+  bottom: var(--se-space-2) !important;
+  inset-inline-end: var(--se-space-2) !important;
+  box-sizing: border-box;
+  max-width: calc(100% - 2 * var(--se-space-2));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: var(--se-space-half) var(--se-space-2) !important;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-chip-hover) !important;
+  color: var(--se-text) !important;
+  font-size: var(--se-fs-xs) !important;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: opacity var(--se-dur) var(--se-ease);
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:is(:hover, :focus-visible, .gpfocus) ._3OSZu24hLN7YKjqGi7I2Xp {
+  opacity: 0;
+}
+
+/* The title: two lines kept for every card, so the line under it sits level across the row */
+._3YO5BpDmZERh_G8kaWbaSJ .aqYQCF7Ny9x3EKcjCOTRY {
+  /* PartnerEventRowCapsule_TextCtn */
+  grid-area: title;
+  padding: var(--se-space-2) 0 var(--se-space-1) !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ ._1Gu1U2_kcg3AWLrXQgX5S6 div.DVBcpUzJ0x6kaRMfug0OJ {
+  /* TextTitle */
+  height: 2.7em;
+  max-height: none !important;
+  font-size: var(--se-fs-md) !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  color: var(--se-text) !important;
+  transition: color var(--se-dur) var(--se-ease);
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:is(:hover, :focus-visible, .gpfocus) ._1Gu1U2_kcg3AWLrXQgX5S6 div.DVBcpUzJ0x6kaRMfug0OJ {
+  color: var(--se-text-strong) !important;
+}
+
+/* GameIconAndName: the game as plain text with its icon, no pill */
+._3YO5BpDmZERh_G8kaWbaSJ ._3_xMyCJAh_Dv99KgZ54P3j {
+  grid-area: game;
+  display: flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 0 !important;
+  background: none !important;
+  font-size: var(--se-fs-sm) !important;
+  font-weight: 400 !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ ._3_xMyCJAh_Dv99KgZ54P3j ._3tdftHFf8tvdJW34S-KwjR {
+  /* GameIcon */
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: var(--se-radius-xs) !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ ._3_xMyCJAh_Dv99KgZ54P3j ._28IqrZIgxpqkUQyhdaLDUN {
+  /* GameName */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--se-text-muted) !important;
+  transition: color var(--se-dur) var(--se-ease);
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ ._3_xMyCJAh_Dv99KgZ54P3j:hover ._28IqrZIgxpqkUQyhdaLDUN {
+  color: var(--se-text-strong) !important;
+}
+
+/* EventTime: the day over the art, Recent Games' date label; a repeat keeps its line */
+._3YO5BpDmZERh_G8kaWbaSJ ._2rlKqvybYupc-uk64cdQ8D {
+  grid-area: time;
+  margin-bottom: var(--se-space-2);
+  padding: 0 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--se-fs-sm) !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  color: var(--se-text-muted) !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ ._2rlKqvybYupc-uk64cdQ8D[data-se-repeat]:not([data-se-lead]) {
+  visibility: hidden;
+}

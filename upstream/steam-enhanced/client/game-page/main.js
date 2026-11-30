@@ -13,19 +13,21 @@
  * Plain scripts, listed part by part in client/loader.js and run in this order, sharing
  * window.__seGamePageParts (values parts reassign live on its `live`): util.js
  * (shared helpers), achievements.js, layout.js, friends.js, activity.js, cards.js, page.js,
- * play-bar.js, and this one, main.js, which runs every part's steps in one pass per frame and
- * undoes them all in destroy().
+ * play-bar.js, logo-free.js, and this one, main.js, which runs every part's steps in one pass
+ * per frame and undoes them all in destroy().
  */
 ((SE) => {
   const ns = window.__seGamePageParts;
   if (!ns) return;
   const {
-    achRows, attachHltb, banners, cancelPass, CONTAINER, layout, LEFT_CARDS, LINKED, LOGO_CROP,
+    achRows, attachHltb, banners, cancelPass, clearFreeLogos, CONTAINER, layout, LEFT_CARDS, LINKED,
+    LOGO_CROP, placeFreeLogos,
     onAnyScroll, onCommentPill, onEmoClick, onLogoLoad, onResizeTop, ownClasses, placeAchBanner,
     placeAchFeatured, placeAchIcons, placeAchRings, placeBadge, placeDlcAll, placeEmoDot,
     placeFeedAchAll, placeFeedEvents, placeFeedShots, placeFriends, placeHeadingLinks,
     placeHideCommunity, placeLabels, placeLeftCards, placeMoreNames, placeNewsLink,
-    placePlayAction, placePlayBarIcons, placeRatings, placeReviewPrompt, placeScrollTop, placeStatKinds, placeStatus,
+    placePlayAction, placePlayBarIcons, placeRatings, placeReviewPrompt, placeShortcutStats,
+    placeStatKinds, placeStatus,
     RIGHT_CONTROLS, schedule, setPass, sized, sizeLogos, stopLogos, tipHosts, unbindTips,
   } = ns;
   const { live } = ns;
@@ -35,6 +37,8 @@
   window.__seGamePage?.destroy();
 
   let observer;
+  let placer; // the cards placed as Steam inserts them (layout), ahead of the throttled pass
+  let offSettings; // a setting change (Rarity tiers) redraws the page's parts
 
   /*
    * [step, sections]: a step with sections runs only while one of those cards is on the page
@@ -43,6 +47,7 @@
   const FEED = ['activity'];
   const STEPS = [
     [sizeLogos],
+    [placeFreeLogos],
     [layout],
     [placeAchRings],
     [placeAchBanner, ['achievements'], () => banners.size],
@@ -56,7 +61,6 @@
     [placeHideCommunity],
     [placeEmoDot, FEED],
     [placeRatings],
-    [placeScrollTop],
     [placeFeedAchAll, FEED],
     [placeFeedShots, FEED],
     [placeFeedEvents, FEED],
@@ -65,6 +69,7 @@
     [placePlayBarIcons],
     [placePlayAction],
     [placeStatKinds],
+    [placeShortcutStats],
     [placeStatus],
     [placeMoreNames],
     [placeLabels],
@@ -76,7 +81,7 @@
   function run(step) {
     try {
       step();
-    } catch {}
+    } catch { /* one step failing (Steam's markup changed) leaves the others running */ }
   }
 
   function update() {
@@ -84,10 +89,7 @@
     const onPage = Boolean(document.querySelector(ON_PAGE));
     const cleanup = wasOnPage;
     wasOnPage = onPage;
-    if (!onPage && !cleanup) {
-      run(placeScrollTop);
-      return;
-    }
+    if (!onPage && !cleanup) return;
     let present = null;
     for (const [step, secs, holds] of STEPS) {
       if (secs && onPage) {
@@ -112,12 +114,17 @@
       throttle: 50,
       ignore: SE.inside(`${SE.SIDE}, .se-ach-tip, .se-tip-label`),
     });
+    // A card Steam adds (a page building in stages: DLC, achievements, the feed) is tagged and
+    // measured in the same task, before it paints: through the throttled pass it showed a frame
+    // or more on one grid row, over the others. Only childList inside the game pages' holder.
+    placer = SE.watch(layout, { sync: true, scope: `.${C.AppDetailsTransitionGroup}` });
     document.addEventListener('load', onLogoLoad, true);
     document.addEventListener('error', onLogoLoad, true);
     document.addEventListener('click', onEmoClick, true);
     document.addEventListener('click', onCommentPill, true);
     document.addEventListener('scroll', onAnyScroll, { capture: true, passive: true });
     addEventListener('resize', onResizeTop);
+    offSettings = SE.settings?.on(schedule);
     schedule();
   }
 
@@ -129,12 +136,16 @@
     'data-se-tier-locked',
     'data-se-ach-body',
     'data-se-ach-lead',
+    'data-se-ach-ready',
     'data-se-has-link',
     'data-se-icon',
     'data-se-stat',
     'data-se-status',
     'data-se-bare',
+    'data-se-action',
+    'data-se-busy',
     'data-se-label',
+    'data-se-logo-editing',
     'data-se-hidden',
     'data-se-cgrid',
     'data-se-textbtn',
@@ -172,20 +183,30 @@
   window.__seGamePage = {
     destroy() {
       stopLogos();
+      clearFreeLogos();
       document.removeEventListener('load', onLogoLoad, true);
       document.removeEventListener('error', onLogoLoad, true);
       document.querySelectorAll(`[style*="${LOGO_CROP}"]`).forEach(img => img.style.removeProperty(LOGO_CROP));
       removeEventListener('se-hltb-ready', attachHltb);
       live.hltb?.destroy();
       observer?.disconnect();
+      placer?.disconnect();
+      offSettings?.();
       live.sizer?.disconnect();
       live.achSizer?.disconnect();
       live.topSizer?.disconnect();
+      live.iconSizer?.disconnect();
       live.cmSizer?.disconnect();
       if (live.muteAll) document.removeEventListener('pointerout', live.muteAll, true);
       unbindTips();
+      live.frShapes = new WeakMap(); // the marks go below: friends.js marks every avatar again
       cancelPass();
-      for (const id of [live.fitQueued, live.scrollFrame]) if (id) cancelAnimationFrame(id);
+      clearTimeout(live.scrollTimer);
+      live.layoutWaits.forEach((wait) => wait.cancel());
+      live.layoutWaits.clear();
+      live.achWaits?.forEach(([, timer]) => clearTimeout(timer));
+      live.achWaits?.clear();
+      cancelAnimationFrame(live.resizeFrame);
       clearTimeout(live.shotRetry);
       document.removeEventListener('click', onEmoClick, true);
       document.removeEventListener('click', onCommentPill, true);
@@ -197,8 +218,13 @@
         el.style.removeProperty('--se-top-y');
       });
       document.querySelectorAll([...ownClasses].map((c) => `.${c}`).join(', ')).forEach((el) => el.remove());
-      for (const name of ATTRS) {
-        document.querySelectorAll(`[${name}]`).forEach((el) => el.removeAttribute(name));
+      // Only the game page's own marks: several names (data-se-icon, data-se-action, data-se-label…)
+      // are other features' too, the rail's and the title bar's among them
+      const marked = ATTRS.map((name) => `[${name}]`).join(', ');
+      for (const page of document.querySelectorAll(ON_PAGE)) {
+        for (const el of [page, ...page.querySelectorAll(marked)]) {
+          for (const name of ATTRS) el.removeAttribute(name);
+        }
       }
       document.querySelectorAll('.se-assoc-collapsed').forEach((el) => el.classList.remove('se-assoc-collapsed'));
       document.querySelectorAll('[style*="--se-span"]').forEach((el) => el.style.removeProperty('--se-span'));

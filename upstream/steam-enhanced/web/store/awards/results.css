@@ -32,17 +32,18 @@ html.se-store-awards:not(#se-none) .steamaward_header_background {
   font-family: inherit !important;
 }
 
-html.se-store-awards:not(#se-none) .steamawards_page :is(.mslight, .msblack) {
+html.se-store-awards:not(#se-none) .steamawards_page .mslight,
+html.se-store-awards:not(#se-none) .steamawards_page .msblack {
   font-family: inherit !important;
 }
 
-html.se-store-awards:not(#se-none) .steamawards_page :is(.steamaward_header_title_rule) {
+html.se-store-awards:not(#se-none) .steamawards_page .steamaward_header_title_rule {
   display: none !important;
 }
 
 /* ---------- Previous years ---------- */
 
-/* The row: the page column, the pill at its right end. */
+/* The row: the page column, the button at its right end. */
 html.se-store-awards:not(#se-none) div:has(> #steamaward_years_pulldown) {
   box-sizing: border-box;
   width: var(--se-page-width) !important;
@@ -56,17 +57,15 @@ html.se-store-awards:not(#se-none) #steamaward_years_pulldown {
   display: inline-flex !important;
   align-items: center;
   gap: var(--se-space-2);
-  height: 34px;
-  padding: 0 var(--se-space-4) 0 var(--se-space-4) !important;
+  height: var(--se-btn-h);
+  padding: var(--se-btn-pad) !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-surface-2) !important;
+  background: var(--se-btn-bg) !important;
   background-image: none !important;
-  box-shadow: var(--se-edge) !important;
-  color: var(--se-text-dim) !important;
-  font-size: var(--se-fs-base) !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
+  box-shadow: var(--se-btn-edge) !important;
+  color: var(--se-btn-color) !important;
+  font: var(--se-btn-font) !important;
   cursor: pointer;
   transition: background-color var(--se-dur), color var(--se-dur);
 }
@@ -77,17 +76,13 @@ html.se-store-awards:not(#se-none) #steamaward_years_pulldown::after {
   width: 12px;
   height: 12px;
   background: currentColor;
-  -webkit-mask: var(--se-awards-chevron) center / contain no-repeat;
-  mask: var(--se-awards-chevron) center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
 }
 
 html.se-store-awards:not(#se-none) #steamaward_years_pulldown:is(:hover, .focus) {
-  background: var(--se-hover) !important;
-  color: var(--se-white) !important;
-}
-
-html.se-store-awards {
-  --se-awards-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
 }
 
 /* Its menu (Steam's popup_block_new / popup_menu). */
@@ -123,6 +118,9 @@ html.se-store-awards:not(#se-none) #steamaward_years_dropdown .popup_menu_item {
 
 html.se-store-awards:not(#se-none) #steamaward_years_dropdown .popup_menu_item:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -196,7 +194,8 @@ html.se-store-awards:not(#se-none) .steamaward_header_todaysaward {
   gap: var(--se-space-1);
 }
 
-html.se-store-awards:not(#se-none) .steamaward_header_todaysaward :is(.results_announcing, .thewinners) {
+html.se-store-awards:not(#se-none) .steamaward_header_todaysaward .results_announcing,
+html.se-store-awards:not(#se-none) .steamaward_header_todaysaward .thewinners {
   margin: 0 !important;
   padding: 0 !important;
   color: var(--se-text) !important;
@@ -280,7 +279,8 @@ html.se-store-awards:not(#se-none) .results_list .vote_result_ctn {
     grid-template-rows: subgrid;
   }
 
-  html.se-store-awards:not(#se-none) .results_list .vote_result_ctn > :is(.trophy_image, .awardtitle) {
+  html.se-store-awards:not(#se-none) .results_list .vote_result_ctn > .trophy_image,
+  html.se-store-awards:not(#se-none) .results_list .vote_result_ctn > .awardtitle {
     align-self: center;
   }
 
@@ -390,7 +390,8 @@ html.se-store-awards:not(#se-none) .vote_result_ctn .results_carousel {
   background: none !important;
 }
 
-html.se-store-awards:not(#se-none) .results_carousel :is(.winner, .runnerup) {
+html.se-store-awards:not(#se-none) .results_carousel .winner,
+html.se-store-awards:not(#se-none) .results_carousel .runnerup {
   position: relative !important;
   inset: auto !important;
   float: none !important;
@@ -404,7 +405,8 @@ html.se-store-awards:not(#se-none) .results_carousel :is(.winner, .runnerup) {
   transition: translate var(--se-dur-slow) var(--se-ease), box-shadow var(--se-dur-slow) var(--se-ease);
 }
 
-html.se-store-awards:not(#se-none) .results_carousel :is(.winner, .runnerup)::after {
+html.se-store-awards:not(#se-none) .results_carousel .winner::after,
+html.se-store-awards:not(#se-none) .results_carousel .runnerup::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -413,7 +415,8 @@ html.se-store-awards:not(#se-none) .results_carousel :is(.winner, .runnerup)::af
   pointer-events: none;
 }
 
-html.se-store-awards:not(#se-none) .results_carousel :is(.winner, .runnerup):hover {
+html.se-store-awards:not(#se-none) .results_carousel .winner:hover,
+html.se-store-awards:not(#se-none) .results_carousel .runnerup:hover {
   translate: 0 -3px;
   box-shadow: var(--se-shadow-md) !important;
 }
@@ -479,7 +482,7 @@ html.se-store-awards:not(#se-none) .results_carousel .runnerup {
   aspect-ratio: 231 / 87;
 }
 
-/* Chips on the art: "Winner" (page.js) in gold, Steam's "Your Vote" as a glass chip. */
+/* Chips on the art: "Winner" (awards/results.js) in gold, Steam's "Your Vote" as a glass chip. */
 html.se-store-awards:not(#se-none) [data-se-award-winner-chip],
 html.se-store-awards:not(#se-none) .results_carousel .your_vote {
   position: absolute !important;

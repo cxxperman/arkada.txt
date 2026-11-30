@@ -1,13 +1,14 @@
 /*
  * Brew Hub (github.com/madmaxgrey/BrewHub; Millennium Settings › Brew Hub, root .bh-root): the plugin's theme and plugin store,
- * paired with brew-hub.js. Laid out like the other Millennium pages, Themes above all.
+ * paired with brew-hub.js; Details' README in brew-hub-readme.css, listed right after. Laid out like the other Millennium pages, Themes above all.
  *
  * Browse: the page title and its sub-line (a .DialogHeader of the theme's, so it is every page's
- * title); the toolbar (Themes | Plugins as the segmented control, search, Sort, Tags); the pager
+ * title); the toolbar (Themes | Plugins | Unofficial as the segmented control, search, Sort, Tags); the pager
  * row (the pager and Refresh at its right, no label: the tab says what is listed); then the
  * cards three across, as many rows as the window holds (Themes' card: picture, name, one-line
  * description, the action and an icon button). Details: Back and the title as a sub-page title,
  * the item as the "theme in use" card, then the README filling the rest and scrolling on its own.
+ * Unofficial (1.2 and later): the add field in search's place, then the cards, unpaged.
  *
  * The plugin's React owns every node: nothing of its is moved. The root is one grid with the
  * plugin's two bars as `display: contents`; brew-hub.js marks the view ([data-se-bh]), sizes the
@@ -15,7 +16,8 @@
  * pager row ([data-se-bh-own]). The plugin styles itself from the <style> its frontend injects
  * (BrewHub's own, 1.1 and later: the bh- class prefix), whose buttons carry !important, and Steam draws its own ::before on
  * DialogButton (Steam's sp.js CSS module), so the button rules below need !important and three
- * ids to win (as millennium.css's page buttons do).
+ * ids to win (as millennium.css's page buttons do). Its part brew-hub-settings.css, listed right
+ * after it: the plugin's own settings page.
  */
 
 /*
@@ -53,17 +55,19 @@
   -webkit-app-region: no-drag !important;
 }
 
-/* Browse: title, toolbar, label row, cards */
-.MillenniumSettings .bh-root[data-se-bh="grid"] {
+/* Browse: title, toolbar, label row, cards. Columns: the three tabs (Themes, Plugins,
+   Unofficial), search, Sort, Tags; on Unofficial the add field spans search and Sort, Add takes
+   Tags' place. */
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto auto;
   grid-template-rows: auto auto auto minmax(0, 1fr);
   gap: var(--se-space-3) var(--se-space-2);
   align-items: center;
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] > .bh-bar1,
-.MillenniumSettings .bh-root[data-se-bh="grid"] > .bh-bar2 {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) > .bh-bar1,
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) > .bh-bar2 {
   display: contents;
 }
 
@@ -79,21 +83,21 @@
   display: none;
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] > .se-bh-head {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) > .se-bh-head {
   grid-column: 1 / -1;
   grid-row: 1;
   align-self: start;
 }
 
 /* The plugin's Refresh: the pager row's Refresh (.se-bh-refresh, brew-hub.js) presses it */
-.MillenniumSettings .bh-root[data-se-bh="grid"] .bh-bar1 > div:not(.bh-tab):not(.bh-grow) {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-bar1 > div:not(.bh-tab):not(.bh-grow) {
   display: none;
 }
 
 /* The foot and Back icon buttons draw their glyph on Steam's ::before. !important: Steam's own
    DialogButton ::before (Steam's sp.js CSS module) and the plugin's injected <style> (BrewHub's
    frontend) both set these */
-.MillenniumSettings .bh-root .bh-foot > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3)::before,
+.MillenniumSettings .bh-root:not([data-se-bh="unofficial"]) .bh-foot > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3)::before,
 .MillenniumSettings .bh-root .bh-dhead .bh-btn:not(#se-none):not(#se-p2):not(#se-p3)::before {
   content: '' !important;
   display: block !important;
@@ -113,7 +117,7 @@
    tabs are separate grid items, so brew-hub.js draws the track behind them (.se-bh-track); the
    tabs are positioned, so they paint over it. */
 .MillenniumSettings .se-bh-track {
-  grid-column: 1 / 3;
+  grid-column: 1 / 4;
   grid-row: 2;
   align-self: stretch;
   height: var(--se-control-h);
@@ -122,7 +126,7 @@
   box-shadow: var(--se-search-edge);
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] .bh-tab {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-tab {
   position: relative;
   grid-row: 2;
   display: inline-flex;
@@ -137,33 +141,47 @@
   transition: background var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] .bh-tab:first-child {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-tab:first-child {
   grid-column: 1;
   margin-left: var(--se-space-half);
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] .bh-tab:nth-child(2) {
-  grid-column: 2;
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-tab:nth-child(3) {
+  grid-column: 3;
+}
+
+/* Tabs 2px apart inside the track (the column gap less a margin), the last 2px off its end */
+.MillenniumSettings .bh-root .bh-tab + .bh-tab {
   margin-left: calc(var(--se-space-half) - var(--se-space-2));
+}
+
+.MillenniumSettings .bh-root .bh-tab:not(:has(+ .bh-tab)) {
   margin-right: var(--se-space-half);
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] .bh-tab:hover {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-tab:nth-child(2) {
+  grid-column: 2;
+}
+
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-tab:hover {
   background: transparent;
   color: var(--se-text-strong);
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] .bh-tab.bh-on {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-tab.bh-on {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] .bh-tab:focus-visible {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-tab:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
 
-.MillenniumSettings .bh-root[data-se-bh="grid"] .bh-tab:active {
+.MillenniumSettings .bh-root:is([data-se-bh="grid"], [data-se-bh="unofficial"]) .bh-tab:active {
   transform: scale(var(--se-press-scale));
 }
 
@@ -189,7 +207,7 @@
 
 /* Search: the theme's search field */
 .MillenniumSettings .bh-root[data-se-bh="grid"] .bh-search {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 2;
   width: auto;
   height: var(--se-control-h);
@@ -241,12 +259,12 @@
 
 /* Sort (brew-hub.js) and Tags (the plugin's): one dropdown field */
 .MillenniumSettings .bh-root[data-se-bh="grid"] .se-bh-sort {
-  grid-column: 4;
+  grid-column: 5;
   grid-row: 2;
 }
 
 .MillenniumSettings .bh-root[data-se-bh="grid"] .bh-filter {
-  grid-column: 5;
+  grid-column: 6;
   grid-row: 2;
   width: 150px;
   height: var(--se-control-h);
@@ -379,6 +397,9 @@
 .MillenniumSettings .se-bh-menu [role="option"]:hover,
 .MillenniumSettings .se-bh-menu [role="option"]:focus-visible {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -387,6 +408,9 @@
   padding: var(--se-menu-item-pad);
   border-left: 0;
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -507,7 +531,8 @@
 }
 
 /* A card keeps to name and one line of description, as Themes' cards; the rest is on Details */
-.MillenniumSettings .bh-root .bh-card :is(.bh-meta, .bh-tags) {
+.MillenniumSettings .bh-root .bh-card .bh-meta,
+.MillenniumSettings .bh-root .bh-card .bh-tags {
   display: none;
 }
 
@@ -538,7 +563,7 @@
 /*
  * The plugin's buttons, as the row buttons on Themes (millennium.css). !important and the three
  * ids: the plugin's injected <style> (BrewHub's own frontend) sets these with !important, and
- * the settings dialog's DialogButton rules carry two ids (client/settings/controls.css and
+ * the settings dialog's DialogButton rules carry two ids (client/settings/dialog/controls.css and
  * layout.css, the theme's own).
  */
 .MillenniumSettings .bh-root .bh-btn:not(#se-none):not(#se-p2):not(#se-p3) {
@@ -558,6 +583,9 @@
 
 .MillenniumSettings .bh-root .bh-btn:hover:not(:disabled):not(#se-none):not(#se-p2):not(#se-p3) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -577,7 +605,8 @@
 
 /* Icon buttons: Details (a card), Back (Details' title) */
 /* No gap: the hidden label is still a flex item, and the gap beside it pushed the icon off centre */
-.MillenniumSettings .bh-root :is(.bh-foot, .bh-dhead) > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3) {
+.MillenniumSettings .bh-root:not([data-se-bh="unofficial"]) .bh-foot > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings .bh-root .bh-dhead > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3) {
   flex: none !important;
   gap: 0 !important;
   justify-content: center !important;
@@ -588,12 +617,12 @@
 
 /* Details: the Themes cards' icon buttons (millennium.css): the info icon in the dim icon tone
    at 18px, the strong tone on hover */
-.MillenniumSettings .bh-root .bh-foot > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3) {
+.MillenniumSettings .bh-root:not([data-se-bh="unofficial"]) .bh-foot > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3) {
   width: 30px !important;
   color: var(--se-text-dim) !important;
 }
 
-.MillenniumSettings .bh-root .bh-foot > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3)::before {
+.MillenniumSettings .bh-root:not([data-se-bh="unofficial"]) .bh-foot > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3)::before {
   width: 18px !important;
   height: 18px !important;
   -webkit-mask-image: var(--se-icon-info) !important;
@@ -648,7 +677,141 @@
 }
 
 /*
- * Details: Back and the title as a sub-page title (client/settings/layout.css), the item as the
+ * Unofficial (1.2 and later: plugins added from GitHub, data-se-bh="unofficial"): the toolbar
+ * with the add field where search sits and Add beside it, the plugin's note on the pager row's
+ * left (Refresh stays at its right), then the cards and the plugins found on this computer, the
+ * page scrolling as one. Its cards keep their lines (by, versions, the release state) and their
+ * buttons in words: GitHub, Link.
+ */
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] {
+  grid-template-rows: auto auto auto;
+  grid-auto-rows: auto;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Every part the plugin lists under the toolbar, one full-width row each, in its order. :where()
+   keeps it under the note's place below */
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] > :where(:not(.bh-bar1, .bh-bar2, [data-se-bh-own])) {
+  grid-column: 1 / -1;
+}
+
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] > .bh-bar1 + .bh-note {
+  grid-column: 1 / 5;
+  grid-row: 3;
+  align-self: center;
+}
+
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] > .se-bh-bar {
+  grid-column: 5 / -1;
+  grid-row: 3;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+.MillenniumSettings .bh-root .bh-note {
+  opacity: 1;
+  color: var(--se-text-muted);
+  font: 500 var(--se-fs-sm) / 1.45 var(--se-font);
+}
+
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] .bh-addinput {
+  grid-column: 4 / 6;
+  grid-row: 2;
+}
+
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] .bh-addbtn {
+  grid-column: 6;
+  grid-row: 2;
+  width: auto;
+}
+
+/* The add field and a found plugin's Link field: the theme's field */
+.MillenniumSettings .bh-root .bh-addinput:not(.se-none),
+.MillenniumSettings .bh-root .bh-card .bh-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--se-control-h);
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text);
+  font: 500 var(--se-fs-base) / normal var(--se-font);
+  transition: box-shadow var(--se-dur) var(--se-ease);
+}
+
+.MillenniumSettings .bh-root .bh-addinput:not(.se-none)::placeholder,
+.MillenniumSettings .bh-root .bh-card .bh-input::placeholder {
+  color: var(--se-search-placeholder);
+}
+
+.MillenniumSettings .bh-root .bh-addinput:not(.se-none):hover,
+.MillenniumSettings .bh-root .bh-card .bh-input:hover {
+  box-shadow: var(--se-field-edge-hover);
+}
+
+.MillenniumSettings .bh-root .bh-addinput:not(.se-none):focus,
+.MillenniumSettings .bh-root .bh-card .bh-input:focus {
+  box-shadow: var(--se-field-edge-focus);
+}
+
+/* Add: the tab's one main action, in the accent and as tall as the field. !important and the
+   three ids: as the plugin's buttons above */
+.MillenniumSettings .bh-root .bh-addbtn > .bh-btn:not(#se-none):not(#se-p2):not(#se-p3) {
+  height: var(--se-control-h) !important;
+  background: var(--se-accent) !important;
+  color: var(--se-on-accent) !important;
+  line-height: var(--se-control-h) !important;
+}
+
+.MillenniumSettings .bh-root .bh-addbtn > .bh-btn:hover:not(:disabled):not(#se-none):not(#se-p2):not(#se-p3) {
+  background: var(--se-accent-hover) !important;
+  color: var(--se-on-accent) !important;
+}
+
+/* "Installed, not on steambrew.app": a section heading over its note and cards */
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] > .bh-name {
+  margin-top: var(--se-space-4);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] > .bh-name + .bh-note {
+  margin-top: calc(-1 * var(--se-space-2));
+}
+
+/* No picture: the text sits in from the card's edge as the other cards' does */
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] .bh-card .bh-body > div:not(.bh-foot) {
+  padding-left: var(--se-space-1);
+}
+
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] .bh-card .bh-meta {
+  display: block;
+}
+
+.MillenniumSettings .bh-root[data-se-bh="unofficial"] .bh-card .bh-desc {
+  margin-top: var(--se-space-1);
+}
+
+/* Remove from list: a quiet link under the buttons, the danger tone on hover */
+.MillenniumSettings .bh-root .bh-card .bh-link {
+  color: var(--se-text-faint);
+  cursor: pointer;
+  transition: color var(--se-dur) var(--se-ease);
+}
+
+.MillenniumSettings .bh-root .bh-card .bh-link:hover {
+  color: var(--se-danger-text);
+}
+
+/*
+ * Details: Back and the title as a sub-page title (client/settings/dialog/layout.css), the item as the
  * "theme in use" card on Themes (picture | description, chips, actions), then the README.
  * The card is the grid's ::before, laid behind its rows: the title row stays outside it.
  */
@@ -667,12 +830,21 @@
   gap: var(--se-space-4);
 }
 
+/* Rows: title, the card's top inset, description, chips, the latest change, actions, the card's
+   foot. No row gap: each part brings its own margin, so a part the item lacks (a description, a
+   latest change) leaves no empty gap behind. */
 .MillenniumSettings .bh-root .bh-dmain {
   display: grid;
   grid-template-columns: var(--se-space-4) 276px var(--se-space-5) minmax(0, 1fr) var(--se-space-4);
-  grid-template-rows: auto var(--se-space-4) auto auto minmax(0, 1fr) var(--se-space-4);
-  gap: var(--se-space-3) 0;
+  grid-template-rows: auto var(--se-space-4) auto auto auto minmax(0, 1fr) var(--se-space-4);
+  gap: 0;
   align-items: start;
+}
+
+/* No picture (plugins, or one that failed to load: the plugin sets display: none on it): the
+   text takes the picture's column */
+.MillenniumSettings .bh-root .bh-dmain:not(:has(> .bh-dhero:not([style*="none"]))) {
+  grid-template-columns: var(--se-space-4) 0 0 minmax(0, 1fr) var(--se-space-4);
 }
 
 .MillenniumSettings .bh-root .bh-dmain::before {
@@ -700,6 +872,7 @@
   grid-column: 1 / -1;
   grid-row: 1;
   gap: var(--se-space-3);
+  margin-bottom: var(--se-space-3);
 }
 
 .MillenniumSettings .bh-root .bh-dtitle {
@@ -709,7 +882,7 @@
 
 .MillenniumSettings .bh-root .bh-dhero {
   grid-column: 2;
-  grid-row: 3 / 6;
+  grid-row: 3 / 7;
   flex: none;
   width: 276px;
   height: 156px;
@@ -735,6 +908,20 @@
   gap: var(--se-space-1);
 }
 
+.MillenniumSettings .bh-root .bh-dinfo > div:not([class]) ~ .bh-chips {
+  margin-top: var(--se-space-3);
+}
+
+/* The latest change (Details' own .bh-meta): under the chips, wrapping to two lines */
+.MillenniumSettings .bh-root .bh-dinfo > .bh-meta {
+  grid-row: 5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: var(--se-space-2);
+  white-space: normal;
+}
+
 .MillenniumSettings .bh-root .bh-chip {
   display: inline-flex;
   align-items: center;
@@ -754,174 +941,15 @@
 }
 
 .MillenniumSettings .bh-root .bh-dactions {
-  grid-row: 5;
+  grid-row: 6;
   align-self: end;
   gap: var(--se-space-2);
+  margin-top: var(--se-space-3);
 }
 
 .MillenniumSettings .bh-root .bh-dactions .bh-act {
   flex: none;
   width: auto;
-}
-
-/* README */
-.MillenniumSettings .bh-root .bh-readme {
-  padding: var(--se-space-4) var(--se-space-5);
-  border-radius: var(--se-radius-lg);
-  background: var(--se-surface);
-  box-shadow: var(--se-edge);
-  color: var(--se-text-dim);
-  font: 400 var(--se-fs-base) / 1.6 var(--se-font);
-}
-
-.MillenniumSettings .bh-root[data-se-bh="detail"] .bh-readme {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.MillenniumSettings .bh-md :is(h1, h2, h3, h4) {
-  margin: var(--se-space-5) 0 var(--se-space-2);
-  color: var(--se-text-strong);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.MillenniumSettings .bh-md > :first-child,
-.MillenniumSettings .bh-md > :first-child > :first-child {
-  margin-top: 0;
-}
-
-.MillenniumSettings .bh-md h1 {
-  font-size: var(--se-fs-xl);
-}
-
-.MillenniumSettings .bh-md h2 {
-  font-size: var(--se-fs-lg);
-}
-
-.MillenniumSettings .bh-md :is(h3, h4) {
-  font-size: var(--se-fs-md);
-}
-
-.MillenniumSettings .bh-md :is(ul, ol) {
-  margin: 0 0 var(--se-space-3);
-  padding-left: var(--se-space-5);
-}
-
-.MillenniumSettings .bh-md li + li {
-  margin-top: var(--se-space-1);
-}
-
-.MillenniumSettings .bh-md strong {
-  color: var(--se-text-strong);
-}
-
-.MillenniumSettings .bh-md .bh-link {
-  color: var(--se-link);
-  cursor: pointer;
-}
-
-.MillenniumSettings .bh-md .bh-link:hover {
-  text-decoration: underline;
-}
-
-.MillenniumSettings .bh-md hr {
-  margin: var(--se-space-4) 0;
-  border: 0;
-  border-top: 1px solid var(--se-divider);
-}
-
-.MillenniumSettings .bh-md .bh-mdimg {
-  max-width: 100%;
-  height: auto;
-  border-radius: var(--se-radius-sm);
-}
-
-.MillenniumSettings .bh-md :is(code, pre) {
-  border-radius: var(--se-radius-xs);
-  background: var(--se-field);
-  font-family: var(--se-font-mono);
-  font-size: var(--se-fs-sm);
-}
-
-.MillenniumSettings .bh-md code {
-  padding: 0 var(--se-space-1);
-}
-
-.MillenniumSettings .bh-md pre {
-  padding: var(--se-space-3);
-  overflow-x: auto;
-}
-
-.MillenniumSettings .bh-md details {
-  margin: 0 0 var(--se-space-3);
-  border-radius: var(--se-radius-md);
-  background: var(--se-surface-2);
-  box-shadow: var(--se-edge);
-}
-
-.MillenniumSettings .bh-md summary {
-  padding: var(--se-space-2) var(--se-space-3);
-  color: var(--se-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.MillenniumSettings .bh-md details[open] > :not(summary) {
-  margin: 0 var(--se-space-3) var(--se-space-3);
-}
-
-.MillenniumSettings .bh-md table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.MillenniumSettings .bh-md :is(th, td) {
-  padding: var(--se-space-2);
-  border: 0;
-  border-bottom: 1px solid var(--se-divider);
-  text-align: left;
-  vertical-align: top;
-}
-
-/* A wide table scrolls inside its own box (the plugin's .bh-tablewrap), not the page */
-.MillenniumSettings .bh-md .bh-tablewrap {
-  margin: 0 0 var(--se-space-3);
-  overflow-x: auto;
-}
-
-.MillenniumSettings .bh-md kbd {
-  padding: 0 var(--se-space-1);
-  border: 0;
-  border-radius: var(--se-radius-xs);
-  background: var(--se-field);
-  box-shadow: var(--se-edge);
-  font-family: var(--se-font-mono);
-  font-size: var(--se-fs-sm);
-}
-
-.MillenniumSettings .bh-md blockquote {
-  margin: 0 0 var(--se-space-3);
-  padding: var(--se-space-1) var(--se-space-3);
-  border-left: 3px solid var(--se-divider);
-  border-radius: 0;
-  color: var(--se-text-muted);
-}
-
-/* A task list's box: read-only, in the accent */
-.MillenniumSettings .bh-md .bh-check {
-  margin: 0 var(--se-space-2) 0 0;
-  accent-color: var(--se-accent);
-  vertical-align: middle;
-}
-
-.MillenniumSettings .bh-md th {
-  font: var(--se-label-font);
-  letter-spacing: var(--se-label-spacing);
-  text-transform: uppercase;
-  color: var(--se-label-color);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -932,100 +960,4 @@
   .MillenniumSettings .se-bh-menu {
     transform: none;
   }
-}
-
-/* ---------- The plugin's own settings (Millennium › Plugins › Brew Hub) ---------- */
-
-/*
- * Its class name reference: sections as the theme's cards, the counts as chips, each selector as
- * code and Copy as a small button. Its rows are Steam's Field and DialogButton (already the
- * theme's); these are the parts the plugin draws itself (.bhd-*, its own <style>).
- */
-.MillenniumSettings .bhd-wrap {
-  --bhd-r: var(--se-radius-md);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-section {
-  margin: 0 0 var(--se-space-2);
-  border: 0;
-  border-radius: var(--se-card-radius);
-  background: var(--se-card-bg);
-  box-shadow: var(--se-card-edge);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-head {
-  gap: var(--se-space-3);
-  padding: var(--se-space-3) var(--se-space-4);
-  transition: background-color var(--se-dur) var(--se-ease);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-head:hover {
-  background: var(--se-hover);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-chev {
-  color: var(--se-text-faint);
-  transition: transform var(--se-dur) var(--se-ease);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-name {
-  font: 600 var(--se-fs-md) / 1.3 var(--se-font);
-  color: var(--se-text-strong);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-blurb {
-  opacity: 1;
-  font: 500 var(--se-fs-xs) / 1.3 var(--se-font);
-  color: var(--se-text-faint);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-pill {
-  display: inline-flex;
-  align-items: center;
-  height: var(--se-chip-h);
-  padding: var(--se-chip-pad);
-  border-radius: var(--se-radius-sm);
-  background: var(--se-chip-bg);
-  font: var(--se-chip-font);
-  color: var(--se-text-muted);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-item {
-  gap: var(--se-space-3);
-  padding: var(--se-space-3) var(--se-space-4);
-  border-top: 1px solid var(--se-divider);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-sel {
-  padding: var(--se-space-half) var(--se-space-2);
-  border-radius: var(--se-radius-xs);
-  background: var(--se-field);
-  font: 500 var(--se-fs-sm) / 1.4 var(--se-font-mono);
-  color: var(--se-text);
-  cursor: pointer;
-}
-
-.MillenniumSettings .bhd-wrap .bhd-desc {
-  opacity: 1;
-  font: 500 var(--se-fs-sm) / 1.45 var(--se-font);
-  color: var(--se-text-muted);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-copy {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--se-hit);
-  padding: var(--se-btn-pad);
-  border: 0;
-  border-radius: var(--se-radius-control);
-  background: var(--se-btn-bg);
-  box-shadow: var(--se-btn-edge);
-  font: var(--se-btn-font);
-  color: var(--se-btn-color);
-  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
-}
-
-.MillenniumSettings .bhd-wrap .bhd-copy:hover {
-  background: var(--se-btn-bg-hover);
-  color: var(--se-btn-color-hover);
 }

@@ -1,10 +1,10 @@
 /*
  * Root menu bar consolidation and context menu positioning.
  *
- * Patches Steam's ContextMenuManager instances so View, Friends, Games, and Help
- * render as native submenus inside the main Steam root menu, adds restart and
- * reload actions, and adds online status and profile rename controls to the
- * account menu when the vertical rail is active.
+ * Patches Steam's ContextMenuManager instances: hides the menu bar's View, Friends, Games and
+ * Help buttons, lays out the Steam menu (Help's rows join it, with restart and reload
+ * actions), and adds online status and profile rename controls to the account menu when the
+ * vertical rail is active.
  *
  * Plain scripts, listed part by part in client/loader.js and run in this order, sharing
  * window.__seSteamMenuParts (values parts reassign live on its `live`). Not strict
@@ -47,8 +47,8 @@
 
   const ROOT_BTN_SELECTOR = `.${C.RootMenuBar} .${C.RootMenuButton}`;
   // Steam's menu-bar buttons the theme takes over (their bar buttons hidden). Help's rows join
-  // the Steam menu (client/header/menu/actions.js); View's went elsewhere (Hidden Games and
-  // Soundtracks to the rail's Library menu, Big Picture Mode to the Steam menu) or were dropped;
+  // the Steam menu (client/header/menu/actions.js); View's rows live elsewhere (Hidden Games
+  // and Soundtracks in the rail's Library menu, Big Picture Mode in the Steam menu) or not at all;
   // Friends is the dock's; Games is a button at the rail's foot (client/navigation/nav-rail.js).
   const SUBMENU_NAMES = ['View', 'Friends', 'Games', 'Help'];
   const SIDE_HOVER = {
@@ -62,8 +62,6 @@
   const sideButtons = new Map();
   const hoverDocuments = new Set();
   const avatarLayouts = new Map();
-  const popupObservers = new Map();
-  const movedGroups = new Map();
   /*
    * Other features' say in Steam's menus: each create hook sees every menu the main window's
    * manager makes (popups.js bindManager), each cleanup runs on destroy (main.js). The game
@@ -71,6 +69,20 @@
    */
   const createHooks = [];
   const cleanups = [];
+
+  /*
+   * Option hooks see a menu's options before Steam makes it, (element, options) -> options or
+   * nothing (client/friends/dock/main.js: the dock's menus in a window of their own over a
+   * browser page). menuOptions(args) runs them on CreateContextMenuInstance's arguments
+   * (content, element, x, y, options); every wrap of it calls it first.
+   */
+  const optionHooks = new Set();
+  const menuOptions = (args) => {
+    for (const hook of optionHooks) {
+      const next = SE.run(hook, args[1], args[4] || {});
+      if (next) args[4] = next;
+    }
+  };
 
   /*
    * Closing with the menus' animation: every way Steam hides a menu ends in InternalHide, which
@@ -112,9 +124,17 @@
     };
   }
 
+  // A group's heading in the account and Steam menus (account.js, actions.js); `divided` rules it off
+  const heading = (text, divided) =>
+    live.api.React.createElement(
+      'div',
+      { className: divided ? 'se-acct-heading se-acct-heading-divided' : 'se-acct-heading', role: 'presentation' },
+      text
+    );
+
   Object.assign(ns, {
-    animateClose, cleanups, createHooks,
+    animateClose, cleanups, createHooks, heading, menuOptions, optionHooks,
     ROOT_BTN_SELECTOR, SIDE_HOVER, SUBMENU_NAMES, avatarLayouts, hoverDocuments,
-    movedGroups, patched, popupObservers, sideButtons, sidebarManagers,
+    patched, sideButtons, sidebarManagers,
   });
 })(window.__se);

@@ -1,0 +1,5 @@
+/* Theme setting (client/shared/settings/settings.js): Clock, Off. The overlay's header drops its time
+   cell (the clock and its timer, client/overlay/dom.js); the play time keeps its grid. */
+.se-ov-time {
+  display: none;
+}

@@ -1,6 +1,7 @@
 /*
  * Chat › every other icon, in the theme's duotone set.
- * Chat styles load in order: tabs, header, messages, input, voice, members, icons, groups.
+ * Chat styles load in order: tabs, header, messages, bubbles, input, voice, calls, members, icons,
+ * groups.
  */
 
 /*
@@ -12,15 +13,12 @@
 .multiChatDialog[data-se-chat],
 .friendlist:not(.GamepadMode),
 .CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) {
-  --se-chat-ico-bell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.32' stroke='none' d='M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z'/%3E%3Cpath d='M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0'/%3E%3C/svg%3E");
-  --se-chat-ico-invite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle fill='%23000' fill-opacity='.32' stroke='none' cx='9.5' cy='8' r='3.5'/%3E%3Ccircle cx='9.5' cy='8' r='3.5'/%3E%3Cpath d='M3 20c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2M19.5 8.5v6M16.5 11.5h6'/%3E%3C/svg%3E");
   --se-chat-ico-settings: var(--se-icon-settings);
   --se-chat-ico-panel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.32' stroke='none' d='M14 4.5h3a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5h-3z'/%3E%3Crect x='3.5' y='4.5' width='17' height='15' rx='3.5'/%3E%3Cpath d='M14 4.5v15'/%3E%3C/svg%3E");
   --se-chat-ico-panel-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.32' stroke='none' d='M10 4.5H7A3.5 3.5 0 0 0 3.5 8v8A3.5 3.5 0 0 0 7 19.5h3z'/%3E%3Crect x='3.5' y='4.5' width='17' height='15' rx='3.5'/%3E%3Cpath d='M10 4.5v15'/%3E%3C/svg%3E");
   --se-chat-ico-mic: var(--se-icon-mic);
   --se-chat-ico-mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect fill='%23000' fill-opacity='.32' stroke='none' x='9' y='3.5' width='6' height='11' rx='3'/%3E%3Crect x='9' y='3.5' width='6' height='11' rx='3'/%3E%3Cpath d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16'/%3E%3C/svg%3E");
   --se-chat-ico-headphones: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect fill='%23000' fill-opacity='.32' stroke='none' x='3.5' y='14' width='4' height='6' rx='1.5'/%3E%3Crect fill='%23000' fill-opacity='.32' stroke='none' x='16.5' y='14' width='4' height='6' rx='1.5'/%3E%3Cpath d='M4 15v-3a8 8 0 0 1 16 0v3'/%3E%3Crect x='3.5' y='14' width='4' height='6' rx='1.5'/%3E%3Crect x='16.5' y='14' width='4' height='6' rx='1.5'/%3E%3C/svg%3E");
-  --se-chat-ico-phone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.32' stroke='none' d='M5 4.5h3l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6.5a2 2 0 0 1 2-2z'/%3E%3Cpath d='M5 4.5h3l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6.5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E");
   --se-chat-ico-hangup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.32' stroke='none' d='M3 14.5c5-5 13-5 18 0l-2 2.5-3.5-1.2v-2.6a10 10 0 0 0-7 0v2.6L5 17z'/%3E%3Cpath d='M3 14.5c5-5 13-5 18 0l-2 2.5-3.5-1.2v-2.6a10 10 0 0 0-7 0v2.6L5 17z'/%3E%3C/svg%3E");
   --se-chat-ico-hash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 4L8 20M16 4l-1.5 16M5 9h15M4 15h15'/%3E%3C/svg%3E");
   --se-chat-ico-speaker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.32' stroke='none' d='M11 5L6 9H3v6h3l5 4z'/%3E%3Cpath d='M11 5L6 9H3v6h3l5 4z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'/%3E%3C/svg%3E");
@@ -29,11 +27,24 @@
   --se-chat-ico-react: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle fill='%23000' fill-opacity='.32' stroke='none' cx='11' cy='13' r='8'/%3E%3Ccircle cx='11' cy='13' r='8'/%3E%3Cpath d='M7.8 15.2a4.2 4.2 0 0 0 6.4 0'/%3E%3Cpath d='M8.8 11h.01M13.2 11h.01' stroke-width='2.4'/%3E%3Cpath d='M19 2.5v5M16.5 5h5'/%3E%3C/svg%3E");
 }
 
-.multiChatDialog[data-se-chat] :is( .chatHeader .chatRoomButton, .MemberListOption.ToggleMemberListView, .chatTabOpenFriendsList, .chatTabSelector, .chatRoomGroupNavCollapseExpand, .chatRoomTextChannelIcon, .chatRoomVoiceChannelIcon, .ChatRoomAddRoomBtn, .VoiceToggle, .VoiceToggleIconCtn, .VoiceControlPanelButton, .OneOnOneVoiceClose, ._2FJUPOjT7afeB0125mqdQt /* OpenPickerButton */, .inviteAnotherFriendButton ) :is(svg, .invitePlus) {
+.multiChatDialog[data-se-chat] :is( .chatHeader .chatRoomButton, .MemberListOption.ToggleMemberListView, .chatTabOpenFriendsList, .chatTabSelector, .chatRoomGroupNavCollapseExpand, .chatRoomTextChannelIcon, .chatRoomVoiceChannelIcon, .ChatRoomAddRoomBtn, .VoiceToggle, .VoiceToggleIconCtn, .VoiceControlPanelButton, .OneOnOneVoiceClose, .inviteAnotherFriendButton ) svg:not(.se-none),
+.multiChatDialog[data-se-chat] :is( .chatHeader .chatRoomButton, .MemberListOption.ToggleMemberListView, .chatTabOpenFriendsList, .chatTabSelector, .chatRoomGroupNavCollapseExpand, .chatRoomTextChannelIcon, .chatRoomVoiceChannelIcon, .ChatRoomAddRoomBtn, .VoiceToggle, .VoiceToggleIconCtn, .VoiceControlPanelButton, .OneOnOneVoiceClose, .inviteAnotherFriendButton ) .invitePlus {
   display: none !important;
 }
 
-.multiChatDialog[data-se-chat] :is( .chatHeader .chatRoomButton, .MemberListOption.ToggleMemberListView, .chatTabOpenFriendsList, .chatTabSelector, .chatRoomGroupNavCollapseExpand, .chatRoomTextChannelIcon, .chatRoomVoiceChannelIcon, .ChatRoomAddRoomBtn, .VoiceToggle, .VoiceToggleIconCtn, .VoiceControlPanelButton, .OneOnOneVoiceClose, ._2FJUPOjT7afeB0125mqdQt, .inviteAnotherFriendButton )::before {
+.multiChatDialog[data-se-chat] .chatHeader .chatRoomButton::before,
+.multiChatDialog[data-se-chat] .MemberListOption.ToggleMemberListView::before,
+.multiChatDialog[data-se-chat] .chatTabOpenFriendsList:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .chatTabSelector:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .chatRoomGroupNavCollapseExpand:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .chatRoomTextChannelIcon:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .chatRoomVoiceChannelIcon:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .ChatRoomAddRoomBtn:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .VoiceToggle:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .VoiceToggleIconCtn:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .VoiceControlPanelButton:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .OneOnOneVoiceClose:not(.se-none)::before,
+.multiChatDialog[data-se-chat] .inviteAnotherFriendButton:not(.se-none)::before {
   content: "";
   flex: none;
   display: block;
@@ -45,11 +56,11 @@
 }
 
 .multiChatDialog[data-se-chat] .chatHeader .chatRoomButton.ManageNotifications {
-  --se-chat-ico: var(--se-chat-ico-bell);
+  --se-chat-ico: var(--se-icon-bell);
 }
 
 .multiChatDialog[data-se-chat] .chatHeader .chatRoomButton.InviteToGroupChat {
-  --se-chat-ico: var(--se-chat-ico-invite);
+  --se-chat-ico: var(--se-icon-invite);
 }
 
 .multiChatDialog[data-se-chat] .chatHeader .chatRoomButton.InviteToGroupChat.Disabled {
@@ -95,7 +106,7 @@
 }
 
 .multiChatDialog[data-se-chat] .VoiceToggle {
-  --se-chat-ico: var(--se-chat-ico-phone);
+  --se-chat-ico: var(--se-icon-phone);
 }
 
 .multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls .VoiceToggleIconCtn {
@@ -127,34 +138,46 @@
   color: var(--se-danger) !important;
 }
 
-.multiChatDialog[data-se-chat] :is(.VoiceControlPanelButton.chatEndVoiceChat, .OneOnOneVoiceClose) {
+.multiChatDialog[data-se-chat] .VoiceControlPanelButton.chatEndVoiceChat,
+.multiChatDialog[data-se-chat] .OneOnOneVoiceClose:not(.se-none) {
   --se-chat-ico: var(--se-chat-ico-hangup);
 }
 
 .multiChatDialog[data-se-chat] .VoiceControlPanelButton.chatInvite {
-  --se-chat-ico: var(--se-chat-ico-invite);
+  --se-chat-ico: var(--se-icon-invite);
 }
 
-.multiChatDialog[data-se-chat] ._2FJUPOjT7afeB0125mqdQt {
-  --se-chat-ico: var(--se-chat-ico-react);
-  --se-chat-ico-size: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/*
+ * Add a reaction (OpenPickerButton): Steam draws it as a bare <svg> (AddReactionIcon), which no
+ * ::before icon can reach, so the <svg> itself is the pill, as tall as a reaction's, its glyph
+ * (filled in currentColor) in the muted tone. Over Steam's 19 px, faded, stroked look (sp.css).
+ */
+.multiChatDialog[data-se-chat] svg._2FJUPOjT7afeB0125mqdQt {
+  box-sizing: border-box;
+  flex: none;
   width: 24px;
   height: 24px;
+  margin: 0;
+  padding: var(--se-space-1);
   border-radius: var(--se-radius-pill);
   background: var(--se-hairline);
   color: var(--se-text-muted);
+  stroke: none;
+  opacity: 1;
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
-.multiChatDialog[data-se-chat] ._2FJUPOjT7afeB0125mqdQt:hover {
+.multiChatDialog[data-se-chat] svg._2FJUPOjT7afeB0125mqdQt:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
 .multiChatDialog[data-se-chat] .inviteAnotherFriendButton {
-  --se-chat-ico: var(--se-chat-ico-invite);
+  --se-chat-ico: var(--se-icon-invite);
 }
 
 .multiChatDialog[data-se-chat] .chatRoomTextChannelIcon,
@@ -178,6 +201,9 @@
 
 .multiChatDialog[data-se-chat] .ChatRoomAddRoomBtn:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -199,5 +225,8 @@
 
 .multiChatDialog[data-se-chat] .chatRoomGroupNavCollapseExpand:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }

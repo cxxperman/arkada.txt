@@ -133,7 +133,8 @@ html.se-store:not(#se-none) .SaleOuterContainer .TagBox {
 }
 
 /* Release / developer / publisher: faint labels, values in the text colour. */
-html.se-store:not(#se-none) .K2PjXmYWvSg- .R9ivMzB3Gic- :is(.W9-byrNtR9Q-, .llT8dhJgnqw-) {
+html.se-store:not(#se-none) .K2PjXmYWvSg- .R9ivMzB3Gic- .W9-byrNtR9Q-,
+html.se-store:not(#se-none) .K2PjXmYWvSg- .R9ivMzB3Gic- .llT8dhJgnqw- {
   color: var(--se-text-faint);
   line-height: 22px;
 }
@@ -285,7 +286,9 @@ html.se-store:not(#se-none) .-hv44tztogk- .LqxuK0WbfSg- {
   text-transform: none;
 }
 
-html.se-store:not(#se-none) .-hv44tztogk- :is(.oY5r-Odsz8g-, .FnGZEAq6WGU-, .aX52PmtYxbo-) {
+html.se-store:not(#se-none) .-hv44tztogk- .oY5r-Odsz8g-,
+html.se-store:not(#se-none) .-hv44tztogk- .FnGZEAq6WGU-,
+html.se-store:not(#se-none) .-hv44tztogk- .aX52PmtYxbo- {
   margin: var(--se-space-half) var(--se-space-2) var(--se-space-2);
   padding: 0;
   color: var(--se-text-faint);
@@ -366,6 +369,9 @@ html.se-store:not(#se-none) .-hv44tztogk- .A2HZ4hMXGp4- {
 
 html.se-store:not(#se-none) .-hv44tztogk- .A2HZ4hMXGp4-:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* !important: padding can come inline from Steam's markup or scripts */
@@ -391,7 +397,9 @@ html.se-store:not(#se-none) .-hv44tztogk- .A2HZ4hMXGp4- svg {
 }
 
 /* Options: rounded rows, count on the right. */
-html.se-store:not(#se-none) .-hv44tztogk- :is(.-Ege6f1Yptk-, .VXdc59plnX8-, .WBkoWSO5LiA-) {
+html.se-store:not(#se-none) .-hv44tztogk- .-Ege6f1Yptk-,
+html.se-store:not(#se-none) .-hv44tztogk- .VXdc59plnX8-,
+html.se-store:not(#se-none) .-hv44tztogk- .WBkoWSO5LiA- {
   align-items: center;
   gap: var(--se-space-2);
   padding: 0 var(--se-space-2) 0 var(--se-space-4);
@@ -400,8 +408,12 @@ html.se-store:not(#se-none) .-hv44tztogk- :is(.-Ege6f1Yptk-, .VXdc59plnX8-, .WBk
   transition: background-color var(--se-dur);
 }
 
-html.se-store:not(#se-none) .-hv44tztogk- :is(.-Ege6f1Yptk-, .VXdc59plnX8-):hover {
+html.se-store:not(#se-none) .-hv44tztogk- .-Ege6f1Yptk-:hover,
+html.se-store:not(#se-none) .-hv44tztogk- .VXdc59plnX8-:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* !important: another rule in this file sets color with !important */
@@ -496,7 +508,8 @@ html.se-store:not(#se-none) .K2PjXmYWvSg- .VGzHGCF3I5o- .fNtXEMzHz58- {
 }
 
 /* !important: height, width can come inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .aCttqIa8NC4- :is(img, svg) {
+html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .aCttqIa8NC4- img,
+html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .aCttqIa8NC4- svg {
   width: 16px !important;
   height: 16px !important;
   fill: var(--se-text-faint);

@@ -1,0 +1,217 @@
+/*
+ * Chat › calls (continues voice.css, listed right after it): a call as a bar under the header,
+ * one-to-one and a group's, with its stand-in buttons (.se-call-tool, client/friends/call-tools.js).
+ */
+
+/*
+ * One-to-one call, as a bar: Steam's strip spans the chat under the header, one row in its order:
+ * the two faces, what's happening, then mic and headphones (chat.js's stand-ins, .se-call-tools),
+ * Steam's gear, and one red hang-up. End Voice Chat (Steam's second way to hang up) goes; Start
+ * Talking and Decline stay while you're the one invited. The message box loses its call buttons
+ * meanwhile (they're on the bar), and the header its call button.
+ */
+/* A call's bar, one-to-one or a group's (friends-dock-chat-group.css .se-fd-group-call) */
+.multiChatDialog[data-se-chat] {
+  --se-call-bar-bg: color-mix(in srgb, var(--se-running) 10%, var(--se-sidebar));
+  --se-call-bar-edge: inset 0 -1px 0 color-mix(in srgb, var(--se-running) 25%, transparent);
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceRoomControls:not(#se-none) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: var(--se-space-2);
+  min-height: 0;
+  margin: 0 !important;
+  padding: var(--se-space-2) var(--se-space-3) var(--se-space-2) var(--se-chat-gutter) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--se-call-bar-bg) !important;
+  box-shadow: var(--se-call-bar-edge) !important;
+}
+
+/*
+ * Steam's members box holds the call's button (Start Talking / End), Decline, the faces' box and
+ * the status line, stacked: one row here, faces first, the line taking the room, buttons after
+ */
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceMembers:not(#se-none) {
+  order: 1;
+  flex: 1 1 auto !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: var(--se-space-2);
+  min-width: 0;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceMembers > :not(.inviteButton, .OneOnOneVoiceStatusLabel) {
+  order: 1;
+  flex: none;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+/* Each face a fixed tile in that row (its hidden name and spinner take no room) */
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceMembers .friend:not(#se-none) {
+  position: relative !important;
+  flex: none !important;
+  display: block !important;
+  overflow: visible;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceMembers .friend .labelHolder,
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceMembers .friend .connectionSpinner {
+  display: none !important;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceMembers .friend,
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceMembers .friend .avatarHolder,
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceMembers .friend .nibodjvvrm86uCfnnAn4g {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceStatusLabel {
+  order: 2;
+  font: 600 var(--se-fs-sm) / 1.3 var(--se-font) !important;
+  color: var(--se-running) !important;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceRoomControls .inviteButton {
+  order: 3;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceRoomControls:not(.WaitingForYou) .inviteButton.inviteButtonJoinVoice {
+  display: none !important;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .se-call-tools {
+  order: 4;
+  display: flex;
+  gap: var(--se-space-half);
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceRoomControls > .VoiceToggleIconCtn {
+  order: 5;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceRoomControls > .OneOnOneVoiceClose {
+  order: 6;
+  background: color-mix(in srgb, var(--se-danger) 85%, transparent) !important;
+  color: var(--se-text-strong) !important;
+}
+
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat] .OneOnOneVoiceRoomControls > .OneOnOneVoiceClose:hover {
+  background: var(--se-danger) !important;
+}
+
+/* The stand-ins: the voice tiles' look, Steam's glyphs (icons.css), red while muted */
+.se-call-tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--se-tile-sm);
+  height: var(--se-tile-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: transparent;
+  color: var(--se-text-muted);
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-call-tool[hidden] {
+  display: none;
+}
+
+/* A 32 px hit target around the 30 px tile, the tile's look unchanged */
+.se-call-tool::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--se-tile-sm) - 32px) / 2);
+}
+
+.se-call-tool:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+.se-call-tool:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+.se-call-tool::before {
+  content: '';
+  width: var(--se-tile-icon);
+  height: var(--se-tile-icon);
+  background: currentColor;
+  -webkit-mask: var(--se-call-ico) center / contain no-repeat;
+  mask: var(--se-call-ico) center / contain no-repeat;
+}
+
+.se-call-tool[data-tool="mic"] {
+  --se-call-ico: var(--se-chat-ico-mic);
+}
+
+.se-call-tool[data-tool="mic"][data-off] {
+  --se-call-ico: var(--se-chat-ico-mic-off);
+}
+
+.se-call-tool[data-tool="out"] {
+  --se-call-ico: var(--se-chat-ico-headphones);
+}
+
+.se-call-tool[data-off] {
+  color: var(--se-danger);
+}
+
+/* Leave, as the one-to-one bar's hang-up: one red tile (client/friends/dock/flyouts.js) */
+.se-call-tool[data-tool="end"] {
+  --se-call-ico: var(--se-chat-ico-hangup);
+  background: color-mix(in srgb, var(--se-danger) 85%, transparent);
+  color: var(--se-text-strong);
+}
+
+.se-call-tool[data-tool="end"]:hover {
+  background: var(--se-danger);
+}
+
+/* A group's channels and members in the dock's header (flyouts.js), open while their menu is */
+.se-call-tool[data-tool="channels"] {
+  --se-call-ico: var(--se-chat-ico-hash);
+}
+
+.se-call-tool[data-tool="members"] {
+  --se-call-ico: var(--se-icon-friends);
+}
+
+.se-call-tool[aria-expanded="true"] {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+.se-call-tool:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+/* While a call is on: no call buttons in the message box (one line again), none in the header */
+.multiChatDialog[data-se-chat] .chatWindow[data-se-friendchat]:has(.OneOnOneVoiceRoomControls) .ChatMessageEntryVoice {
+  display: none !important;
+}
+
+.multiChatDialog[data-se-chat] .se-chat-head[data-se-voice] .se-chat-voice {
+  display: none;
+}

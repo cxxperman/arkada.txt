@@ -114,10 +114,13 @@ html.se-app-hero-on .page_title_area .breadcrumbs .blockbg > a:not(:last-of-type
   content: "";
   width: 12px;
   height: 12px;
-  /* Centred in the 22px margin without widening the pill: 16 padding + 5, then back out. */
+  /* Past the pill's edge: 24px out from the label (its 16px padding plus 8), then 32px back,
+     so the pill grows 4px and the chevron sits 4px outside it. */
   margin: 0 calc(-1 * var(--se-space-6)) 0 var(--se-space-5);
   background: var(--se-text-faint);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  rotate: -90deg; /* the down chevron, pointing on */
   pointer-events: none;
 }
 
@@ -187,7 +190,7 @@ html.se-app-hero-on [data-se-tools-source] {
 
 .se-app-hero__tool:focus-visible {
   outline: var(--se-focus-outline);
-  outline-offset: 2px;
+  outline-offset: var(--se-focus-offset);
 }
 
 .se-app-hero__tool::before {
@@ -200,15 +203,15 @@ html.se-app-hero-on [data-se-tools-source] {
 }
 
 .se-app-hero__tool[data-se-kind="share"] {
-  --se-tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='M8.6 13.5l6.8 4M15.4 6.5l-6.8 4'/%3E%3C/svg%3E");
+  --se-tool-icon: var(--se-icon-share);
 }
 
 .se-app-hero__tool[data-se-kind="embed"] {
-  --se-tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16'/%3E%3C/svg%3E");
+  --se-tool-icon: var(--se-icon-code);
 }
 
 .se-app-hero__tool[data-se-kind="report"] {
-  --se-tool-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E");
+  --se-tool-icon: var(--se-icon-flag);
 }
 
 /* Community Hub: a round glass button, like the theme's other buttons on art. */
@@ -278,7 +281,7 @@ html.se-app-hero-on .apphub_OtherSiteInfo > a > span {
 .se-app-hero__art {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: var(--se-z-under-2);
   background-position: center 25%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -295,7 +298,7 @@ html.se-app-hero-on .apphub_OtherSiteInfo > a > span {
 /* A small capsule stretched to hero size: blur it into a glow rather than show its pixels. */
 .se-app-hero__art[data-se-soft] {
   inset: -48px;
-  filter: blur(28px) saturate(1.2);
+  filter: var(--se-blur-glow);
 }
 
 /* Shade: darker at the top for the title row, clear in the middle, the page colour at the foot. */
@@ -438,10 +441,25 @@ a.se-app-hero__chip:hover {
   font-weight: 700;
 }
 
-.se-app-hero__chip[data-se-tone="positive"] { --tone: var(--se-accent-hover); }
+.se-app-hero__chip[data-se-tone="positive"] { --tone: var(--se-review-positive); }
+
+/* The release date, after a calendar (app/hero.js: its own chip, first in the row) */
+.se-app-hero__chip[data-se-kind="release"] {
+  color: var(--se-text) !important; /* the chip's own colour is !important (above) */
+}
+
+.se-app-hero__chip[data-se-kind="release"]::before {
+  content: "";
+  flex: none;
+  width: var(--se-icon-sm);
+  height: var(--se-icon-sm);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-calendar) center / contain no-repeat;
+  mask: var(--se-icon-calendar) center / contain no-repeat;
+}
 .se-app-hero__chip[data-se-kind="metacritic"][data-se-tone="positive"] { --tone: var(--se-cart); }
 
-/* Age rating: by the youngest age it allows (app/hero.js ratingTone). */
+/* Age rating: by the youngest age it allows (app/hero-chips.js ratingTone). */
 .se-app-hero__chip[data-se-tone="everyone"] { --tone: var(--se-cart); }
 .se-app-hero__chip[data-se-tone="older"] { --tone: var(--se-accent-hover); }
 .se-app-hero__chip[data-se-tone="teen"] { --tone: var(--se-gold); }
@@ -454,6 +472,7 @@ a.se-app-hero__chip:hover {
 .se-app-hero__chip[data-se-tone="verified"] { --tone: var(--se-cart); }
 .se-app-hero__chip[data-se-tone="achievements"] { --tone: var(--se-gold); }
 .se-app-hero__chip[data-se-tone="points"] { --tone: var(--se-gold); }
+.se-app-hero__chip[data-se-tone="early-access"] { --tone: var(--se-accent-hover); }
 
 a.se-app-hero__chip[data-se-tone]:hover {
   background: color-mix(in srgb, var(--tone) 24%, var(--se-glass-chip));
@@ -488,7 +507,7 @@ button.se-app-hero__chip[data-se-tone]:hover {
 
 button.se-app-hero__chip:focus-visible {
   outline: var(--se-focus-outline);
-  outline-offset: 2px;
+  outline-offset: var(--se-focus-offset);
 }
 
 /* Steam's age rating, Metacritic, achievements, Points Shop and franchise boxes: their chips
@@ -501,7 +520,8 @@ html.se-app-hero-on [data-se-chip-source] {
 /* The same blocks before app/hero.js reaches them (Steam renders them late, in React): the
    panel that directly holds the achievements or Points Shop link. */
 /* !important: another rule in this file sets display with !important */
-html.se-app-hero-on .game_meta_data :is(div:has(> a[href*="steamcommunity.com/achievements/"]), div:has(> a[href*="/points/shop/app/"])) {
+html.se-app-hero-on .game_meta_data div:has(> a[href*="steamcommunity.com/achievements/"]),
+html.se-app-hero-on .game_meta_data div:has(> a[href*="/points/shop/app/"]) {
   display: none !important;
 }
 
@@ -509,6 +529,97 @@ html.se-app-hero-on .game_meta_data :is(div:has(> a[href*="steamcommunity.com/ac
 /* !important: another rule in this file sets color with !important */
 .se-app-hero__chip[data-se-kind="franchise"] {
   color: var(--se-text) !important;
+}
+
+/* ---------- Steam's dialog, opened by a hero chip (app/hero-chips.js showCopy) ----------
+ * A copy of one of Steam's blocks, .se-app-dialog: Early Access (.se-app-ea) or a developers'
+ * disclosure (.se-app-note: a p introducing it, a p > i with their words).
+ * Early Access is a copy of Steam's #earlyAccessHeader, renamed .se-app-ea so Steam's blue-framed rules
+ * (game.css div.early_access_header) stay off it: .heading (subtitle; a note whose "Note:" is a
+ * span; a link), then .devnotes (.devs_say, the answers' h3s, text and lists; .likely_stale
+ * and .leaving_early_access notices), then the bug-report banner's line and link
+ * (.se-app-ea__report). Paragraphs take the dialog's own look (modals.css).
+ */
+
+/* Steam places a dialog once, as it opens (shared_global.js CModal.AdjustSizing; in the client's
+   touch-friendly mode offset by the page's scroll too), which left this tall one low: centred in
+   the window instead. !important: Steam sets position, left and top inline. */
+html.se-app-hero-on .newmodal:has(.se-app-dialog) {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+}
+
+.se-app-dialog {
+  box-sizing: border-box;
+  max-width: 640px;
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+  padding-inline-end: var(--se-space-2);
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-base);
+  line-height: 1.55;
+}
+
+.se-app-note i {
+  color: var(--se-text);
+}
+
+.se-app-ea .heading p span {
+  color: var(--se-gold);
+  font-weight: 700;
+}
+
+.se-app-ea .devnotes {
+  padding-top: var(--se-space-4);
+  border-top: 1px solid var(--se-divider);
+}
+
+.se-app-ea .devs_say {
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+  color: var(--se-eyebrow-color);
+}
+
+/* The dialog's weight: something of Steam's outranked the bare .se-app-ea h3 */
+.newmodal .se-app-ea h3 {
+  margin: var(--se-space-4) 0 var(--se-space-1);
+  color: var(--se-white);
+  font-size: var(--se-fs-md);
+  font-weight: 700;
+}
+
+.se-app-ea strong {
+  color: var(--se-text);
+}
+
+.se-app-ea ul {
+  margin: var(--se-space-2) 0;
+  padding-inline-start: var(--se-space-5);
+}
+
+.se-app-ea__report {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--se-space-2) var(--se-space-4);
+  margin-top: var(--se-space-4);
+  padding-top: var(--se-space-4);
+  border-top: 1px solid var(--se-divider);
+}
+
+.se-app-ea__report a {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.se-app-ea .likely_stale,
+.se-app-ea .leaving_early_access {
+  margin-top: var(--se-space-3);
+  color: var(--se-gold);
 }
 
 /* ---------- Steam Deck details (Steam's modal, opened by the hero's Deck chip) ----------
@@ -519,7 +630,8 @@ html.se-app-hero-on .game_meta_data :is(div:has(> a[href*="steamcommunity.com/ac
  * text colours. Found by structure and Steam's stable names (ActiveTab, role="button").
  */
 /* !important: Steam's own rules (C6L1nUf2.css, js.css) set background at equal or higher weight */
-html.se-store .DeckVerifiedModalDialog :is(.ModalPosition_Content, .DialogContent):not(#se-none) {
+html.se-store .DeckVerifiedModalDialog .ModalPosition_Content:not(#se-none),
+html.se-store .DeckVerifiedModalDialog .DialogContent:not(#se-none) {
   background: var(--se-surface) !important;
 }
 
@@ -558,6 +670,9 @@ html.se-store .DeckVerifiedModalDialog :has(> .ActiveTab) > [role="button"]:not(
 /* !important: another rule in this file sets background, color with !important */
 html.se-store .DeckVerifiedModalDialog :has(> .ActiveTab) > [role="button"]:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 

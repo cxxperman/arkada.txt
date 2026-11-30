@@ -30,6 +30,15 @@
     updateScrollHint(wrap);
   };
 
+  // The overlay shortcut as Steam's hidden Back to game shows it ("(Shift+Tab)"), so a change in
+  // Settings › In Game shows here too; Shift+Tab stays until Steam has drawn its own
+  const renderBackKey = ({ back, backKey }) => {
+    const key = document.querySelector(SEL.backKey)?.textContent.replace(/[()]/g, '').trim();
+    if (!key || key === 'undefined') return; // Steam writes "(undefined)" before the setting loads
+    setText(backKey, key);
+    SE.attr(back, 'aria-keyshortcuts', key);
+  };
+
   const render = () => {
     const host = document.querySelector(SEL.timeStats);
     if (!host) return;
@@ -55,6 +64,7 @@
     setStat(live.ui.stats.total, stats.total);
     setStat(live.ui.stats.recent, stats.recent);
     renderTime(live.ui.time);
+    renderBackKey(live.ui.tabs);
 
     renderOverview(live.ui.overview, stats.appid);
     syncToolbar();
@@ -101,12 +111,16 @@
     SE.run(checkNewScreenshot);
   };
 
+  // The view each opening starts on ("Opens on", client/shared/settings/settings.js); Last view keeps it
+  const openingView = () => SE.settings?.get('overlay-open') || 'overview';
+
   // Unlocks made while playing should show as soon as the overlay opens.
   const onVisibility = () => {
-    // The overlay opens on the overview each time.
     if (document.visibilityState !== 'visible') {
       flushSave();
-      return setView('overview');
+      ns.listState.tab = null; // the achievements list opens on its setting's tab again
+      const view = openingView();
+      return setView(view === 'last' ? live.view : view); // setView drops a view switched off
     }
     achievementsCache.expire();
     SE.run(checkNewScreenshot);
@@ -114,15 +128,17 @@
   };
   document.addEventListener('visibilitychange', onVisibility);
   addEventListener('resize', scheduleRender);
+  // The open view switched off in Views: back to the overview
+  const offSettings = SE.settings?.on(() => setView(live.view));
 
   applyBackdrops();
   sync();
   // No Steam event covers the overlay's game stats, play time or toolbar state: 1 s while it's
   // shown, paused when hidden. Window centring needs 100 ms (the overlay can move its widgets
-  // without a resize), and the prefetch is a fixed 20 s cache refresh.
+  // without a resize), and the prefetch is a 20 s cache refresh, none while the overlay is shut.
   const loop = SE.poll(sync, TICK_MS);
   const windowLoop = SE.poll(() => enabled() && centerWidgets(), WINDOW_TICK_MS);
-  const prefetchTimer = setInterval(() => SE.run(prefetch), PREFETCH_MS);
+  const prefetchLoop = SE.poll(prefetch, PREFETCH_MS);
   SE.run(prefetch);
 
   // Method and field names of the stores the next views would use.
@@ -211,9 +227,11 @@
     destroy() {
       loop.disconnect();
       windowLoop.disconnect();
-      clearInterval(prefetchTimer);
+      prefetchLoop.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       removeEventListener('resize', scheduleRender);
+      offSettings?.();
+      ns.stopRender();
       teardown();
       applyBackdrops(true);
       for (const cache of caches) cache.clear();

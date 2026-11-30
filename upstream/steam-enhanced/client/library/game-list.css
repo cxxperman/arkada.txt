@@ -20,6 +20,9 @@
 
 ._2-O4ZG0KrnSrzISHBKctFQ:is(:hover, ._3cMVyOc-9F9Jvp3uKF7_xj):not(#se-none) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -107,7 +110,7 @@
   box-shadow: none;
   color: var(--se-running);
   opacity: .85;
-  transition: opacity var(--se-dur) ease-out, background-color var(--se-dur) ease-out;
+  transition: opacity var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease);
 }
 
 ._2-O4ZG0KrnSrzISHBKctFQ .cNZ3wORgnf1KSNhI2eE2M::before {
@@ -198,7 +201,7 @@
   border-radius: inherit;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--se-running) 30%, transparent);
   opacity: 0;
-  animation: se-running-breathe var(--se-dur-breathe) ease-in-out infinite;
+  animation: se-running-breathe var(--se-dur-breathe) var(--se-ease-inout) infinite;
 }
 
 .se-gl-status[data-se-state="running"]::before {
@@ -238,6 +241,9 @@
 ._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none),
 ._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none) {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   box-shadow: none !important;
   color: var(--se-text-strong);
 }
@@ -245,6 +251,20 @@
 ._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none) span,
 ._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none) span {
   color: var(--se-text-strong);
+}
+
+/*
+ * Steam paints whatever is hovered inside the selected row #586f96 (sp.css, `.Selected
+ * .GameListItem :hover`): a blue block over the row's fill, under the palette's or a game's
+ * colours. The row's own fill shows; the friends-playing badge and the status button keep theirs.
+ */
+._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ div:hover:not(.cNZ3wORgnf1KSNhI2eE2M, .se-gl-status, #se-none),
+._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ span:hover:not(.cNZ3wORgnf1KSNhI2eE2M, .se-gl-status, #se-none),
+._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ img:hover:not(#se-none),
+._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ div:hover:not(.cNZ3wORgnf1KSNhI2eE2M, .se-gl-status, #se-none),
+._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ span:hover:not(.cNZ3wORgnf1KSNhI2eE2M, .se-gl-status, #se-none),
+._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ img:hover:not(#se-none) {
+  background-color: transparent;
 }
 
 ._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ::before,
@@ -255,7 +275,7 @@
   top: 5px;
   bottom: 5px;
   width: 3px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--se-radius-xs) var(--se-radius-xs) 0; /* a 3 px bar: rounds to 3 px */
   background: var(--se-accent);
   pointer-events: none;
 }
@@ -263,6 +283,9 @@
 /* Right-click menu open on a row */
 ._3km84Vscc0uS91f0RN_30C._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none) {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._3km84Vscc0uS91f0RN_30C ._1vO6BoiVslZgs1kqDGdUs8:not(#se-none) {
@@ -285,6 +308,9 @@
 
 ._2sYIghGVXJr6tsQVvcryy8:not(#se-none):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._2sYIghGVXJr6tsQVvcryy8:is(.sXMOsx8OIRalBMxO9yFY5, ._1dcGFHhye9BeEOg7CkFNQG):not(#se-none) {
@@ -310,7 +336,7 @@
   height: 14px;
   background: currentColor;
   -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
-  transition: transform var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease);
 }
 
 ._2sYIghGVXJr6tsQVvcryy8 ._3SFRZYIb9Y2q7YsVtB3YKb._2hFLgYbxE-5r06ns3QN334::before {
@@ -492,7 +518,9 @@
  * box; the row's tint is enough
  */
 ._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1:not(#se-none),
-._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1 :is(._2SXJM0PeFEi3gbC7V3S5pE, ._3uk3F1BmAJQR6rl1TPcaif, span):not(#se-none) {
+._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1 ._2SXJM0PeFEi3gbC7V3S5pE:not(#se-none),
+._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1 ._3uk3F1BmAJQR6rl1TPcaif:not(#se-none),
+._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1 span:not(.se-none):not(#se-none) {
   background: transparent !important;
   box-shadow: none !important;
   outline: 0 !important;
@@ -562,11 +590,17 @@
 .Container:is(.Installed, .Uninstalled, .Updating, .Running):hover:not(.Selected),
 .Container.CollapseIconParent:hover:not(.Selected) {
   background-color: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .Container:is(.Installed, .Uninstalled, .Updating, .Running).Selected,
 .Container.CollapseIconParent.Selected {
   background-color: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   background-image: none !important;
   color: var(--se-text-strong) !important;
 }

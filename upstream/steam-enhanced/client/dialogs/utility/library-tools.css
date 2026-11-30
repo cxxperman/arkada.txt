@@ -1,6 +1,6 @@
 /*
  * Utility dialogs › Activate a Product, Back Up / Restore, Mark as Private, Steam announcements.
- * Add a Non-Steam Game has its own file: client/dialogs/add-non-steam.css.
+ * Add a Non-Steam Game has its own file: client/dialogs/library/add-non-steam.css.
  * Utility dialog styles load in order: base, servers, media, library-tools, modals, friends, standalone.
  */
 
@@ -58,12 +58,16 @@
 }
 
 /* The code field: tall, monospaced and spaced like a key */
-._2siQZCB9yAOkiG8N-zRZEe :is(._2JbjuHCSB0QxUPIMEQbqAi, ._2JbjuHCSB0QxUPIMEQbqAi .DialogTextInputBase, input._2JbjuHCSB0QxUPIMEQbqAi):not(#se-none) {
+._2siQZCB9yAOkiG8N-zRZEe ._2JbjuHCSB0QxUPIMEQbqAi:not(.se-none):not(#se-none),
+._2siQZCB9yAOkiG8N-zRZEe ._2JbjuHCSB0QxUPIMEQbqAi .DialogTextInputBase:not(#se-none),
+._2siQZCB9yAOkiG8N-zRZEe input._2JbjuHCSB0QxUPIMEQbqAi:not(.se-none):not(#se-none) {
   width: 100%;
   box-sizing: border-box;
 }
 
-._2siQZCB9yAOkiG8N-zRZEe :is(._2JbjuHCSB0QxUPIMEQbqAi .DialogTextInputBase, input._2JbjuHCSB0QxUPIMEQbqAi, ._2JbjuHCSB0QxUPIMEQbqAi.DialogTextInputBase):not(#se-none) {
+._2siQZCB9yAOkiG8N-zRZEe ._2JbjuHCSB0QxUPIMEQbqAi .DialogTextInputBase:not(#se-none),
+._2siQZCB9yAOkiG8N-zRZEe input._2JbjuHCSB0QxUPIMEQbqAi:not(.se-none):not(#se-none),
+._2siQZCB9yAOkiG8N-zRZEe ._2JbjuHCSB0QxUPIMEQbqAi.DialogTextInputBase:not(#se-none) {
   height: 46px !important;
   border-radius: var(--se-radius-md) !important;
   font: 600 var(--se-fs-lg) var(--se-font-mono) !important;

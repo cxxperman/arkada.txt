@@ -1,0 +1,9 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Game art, Off. No game art (or a friend's picture)
+ * behind the top of a rebuilt dialog (.se-dialog-art, client/dialogs/dialog-art.js) or of Game
+ * Properties (.se-phead-art, client/settings/dialog/props-header.js); their surfaces show plain.
+ */
+.se-dialog-art,
+.se-phead-art {
+  display: none;
+}

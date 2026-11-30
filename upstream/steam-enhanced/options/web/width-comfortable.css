@@ -1,0 +1,9 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Page width, Comfortable. Store and Community pages
+ * keep to a 1280px column on a wide screen (--se-page-max, web/store/shared/layout.css and
+ * web/community/shared/ui.css: 1760px). The doubled class outranks those, which load after.
+ */
+:root.se-store.se-store,
+:root.se-community-ui.se-community-ui {
+  --se-page-max: 1280px;
+}

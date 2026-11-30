@@ -22,7 +22,7 @@
   if (!ns?.libraryMenus) return;
   const { run } = SE;
   const { live } = ns;
-  const { add, layoutRows, source, own, divider, keep } = ns.libraryMenus;
+  const { add, layoutRows, source, own, ownRow, divider, keep } = ns.libraryMenus;
 
   // What a row runs -> its kind; first match wins (AllCollections before Collection)
   const ACTIONS = [
@@ -109,13 +109,44 @@
     return 'other';
   }
 
+  /*
+   * Logo place: Free. The art's menu (it has the logo rows) gets the theme's Move the logo, and
+   * Back to the default place for a game placed already; Steam's two place rows go
+   * (options/library/logo-free.css). The editor is the game page's (client/game-page/logo-free.js).
+   */
+  function freeLogoRows(panel, instance, laid) {
+    // Only the art's menu (its logo rows), and only asked once per layout
+    if (!laid.found.logoset && !laid.found.logoclear) return;
+    const page = window.__seGamePageParts;
+    const state = run(() => page.logoMenu()) || {};
+    const act = (fn) => () => {
+      run(() => instance.Hide());
+      run(fn);
+    };
+    // A row is built only while it shows (own() finds it in the panel again)
+    const row = (key, label, hint, fn, wanted) => {
+      if (!wanted) {
+        panel.querySelector(`[data-se-gm-own="${key}"]`)?.remove();
+        return;
+      }
+      const node = own(panel, key, (doc) => ownRow(doc, key, label, instance, act(fn), { chevron: false }));
+      SE.attr(node, 'data-se-gm-hint', hint);
+      keep(node, laid.container, true);
+    };
+    row('logofree', 'Move the logo', 'Anywhere over the art', () => page.editLogo(), state.canEdit);
+    row('logofreereset', 'Back to the default place', 'Centred near the art’s foot', () => page.resetLogo(),
+      state.canEdit && state.placed);
+  }
+
   add({
     name: 'home',
     test: isOwnMenu,
-    layout(panel) {
+    layout(panel, instance) {
       const laid = layoutRows(panel, { kindOf, bar: [], hints: HINTS, word: () => null });
+      if (!laid) return;
       // Home's settings set apart, as Steam's separator did (its separators go, game-menu.css)
-      if (laid) keep(own(panel, 'last', (doc) => divider(doc, 'last')), laid.container, Boolean(laid.found.homesettings));
+      keep(own(panel, 'last', (doc) => divider(doc, 'last')), laid.container, Boolean(laid.found.homesettings));
+      freeLogoRows(panel, instance, laid);
     },
   });
 })(window.__se);

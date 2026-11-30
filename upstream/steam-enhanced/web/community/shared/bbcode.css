@@ -17,7 +17,9 @@
 
 /* !important: Steam's own rules (shared_global.css) set color, font, margin at equal or higher
    weight */
-html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) :is(.bb_h1, .bb_h2, .bb_h3) {
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_h1,
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_h2,
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_h3 {
   margin: var(--se-space-2) 0 !important;
   color: var(--se-text-strong) !important;
   font: var(--se-type-title) !important;
@@ -27,7 +29,8 @@ html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .comm
 
 /* !important: Steam's own rules (shared_global.css, forums.css) set background, border, margin,
    padding at equal or higher weight */
-html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) :is(blockquote, .bb_blockquote) {
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) blockquote:not(.se-none),
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_blockquote {
   margin: var(--se-space-3) 0 !important;
   padding: var(--se-space-3) var(--se-space-4) !important;
   border: 0 !important;
@@ -69,7 +72,8 @@ html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .comm
 }
 
 /* !important: Steam's own rules (shared_global.css) set border, padding at equal or higher weight */
-html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) :is(.bb_table_th, .bb_table_td) {
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_table_th,
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_table_td {
   padding: var(--se-space-2) var(--se-space-3) !important;
   border: 0 !important;
   border-top: 1px solid var(--se-divider) !important;
@@ -90,7 +94,9 @@ html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .comm
 }
 
 /* !important: the heading rule above sets margin with !important */
-html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_table :is(.bb_h1, .bb_h2, .bb_h3) {
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_table .bb_h1,
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_table .bb_h2,
+html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_table .bb_h3 {
   margin: 0 !important;
 }
 
@@ -124,6 +130,9 @@ html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .comm
 
 html.se-community-ui :is(.guide, .guideTopDescription, .forum_op .content, .commentthread_comment_text, .apphub_CardContentNewsDesc, [id="ReviewText"], .profile_summary, .showcase_notes) .bb_spoiler:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
 }
 

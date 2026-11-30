@@ -21,11 +21,14 @@
   box-shadow: none !important;
   opacity: 1;
   color: var(--se-text-muted);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .ModalPosition_Dismiss .closeButton:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -158,7 +161,8 @@
   --se-shutdown-spinner: 56px;
 }
 
-:is(._3StXNL1HvLIJMUxfaFLdX-.DialogContent, ._3StXNL1HvLIJMUxfaFLdX- > .DialogContent):not(#se-none) {
+._3StXNL1HvLIJMUxfaFLdX-.DialogContent:not(#se-none),
+._3StXNL1HvLIJMUxfaFLdX- > .DialogContent:not(#se-none) {
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -305,11 +309,14 @@
 ._3rsQRA6-lR_jrdiuv3ARnf .tNl7CupYn5jcZaRWX6PU0:not(#se-none) {
   border-radius: var(--se-radius-sm);
   color: var(--se-text-muted);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 ._3rsQRA6-lR_jrdiuv3ARnf .tNl7CupYn5jcZaRWX6PU0:not(#se-none):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -472,7 +479,7 @@
   box-shadow: var(--se-edge);
   font: 400 var(--se-fs-md)/1.5 var(--se-font);
   color: var(--se-text);
-  transition: box-shadow var(--se-dur) ease-out;
+  transition: box-shadow var(--se-dur) var(--se-ease);
 }
 
 ._10bN3WMeG0xP9KCqsxx7ea ._392iEmqj65Eac9ealm4Pmi:hover:not(:focus):not(#se-none) {
@@ -515,7 +522,9 @@
 }
 
 ._10bN3WMeG0xP9KCqsxx7ea ._3ntbowo6E0C1X796jwjZNs .DialogCheckbox_Container:not(#se-none),
-._10bN3WMeG0xP9KCqsxx7ea ._3ntbowo6E0C1X796jwjZNs :is(._2sbh8IdfnVytSlMaw49hRb, .GpDzIS6KXIEbHY0uOjeu-, ._1iOA81hI0sXkxzZ9V8GksY):not(#se-none) {
+._10bN3WMeG0xP9KCqsxx7ea ._3ntbowo6E0C1X796jwjZNs ._2sbh8IdfnVytSlMaw49hRb:not(#se-none),
+._10bN3WMeG0xP9KCqsxx7ea ._3ntbowo6E0C1X796jwjZNs .GpDzIS6KXIEbHY0uOjeu-:not(#se-none),
+._10bN3WMeG0xP9KCqsxx7ea ._3ntbowo6E0C1X796jwjZNs ._1iOA81hI0sXkxzZ9V8GksY:not(#se-none) {
   margin: 0 !important;
   padding: 0 !important;
   color: var(--se-text);
@@ -550,7 +559,7 @@
   background: var(--se-field);
   box-shadow: var(--se-edge);
   font: 400 var(--se-fs-md)/1.55 var(--se-font);
-  transition: box-shadow var(--se-dur) ease-out;
+  transition: box-shadow var(--se-dur) var(--se-ease);
 }
 
 /* Focus: an inset ring only; an outer glow is clipped by the window's scroll area */

@@ -1,0 +1,154 @@
+/*
+ * Continues client/library/collections/collections.css: a collection's hero header previewing
+ * the cover under the pointer (collections-preview.js marks the header data-se-preview). The
+ * game's art (.se-cpv-art, placed and shaded as .se-cb-art, collections.css) fades in over the
+ * collection's; the name, its pencil, count and summary give way to the game's name and a line
+ * of facts (.se-cpv). Chips, sort and view switch stay where they are.
+ *
+ * Steam's CollectionName ._2oJt3qYLAqr6xMjnpmBFLN, EditButton ._12pDikfkuNH_o3MHKU1skz, the
+ * name's side buttons ._8JUfQypf4Uxt2i_hxBk_t and ._2cTiGDjpUyBonh9hRHHcwz, HoverPosition
+ * ._3vg1vYU7iTWqONciv9cuJN (Steam's hover popover).
+ */
+
+/* Steam's card while the pointer is on a cover and the header is on screen: the header says it */
+html[data-se-cpreview] ._3vg1vYU7iTWqONciv9cuJN {
+  display: none;
+}
+
+.se-cpv-art {
+  opacity: 0;
+  transition: opacity var(--se-dur-relaxed) var(--se-ease);
+}
+
+[data-se-preview] > .se-cpv-art {
+  opacity: 1;
+}
+
+/* The collection's words give way to the game's */
+[data-se-cbanner][data-se-preview] ._2oJt3qYLAqr6xMjnpmBFLN,
+[data-se-cbanner][data-se-preview] ._12pDikfkuNH_o3MHKU1skz,
+[data-se-cbanner][data-se-preview] ._8JUfQypf4Uxt2i_hxBk_t,
+[data-se-cbanner][data-se-preview] ._2cTiGDjpUyBonh9hRHHcwz,
+[data-se-cbanner][data-se-preview] > .se-cb-count,
+[data-se-cbanner][data-se-preview] > .se-cb-summary {
+  display: none !important; /* beats the name's own display (collections.css, a long name's -webkit-box) */
+}
+
+[data-se-cbanner] > .se-cpv {
+  display: none;
+  order: 1;
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: var(--se-space-1) 0 var(--se-space-3);
+}
+
+[data-se-cbanner][data-se-preview] > .se-cpv {
+  display: block;
+  animation: se-fade-in var(--se-dur-mid) var(--se-ease);
+}
+
+/* The game's name: a step under the collection's (game names run longer), one line */
+.se-cpv-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 800 var(--se-fs-4xl)/1.15 var(--se-font);
+  letter-spacing: -.02em;
+  color: var(--se-text);
+}
+
+/* Last played and hours, achievements, friends playing: one line, as the summary reads */
+.se-cpv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--se-space-1) var(--se-space-5);
+  margin-top: var(--se-space-2);
+  font: 500 var(--se-fs-md)/1.3 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-cpv-ach {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+.se-cpv-ach > b {
+  font-weight: 600;
+  color: var(--se-text-strong);
+}
+
+.se-cpv-ach > b[data-se-tone="muted"] {
+  font-weight: 500;
+  color: var(--se-text-muted);
+}
+
+/* Every achievement unlocked: "Mastered" and its count in gold */
+.se-cpv-ach[data-se-tone="done"] > span,
+.se-cpv-ach[data-se-tone="done"] > b {
+  font-weight: 600;
+  color: var(--se-gold-text);
+}
+
+.se-cpv-meter {
+  width: 96px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--se-radius-pill);
+  background: color-mix(in srgb, var(--se-text) 18%, transparent);
+}
+
+.se-cpv-meter > i {
+  display: block;
+  height: 100%;
+  /* its colour set by collections-preview.js (SE.rarity.progressTone) */
+  background: var(--se-accent);
+  transform-origin: left;
+}
+
+/* Friends playing: their first faces, overlapping and cut out of the art; the running dot, as on
+   the covers, when Steam's friend store has no list */
+.se-cpv-friends {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+.se-cpv-friends > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--se-running);
+}
+
+.se-cpv-faces {
+  display: inline-flex;
+}
+
+.se-cpv-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  margin-inline-start: calc(-1 * var(--se-space-1));
+  overflow: hidden;
+  border-radius: var(--se-avatar-radius);
+  background: var(--se-initials-bg);
+  box-shadow: 0 0 0 2px var(--se-bg);
+  font: var(--se-initials-weight) var(--se-fs-2xs)/1 var(--se-font);
+  letter-spacing: var(--se-initials-spacing);
+  color: var(--se-initials-ink);
+}
+
+.se-cpv-face:first-child {
+  margin-inline-start: 0;
+}
+
+.se-cpv-face > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

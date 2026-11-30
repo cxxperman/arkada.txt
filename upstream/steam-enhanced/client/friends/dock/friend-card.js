@@ -2,7 +2,7 @@
  * The friend card: an avatar hovered in the open panel (Steam's Friends tree) shows who the
  * friend is. The card is Steam's own (its MiniProfile component, given what Steam's hover gives
  * it: the persona and the loader of its community data, the profile background, frame, level
- * and badge), rendered by the theme for real in a popup-layer panel (client/shared/popup-layer.js): in
+ * and badge), rendered by the theme for real in a popup-layer panel (client/shared/popups/popup-layer.js): in
  * the page on the Library, in a popup window above a Store or Community page, which Steam's own
  * hover can't reach above. Steam's hover is hidden; client/shared/hover-cards.css styles both.
  *
@@ -28,7 +28,10 @@
   const layer = SE.layer;
 
   const AVATAR = '.avatarHolder';
-  const SHEETS = ['core/levels.css', 'client/shared/hover-cards.css', 'client/friends/friends-dock.css', 'client/friends/friends-dock-chat.css'];
+  // The Friend cards and Card delay settings (client/shared/settings/settings.js), for every card below
+  const cardsOff = () => SE.settings?.get('hover-cards') === 'off';
+  const CARD_DELAY = '--se-friend-card-delay';
+  const SHEETS = ['core/levels.css', 'client/shared/hover-cards.css', ...ns.dockSheets];
   // On <body> while the theme's card stands in for Steam's hover (friends-dock.css hides it)
   const ATTR = 'data-se-friend-card';
 
@@ -100,6 +103,8 @@
 
   // Steam waits a moment before its hover too: a pointer passing over the list opens nothing
   const card = layer?.hover({
+    off: cardsOff,
+    delay: CARD_DELAY,
     sheets: SHEETS,
     steam: true,
     place: (avatar) => ({ right: dock.getBoundingClientRect().left - SE.px('--se-space-3'), top: avatar.getBoundingClientRect().top }),
@@ -109,11 +114,22 @@
     blocked: () => document.body.removeAttribute(ATTR),
   });
 
+  // A one-to-one chat's header face (client/friends/chat/chat.js): its friend is the chat's partner
+  const CHAT_HEAD = '.se-chat-head .se-chat-avatar';
+  const partnerOf = (head) =>
+    SE.fromProps(head.closest('.chatWindow'), 40, (p) => (p.chatView?.chat?.chat_partner?.persona ? p.chatView.chat.chat_partner : undefined));
+
   function over(event) {
-    const target = event.target.closest?.(AVATAR);
+    const target = event.target.closest?.(`${AVATAR}, ${CHAT_HEAD}`);
     if (!card || state.destroyed || !target || target === card.node || !steamHost.contains(target)) return;
     card.leave();
-    const friend = friendOf(target);
+    // In a chat the card is the header's alone: faces in the log and the tabs show none, Steam's
+    // own hover hidden too
+    if (!target.matches(CHAT_HEAD) && target.closest('.multiChatDialog')) {
+      SE.attr(document.body, ATTR, '');
+      return;
+    }
+    const friend = target.matches(CHAT_HEAD) ? partnerOf(target) : friendOf(target);
     // Set before Steam's own hover shows, which waits for its delay.
     SE.attr(document.body, ATTR, friend ? '' : null);
     if (friend) card.enter(target, friend);
@@ -122,6 +138,13 @@
   function out(event) {
     if (card?.left(event)) card.leave();
   }
+
+  /*
+   * A press in the panel (a click opens a chat, a right click Steam's friend menu): the card
+   * makes way first. Over a browser page both are popup windows, and the card's, still open as
+   * the menu's opened, closed the menu at once.
+   */
+  const press = () => card?.leave();
 
   // A friend's face in the collapsed rail (templates.js railTile): the card beside the rail
   const RAIL_FACE = '.se-fd-railfriend';
@@ -146,12 +169,14 @@
   /*
    * A friend's row in a rail flyout: the card to the flyout's left, level with the row. Only
    * in the main window: over a browser page the flyout is a popup window itself, and Steam
-   * closes a menu window when another opens (client/shared/popup-layer.js), so the card would
+   * closes a menu window when another opens (client/shared/popups/popup-layer.js), so the card would
    * close the flyout under the pointer.
    */
   const FLY_ROW = '.se-fd-fly .se-fd-row[data-friend]';
 
   const flyCard = layer?.hover({
+    off: cardsOff,
+    delay: CARD_DELAY,
     sheets: SHEETS,
     steam: true,
     place: (row) => ({
@@ -180,6 +205,8 @@
   // Your card, from the title bar's avatar
   const ACCOUNT = `.${C.FocusNavigationRoot_TitleBarControls} .${C.AccountMenu}`;
   const selfCard = layer?.hover({
+    off: cardsOff,
+    delay: CARD_DELAY,
     sheets: SHEETS,
     steam: true,
     // Beside the rail, its foot on the avatar's
@@ -212,6 +239,8 @@
 
   // A friend's card beside an avatar elsewhere in the main window, at its right
   const besideCard = layer?.hover({
+    off: cardsOff,
+    delay: CARD_DELAY,
     sheets: SHEETS,
     steam: true,
     place: (avatar) => {
@@ -249,6 +278,6 @@
   }
 
   ns.friendCard = {
-    over, out, overRail, outRail, pressRail, overFly, outFly, leaveFly, dispose, showFor, leaveFor, dropFor,
+    over, out, press, overRail, outRail, pressRail, overFly, outFly, leaveFly, dispose, showFor, leaveFor, dropFor,
   };
 })(window.__se);

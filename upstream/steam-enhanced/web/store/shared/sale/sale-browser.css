@@ -23,14 +23,18 @@ html.se-store:not(#se-none) .sale_item_browser .SaleSectionForCustomCSS > ._29km
 }
 
 /* !important: another rule in this file sets display with !important */
-html.se-store:not(#se-none) .sale_item_browser :is(.EtG3bD1IPJE-, ._25-ogODAwZc-)::before,
-html.se-store:not(#se-none) .sale_item_browser :is(.EtG3bD1IPJE-, ._25-ogODAwZc-)::after {
+html.se-store:not(#se-none) .sale_item_browser .EtG3bD1IPJE-::before,
+html.se-store:not(#se-none) .sale_item_browser ._25-ogODAwZc-::before,
+html.se-store:not(#se-none) .sale_item_browser .EtG3bD1IPJE-::after,
+html.se-store:not(#se-none) .sale_item_browser ._25-ogODAwZc-::after {
   display: none !important;
 }
 
 /* Steam also fades the bar's ends with a mask (for when its tabs scroll), which faded the
    first tab and the search field into the page. The bar fits its row: crisp ends. */
-html.se-store:not(#se-none) .sale_item_browser :is(.FQuVIvXzECY-, .EtG3bD1IPJE-, ._25-ogODAwZc-) {
+html.se-store:not(#se-none) .sale_item_browser .FQuVIvXzECY-,
+html.se-store:not(#se-none) .sale_item_browser .EtG3bD1IPJE-,
+html.se-store:not(#se-none) .sale_item_browser ._25-ogODAwZc- {
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -105,6 +109,9 @@ html.se-store:not(#se-none) .sale_item_browser .wvR9NvCjhik-::after {
 html.se-store:not(#se-none) .sale_item_browser .wvR9NvCjhik-:not(.Ya1xfGj0Mwk-):is(:hover, :focus-visible) {
   outline: 0;
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
 }
 
@@ -149,6 +156,9 @@ html.se-store:not(#se-none) .sale_item_browser .BpgMlRuOjcU- {
 /* !important: another rule in this file sets background, color with !important */
 html.se-store:not(#se-none) .sale_item_browser .BpgMlRuOjcU-:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -308,6 +318,9 @@ html.se-store:not(#se-none) .sale_item_browser button._1sCZkpPvEB8- {
 /* !important: another rule in this file sets background with !important */
 html.se-store:not(#se-none) .sale_item_browser button._1sCZkpPvEB8-:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Hubs: the panels' backgrounds Steam writes inline (a purple-to-slate gradient on the tab

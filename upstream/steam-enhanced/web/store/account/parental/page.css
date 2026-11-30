@@ -38,7 +38,8 @@ html.se-store-parental:not(#se-none) #main_content {
   padding: 0 0 4rem !important;
 }
 
-html.se-store-parental:not(#se-none) #main_content > :is(.leftcol, .rightcol) {
+html.se-store-parental:not(#se-none) #main_content > .leftcol,
+html.se-store-parental:not(#se-none) #main_content > .rightcol {
   width: auto !important;
   max-width: 760px;
   margin: 0 !important;
@@ -63,10 +64,8 @@ html.se-store-parental:not(#se-none) .parental_settings_box {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: var(--se-radius-card);
   overflow: clip;
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge);
+  background: var(--se-card-bg) !important; /* the shared card's, past Steam's own (account.css) */
   color: var(--se-text-dim) !important;
   font: var(--se-type-body-lg) !important;
 }
@@ -115,7 +114,7 @@ html.se-store-parental:not(#se-none) .parental_status_title1 {
   height: 26px;
   padding: 0 var(--se-space-3);
   border-radius: var(--se-radius-control);
-  background: var(--se-pill);
+  background: var(--se-chip-bg);
   box-shadow: var(--se-edge);
   color: var(--se-text) !important;
   font: var(--se-type-control) !important;
@@ -232,6 +231,9 @@ html.se-store-parental:not(#se-none) .feature_row {
 
 html.se-store-parental:not(#se-none) .feature_row:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store-parental:not(#se-none) .feature_row:has(> input:checked) {
@@ -239,14 +241,10 @@ html.se-store-parental:not(#se-none) .feature_row:has(> input:checked) {
 }
 
 .se-parental-chip {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 34px;
   height: var(--se-ctl);
   border-radius: var(--se-radius-sm);
-  background: var(--se-pill);
+  box-shadow: none;
   color: var(--se-text-faint);
   transition: background-color var(--se-dur), color var(--se-dur);
 }
@@ -256,20 +254,9 @@ html.se-store-parental:not(#se-none) .feature_row:has(> input:checked) {
   color: var(--se-accent);
 }
 
-.se-parental-chip svg {
+.se-parental-chip .se-account-icon {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.se-parental-chip svg .d {
-  fill: currentColor;
-  fill-opacity: .3;
-  stroke: none;
 }
 
 html.se-store-parental:not(#se-none) .feature_row > label {
@@ -283,11 +270,18 @@ html.se-store-parental:not(#se-none) .feature_row > label {
   cursor: pointer;
 }
 
+/* The checkbox is the web's one switch (web/shared/switch.css); here only where it sits */
 html.se-store-parental:not(#se-none) .feature_row > input:is([type="checkbox"], [type="radio"]) {
   order: 2;
   flex: none;
-  position: relative;
-  margin: 0 !important;
+}
+
+/* Radio */
+html.se-store-parental:not(#se-none) .feature_row > input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border-radius: 50%;
   appearance: none;
   -webkit-appearance: none;
   background: var(--se-field-bg);
@@ -296,54 +290,20 @@ html.se-store-parental:not(#se-none) .feature_row > input:is([type="checkbox"], 
   transition: background-color var(--se-dur), box-shadow var(--se-dur);
 }
 
-/* Switch */
-html.se-store-parental:not(#se-none) .feature_row > input[type="checkbox"] {
-  width: 38px;
-  height: 22px;
-  border-radius: var(--se-radius-control);
-}
-
-html.se-store-parental:not(#se-none) .feature_row > input[type="checkbox"]::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--se-text-muted);
-  transition: transform var(--se-dur) var(--se-ease), background-color var(--se-dur);
-}
-
-html.se-store-parental:not(#se-none) .feature_row > input[type="checkbox"]:checked {
-  background: var(--se-accent);
-  box-shadow: none;
-}
-
-html.se-store-parental:not(#se-none) .feature_row > input[type="checkbox"]:checked::after {
-  background: var(--se-on-accent);
-  transform: translateX(16px);
-}
-
-/* Radio */
-html.se-store-parental:not(#se-none) .feature_row > input[type="radio"] {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-}
-
 html.se-store-parental:not(#se-none) .feature_row > input[type="radio"]:checked {
   box-shadow: inset 0 0 0 6px var(--se-accent);
   background: var(--se-on-accent);
 }
 
-html.se-store-parental:not(#se-none) .feature_row > input:focus-visible {
+html.se-store-parental:not(#se-none) .feature_row > input[type="radio"]:focus-visible {
   outline: var(--se-focus-outline);
-  outline-offset: 2px;
+  outline-offset: var(--se-focus-offset);
 }
 
 /* Text fields of later steps (email, PIN) */
-html.se-store-parental:not(#se-none) .parental_settings_box :is(input:is([type="text"], [type="email"], [type="password"], [type="number"], [type="tel"]), select, textarea) {
+html.se-store-parental:not(#se-none) .parental_settings_box input:is([type="text"], [type="email"], [type="password"], [type="number"], [type="tel"]),
+html.se-store-parental:not(#se-none) .parental_settings_box select:not(.se-none),
+html.se-store-parental:not(#se-none) .parental_settings_box textarea:not(.se-none) {
   box-sizing: border-box;
   min-height: var(--se-ctl);
   padding: 0 var(--se-space-3);
@@ -356,7 +316,9 @@ html.se-store-parental:not(#se-none) .parental_settings_box :is(input:is([type="
   outline: none;
 }
 
-html.se-store-parental:not(#se-none) .parental_settings_box :is(input, select, textarea):focus-visible {
+html.se-store-parental:not(#se-none) .parental_settings_box input:focus-visible,
+html.se-store-parental:not(#se-none) .parental_settings_box select:focus-visible,
+html.se-store-parental:not(#se-none) .parental_settings_box textarea:focus-visible {
   box-shadow: var(--se-field-edge-focus);
 }
 
@@ -372,9 +334,9 @@ html.se-store-parental:not(#se-none) .parental_settings_box :is(button, a)[class
   padding: 0 !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
   cursor: pointer;
   text-decoration: none !important;
   transition: background-color var(--se-dur);
@@ -390,15 +352,11 @@ html.se-store-parental:not(#se-none) .parental_settings_box :is(button, a)[class
 }
 
 html.se-store-parental:not(#se-none) .parental_settings_box :is(button, a)[class*="btn_"]:hover {
-  background: var(--se-hover) !important;
+  background: var(--se-btn-bg-hover) !important;
 }
 
-html.se-store-parental:not(#se-none) .parental_settings_box :is(button, a):is(.btn_blue_white_innerfade, .btn_green_white_innerfade, .btnv6_green_white_innerfade) {
-  background: var(--se-btn-primary-bg) !important;
+/* The main action wears the shared green button (shared/account.css), flat beside the others */
+html.se-store-parental:not(#se-none) .parental_settings_box button:is(.btn_blue_white_innerfade, .btn_green_white_innerfade, .btnv6_green_white_innerfade),
+html.se-store-parental:not(#se-none) .parental_settings_box a:is(.btn_blue_white_innerfade, .btn_green_white_innerfade, .btnv6_green_white_innerfade) {
   box-shadow: none;
-  color: var(--se-btn-primary-color) !important;
-}
-
-html.se-store-parental:not(#se-none) .parental_settings_box :is(button, a):is(.btn_blue_white_innerfade, .btn_green_white_innerfade, .btnv6_green_white_innerfade):hover {
-  background: var(--se-btn-primary-bg-hover) !important;
 }

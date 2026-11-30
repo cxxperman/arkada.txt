@@ -3,56 +3,26 @@
  * card.
  */
 
-/* ---------- Action links: one row button each ---------- */
-
-html.se-store-account:not(#se-none) .se-account-card a.account_manage_link {
-  display: flex !important;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--se-space-3);
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  margin: 0 !important;
-  padding: var(--se-space-2) var(--se-space-4) !important;
-  border-radius: var(--se-radius-md) !important;
-  background: var(--se-pill) !important;
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
-  font: var(--se-type-body-lg) !important;
-  text-decoration: none !important;
-  transition: background-color var(--se-dur), color var(--se-dur);
-}
+/* ---------- Action links: shared/account.css's row links; the chevron nudges on hover ---------- */
 
 html.se-store-account:not(#se-none) .se-account-card a.account_manage_link::after {
-  content: "";
-  flex: none;
-  width: 14px;
-  height: 14px;
-  background: currentColor;
-  opacity: .5;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
-  transition: opacity var(--se-dur), transform var(--se-dur) var(--se-ease);
-}
-
-html.se-store-account:not(#se-none) .se-account-card a.account_manage_link:hover {
-  background: var(--se-hover) !important;
+  transition: opacity var(--se-dur), translate var(--se-dur) var(--se-ease);
 }
 
 html.se-store-account:not(#se-none) .se-account-card a.account_manage_link:hover::after {
   opacity: 1;
-  transform: translateX(2px);
+  translate: 2px 0; /* not transform: the chevron's rotate would turn it */
 }
 
 /* Add funds: the page's one primary action */
 html.se-store-account:not(#se-none) .se-account-card a.account_manage_link[href*="addfunds" i] {
-  background: var(--se-accent) !important;
+  background: var(--se-btn-primary-bg) !important;
   box-shadow: none;
-  color: var(--se-on-accent) !important;
+  color: var(--se-btn-primary-color) !important;
 }
 
 html.se-store-account:not(#se-none) .se-account-card a.account_manage_link[href*="addfunds" i]:hover {
-  background: var(--se-accent-hover) !important;
+  background: var(--se-btn-primary-bg-hover) !important;
 }
 
 /* ---------- Wallet tile ---------- */
@@ -96,8 +66,8 @@ html.se-store-account:not(#se-none) .se-account-card .payment_method_box {
   margin: 0 !important;
   padding: var(--se-space-2) var(--se-space-2) var(--se-space-2) var(--se-space-4) !important;
   border-radius: var(--se-radius-md);
-  background: var(--se-field) !important;
-  box-shadow: var(--se-edge);
+  background: var(--se-field-bg) !important;
+  box-shadow: var(--se-field-edge);
 }
 
 html.se-store-account:not(#se-none) .se-account-card .payment_method_box table {
@@ -130,7 +100,7 @@ html.se-store-account:not(#se-none) .se-account-card .payment_method_box td a {
   height: 28px;
   padding: 0 var(--se-space-3);
   border-radius: var(--se-radius-control);
-  background: var(--se-surface-2);
+  background: var(--se-btn-bg);
   color: var(--se-text-muted) !important;
   font: var(--se-type-label);
   text-decoration: none !important;
@@ -138,8 +108,8 @@ html.se-store-account:not(#se-none) .se-account-card .payment_method_box td a {
 }
 
 html.se-store-account:not(#se-none) .se-account-card .payment_method_box td a:hover {
-  background: var(--se-hover);
-  color: var(--se-text) !important;
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color) !important;
 }
 
 /* ---------- Danger card: delete account ---------- */
@@ -184,12 +154,12 @@ html.se-store-account:not(#se-none) .se-account-card[data-tone="danger"] .accoun
 html.se-store-account:not(#se-none) .se-account-card a.account_manage_link.delete_link {
   order: 2;
   width: auto;
-  background: color-mix(in srgb, var(--se-danger) 14%, transparent) !important;
+  background: var(--se-danger-btn-bg) !important;
   box-shadow: none;
-  color: var(--se-danger) !important;
+  color: var(--se-danger-btn-fg) !important;
 }
 
 html.se-store-account:not(#se-none) .se-account-card a.account_manage_link.delete_link:hover {
-  background: var(--se-danger) !important;
-  color: var(--se-on-accent) !important;
+  background: var(--se-danger-btn-bg-hover) !important;
+  color: var(--se-danger-btn-fg-hover) !important;
 }

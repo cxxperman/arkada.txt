@@ -1,6 +1,7 @@
 /*
  * Content particular to the store's classic dialogs: the example-product lists (Store
- * preferences → Mature content) and the Discovery Queue settings. The dialog itself (scrim,
+ * preferences → Mature content), the Discovery Queue settings, Review Score Settings, and the
+ * choice rows and text area of the Report dialogs. The dialog itself (scrim,
  * frame, header, close, buttons, focus, the wait dialog) is web/shared/modals.css, shared with
  * Community. Rules use html.se-store:not(#se-none) for ID-level weight.
  */
@@ -56,7 +57,9 @@ html.se-store:not(#se-none) .newmodal .content_descriptors_example_app .app_name
 
 /* ---------- Discovery Queue settings ---------- */
 
-html.se-store:not(#se-none) .newmodal :is(.dq_settings_content, .queue_options_ctn, .dq_settings_section) {
+html.se-store:not(#se-none) .newmodal .dq_settings_content,
+html.se-store:not(#se-none) .newmodal .queue_options_ctn,
+html.se-store:not(#se-none) .newmodal .dq_settings_section {
   width: auto !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -99,43 +102,9 @@ html.se-store:not(#se-none) .newmodal .dq_settings_checkrow > label {
   cursor: pointer;
 }
 
-/* Checkboxes in dialogs: the theme's switch, at the row's end */
+/* Checkboxes in dialogs: the web's one switch (web/shared/switch.css), at the row's end */
 html.se-store:not(#se-none) .newmodal .dq_settings_checkrow > input[type="checkbox"] {
   order: 2;
-  flex: none;
-  position: relative;
-  width: 38px;
-  height: 22px;
-  margin: 0 !important;
-  border-radius: var(--se-radius-control);
-  appearance: none;
-  -webkit-appearance: none;
-  background: var(--se-field);
-  box-shadow: var(--se-edge);
-  cursor: pointer;
-  transition: background-color var(--se-dur), box-shadow var(--se-dur);
-}
-
-html.se-store:not(#se-none) .newmodal .dq_settings_checkrow > input[type="checkbox"]::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--se-text-muted);
-  transition: transform var(--se-dur) var(--se-ease), background-color var(--se-dur);
-}
-
-html.se-store:not(#se-none) .newmodal .dq_settings_checkrow > input[type="checkbox"]:checked {
-  background: var(--se-accent);
-  box-shadow: none;
-}
-
-html.se-store:not(#se-none) .newmodal .dq_settings_checkrow > input[type="checkbox"]:checked::after {
-  background: var(--se-on-accent);
-  transform: translateX(16px);
 }
 
 /* Excluded tags: chips with Steam's check toggle */
@@ -182,8 +151,19 @@ html.se-store:not(#se-none) .newmodal .app_tag_checkbox {
 }
 
 html.se-store:not(#se-none) .newmodal .app_tag_checkbox.checked {
-  background: var(--se-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23071423' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 12px no-repeat !important;
+  background: var(--se-accent) !important;
   box-shadow: none;
+}
+
+/* The tick: a mask in the on-accent tone, over the box */
+html.se-store:not(#se-none) .newmodal .app_tag_checkbox.checked::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--se-on-accent);
+  -webkit-mask: var(--se-icon-check) center / 12px no-repeat;
+  mask: var(--se-icon-check) center / 12px no-repeat;
 }
 
 /* Tag search: field, then Add */
@@ -217,8 +197,8 @@ html.se-store:not(#se-none) .newmodal .gray_bevel.for_text_input input {
   padding: 0 var(--se-space-3) !important;
   border: 0 !important;
   border-radius: var(--se-radius-md);
-  background: var(--se-field) !important;
-  box-shadow: var(--se-edge);
+  background: var(--se-field-bg) !important;
+  box-shadow: var(--se-field-edge);
   color: var(--se-text) !important;
   font: var(--se-type-control-lg) !important;
   outline: none;
@@ -241,10 +221,16 @@ html.se-store:not(#se-none) .newmodal button[class*="btnv6_"] {
   padding: 0 !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
   cursor: pointer;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store:not(#se-none) .newmodal button[class*="btnv6_"]:hover {
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
 }
 
 html.se-store:not(#se-none) .newmodal button[class*="btnv6_"] > span {
@@ -252,7 +238,7 @@ html.se-store:not(#se-none) .newmodal button[class*="btnv6_"] > span {
   border: 0 !important;
   background: none !important;
   color: inherit !important;
-  font: 600 var(--se-fs-md)/36px var(--se-font) !important;
+  font: 600 var(--se-fs-md)/var(--se-ctl) var(--se-font) !important;
   text-shadow: none !important;
 }
 
@@ -388,6 +374,9 @@ html.se-store:not(#se-none) .newmodal .review_event_preference > label {
 
 html.se-store:not(#se-none) .newmodal .review_event_preference > label:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store:not(#se-none) .newmodal .review_event_preference > label:has(> input:checked) {
@@ -395,27 +384,7 @@ html.se-store:not(#se-none) .newmodal .review_event_preference > label:has(> inp
 }
 
 html.se-store:not(#se-none) .newmodal .review_event_preference input[type="radio"] {
-  flex: none;
-  width: 20px;
-  height: 20px;
   margin: 0 !important;
-  border-radius: 50%;
-  appearance: none;
-  -webkit-appearance: none;
-  background: var(--se-field);
-  box-shadow: var(--se-edge);
-  cursor: pointer;
-  transition: box-shadow var(--se-dur);
-}
-
-html.se-store:not(#se-none) .newmodal .review_event_preference input[type="radio"]:checked {
-  background: var(--se-on-accent);
-  box-shadow: inset 0 0 0 6px var(--se-accent);
-}
-
-html.se-store:not(#se-none) .newmodal .review_event_preference input[type="radio"]:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: 2px;
 }
 
 /* ---------- Choice rows and text areas (Report dialogs and the like) ----------
@@ -452,6 +421,9 @@ html.se-store:not(#se-none) .newmodal label[data-se-choice] {
 
 html.se-store:not(#se-none) .newmodal label[data-se-choice]:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
 }
 
@@ -470,27 +442,31 @@ html.se-store:not(#se-none) .newmodal [data-se-choice-title] {
 }
 
 html.se-store:not(#se-none) .newmodal label[data-se-choice] > input[type="radio"] {
+  margin: 1px 0 0 !important; /* level with the row's first line */
+}
+
+/* The theme's radio, in Review Score Settings and the choice rows alike */
+html.se-store:not(#se-none) .newmodal :is(.review_event_preference input, label[data-se-choice] > input)[type="radio"] {
   flex: none;
   width: 18px;
   height: 18px;
-  margin: 1px 0 0 !important;
   border-radius: 50%;
   appearance: none;
   -webkit-appearance: none;
-  background: var(--se-field);
+  background: var(--se-field-bg);
   box-shadow: inset 0 0 0 1px var(--se-white-25);
   cursor: pointer;
   transition: box-shadow var(--se-dur);
 }
 
-html.se-store:not(#se-none) .newmodal label[data-se-choice] > input[type="radio"]:checked {
+html.se-store:not(#se-none) .newmodal :is(.review_event_preference input, label[data-se-choice] > input)[type="radio"]:checked {
   background: var(--se-on-accent);
   box-shadow: inset 0 0 0 5px var(--se-accent);
 }
 
-html.se-store:not(#se-none) .newmodal label[data-se-choice] > input[type="radio"]:focus-visible {
+html.se-store:not(#se-none) .newmodal :is(.review_event_preference input, label[data-se-choice] > input)[type="radio"]:focus-visible {
   outline: var(--se-focus-outline);
-  outline-offset: 2px;
+  outline-offset: var(--se-focus-offset);
 }
 
 /* Steam's bevelled box around the textarea: the field carries the look instead. */
@@ -511,8 +487,8 @@ html.se-store:not(#se-none) .newmodal textarea {
   padding: var(--se-space-3) var(--se-space-4) !important;
   border: 0 !important;
   border-radius: var(--se-radius-md) !important;
-  background: var(--se-field) !important;
-  box-shadow: var(--se-edge) !important;
+  background: var(--se-field-bg) !important;
+  box-shadow: var(--se-field-edge) !important;
   color: var(--se-text) !important;
   font: var(--se-type-body-lg) !important;
   outline: 0 !important;
@@ -525,5 +501,5 @@ html.se-store:not(#se-none) .newmodal textarea::placeholder {
 }
 
 html.se-store:not(#se-none) .newmodal textarea:focus {
-  box-shadow: var(--se-search-edge-focus) !important;
+  box-shadow: var(--se-field-edge-focus) !important;
 }

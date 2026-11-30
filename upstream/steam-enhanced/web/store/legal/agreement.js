@@ -9,7 +9,7 @@
  *     reading progress bar
  *   - each numbered part as a card under its own heading (number badge, the contents' title,
  *     copy link), lettered sub-headings ("D. Enforcement") set apart, all-caps clauses toned down
- *   - the ⏶ links give way to the store's scroll-to-top button (shared/scroll-top.js)
+ *   - the ⏶ links give way to the store's scroll-to-top button (web/shared/scroll-top.js)
  *
  * The page is server-rendered once and Steam never touches it again, so nodes are moved into
  * the theme's wrappers; destroy() puts every one back where it was. Sections follow Steam's
@@ -22,18 +22,10 @@
   const HEADER_OFFSET = 96; // px under the floating store bar that counts as "reading this"
   const WPM = 230;
 
-  const ICONS = {
-    link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    doc: '<path class="d" d="M6 3h8l4 4v14H6z"/><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
-    clock: '<circle class="d" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  };
-
-  const svg = (name) => {
-    const node = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    node.setAttribute('viewBox', '0 0 24 24');
-    node.setAttribute('aria-hidden', 'true');
-    node.innerHTML = ICONS[name];
+  /** A core icon mask (--se-icon-<name>) as --se-ssa-icon (agreement.css); its holder sets the size and tone. */
+  const icon = (name) => {
+    const node = web.dom.el('span', { class: 'se-ssa-icon', 'aria-hidden': 'true' });
+    node.style.setProperty('--se-ssa-icon', `var(--se-icon-${name})`);
     return node;
   };
 
@@ -144,13 +136,14 @@
     const intro = dom.el('section', { class: 'se-ssa-card se-ssa-intro', 'data-se-ssa': 'intro' });
     for (const node of read.intro) move(node, intro);
 
-    const copyLink = (button, hash) => {
+    const copyLink = async (button, hash) => {
       const url = `${location.origin}${location.pathname}${location.search}#${hash}`;
-      navigator.clipboard?.writeText(url).catch(() => {});
-      button.replaceChildren(svg('check'));
+      const copied = await dom.copy(url);
+      if (!copied || !$.alive) return;
+      button.replaceChildren(icon('check'));
       dom.mark(button, 'data-copied');
       $.timeout(() => {
-        button.replaceChildren(svg('link'));
+        button.replaceChildren(icon('link'));
         dom.unmark(button, 'data-copied');
       }, 1400);
     };
@@ -159,7 +152,7 @@
       const { heading, number } = entry;
       if (heading) mark(heading, 'data-se-ssa-hidden');
 
-      const link = dom.el('button', { class: 'se-ssa-link', type: 'button', 'aria-label': 'Copy link to this section', title: 'Copy link' }, svg('link'));
+      const link = dom.el('button', { class: 'se-ssa-link', type: 'button', 'aria-label': 'Copy link to this section', title: 'Copy link' }, icon('link'));
       $.listen(link, 'click', () => copyLink(link, entry.name));
       const head = dom.el('header', { class: 'se-ssa-head' }, [
         dom.el('span', { class: 'se-ssa-num', text: number }),
@@ -247,8 +240,8 @@
 
     const minutes = Math.max(1, Math.round(words(body.textContent) / WPM));
     const meta = dom.el('div', { class: 'se-ssa-meta', 'data-se-ssa': 'meta' }, [
-      dom.el('span', { class: 'se-ssa-meta-item' }, [svg('doc'), dom.el('span', { text: `${sections.length} sections` })]),
-      dom.el('span', { class: 'se-ssa-meta-item' }, [svg('clock'), dom.el('span', { text: `${minutes} min read` })]),
+      dom.el('span', { class: 'se-ssa-meta-item' }, [icon('report'), dom.el('span', { text: `${sections.length} sections` })]),
+      dom.el('span', { class: 'se-ssa-meta-item' }, [icon('clock'), dom.el('span', { text: `${minutes} min read` })]),
     ]);
     const languages = document.getElementById('languages');
     if (languages) {
@@ -275,38 +268,71 @@
       history.replaceState(history.state, '', `#${section.name}`);
     };
 
+    // The page's geometry, in page coordinates: read once, and again only when something resizes
+    // (the window, the document as its images load, the sidebar), so a scroll frame reads only scrollY.
+    let geometry = null;
+    const measure = () => {
+      const docRect = doc.getBoundingClientRect();
+      geometry = {
+        docTop: docRect.top + scrollY,
+        docHeight: docRect.height,
+        pageEnd: document.documentElement.scrollHeight,
+        tops: sections.map((section) => section.card.getBoundingClientRect().top + scrollY),
+        items: sections.map(({ item }) => ({ top: item.offsetTop, height: item.offsetHeight })),
+        navHeight: nav.clientHeight,
+      };
+    };
+
     let active = null;
     const update = dom.perFrame(() => {
-      const docRect = doc.getBoundingClientRect();
-      const span = docRect.height - innerHeight + HEADER_OFFSET;
-      const progress = span > 0 ? Math.min(1, Math.max(0, (HEADER_OFFSET - docRect.top) / span)) : 1;
+      if (!geometry) measure();
+      const { docTop, docHeight, pageEnd, tops, items, navHeight } = geometry;
+      const y = scrollY;
+      const span = docHeight - innerHeight + HEADER_OFFSET;
+      const progress = span > 0 ? Math.min(1, Math.max(0, (HEADER_OFFSET - (docTop - y)) / span)) : 1;
       dom.setVar(aside, '--se-ssa-progress', progress.toFixed(4));
       dom.setText(progressText, `${Math.round(progress * 100)}%`);
 
-      let current = sections[0];
-      for (const section of sections) if (section.card.getBoundingClientRect().top <= HEADER_OFFSET + 8) current = section;
+      let index = 0;
+      tops.forEach((top, i) => {
+        if (top - y <= HEADER_OFFSET + 8) index = i;
+      });
       // The last sections can't scroll up to the bar: at the page's end, the last one is the one read
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = sections[sections.length - 1];
+      if (innerHeight + y >= pageEnd - 2) index = sections.length - 1;
+      const current = sections[index];
       if (current !== active) {
         active?.item.removeAttribute('aria-current');
         current.item.setAttribute('aria-current', 'true');
         active = current;
-        // Keep the active entry in the sidebar's view without moving the page
-        const item = current.item;
-        if (item.offsetTop < nav.scrollTop || item.offsetTop + item.offsetHeight > nav.scrollTop + nav.clientHeight) {
-          nav.scrollTo({ top: item.offsetTop - nav.clientHeight / 2 + item.offsetHeight / 2, behavior: 'auto' });
+        // Keep the active entry in the sidebar's view without moving the page (read only on a change)
+        const { top, height } = items[index];
+        const navTop = nav.scrollTop;
+        if (top < navTop || top + height > navTop + navHeight) {
+          nav.scrollTo({ top: top - navHeight / 2 + height / 2, behavior: 'auto' });
         }
       }
     });
+    const remeasure = () => {
+      geometry = null;
+      update();
+    };
+    const resized = new ResizeObserver(remeasure);
+    for (const node of [document.documentElement, doc, nav]) resized.observe(node);
+    $.add(() => resized.disconnect());
     $.listen(window, 'scroll', update, { passive: true });
-    $.listen(window, 'resize', update, { passive: true });
+    $.listen(window, 'resize', remeasure, { passive: true });
     $.add(update.cancel);
     update();
 
     // A link in from outside (#3) lands on its card once the layout has settled
-    if (location.hash) {
-      const target = sections.find((section) => `#${section.name}` === decodeURIComponent(location.hash));
-      if (target) requestAnimationFrame(() => target.card.scrollIntoView({ block: 'start' }));
+    let hash = '';
+    try {
+      hash = decodeURIComponent(location.hash);
+    } catch {} // a malformed escape: no card to land on
+    const target = hash && sections.find((section) => `#${section.name}` === hash);
+    if (target) {
+      const frame = requestAnimationFrame(() => target.card.scrollIntoView({ block: 'start' }));
+      $.add(() => cancelAnimationFrame(frame));
     }
 
     return () => {

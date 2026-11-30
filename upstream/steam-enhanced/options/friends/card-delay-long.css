@@ -1,0 +1,4 @@
+/* Theme setting (client/shared/settings/settings.js): Card delay, Long. Doubled :root outranks core/tokens.css. */
+:root:root {
+  --se-friend-card-delay: .45s;
+}

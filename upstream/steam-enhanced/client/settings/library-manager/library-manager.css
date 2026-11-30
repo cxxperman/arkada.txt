@@ -103,6 +103,9 @@
 
 .se-lmx-ib:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -157,6 +160,9 @@
 .se-lmx-btn:hover,
 .se-lmx-bar button:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -359,10 +365,16 @@
 
 .se-lmx-item:hover:not([disabled]) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .se-lmx-item[data-on] {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Nothing to open: shown plainly, not as a link */
@@ -640,6 +652,9 @@
 .se-lmx-result:hover,
 .se-lmx-result[aria-selected="true"] {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .se-lmx-result b {
@@ -662,8 +677,12 @@
   gap: var(--se-space-1);
   padding: 0 var(--se-space-6);
   overflow-x: auto;
-  scrollbar-width: none;
   box-shadow: var(--se-rule-bottom);
+}
+
+/* The tabs scroll sideways without a bar */
+.se-lmx-tabs {
+  --se-bar: none;
 }
 
 .MillenniumDesktopSidebar[data-se-lmx-tabs] > .se-lmx-tabs:not([hidden]) {
@@ -832,7 +851,7 @@
   flex: none;
 }
 
-/* An On / Off pair: a switch, drawn like the client's own (client/settings/controls.css) */
+/* An On / Off pair: a switch, drawn like the client's own (client/settings/dialog/controls.css) */
 .se-lmx-switch {
   all: unset;
   box-sizing: border-box;
@@ -842,6 +861,9 @@
   height: var(--se-switch-h);
   border-radius: var(--se-radius-pill);
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   cursor: pointer;
   transition: background var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
 }
@@ -898,6 +920,9 @@
 .MillenniumDesktopSidebar[data-se-lmx] .DialogDropDown:hover:not(#se-none):not(#se-p2),
 .MillenniumDesktopSidebar[data-se-lmx] .MillenniumDesktopSidebar_EditorContent .DialogButton:hover:not(#se-none):not(#se-p2) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 

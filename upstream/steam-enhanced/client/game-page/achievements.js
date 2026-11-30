@@ -30,6 +30,8 @@
 
   // One sparkle per tier rank (unlocked only) and the tier's initial (SE.rarity.fx).
   const tierFx = SE.rarity.fx;
+  // Tiers or the plain % (the Rarity tiers setting): part of every cache key below, so a change redraws
+  const tiersMode = () => (tierOf(1) ? 'tiers' : 'plain');
 
   function decorateTier(el, a) {
     const t = tierOf(a?.flAchieved);
@@ -82,7 +84,9 @@
       `<div class="se-ach-tip-info"><div class="se-ach-tip-when">${whenStr}</div>` +
       (tier
         ? `<div class="se-ach-tip-pct" data-se-tier="${tier.id}">${tier.name} · ${esc(fmtPct(pct))}% of players</div>`
-        : '') +
+        : Number.isFinite(pct)
+          ? `<div class="se-ach-tip-pct">${esc(fmtPct(pct))}% of players</div>` // Rarity tiers off
+          : '') +
       '</div>';
     tip.toggleAttribute('data-locked', Boolean(a.locked));
     placePopup(tip, anchor);
@@ -90,28 +94,41 @@
 
   const hideTip = () => tip?.removeAttribute('data-on');
 
-  // Tip listeners sit on Steam's own nodes too, which outlive the feature: each is recorded so
-  // destroy() can take it off (unbindTips), and a re-run binds afresh.
-  const tipBindings = new Map(); // node -> [type, listener][]
-  function bind(el, type, fn) {
-    el.addEventListener(type, fn);
-    let list = tipBindings.get(el);
-    if (!list) {
-      if (tipBindings.size >= 200) for (const node of tipBindings.keys()) if (!node.isConnected) tipBindings.delete(node);
-      tipBindings.set(el, (list = []));
-    }
-    list.push([type, fn]);
-  }
+  /*
+   * Tips by delegation: each element with a tip is kept here with its anchor and what entering it
+   * does first (a feed tile mutes Steam's own hover); four listeners on the document show and hide
+   * them, in capture (Steam's React handlers can stop the bubbling). On each element they were
+   * four listeners per icon, ~600 on a game page with a long feed. destroy() takes them off
+   * (unbindTips); a re-run starts a new map.
+   */
+  const tipped = new WeakMap(); // element → { anchor, enter }
+  const tippedOf = (node) => {
+    for (let n = node; n && n.nodeType === 1; n = n.parentElement) if (tipped.has(n)) return n;
+    return null;
+  };
+  const enterTip = (event) => {
+    const el = tippedOf(event.target);
+    if (!el || el.contains(event.relatedTarget)) return;
+    const { anchor, enter } = tipped.get(el);
+    if (event.type === 'mouseover') enter?.();
+    showTip(el, anchor?.() || el);
+  };
+  const leaveTip = (event) => {
+    const el = tippedOf(event.target);
+    if (el && !el.contains(event.relatedTarget)) hideTip();
+  };
+  const TIP_EVENTS = [['mouseover', enterTip], ['focusin', enterTip], ['mouseout', leaveTip], ['focusout', leaveTip]];
+  let tipsListening = false;
   function unbindTips() {
-    for (const [el, list] of tipBindings) for (const [type, fn] of list) el.removeEventListener(type, fn);
-    tipBindings.clear();
+    if (!tipsListening) return;
+    tipsListening = false;
+    for (const [type, fn] of TIP_EVENTS) document.removeEventListener(type, fn, true);
   }
-  function withTip(el, anchor) {
-    const show = () => showTip(el, anchor?.() || el);
-    bind(el, 'mouseenter', show);
-    bind(el, 'mouseleave', hideTip);
-    bind(el, 'focusin', show);
-    bind(el, 'focusout', hideTip);
+  function withTip(el, anchor, enter) {
+    tipped.set(el, { anchor, enter });
+    if (tipsListening) return;
+    tipsListening = true;
+    for (const [type, fn] of TIP_EVENTS) document.addEventListener(type, fn, true);
   }
 
   const ACH_ROW = `.${C.IconRow}`;
@@ -156,7 +173,6 @@
    * may reuse the same nodes for the next game).
    */
   const appIds = new WeakMap();
-  const topChecked = new WeakSet(); // per instance, so a hot reload re-checks every wrapper
   const appIdOf = (el) => {
     const route = location.href;
     const routeId = +(route.match(/\/app\/(\d+)/) || [])[1] || 0;
@@ -203,7 +219,7 @@
     }
     const times = unlocked.map((a) => a.rt).filter((rt) => rt > 0);
     const rarest = unlocked
-      .filter((a) => tierOf(a.flAchieved))
+      .filter((a) => typeof a.flAchieved === 'number')
       .reduce((best, a) => (!best || a.flAchieved < best.flAchieved ? a : best), null);
 
     return {
@@ -253,7 +269,7 @@
       ?.querySelector(`.${C.UnlockedLabel}`)
       ?.textContent.replace(/\s+/g, ' ') || '';
 
-  const clientLists = (row) => achData(appIdOf(row), unlockedKey(row));
+  const clientLists = (row) => achData(appIdOf(row), `${unlockedKey(row)}|${tiersMode()}`);
 
   /*
    * Steam's achievement objects no longer carry the global unlock rate (the row fetches it on
@@ -336,7 +352,7 @@
   }
 
   function placeAchIcons() {
-    const live = new Set();
+    const seen = new Set();
     for (const row of document.querySelectorAll(`[data-se-sec="achievements"] ${ACH_ROW}`)) {
       const locked = Boolean(row.closest(ACH_LOCKED));
       let list = rowList(row, locked);
@@ -351,14 +367,16 @@
         unmark(row, 'data-se-replaced');
         continue;
       }
-      live.add(row);
+      seen.add(row);
       if (!mine) {
         mine = own('div', 'se-ach-row');
         if (locked) mine.dataset.locked = '';
         achRows.set(row, mine);
         if (!live.achSizer) {
           live.achSizer = new ResizeObserver((es) => {
-            for (const e of es) e.target.__seW = e.target.clientWidth;
+            // The entry's own width (the row has no side padding, so it is clientWidth): reading
+            // clientWidth here forced a layout once Steam's own observers had changed the page
+            for (const e of es) e.target.__seW = e.contentBoxSize?.[0]?.inlineSize ?? e.contentRect.width;
             for (const e of es) fillAchRow(e.target);
           });
         }
@@ -366,13 +384,13 @@
       }
       mine.__seList = list;
       mine.__seSteam = row;
-      mine.__seSig = `${list.length}:${list[0]?.name || ''}:${withRates(list, row)}`;
+      mine.__seSig = `${list.length}:${list[0]?.name || ''}:${withRates(list, row)}:${tiersMode()}`;
       if (row.nextElementSibling !== mine) row.after(mine);
       mark(row, 'data-se-replaced');
       fillAchRow(mine);
     }
     for (const [row, mine] of achRows) {
-      if (!live.has(row) || !row.isConnected) dropAchRow(row, mine);
+      if (!seen.has(row) || !row.isConnected) dropAchRow(row, mine);
     }
   }
 
@@ -386,11 +404,6 @@
 
   // Replaces Steam's ring + bar with one banner: "In progress" while unlocking, "Mastered" at 100%.
   const CUP = 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4';
-  // Theme accent while in progress, easing into gold as the game nears 100%.
-  const bannerAccent = (t) => {
-    const k = Math.min(1, Math.max(0, t)) ** 3;
-    return `color-mix(in srgb, var(--se-accent, #7cc4ff), var(--se-gold, #f0c060) ${Math.round(k * 100)}%)`;
-  };
 
   function listOf(parts) {
     try {
@@ -472,11 +485,36 @@
     }
   }
 
+  /*
+   * The card stays hidden while it has no banner of the theme's (layout.css): Steam's plain card
+   * showed for a moment as the page built, and again on a return to the page, when Steam renders
+   * the card's insides anew in the same element. One whose banner can't be drawn (its data never
+   * comes) is marked data-se-ach-ready after READY_MS and shows as Steam's; a pass looks then.
+   */
+  const READY_MS = 700;
+  live.achWaits = new Map(); // card → [first seen, its timer]
+
+  function revealLate() {
+    for (const sec of document.querySelectorAll('[data-se-sec="achievements"]:not([data-se-ach-ready])')) {
+      if (sec.querySelector('.se-ach-banner')) continue;
+      const wait = live.achWaits.get(sec);
+      if (!wait) live.achWaits.set(sec, [performance.now(), setTimeout(schedule, READY_MS)]);
+      else if (performance.now() - wait[0] >= READY_MS) mark(sec, 'data-se-ach-ready');
+    }
+    // A wait ends with its card's banner too: a later render of the card starts a new one
+    for (const [sec, [, timer]] of live.achWaits) {
+      const done = sec.hasAttribute('data-se-ach-ready') || sec.querySelector('.se-ach-banner');
+      if (sec.isConnected && !done) continue;
+      clearTimeout(timer);
+      live.achWaits.delete(sec);
+    }
+  }
+
   function placeAchBanner() {
-    const live = new Set();
+    const seen = new Set();
     const liveBodies = new Set();
     for (const hl of document.querySelectorAll(`[data-se-sec="achievements"] .${C.HighlightDiv}`)) {
-      const s = achData(appIdOf(hl), unlockedKey(hl))?.summary;
+      const s = achData(appIdOf(hl), `${unlockedKey(hl)}|${tiersMode()}`)?.summary;
       let el = banners.get(hl);
       if (!s?.total) {
         if (el) {
@@ -486,19 +524,21 @@
         unmark(hl, 'data-se-replaced');
         continue;
       }
-      live.add(hl);
+      seen.add(hl);
       if (!el) {
         el = own('div', 'se-ach-banner');
         el.setAttribute('role', 'group');
         banners.set(hl, el);
       }
       const done = s.got === s.total;
-      const sig = `${s.got}/${s.total}/${s.last}`;
-      if (el.__seSig !== sig) {
+      const sig = `${s.got}/${s.total}/${s.last}/${tiersMode()}`;
+      // A new summary too: after a Rarity tiers change, the fresh one lands under the same sig
+      if (el.__seSig !== sig || el.__seSum !== s) {
         el.__seSig = sig;
+        el.__seSum = s;
         el.toggleAttribute('data-done', done);
         el.setAttribute('aria-label', `Achievements: ${s.got} of ${s.total} unlocked`);
-        el.style.setProperty('--se-banner', done ? 'var(--se-gold, #f0c060)' : bannerAccent(s.got / s.total));
+        el.style.setProperty('--se-banner', done ? 'var(--se-gold)' : SE.rarity.progressTone(s.got / s.total));
         el.style.setProperty('--se-pct', ((100 * s.got) / s.total).toFixed(1));
         el.innerHTML = bannerHtml(s, done);
       }
@@ -511,8 +551,9 @@
       }
       mark(hl, 'data-se-replaced');
     }
+    revealLate();
     for (const [hl, el] of banners) {
-      if (!live.has(hl) || !hl.isConnected) {
+      if (!seen.has(hl) || !hl.isConnected) {
         drop(el);
         banners.delete(hl);
       }
@@ -537,7 +578,8 @@
     const name = card.querySelector(`.${C.Featured_Name}`);
     const text = name?.parentElement;
     if (!text) return;
-    const meta = [tier && `${tier.name} · ${fmtPct(a.flAchieved)}% of players`, a.rt && `Unlocked ${day(a.rt)}`]
+    const rate = typeof a.flAchieved === 'number' ? `${fmtPct(a.flAchieved)}% of players` : '';
+    const meta = [tier ? `${tier.name} · ${rate}` : rate, a.rt && `Unlocked ${day(a.rt)}`]
       .filter(Boolean)
       .join(' · ');
 
@@ -648,15 +690,13 @@
         host.__seAch = tile.__seAch = a;
         muteHost(host);
         tipHosts.add(host);
-        if (tipBindings.has(tile)) continue;
-        bind(tile, 'mouseenter', () => muteHost(host));
-        withTip(tile, () => (icon.isConnected ? icon : tile));
+        if (tipped.has(tile)) continue;
+        withTip(tile, () => (icon.isConnected ? icon : tile), () => muteHost(host));
       }
     }
     for (const h of tipHosts) {
       if (!h.isConnected) tipHosts.delete(h);
     }
-    for (const el of tipBindings.keys()) if (!el.isConnected) tipBindings.delete(el);
     if (!live.muteAll && tipHosts.size) {
       live.muteAll = () => {
         for (const h of tipHosts) muteHost(h);
@@ -719,6 +759,6 @@
   Object.assign(ns, {
     unbindTips,
     achRows, appIdOf, banners, placeAchBanner, placeAchFeatured, placeAchIcons, placeAchRings,
-    placeFeedAchAll, tipHosts, topChecked,
+    placeFeedAchAll, tipHosts,
   });
 })(window.__se);

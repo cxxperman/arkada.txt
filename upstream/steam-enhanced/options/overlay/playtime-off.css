@@ -1,0 +1,5 @@
+/* Theme setting (client/shared/settings/settings.js): Play time, Off. The overlay's header drops This
+   session, Total and Last 2 weeks (client/overlay/dom.js); the logo and the clock stay. */
+.se-ov-card > .se-ov-stat:not(.se-ov-time) {
+  display: none;
+}

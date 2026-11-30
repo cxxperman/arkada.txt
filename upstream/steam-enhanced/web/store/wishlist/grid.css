@@ -50,7 +50,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-layout-btn"]::before {
   mask: var(--se-icon-view-expanded) center / contain no-repeat;
 }
 
-html.se-store-wishlist:not(#se-none) [data-se-wl="own-layout-btn"][data-se-wl-layout="grid"]::before {
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-layout-btn"][data-se-wl-layout-option="grid"]::before {
   -webkit-mask-image: var(--se-icon-grid);
   mask-image: var(--se-icon-grid);
 }
@@ -61,6 +61,9 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-layout-btn"]:hover {
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-layout-btn"][aria-pressed="true"] {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -177,13 +180,13 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-card"]:hover [data-se
 /* Your rank: a glass chip on the art. */
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-rank"] {
   position: absolute;
-  inset: var(--se-wl-10) auto auto var(--se-wl-10);
+  inset: var(--se-space-3) auto auto var(--se-space-3);
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   height: var(--se-ctl-sm);
-  padding: 0 var(--se-wl-10);
+  padding: 0 var(--se-space-3);
   border-radius: var(--se-radius-sm);
   background: var(--se-glass-chip);
   box-shadow: var(--se-edge-glass);
@@ -197,15 +200,15 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-body"] {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--se-wl-10);
+  gap: var(--se-space-3);
   min-width: 0;
-  padding: var(--se-wl-14) var(--se-space-4) var(--se-space-4);
+  padding: var(--se-space-4) var(--se-space-4) var(--se-space-4);
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-title"] {
   overflow: hidden;
   color: var(--se-text-strong);
-  font: 700 var(--se-wl-15)/1.3 var(--se-font);
+  font: 700 var(--se-fs-md)/1.3 var(--se-font);
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -215,7 +218,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-title"]:hover {
   color: var(--se-accent);
 }
 
-/* "Very Positive · 2014": the review label in the accent, then the year. */
+/* "Very Positive · 2014": the review label in its score's colour, then the year. */
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-facts"] {
   display: flex;
   flex-wrap: wrap;
@@ -234,7 +237,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-fact"] {
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-fact"][data-se-wl-fact="review"] {
-  color: var(--se-accent);
+  color: var(--se-review-positive);
   font-weight: 600;
 }
 
@@ -252,7 +255,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-fact"] + [data-se-wl=
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-grid-tags"] {
   display: flex;
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
   min-width: 0;
   max-height: var(--se-chip-h);
   overflow: hidden;
@@ -333,18 +336,19 @@ html.se-store-wishlist:not(#se-none) [data-se-wl-density="compact"] [data-se-wl=
 
 html.se-store-wishlist:not(#se-none) [data-se-wl-density="compact"] [data-se-wl="own-grid-body"] {
   gap: var(--se-space-2);
-  padding: var(--se-wl-10) var(--se-space-3) var(--se-space-3);
+  padding: var(--se-space-3) var(--se-space-3) var(--se-space-3);
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl-density="compact"] [data-se-wl="own-grid-title"] {
   font: 700 var(--se-fs-base)/1.3 var(--se-font);
 }
 
-html.se-store-wishlist:not(#se-none) [data-se-wl-density="compact"] :is([data-se-wl="own-grid-facts"], [data-se-wl="own-grid-tags"]) {
+html.se-store-wishlist:not(#se-none) [data-se-wl-density="compact"] [data-se-wl="own-grid-facts"],
+html.se-store-wishlist:not(#se-none) [data-se-wl-density="compact"] [data-se-wl="own-grid-tags"] {
   display: none;
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl-density="compact"] [data-se-wl="own-grid-buy"] {
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
   padding-block-start: 0;
 }

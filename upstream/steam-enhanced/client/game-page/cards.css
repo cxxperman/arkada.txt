@@ -1,7 +1,7 @@
 /*
  * Game page › cards: My review, Notes, the left-column cards (DLC, add-ons, trading cards,
  * screenshots, Workshop) and Activity's post box.
- * Game page styles load in order: layout, play-bar, overview, achievements, friends, cards, activity.
+ * Game page styles load in client/loader.js's order.
  */
 
 /*
@@ -10,7 +10,8 @@
  * Note"); Steam's buttons for these are hidden and clicked by the link. The review
  * button and the controller text take the theme's sizes.
  */
-[data-se-sec="review"] :is(.DialogButton, button):not(.se-ach-view):not([data-se-replaced]):not(#se-none) {
+[data-se-sec="review"] .DialogButton:not(.se-ach-view):not([data-se-replaced]):not(#se-none),
+[data-se-sec="review"] button:not(.se-none):not(.se-ach-view):not([data-se-replaced]):not(#se-none) {
   width: 100% !important;
   min-width: 0 !important;
   margin: var(--se-space-3) 0 0 !important;
@@ -25,8 +26,12 @@
   color: var(--se-text) !important;
 }
 
-[data-se-sec="review"] :is(.DialogButton, button):not(.se-ach-view):not([data-se-replaced]):not(#se-none):hover {
+[data-se-sec="review"] .DialogButton:not(.se-ach-view):not([data-se-replaced]):not(#se-none):hover,
+[data-se-sec="review"] button:not(.se-none):not(.se-ach-view):not([data-se-replaced]):not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -49,11 +54,14 @@
   background: var(--se-surface-2);
   box-shadow: none;
   color: var(--se-text);
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 [data-se-sec="review"] ._2ID9U4dgdadY74FJ3YHhbB:hover:not(#se-none) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 [data-se-sec="review"] ._2ID9U4dgdadY74FJ3YHhbB ._1izIEyRuLgphVa7NKAGtIb:not(#se-none) {
@@ -113,7 +121,8 @@
   font: 500 var(--se-fs-base)/18px var(--se-font);
 }
 
-[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz- :is(._2cFKqVak8vsZdvk9mKdum_, .szq-QUt-0soxUfoD65BC7):not(#se-none) {
+[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz- ._2cFKqVak8vsZdvk9mKdum_:not(#se-none),
+[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz- .szq-QUt-0soxUfoD65BC7:not(#se-none) {
   width: 16px;
   height: 16px;
   margin: 0;
@@ -131,11 +140,13 @@
   color: var(--se-text);
 }
 
-[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz-:hover :is(._2EyEa4GxazAthx5c83AUGO, ._2FYBwhP98BAjYNtW0mlkR7):not(#se-none) {
+[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz-:hover ._2EyEa4GxazAthx5c83AUGO:not(#se-none),
+[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz-:hover ._2FYBwhP98BAjYNtW0mlkR7:not(#se-none) {
   color: var(--se-text-strong);
 }
 
-[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz-:hover :is(._2cFKqVak8vsZdvk9mKdum_, .szq-QUt-0soxUfoD65BC7):not(#se-none) {
+[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz-:hover ._2cFKqVak8vsZdvk9mKdum_:not(#se-none),
+[data-se-sec="review"] ._17u7kJzj4gno8unUOzRaz-:hover .szq-QUt-0soxUfoD65BC7:not(#se-none) {
   fill: var(--se-text-strong);
 }
 
@@ -157,6 +168,9 @@
 
 [data-se-sec="review"] ._6f_B5nDywKxTeX2mN82H:hover:not(#se-none) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 [data-se-sec="review"] ._18GX_0BWySenzVNaYO4IsZ:not(#se-none) {
@@ -192,7 +206,7 @@
   border-radius: var(--se-radius-sm);
   font: 600 var(--se-fs-md)/20px var(--se-font);
   color: var(--se-text);
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 [data-se-sec="notes"] ._2L6IIbLCMWUJcOhliUVqKb:not(._2AEMZFc1Ww_IHff0xyfNc8)::before {
@@ -328,6 +342,9 @@
 [data-se-sec="screenshots"] [data-se-textbtn]:not([data-se-replaced]):not(#se-none):hover,
 [data-se-sec="workshop"] [data-se-textbtn]:not([data-se-replaced]):not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -361,7 +378,7 @@
   aspect-ratio: 460 / 215;
   border-radius: var(--se-radius-sm);
   background: var(--se-surface-2);
-  transition: transform var(--se-dur) ease-out, filter var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease), filter var(--se-dur) var(--se-ease);
 }
 
 .se-dlc-tile img {
@@ -441,12 +458,15 @@
   pointer-events: none;
   border-radius: var(--se-radius-sm);
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
   box-shadow: 0 10px 24px -8px var(--se-black-80), inset 0 0 0 1px var(--se-hairline);
   font: 500 var(--se-fs-base)/1.4 var(--se-font);
   opacity: 0;
   transform: translateY(3px);
-  transition: opacity var(--se-dur) ease-out, transform var(--se-dur) var(--se-ease);
+  transition: opacity var(--se-dur) var(--se-ease), transform var(--se-dur) var(--se-ease);
 }
 
 .se-tip-label[data-on] {
@@ -466,7 +486,8 @@
  * rounded with an upright placeholder; the buttons are 38 px tiles with dual-tone icons, Post
  * in the accent color once there is text.
  */
-[data-se-sec="activity"] :is(._3x31AgESSlUqX3D4MTHv2m, .PostTextEntry):not(#se-none) {
+[data-se-sec="activity"] ._3x31AgESSlUqX3D4MTHv2m:not(#se-none),
+[data-se-sec="activity"] .PostTextEntry:not(#se-none) {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
@@ -494,7 +515,8 @@
 }
 
 /* PostTextEntryArea: Steam puts the class on the field and, in some builds, on its wrapper */
-[data-se-sec="activity"] :is(._1JlC29Ic6L-QvL-39X_d-X, .PostTextEntryArea):not(#se-none) {
+[data-se-sec="activity"] ._1JlC29Ic6L-QvL-39X_d-X:not(#se-none),
+[data-se-sec="activity"] .PostTextEntryArea:not(#se-none) {
   box-sizing: border-box;
   width: 100% !important;
   min-height: var(--se-control-h) !important;
@@ -511,13 +533,15 @@
   resize: none;
 }
 
-[data-se-sec="activity"] :is(._1JlC29Ic6L-QvL-39X_d-X, .PostTextEntryArea):not(#se-none):focus {
+[data-se-sec="activity"] ._1JlC29Ic6L-QvL-39X_d-X:not(#se-none):focus,
+[data-se-sec="activity"] .PostTextEntryArea:not(#se-none):focus {
   box-shadow: none !important;
   outline: var(--se-focus-outline) !important;
   outline-offset: var(--se-focus-offset) !important;
 }
 
-[data-se-sec="activity"] :is(._1JlC29Ic6L-QvL-39X_d-X, .PostTextEntryArea)::placeholder {
+[data-se-sec="activity"] ._1JlC29Ic6L-QvL-39X_d-X::placeholder,
+[data-se-sec="activity"] .PostTextEntryArea::placeholder {
   font-style: normal !important;
   color: var(--se-text-faint) !important;
 }
@@ -530,7 +554,8 @@
   box-shadow: none !important;
 }
 
-[data-se-sec="activity"] :is(._3x31AgESSlUqX3D4MTHv2m, .PostTextEntry) > :is(._1JlC29Ic6L-QvL-39X_d-X, .PostTextEntryArea):not(#se-none) {
+[data-se-sec="activity"] :is(._3x31AgESSlUqX3D4MTHv2m, .PostTextEntry) > ._1JlC29Ic6L-QvL-39X_d-X:not(#se-none),
+[data-se-sec="activity"] :is(._3x31AgESSlUqX3D4MTHv2m, .PostTextEntry) > .PostTextEntryArea:not(#se-none) {
   flex: 1 1 auto !important;
 }
 
@@ -574,7 +599,8 @@
 }
 
 /* Controls: emoji then Post, always open */
-[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls):not(#se-none) {
+[data-se-sec="activity"] ._37e7DrDNmf1FmsMGA5y0A0:not(#se-none),
+[data-se-sec="activity"] .Controls:not(#se-none) {
   display: flex !important;
   flex: none !important;
   flex-direction: row;
@@ -609,6 +635,9 @@
 
 [data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > :not(#se-none):hover {
   background-color: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   box-shadow: none !important;
   color: var(--se-text-strong) !important;
 }
@@ -642,7 +671,8 @@
  * EmoticonButton: the theme's smiley, Steam's icon hidden; no glow or new-emoticon dot, and
  * never drawn as disabled (it works before the field is clicked).
  */
-[data-se-sec="activity"] :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton):not(#se-none) {
+[data-se-sec="activity"] .bACIuqv-b_9TztCczFK19:not(#se-none),
+[data-se-sec="activity"] .EmoticonButton:not(#se-none) {
   display: inline-flex !important;
   flex: none;
   align-items: center;
@@ -658,13 +688,18 @@
   opacity: 1 !important;
 }
 
-[data-se-sec="activity"] :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton):not(#se-none):hover {
+[data-se-sec="activity"] .bACIuqv-b_9TztCczFK19:not(#se-none):hover,
+[data-se-sec="activity"] .EmoticonButton:not(#se-none):hover {
   background-color: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Its icon (a mask in the text tone, lighter on hover). !important: the rule below hides Steam's
    own ::before / ::after with !important */
-[data-se-sec="activity"] :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton):not(#se-none)::after {
+[data-se-sec="activity"] .bACIuqv-b_9TztCczFK19:not(#se-none)::after,
+[data-se-sec="activity"] .EmoticonButton:not(#se-none)::after {
   content: "";
   display: block !important;
   width: 20px;
@@ -674,11 +709,13 @@
   mask: var(--se-icon-emoji) center / contain no-repeat;
 }
 
-[data-se-sec="activity"] :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton):not(#se-none):hover::after {
+[data-se-sec="activity"] .bACIuqv-b_9TztCczFK19:not(#se-none):hover::after,
+[data-se-sec="activity"] .EmoticonButton:not(#se-none):hover::after {
   background: var(--se-text);
 }
 
-[data-se-sec="activity"] :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton):not(#se-none),
+[data-se-sec="activity"] .bACIuqv-b_9TztCczFK19:not(#se-none),
+[data-se-sec="activity"] .EmoticonButton:not(#se-none),
 [data-se-sec="activity"] :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton) *:not(#se-none) {
   box-shadow: none !important;
   filter: none !important;
@@ -698,8 +735,10 @@
 }
 
 [data-se-sec="activity"] [data-se-emo-dot]:not(#se-none),
-[data-se-sec="activity"] :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton)::before,
-[data-se-sec="activity"] :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton)::after {
+[data-se-sec="activity"] .bACIuqv-b_9TztCczFK19::before,
+[data-se-sec="activity"] .EmoticonButton::before,
+[data-se-sec="activity"] .bACIuqv-b_9TztCczFK19::after,
+[data-se-sec="activity"] .EmoticonButton::after {
   display: none !important;
 }
 
@@ -715,6 +754,9 @@
 
 [data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > :first-child:not(#se-none):hover {
   background-color: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Its icon: a mask in the text tone, lighter on hover */
@@ -745,7 +787,8 @@
   box-shadow: none !important;
 }
 
-[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > :first-child :is(.bACIuqv-b_9TztCczFK19, .EmoticonButton):not(#se-none) {
+[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > :first-child .bACIuqv-b_9TztCczFK19:not(#se-none),
+[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > :first-child .EmoticonButton:not(#se-none) {
   position: absolute !important;
   inset: 0 !important;
   width: auto !important;
@@ -755,7 +798,8 @@
 }
 
 /* Post: a paper plane in place of the word (kept for screen readers) */
-[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton):not(#se-none) {
+[data-se-sec="activity"] ._2JSyABqFEh-v_dwaTnBydR:not(#se-none),
+[data-se-sec="activity"] .PostButton:not(#se-none) {
   position: relative;
   display: inline-flex !important;
   flex: none;
@@ -769,7 +813,9 @@
   margin: 0 !important;
 }
 
-[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton) :is(._3jvEkfXhmZjvEbkpEv5EsH, .Label, p):not(#se-none) {
+[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton) ._3jvEkfXhmZjvEbkpEv5EsH:not(#se-none),
+[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton) .Label:not(#se-none),
+[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton) p:not(.se-none):not(#se-none) {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
@@ -780,7 +826,8 @@
   color: inherit !important;
 }
 
-[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton)::before {
+[data-se-sec="activity"] ._2JSyABqFEh-v_dwaTnBydR::before,
+[data-se-sec="activity"] .PostButton::before {
   content: '';
   flex: none;
   width: 20px !important;
@@ -790,25 +837,30 @@
   mask: var(--se-icon-send) center / 20px 20px no-repeat;
 }
 
-[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton):hover::before {
+[data-se-sec="activity"] ._2JSyABqFEh-v_dwaTnBydR:hover::before,
+[data-se-sec="activity"] .PostButton:hover::before {
   background: var(--se-text);
 }
 
 /* Enabled (there is text): accent tile, dark icon */
-[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > :is(.bGfjajFo4DI-ULSQxw1KY, .Enabled):not(#se-none),
-[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton):is(.bGfjajFo4DI-ULSQxw1KY, .Enabled):not(#se-none) {
+[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > .bGfjajFo4DI-ULSQxw1KY:not(#se-none),
+[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > .Enabled:not(#se-none),
+[data-se-sec="activity"] ._2JSyABqFEh-v_dwaTnBydR:is(.bGfjajFo4DI-ULSQxw1KY, .Enabled):not(#se-none),
+[data-se-sec="activity"] .PostButton:is(.bGfjajFo4DI-ULSQxw1KY, .Enabled):not(#se-none) {
   background: var(--se-accent) !important;
   color: var(--se-bg-ink) !important;
   cursor: pointer;
 }
 
-[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > :is(.bGfjajFo4DI-ULSQxw1KY, .Enabled):not(#se-none):hover {
+[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > .bGfjajFo4DI-ULSQxw1KY:not(#se-none):hover,
+[data-se-sec="activity"] :is(._37e7DrDNmf1FmsMGA5y0A0, .Controls) > .Enabled:not(#se-none):hover {
   background: var(--se-accent) !important;
   box-shadow: none !important;
   filter: brightness(1.08);
 }
 
-[data-se-sec="activity"] :is(._2JSyABqFEh-v_dwaTnBydR, .PostButton):is(.bGfjajFo4DI-ULSQxw1KY, .Enabled)::before {
+[data-se-sec="activity"] ._2JSyABqFEh-v_dwaTnBydR:is(.bGfjajFo4DI-ULSQxw1KY, .Enabled)::before,
+[data-se-sec="activity"] .PostButton:is(.bGfjajFo4DI-ULSQxw1KY, .Enabled)::before {
   background: var(--se-bg-ink);
 }
 
@@ -818,17 +870,22 @@
 }
 
 /* Additional content rows (Manual, soundtracks) hover like the theme's rows. */
-[data-se-sec="additionalcontent"] :is(._11iUUsCpGW7-08wUrrGpge, .AdditionalItem):not(#se-none) {
+[data-se-sec="additionalcontent"] ._11iUUsCpGW7-08wUrrGpge:not(#se-none),
+[data-se-sec="additionalcontent"] .AdditionalItem:not(#se-none) {
   border-radius: var(--se-radius-md) !important;
   padding: var(--se-space-1) !important;
   margin: 0 calc(-1 * var(--se-space-1)) var(--se-space-half) !important;
   background: transparent !important;
   box-shadow: none !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
-[data-se-sec="additionalcontent"] :is(._11iUUsCpGW7-08wUrrGpge, .AdditionalItem):not(#se-none):hover {
+[data-se-sec="additionalcontent"] ._11iUUsCpGW7-08wUrrGpge:not(#se-none):hover,
+[data-se-sec="additionalcontent"] .AdditionalItem:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 [data-se-sec="additionalcontent"] :is(._11iUUsCpGW7-08wUrrGpge, .AdditionalItem) img:not(#se-none) {

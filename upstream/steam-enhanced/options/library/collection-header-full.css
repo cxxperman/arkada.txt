@@ -1,0 +1,37 @@
+/*
+ * Theme settings › Library › Collection header: Stays. A collection's hero header stays whole at
+ * the top of its page as it scrolls (Steam's ContainerScroll scrolls the page), so the chips,
+ * sort, view switch and the hovered cover's preview (collections-preview.js) stay on screen.
+ * Steam's sticky section headers stop under it.
+ *
+ * Header ._2rqTSCLSSEycEiuCS_OkpX, AppGridSectionHeader ._3bWISeqP3H2j6YJnFwVEwu (sticky at top 0
+ * in sp.css).
+ */
+/* :not(#se-none): over collections.css's [data-se-cbanner] (position: relative) */
+[data-se-cbanner="collection"]._2rqTSCLSSEycEiuCS_OkpX:not(#se-none) {
+  position: sticky;
+  top: 0;
+  z-index: var(--se-z-sticky);
+  background: var(--se-bg);
+}
+
+[data-se-cpage="collection"] ._3bWISeqP3H2j6YJnFwVEwu:not(#se-none) {
+  top: var(--se-cb-h);
+}
+
+/*
+ * Steam's sort picker (CollectionOptions .BpxCzVzPf5Y8EFlz5bZrP, in GridWithControls
+ * .rz1mrOnj9WN6UErES7qsq after the header) sits in the header's foot, placed from the page
+ * (collections.css): it sticks with the header instead. In the grid's flow, pulled up into the
+ * header's chips row by as much as it adds below (no change to the grid's place), above it,
+ * and past what Steam puts between the header and the grid (--se-cb-below, collections.js: a
+ * dynamic collection's filter row and editor)
+ */
+[data-se-cpage="collection"] .rz1mrOnj9WN6UErES7qsq > .BpxCzVzPf5Y8EFlz5bZrP:not(#se-none) {
+  --se-cb-pick-up: calc(var(--se-space-3) + var(--se-space-1) + var(--se-cb-ctrl-b));
+  position: sticky;
+  z-index: calc(var(--se-z-sticky) + 1);
+  top: calc(var(--se-cb-h) - var(--se-cb-ctrl-b) - var(--se-cb-ctrl-h));
+  width: max-content;
+  margin: calc(-1 * (var(--se-cb-pick-up) + var(--se-cb-ctrl-h) + var(--se-cb-below, 0px))) calc(var(--se-cb-ctrl-w, 76px) + 10px) calc(var(--se-cb-pick-up) + var(--se-cb-below, 0px)) auto;
+}

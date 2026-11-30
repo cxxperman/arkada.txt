@@ -1,43 +1,55 @@
 /*
- * Auto-hiding overlay scrollbars across all client windows.
+ * Overlay scrollbars in every window: no native bar takes room, and core/scrollbars.js draws a
+ * thumb over a box while it scrolls (`.se-sbar`, one per box, in a fixed layer at the body's
+ * end). A box that shows no bar sets `--se-bar: none` (it inherits: its inner scrollers too) or
+ * `--se-bar: y` (no horizontal one); Steam's own `scrollbar-width: none` is honoured as well.
+ * !important: Steam's own ::-webkit-scrollbar widths (shared.css, its dialogs and lists).
  */
 *::-webkit-scrollbar {
-  width: 10px !important;
-  height: 10px !important;
-  background: transparent !important;
-}
-
-*::-webkit-scrollbar-track,
-*::-webkit-scrollbar-track-piece,
-*::-webkit-scrollbar-corner {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-
-*::-webkit-scrollbar-button {
-  display: none !important;
   width: 0 !important;
   height: 0 !important;
-}
-
-*::-webkit-scrollbar-thumb {
-  min-height: 40px;
-  border: 3px solid transparent !important;
-  border-radius: var(--se-radius-pill) !important;
   background: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
 }
 
-[data-se-scrolling]::-webkit-scrollbar-thumb {
-  background: var(--se-white-18) padding-box !important;
+.se-sbars {
+  position: fixed;
+  inset: 0;
+  z-index: var(--se-z-max);
+  overflow: hidden;
+  pointer-events: none;
 }
 
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--se-white-25) padding-box !important;
+.se-sbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: var(--se-scrollbar);
+  translate: -100% 0; /* JS places its far edge: the box's inner right (bottom for x) */
+  border: 3px solid transparent;
+  border-radius: var(--se-radius-pill);
+  background: var(--se-white-18) padding-box;
+  opacity: 0;
+  transition: opacity var(--se-dur-slow) var(--se-ease), background-color var(--se-dur) var(--se-ease); /* never transform: moved each frame */
+  pointer-events: none;
+  -webkit-app-region: no-drag;
 }
 
-*::-webkit-scrollbar-thumb:active {
-  background: var(--se-white-40) padding-box !important;
+.se-sbar[data-axis="x"] {
+  width: auto;
+  height: var(--se-scrollbar);
+  translate: 0 -100%;
+}
+
+.se-sbar[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.se-sbar:hover {
+  background-color: var(--se-white-25);
+}
+
+.se-sbar[data-drag] {
+  background-color: var(--se-white-40);
 }

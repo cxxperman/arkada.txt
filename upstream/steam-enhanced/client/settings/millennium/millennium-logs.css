@@ -38,10 +38,6 @@
   scrollbar-width: none;
 }
 
-.se-logv-tabs::-webkit-scrollbar {
-  display: none;
-}
-
 .se-logv-tabs button {
   all: unset;
   box-sizing: border-box;

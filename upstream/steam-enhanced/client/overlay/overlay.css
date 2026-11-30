@@ -9,7 +9,7 @@
  * centred at a fixed size.
  *
  * Rules on Steam's markup are gated on `html[data-se-ov]`, which `main.js`
- * sets while `--se-overlay` is not `off`; the `.se-ov-*` elements only exist
+ * sets while the Restyle the overlay setting is on; the `.se-ov-*` elements only exist
  * while it is set. Keyboard-only and pinned-preview states keep Steam's own
  * presentation.
  *
@@ -21,23 +21,20 @@
  * this file in client/loader.js: together they keep one file's order.
  */
 html[data-se-ov] {
-  --se-ov-ink: 15, 17, 21;
-  /* Left column width (rail + drawer); it stops short of the game's own menu. */
-  --se-ov-col: 520px;
-  --se-ov-rail-btn: 44px;
+  --se-ov-rail-btn: 44px; /* the column's width is --se-ov-col (core/tokens.css) */
 }
 
 /* ---------- Backdrop ---------- */
 
 /* --se-overlay-dim runs 0.4-1.4: the edges are opaque from 1, the centre
-   (72% of it) from 1.4. Alphas over 1 clamp. */
+   (72% of it) from 1.4. The ink (--se-bg-ink) is mixed at most 100% (min()). */
 html[data-se-ov] ._3b_pllMxcr_an1aQ5goWvB:not(._2hcWZXLXQaKJxwEEsiUibw) {
   background: radial-gradient(
     ellipse at 50% 45%,
-    rgba(var(--se-ov-ink), calc(var(--se-overlay-dim) * 0.72)),
-    rgba(var(--se-ov-ink), var(--se-overlay-dim))
+    color-mix(in srgb, var(--se-bg-ink) min(calc(var(--se-overlay-dim) * 72%), 100%), transparent),
+    color-mix(in srgb, var(--se-bg-ink) min(calc(var(--se-overlay-dim) * 100%), 100%), transparent)
   ) !important;
-  box-shadow: inset 0 0 240px 20px rgba(var(--se-ov-ink), 0.85) !important;
+  box-shadow: inset 0 0 240px 20px color-mix(in srgb, var(--se-bg-ink) 85%, transparent) !important;
   font-family: var(--se-font) !important;
 }
 
@@ -73,7 +70,9 @@ html[data-se-ov] .fi6UDkxJq66MLo2z9wabQ .vCykYvbW9JAoUuOZK3L8M > :not(.se-ov-car
   order: 2 !important;
 }
 
-html[data-se-ov] .fi6UDkxJq66MLo2z9wabQ .vCykYvbW9JAoUuOZK3L8M > :is(.Snc8nF7w027y6b7Pt3ch0, ._2tSzhkf_Zg2yKYhOs79Cid, .BoygotvcKo4DC4dSix8G3),
+html[data-se-ov] .fi6UDkxJq66MLo2z9wabQ .vCykYvbW9JAoUuOZK3L8M > .Snc8nF7w027y6b7Pt3ch0,
+html[data-se-ov] .fi6UDkxJq66MLo2z9wabQ .vCykYvbW9JAoUuOZK3L8M > ._2tSzhkf_Zg2yKYhOs79Cid,
+html[data-se-ov] .fi6UDkxJq66MLo2z9wabQ .vCykYvbW9JAoUuOZK3L8M > .BoygotvcKo4DC4dSix8G3,
 html[data-se-ov] .fi6UDkxJq66MLo2z9wabQ .vCykYvbW9JAoUuOZK3L8M > ._3YTmrWKcB8D-K9XYuAiR09:nth-child(1 of ._3YTmrWKcB8D-K9XYuAiR09) {
   display: none !important;
 }
@@ -210,7 +209,8 @@ html[data-se-ov] .se-ov-time:hover .se-ov-stat-label {
   color: var(--se-text-muted);
 }
 
-html[data-se-ov] .se-ov-time[data-mode='running'] :is(.se-ov-stat-label, .se-ov-stat-value b) {
+html[data-se-ov] .se-ov-time[data-mode='running'] .se-ov-stat-label:not(se-none),
+html[data-se-ov] .se-ov-time[data-mode='running'] .se-ov-stat-value b {
   color: var(--se-accent);
 }
 
@@ -242,19 +242,20 @@ html[data-se-ov] .se-ov-overview {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: none;
   font-family: var(--se-font);
   user-select: none;
 }
 
-/* Bright game art can sit behind the column: a soft shadow keeps small
-   labels and links readable on it. */
-html[data-se-ov] :is(.se-ov-overview, .se-ov-card) {
-  text-shadow: 0 1px 2px rgba(var(--se-ov-ink), 0.85), 0 0 12px rgba(var(--se-ov-ink), 0.6);
+/* It scrolls without a bar: the fade says there is more */
+html[data-se-ov] .se-ov-overview {
+  --se-bar: none;
 }
 
-html[data-se-ov] .se-ov-overview::-webkit-scrollbar {
-  display: none;
+/* Bright game art can sit behind the column: a soft shadow keeps small
+   labels and links readable on it. */
+html[data-se-ov] .se-ov-overview,
+html[data-se-ov] .se-ov-card {
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--se-bg-ink) 85%, transparent), 0 0 12px color-mix(in srgb, var(--se-bg-ink) 60%, transparent);
 }
 
 html[data-se-ov] .se-ov-overview[data-se-ov-scroll] {
@@ -303,11 +304,14 @@ html[data-se-ov] .se-ov-sec-link {
   font: 600 var(--se-fs-base)/1 var(--se-font);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-sec-link:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -361,7 +365,8 @@ html[data-se-ov] .se-ov-sec-link:focus-visible {
 }
 
 /* Achievement icons carry their rarity tier (client/shared/achievement-tiers.css). */
-:is(.se-ov-ach-icon, .se-ov-achl-icon) {
+.se-ov-ach-icon,
+.se-ov-achl-icon {
   position: relative;
   display: block;
   flex: 0 0 auto;
@@ -441,9 +446,9 @@ html[data-se-ov] .se-ov-avatar {
   border: 0;
   border-radius: var(--se-avatar-radius);
   background: var(--se-surface-2);
-  box-shadow: 0 0 0 2px rgb(var(--se-ov-ink)), 0 0 0 4px var(--se-ov-ring);
+  box-shadow: 0 0 0 2px var(--se-bg-ink), 0 0 0 4px var(--se-ov-ring);
   cursor: pointer;
-  transition: box-shadow var(--se-dur) ease-out;
+  transition: box-shadow var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-avatar[data-status='online'] {
@@ -470,7 +475,7 @@ html[data-se-ov] .se-ov-avatar[data-status='online'][data-away] {
   height: 100%;
   border-radius: var(--se-avatar-radius);
   object-fit: cover;
-  transition: filter var(--se-dur) ease-out, opacity var(--se-dur) ease-out;
+  transition: filter var(--se-dur) var(--se-ease), opacity var(--se-dur) var(--se-ease);
 }
 
 .se-ov-avatar[data-status='offline'] img {
@@ -484,7 +489,7 @@ html[data-se-ov] .se-ov-avatar:hover img {
 }
 
 html[data-se-ov] .se-ov-avatar[data-steamid]:hover {
-  box-shadow: 0 0 0 2px rgb(var(--se-ov-ink)), 0 0 0 4px var(--se-ov-ring), 0 0 0 7px var(--se-hover);
+  box-shadow: 0 0 0 2px var(--se-bg-ink), 0 0 0 4px var(--se-ov-ring), 0 0 0 7px var(--se-hover);
 }
 
 html[data-se-ov] .se-ov-avatar[data-away]:hover {
@@ -507,7 +512,10 @@ html[data-se-ov] .se-ov-avatar-more {
 }
 
 /* Shared row reset for the section buttons below. */
-html[data-se-ov] :is(.se-ov-shot, .se-ov-guide, .se-ov-news-lead, .se-ov-news-row) {
+html[data-se-ov] .se-ov-shot,
+html[data-se-ov] .se-ov-guide,
+html[data-se-ov] .se-ov-news-lead,
+html[data-se-ov] .se-ov-news-row {
   margin: 0;
   padding: 0;
   border: 0;
@@ -518,7 +526,10 @@ html[data-se-ov] :is(.se-ov-shot, .se-ov-guide, .se-ov-news-lead, .se-ov-news-ro
   cursor: pointer;
 }
 
-html[data-se-ov] :is(.se-ov-shot, .se-ov-guide, .se-ov-news-lead, .se-ov-news-row):focus-visible {
+html[data-se-ov] .se-ov-shot:focus-visible,
+html[data-se-ov] .se-ov-guide:focus-visible,
+html[data-se-ov] .se-ov-news-lead:focus-visible,
+html[data-se-ov] .se-ov-news-row:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
@@ -543,7 +554,7 @@ html[data-se-ov] .se-ov-shot {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--se-dur) ease-out, filter var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease), filter var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-shot:hover img {
@@ -570,7 +581,7 @@ html[data-se-ov] .se-ov-guide {
   padding: 0 var(--se-space-2);
   border-radius: var(--se-radius-sm);
   color: var(--se-text-muted);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-guide[data-fav='true'] {
@@ -580,6 +591,9 @@ html[data-se-ov] .se-ov-guide[data-fav='true'] {
 
 html[data-se-ov] .se-ov-guide:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -623,7 +637,7 @@ html[data-se-ov] .se-ov-news-lead {
   border-radius: var(--se-radius-sm);
   object-fit: cover;
   background: var(--se-surface-2);
-  transition: filter var(--se-dur) ease-out;
+  transition: filter var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-news-lead:hover .se-ov-news-art {
@@ -659,7 +673,7 @@ html[data-se-ov] .se-ov-news-row {
   padding-top: var(--se-space-2);
   box-shadow: var(--se-rule-top);
   color: var(--se-text-muted);
-  transition: color var(--se-dur) ease-out;
+  transition: color var(--se-dur) var(--se-ease);
 }
 
 html[data-se-ov] .se-ov-news-row:hover {

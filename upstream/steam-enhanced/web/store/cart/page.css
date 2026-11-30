@@ -105,12 +105,8 @@ html.se-store-cart:not(#se-none) [data-se-cart~="notice"]::before {
   height: var(--se-icon-glyph);
   margin-top: 1px;
   background: currentColor;
-  -webkit-mask: var(--se-cart-info) center / contain no-repeat;
-  mask: var(--se-cart-info) center / contain no-repeat;
-}
-
-html.se-store-cart {
-  --se-cart-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 9v6h2v-6zm0-4v2h2V7z' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E");
+  -webkit-mask: var(--se-icon-info) center / contain no-repeat;
+  mask: var(--se-icon-info) center / contain no-repeat;
 }
 
 /* ---------- Layout: the items, then the summary column ---------- */
@@ -235,7 +231,8 @@ html.se-store-cart:not(#se-none) [data-se-cart~="item-body"] [data-se-cart~="pri
   margin-inline-start: auto;
 }
 
-html.se-store-cart:not(#se-none) [data-se-cart~="item-body"] [data-se-cart~="price"] :is(div, span) {
+html.se-store-cart:not(#se-none) [data-se-cart~="item-body"] [data-se-cart~="price"] div,
+html.se-store-cart:not(#se-none) [data-se-cart~="item-body"] [data-se-cart~="price"] span {
   background: none;
 }
 
@@ -247,25 +244,26 @@ html.se-store-cart:not(#se-none) [data-se-cart~="item-body"] [data-se-cart~="pri
 /* Item actions (Remove, gift options): quiet text buttons, no underline */
 /* !important: another rule in this file sets color with !important; margin can come inline from
    Steam's markup or scripts */
-html.se-store-cart:not(#se-none) :is([data-se-cart~="item-action"], [data-se-cart~="item-action"], [data-se-cart~="item-action"], [data-se-cart~="item-action"]) {
+html.se-store-cart:not(#se-none) [data-se-cart~="item-action"] {
   display: inline-flex;
   align-items: center;
   height: var(--se-ctl-sm);
   margin: 0 !important;
   padding: 0 var(--se-space-3);
   border-radius: var(--se-radius-control);
-  color: var(--se-text-muted) !important;
+  background: var(--se-btn-ghost-bg);
+  color: var(--se-btn-ghost-color) !important;
   font: var(--se-type-label);
   text-decoration: none;
 }
 
 /* !important: another rule in this file sets color with !important */
-html.se-store-cart:not(#se-none) :is([data-se-cart~="item-action"], [data-se-cart~="item-action"], [data-se-cart~="item-action"], [data-se-cart~="item-action"]):hover {
-  background: var(--se-hover);
-  color: var(--se-white) !important;
+html.se-store-cart:not(#se-none) [data-se-cart~="item-action"]:hover {
+  background: var(--se-btn-ghost-bg-hover);
+  color: var(--se-btn-ghost-color-hover) !important;
 }
 
-html.se-store-cart:not(#se-none) :is([data-se-cart~="item-action"], [data-se-cart~="item-action"], [data-se-cart~="item-action"], [data-se-cart~="item-action"]):active {
+html.se-store-cart:not(#se-none) [data-se-cart~="item-action"]:active {
   transform: scale(var(--se-press-scale));
 }
 
@@ -279,9 +277,9 @@ html.se-store-cart:not(#se-none) [data-se-cart~="item-body"] div[role="combobox"
   padding: 0 var(--se-space-3) !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
-  background: var(--se-pill) !important;
+  background: var(--se-btn-bg) !important;
   box-shadow: var(--se-btn-edge) !important;
-  color: var(--se-text);
+  color: var(--se-btn-color);
   font: 600 var(--se-fs-sm)/var(--se-hit) var(--se-font);
 }
 
@@ -319,7 +317,7 @@ html.se-store-cart:not(#se-none) [data-se-cart~="remove-all"] span:hover {
   color: var(--se-danger-text) !important;
 }
 
-/* Every button on the page (Steam's Button module): the theme's pill */
+/* Every button on the page (Steam's Button module): the theme's button */
 /* !important: another rule in this file sets background, box-shadow, color, height with
    !important; display, padding can come inline from Steam's markup or scripts */
 html.se-store-cart:not(#se-none) [data-se-cart~="page"] [data-se-cart~="button"] {
@@ -331,17 +329,17 @@ html.se-store-cart:not(#se-none) [data-se-cart~="page"] [data-se-cart~="button"]
   padding: 0 var(--se-space-5) !important;
   border: 0;
   border-radius: var(--se-radius-control);
-  background: var(--se-pill) !important;
+  background: var(--se-btn-bg) !important;
   box-shadow: var(--se-btn-edge) !important;
-  color: var(--se-text) !important;
-  font: var(--se-type-control);
+  color: var(--se-btn-color) !important;
+  font: var(--se-btn-font);
   text-decoration: none;
 }
 
 /* !important: another rule in this file sets background, color with !important */
 html.se-store-cart:not(#se-none) [data-se-cart~="page"] [data-se-cart~="button"]:hover {
-  background: var(--se-hover) !important;
-  color: var(--se-white) !important;
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
 }
 
 html.se-store-cart:not(#se-none) [data-se-cart~="page"] [data-se-cart~="button"]:active {
@@ -359,7 +357,7 @@ html.se-store-cart:not(#se-none) [data-se-cart~="continue"] > [data-se-cart~="bu
 /* !important: another rule in this file sets background, color with !important */
 html.se-store-cart:not(#se-none) [data-se-cart~="continue"] > [data-se-cart~="button"]:hover {
   background: var(--se-btn-primary-bg-hover) !important;
-  color: var(--se-on-accent) !important;
+  color: var(--se-btn-primary-color) !important;
 }
 
 html.se-store-cart:not(#se-none) [data-se-cart~="continue"] > [data-se-cart~="button"]:active {
@@ -370,8 +368,9 @@ html.se-store-cart:not(#se-none) [data-se-cart~="continue"] > [data-se-cart~="bu
 /* !important: another rule in this file sets color with !important */
 html.se-store-cart:not(#se-none) [data-se-cart~="page"] [data-se-cart~="button"]:is(:disabled, [aria-disabled="true"]),
 html.se-store-cart:not(#se-none) [data-se-cart~="continue"] > [data-se-cart~="button"]:is(:disabled, [aria-disabled="true"]) {
-  background: var(--se-surface-2) !important; /* beats the pill and accent fills above */
-  color: var(--se-text-faint) !important;
+  background: var(--se-btn-bg) !important; /* beats the hover and accent fills above */
+  color: var(--se-btn-color) !important;
+  opacity: var(--se-btn-disabled-opacity);
   cursor: not-allowed;
   transform: none;
 }

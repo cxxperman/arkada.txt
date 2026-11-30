@@ -6,7 +6,7 @@
  *  - the panels (How You Compare rows, the spider graph, By the Numbers, devices, the
  *    streak, the game explorer) as theme cards;
  *  - Timeline / Grid as a segmented control, "Show more", Share, the privacy picker and the
- *    other years as pills; the FAQ as cards in two columns.
+ *    other years as buttons; the FAQ as cards in two columns.
  * Every class is a hash (live store CSS of 2026-11-09); web/store/loader.js
  * sets html.se-store-replay. html.se-store-replay:not(#se-none) for weight over yearinreview.css.
  */
@@ -32,7 +32,10 @@ html.se-store-replay:not(#se-none) {
 /* ---------- Page ---------- */
 
 html.se-store-replay:not(#se-none) body,
-html.se-store-replay:not(#se-none) :is(.responsive_page_frame, .responsive_page_content, .page_content_ctn, .KoPRGmgJJqo-) {
+html.se-store-replay:not(#se-none) .responsive_page_frame,
+html.se-store-replay:not(#se-none) .responsive_page_content,
+html.se-store-replay:not(#se-none) .page_content_ctn,
+html.se-store-replay:not(#se-none) .KoPRGmgJJqo- {
   background-color: var(--se-bg) !important;
 }
 
@@ -46,19 +49,38 @@ html.se-store-replay:not(#se-none) .KoPRGmgJJqo- {
  * full-width colour layers. The wrappers go to the page colour and the colour layers away.
  * The art wall (.ugL-G4FTy2w-) and the top games' own art (.QSp4obZnVo0-) stay.
  */
-html.se-store-replay:not(#se-none) :is(.msW7t3zPawc-, .JM6qKRW4grY-, .nFWRruBwpxI-, .xan-F7AKHTg-, .Md96G4kZDAE-, .Tyh9FPCHRrc-, .yVvCXO9ZLwg-, ._2m4YMjqffsc-, ._4RT2F1qWDf0-) {
+html.se-store-replay:not(#se-none) .msW7t3zPawc-,
+html.se-store-replay:not(#se-none) .JM6qKRW4grY-,
+html.se-store-replay:not(#se-none) .nFWRruBwpxI-,
+html.se-store-replay:not(#se-none) .xan-F7AKHTg-,
+html.se-store-replay:not(#se-none) .Md96G4kZDAE-,
+html.se-store-replay:not(#se-none) .Tyh9FPCHRrc-,
+html.se-store-replay:not(#se-none) .yVvCXO9ZLwg-,
+html.se-store-replay:not(#se-none) ._2m4YMjqffsc-,
+html.se-store-replay:not(#se-none) ._4RT2F1qWDf0- {
   background: none !important;
   background-color: transparent !important;
   box-shadow: none !important;
 }
 
-html.se-store-replay:not(#se-none) :is(.msW7t3zPawc-, .JM6qKRW4grY-, .xan-F7AKHTg-, .Md96G4kZDAE-, .yVvCXO9ZLwg-, ._2m4YMjqffsc-)::before,
-html.se-store-replay:not(#se-none) :is(.msW7t3zPawc-, .JM6qKRW4grY-, .xan-F7AKHTg-, .Md96G4kZDAE-, .yVvCXO9ZLwg-, ._2m4YMjqffsc-)::after {
+html.se-store-replay:not(#se-none) .msW7t3zPawc-::before,
+html.se-store-replay:not(#se-none) .JM6qKRW4grY-::before,
+html.se-store-replay:not(#se-none) .xan-F7AKHTg-::before,
+html.se-store-replay:not(#se-none) .Md96G4kZDAE-::before,
+html.se-store-replay:not(#se-none) .yVvCXO9ZLwg-::before,
+html.se-store-replay:not(#se-none) ._2m4YMjqffsc-::before,
+html.se-store-replay:not(#se-none) .msW7t3zPawc-::after,
+html.se-store-replay:not(#se-none) .JM6qKRW4grY-::after,
+html.se-store-replay:not(#se-none) .xan-F7AKHTg-::after,
+html.se-store-replay:not(#se-none) .Md96G4kZDAE-::after,
+html.se-store-replay:not(#se-none) .yVvCXO9ZLwg-::after,
+html.se-store-replay:not(#se-none) ._2m4YMjqffsc-::after {
   background: none !important;
 }
 
 /* The streak's and the explorer's colour layers. */
-html.se-store-replay:not(#se-none) :is(.ttuzGl2s44c-, ._0Di7EGWRhhg-) {
+html.se-store-replay:not(#se-none) .ttuzGl2s44c-,
+html.se-store-replay:not(#se-none) ._0Di7EGWRhhg- {
   display: none !important;
 }
 
@@ -85,7 +107,11 @@ html.se-store-replay:not(#se-none) .bXtzee8AefM- {
   text-shadow: none !important;
 }
 
-html.se-store-replay:not(#se-none) :is(.qFjJzWZ5t6U-, .zt5AycfIbtY-, .ocrq1-0nW8Y-, .aXiQBfYGO9I-, .smzKi1RTbdQ-) {
+html.se-store-replay:not(#se-none) .qFjJzWZ5t6U-,
+html.se-store-replay:not(#se-none) .zt5AycfIbtY-,
+html.se-store-replay:not(#se-none) .ocrq1-0nW8Y-,
+html.se-store-replay:not(#se-none) .aXiQBfYGO9I-,
+html.se-store-replay:not(#se-none) .smzKi1RTbdQ- {
   color: var(--se-text) !important;
   font-family: inherit !important;
   font-weight: 700 !important;
@@ -94,7 +120,9 @@ html.se-store-replay:not(#se-none) :is(.qFjJzWZ5t6U-, .zt5AycfIbtY-, .ocrq1-0nW8
   text-shadow: none !important;
 }
 
-html.se-store-replay:not(#se-none) :is(.lBH0gHt22Fc-, ._3mHbUC3OZ1w-, .-cwbu3H1bWI-) {
+html.se-store-replay:not(#se-none) .lBH0gHt22Fc-,
+html.se-store-replay:not(#se-none) ._3mHbUC3OZ1w-,
+html.se-store-replay:not(#se-none) .-cwbu3H1bWI- {
   color: var(--se-text-muted) !important;
   font-family: inherit !important;
   text-shadow: none !important;
@@ -122,7 +150,7 @@ html.se-store-replay:not(#se-none) ._1zHgawHGZQ8- > .maZLLs320ng- {
 html.se-store-replay:not(#se-none) .r-PiY57GlY8- {
   width: 100% !important;
   max-width: 100% !important;
-  margin: 0 0 16px !important;
+  margin: 0 0 var(--se-space-4) !important;
   overflow: hidden;
 }
 
@@ -133,22 +161,25 @@ html.se-store-replay:not(#se-none) .r-PiY57GlY8- ._54a2wTltSQo- {
   min-width: 0 !important;
 }
 
-html.se-store-replay:not(#se-none) :is(.Lj6zc-CzUcI-, .PMUu6aR8bT0- > .NTDxIz9hpZQ-, ._8yz-q4EfKbc- > .finR-g0jShM-) {
-  padding: 24px !important;
+html.se-store-replay:not(#se-none) .Lj6zc-CzUcI-:not(.se-none),
+html.se-store-replay:not(#se-none) .PMUu6aR8bT0- > .NTDxIz9hpZQ-,
+html.se-store-replay:not(#se-none) ._8yz-q4EfKbc- > .finR-g0jShM- {
+  padding: var(--se-space-5) !important;
 }
 
 html.se-store-replay:not(#se-none) .hvOxlXCSt2s- {
-  padding: 18px 20px !important;
+  padding: var(--se-space-4) var(--se-space-5) !important;
 }
 
 html.se-store-replay:not(#se-none) ._1zHgawHGZQ8- > .maZLLs320ng- {
-  margin-bottom: 14px !important;
-  padding: 16px 18px !important;
+  margin-bottom: var(--se-space-4) !important;
+  padding: var(--se-space-4) !important;
 }
 
 /* Side by side panels keep a gap between them. */
-html.se-store-replay:not(#se-none) :is(.PMUu6aR8bT0-, ._8yz-q4EfKbc-) {
-  gap: 24px;
+html.se-store-replay:not(#se-none) .PMUu6aR8bT0-,
+html.se-store-replay:not(#se-none) ._8yz-q4EfKbc- {
+  gap: var(--se-space-5);
 }
 
 /* The highlight share cards and other art tiles: rounded, with a hairline ring. */
@@ -158,13 +189,13 @@ html.se-store-replay:not(#se-none) .ojW6P77M2CU- {
   box-shadow: inset 0 0 0 1px var(--se-hairline), var(--se-shadow-lg) !important;
 }
 
-/* Medians ("Steam Median 11"): a pill. */
+/* Medians ("Steam Median 11"): a chip. */
 html.se-store-replay:not(#se-none) .aKnZAgIhrq0- {
   display: inline-flex !important;
   align-items: center;
   height: 26px;
-  padding: 0 10px !important;
-  border-radius: var(--se-radius-pill) !important;
+  padding: 0 var(--se-space-3) !important;
+  border-radius: var(--se-radius-control) !important;
   background: var(--se-pill) !important;
   color: var(--se-text-dim) !important;
   font-family: inherit !important;
@@ -204,13 +235,13 @@ html.se-store-replay:not(#se-none) .lvInkGaT6tc- {
 /* Timeline View / Grid View: a segmented control. */
 html.se-store-replay:not(#se-none) .xhff4YTQuUs- {
   display: inline-flex !important;
-  gap: 4px;
+  gap: var(--se-space-1);
   width: auto !important;
   height: auto !important;
-  margin-bottom: 20px !important;
-  padding: 4px !important;
+  margin-bottom: var(--se-space-5) !important;
+  padding: var(--se-space-1) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-pill);
+  border-radius: var(--se-radius-control);
   background: var(--se-surface) !important;
   box-shadow: var(--se-edge);
 }
@@ -220,9 +251,9 @@ html.se-store-replay:not(#se-none) .xhff4YTQuUs- .KxbX2VmSNpY- {
   align-items: center;
   height: 34px !important;
   margin: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 var(--se-space-4) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-pill) !important;
+  border-radius: var(--se-radius-control-inner) !important;
   background: none !important;
   box-shadow: none !important;
   color: var(--se-text-dim) !important;
@@ -237,11 +268,17 @@ html.se-store-replay:not(#se-none) .xhff4YTQuUs- .KxbX2VmSNpY- {
 
 html.se-store-replay:not(#se-none) .xhff4YTQuUs- .KxbX2VmSNpY-:not(.ActiveTab):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
 html.se-store-replay:not(#se-none) .xhff4YTQuUs- .KxbX2VmSNpY-.ActiveTab {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   box-shadow: var(--se-edge) !important;
   color: var(--se-white) !important;
 }
@@ -251,18 +288,20 @@ html.se-store-replay:not(#se-none) .xhff4YTQuUs- .KxbX2VmSNpY-::after {
   display: none !important;
 }
 
-/* Pills: Show more, Share, the other years. */
-html.se-store-replay:not(#se-none) :is(a.dUBouRPf5BM-, .j8A4NpxJ0t0-, a.JSoZ402xLkY-) {
+/* Buttons: Show more, Share, the other years. */
+html.se-store-replay:not(#se-none) a.dUBouRPf5BM-,
+html.se-store-replay:not(#se-none) .j8A4NpxJ0t0-:not(se-none),
+html.se-store-replay:not(#se-none) a.JSoZ402xLkY- {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--se-space-2);
   height: var(--se-ctl) !important;
   min-width: 0 !important;
   margin: 0 !important;
-  padding: 0 16px !important;
+  padding: 0 var(--se-space-4) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-pill) !important;
+  border-radius: var(--se-radius-control) !important;
   background: var(--se-surface-2) !important;
   background-image: none !important;
   box-shadow: var(--se-edge) !important;
@@ -278,8 +317,13 @@ html.se-store-replay:not(#se-none) :is(a.dUBouRPf5BM-, .j8A4NpxJ0t0-, a.JSoZ402x
   transition: background-color var(--se-dur), color var(--se-dur);
 }
 
-html.se-store-replay:not(#se-none) :is(a.dUBouRPf5BM-, .j8A4NpxJ0t0-, a.JSoZ402xLkY-):is(:hover, :focus-visible) {
+html.se-store-replay:not(#se-none) a.dUBouRPf5BM-:is(:hover, :focus-visible),
+html.se-store-replay:not(#se-none) .j8A4NpxJ0t0-:not(se-none):is(:hover, :focus-visible),
+html.se-store-replay:not(#se-none) a.JSoZ402xLkY-:is(:hover, :focus-visible) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -294,18 +338,18 @@ html.se-store-replay:not(#se-none) .j8A4NpxJ0t0- span {
   font: inherit !important;
 }
 
-/* The other years: a row of pills. */
+/* The other years: a row of buttons. */
 html.se-store-replay:not(#se-none) .uvsrpXUQL6E- {
   display: flex !important;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: var(--se-space-2);
 }
 
 /* Privacy picker (Steam's DialogDropDown): the theme's field. */
 html.se-store-replay:not(#se-none) .KoPRGmgJJqo- .DialogDropDown {
   height: 40px !important;
-  padding: 0 12px !important;
+  padding: 0 var(--se-space-3) !important;
   border: 0 !important;
   border-radius: var(--se-radius-md) !important;
   background: var(--se-surface-2) !important;
@@ -331,6 +375,9 @@ html.se-store-replay:not(#se-none) .KoPRGmgJJqo- .DialogDropDown .DialogDropDown
 
 html.se-store-replay:not(#se-none) .KoPRGmgJJqo- .DialogDropDown:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store-replay:not(#se-none) .wzkr-U2Espw- {
@@ -349,7 +396,7 @@ html.se-store-replay:not(#se-none) ._6ALXCVcszOs- {
 }
 
 html.se-store-replay:not(#se-none) ._6ALXCVcszOs- > .jKX9urC1MxY- {
-  margin-bottom: 20px !important;
+  margin-bottom: var(--se-space-5) !important;
   font-size: var(--se-fs-2xl) !important;
   font-weight: 700 !important;
   text-align: left !important;
@@ -358,7 +405,7 @@ html.se-store-replay:not(#se-none) ._6ALXCVcszOs- > .jKX9urC1MxY- {
 html.se-store-replay:not(#se-none) .fGLzTigSNnY- {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
-  gap: 16px;
+  gap: var(--se-space-4);
   width: auto !important;
   max-width: none !important;
   margin: 0 !important;
@@ -369,7 +416,7 @@ html.se-store-replay:not(#se-none) .X-87SlZ9MKU- {
   width: auto !important;
   height: auto !important;
   margin: 0 !important;
-  padding: 18px 22px !important;
+  padding: var(--se-space-4) var(--se-space-5) !important;
   border: 0 !important;
   border-radius: var(--se-radius-lg);
   background: var(--se-surface) !important;
@@ -377,7 +424,7 @@ html.se-store-replay:not(#se-none) .X-87SlZ9MKU- {
 }
 
 html.se-store-replay:not(#se-none) ._38wDSMap-gY- {
-  margin: 0 0 6px !important;
+  margin: 0 0 var(--se-space-2) !important;
   color: var(--se-text) !important;
   font-family: inherit !important;
   font-size: var(--se-fs-md) !important;
@@ -407,7 +454,8 @@ html.se-store-replay:not(#se-none) .r-PiY57GlY8- ._1paAUH9-U80- {
 }
 
 /* "New, Recent, and Classic Games" spans the section like the rows above it. */
-html.se-store-replay:not(#se-none) :is(._93HCZZaF-GQ-, ._93HCZZaF-GQ- > .Lj6zc-CzUcI-) {
+html.se-store-replay:not(#se-none) ._93HCZZaF-GQ-:not(.se-none),
+html.se-store-replay:not(#se-none) ._93HCZZaF-GQ- > .Lj6zc-CzUcI- {
   box-sizing: border-box;
   width: 100% !important;
   max-width: none !important;
@@ -416,14 +464,15 @@ html.se-store-replay:not(#se-none) :is(._93HCZZaF-GQ-, ._93HCZZaF-GQ- > .Lj6zc-C
 
 /* ---------- Top games ---------- */
 
-/* "Visit Store Page", "View In Library", "View All Achievements": pills. */
-html.se-store-replay:not(#se-none) :is(a._3zY6l-RwMbM-, a.cOnRdqZh5ak-) {
+/* "Visit Store Page", "View In Library", "View All Achievements": buttons. */
+html.se-store-replay:not(#se-none) a._3zY6l-RwMbM-,
+html.se-store-replay:not(#se-none) a.cOnRdqZh5ak- {
   display: inline-flex !important;
   align-items: center;
   height: var(--se-ctl) !important;
-  padding: 0 16px !important;
+  padding: 0 var(--se-space-4) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-pill) !important;
+  border-radius: var(--se-radius-control) !important;
   background: var(--se-glass-btn) !important;
   backdrop-filter: var(--se-blur-chip);
   box-shadow: var(--se-btn-edge) !important;
@@ -437,13 +486,14 @@ html.se-store-replay:not(#se-none) :is(a._3zY6l-RwMbM-, a.cOnRdqZh5ak-) {
   transition: background-color var(--se-dur), color var(--se-dur);
 }
 
-html.se-store-replay:not(#se-none) :is(a._3zY6l-RwMbM-, a.cOnRdqZh5ak-):is(:hover, :focus-visible) {
+html.se-store-replay:not(#se-none) a._3zY6l-RwMbM-:is(:hover, :focus-visible),
+html.se-store-replay:not(#se-none) a.cOnRdqZh5ak-:is(:hover, :focus-visible) {
   background: var(--se-glass-btn-hover) !important;
   color: var(--se-white) !important;
 }
 
 html.se-store-replay:not(#se-none) .ulgSRWu9qlw- {
-  gap: 8px;
+  gap: var(--se-space-2);
 }
 
 /* The box Steam puts behind "View All Achievements". */
@@ -476,7 +526,7 @@ html.se-store-replay:not(#se-none) .JIuGrMQYevI- {
 }
 
 html.se-store-replay:not(#se-none) .WzRwXnpcz6g- {
-  gap: 8px;
+  gap: var(--se-space-2);
 }
 
 html.se-store-replay:not(#se-none) ._4AJ91mlqTEg- {
@@ -498,7 +548,8 @@ html.se-store-replay:not(#se-none) .qRqoeOi-LW0- {
   font-family: inherit !important;
 }
 
-html.se-store-replay:not(#se-none) :is(.wlHDLgvcDaY-, .wlHDLgvcDaY- .dc7pWlMQLmU-) {
+html.se-store-replay:not(#se-none) .wlHDLgvcDaY-:not(.se-none),
+html.se-store-replay:not(#se-none) .wlHDLgvcDaY- .dc7pWlMQLmU- {
   border: 0 !important;
   border-radius: var(--se-radius-md) !important;
   background: none !important;
@@ -530,9 +581,9 @@ html.se-store-replay:not(#se-none) a.I9igJfhUSos-:hover > img {
 /* Share of playtime ("66%"): a glass chip instead of Steam's white box. */
 html.se-store-replay:not(#se-none) .x6rpHBjxzTg- {
   height: 24px !important;
-  padding: 0 9px !important;
+  padding: 0 var(--se-space-2) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-pill) !important;
+  border-radius: var(--se-radius-sm) !important;
   background: var(--se-glass-chip) !important;
   backdrop-filter: var(--se-blur-chip);
   box-shadow: var(--se-edge-glass) !important;
@@ -550,9 +601,9 @@ html.se-store-replay:not(#se-none) .v6qwr186rUA- {
   align-items: center;
   width: auto !important;
   height: 22px !important;
-  margin: 8px auto 0 !important;
-  padding: 0 9px !important;
-  border-radius: var(--se-radius-pill) !important;
+  margin: var(--se-space-2) auto 0 !important;
+  padding: 0 var(--se-space-2) !important;
+  border-radius: var(--se-radius-sm) !important;
   background: var(--se-glass-chip) !important;
   backdrop-filter: var(--se-blur-chip);
   box-shadow: var(--se-edge-glass) !important;
@@ -582,9 +633,9 @@ html.se-store-replay:not(#se-none) .PmXhnAChGR0- {
   align-items: center;
   /* From the top, so side-by-side panels have their headings on one line. */
   justify-content: flex-start;
-  gap: 12px;
+  gap: var(--se-space-3);
   box-sizing: border-box;
-  padding: 20px 24px !important;
+  padding: var(--se-space-5) !important;
   border: 0 !important;
   border-radius: var(--se-radius-xl) !important;
   background: var(--se-surface) !important;
@@ -598,7 +649,9 @@ html.se-store-replay:not(#se-none) .PmXhnAChGR0- > :last-child:not(:first-child)
   margin-top: auto !important;
 }
 
-html.se-store-replay:not(#se-none) .PmXhnAChGR0-:not(:has(.ql9xSqCdaH0-)) :is(a, button, [role="button"]) {
+html.se-store-replay:not(#se-none) .PmXhnAChGR0-:not(:has(.ql9xSqCdaH0-)) a:not(.se-none),
+html.se-store-replay:not(#se-none) .PmXhnAChGR0-:not(:has(.ql9xSqCdaH0-)) button:not(.se-none),
+html.se-store-replay:not(#se-none) .PmXhnAChGR0-:not(:has(.ql9xSqCdaH0-)) [role="button"] {
   box-sizing: border-box;
   height: 40px !important;
 }
@@ -606,7 +659,7 @@ html.se-store-replay:not(#se-none) .PmXhnAChGR0-:not(:has(.ql9xSqCdaH0-)) :is(a,
 /* The panels side by side: the same height. */
 html.se-store-replay:not(#se-none) .QsTph6fo6tE- {
   align-items: stretch !important;
-  gap: 24px;
+  gap: var(--se-space-5);
 }
 
 /* Privacy picker and Share on one baseline: the button level with the field, not centred on
@@ -615,7 +668,7 @@ html.se-store-replay:not(#se-none) .ql9xSqCdaH0- {
   display: flex !important;
   align-items: flex-end !important;
   justify-content: center;
-  gap: 12px;
+  gap: var(--se-space-3);
 }
 
 html.se-store-replay:not(#se-none) .ql9xSqCdaH0- > * {
@@ -629,8 +682,8 @@ html.se-store-replay:not(#se-none) .ql9xSqCdaH0- .j8A4NpxJ0t0- {
 /* The privacy picker's menu (on <body>: .DialogMenuPosition, its list ._DialogInputContainer,
    each choice a role="option" button): the theme's pop-up panel with rows that light up. */
 html.se-store-replay:not(#se-none) .DialogMenuPosition > ._DialogInputContainer {
-  margin: 6px 0 !important;
-  padding: 6px !important;
+  margin: var(--se-space-2) 0 !important;
+  padding: var(--se-menu-pad) !important;
   border: 0 !important;
   border-radius: var(--se-radius-lg) !important;
   background: var(--se-panel-bg) !important;
@@ -645,7 +698,7 @@ html.se-store-replay:not(#se-none) .DialogMenuPosition > ._DialogInputContainer 
   width: 100% !important;
   height: var(--se-ctl) !important;
   margin: 0 !important;
-  padding: 0 12px !important;
+  padding: 0 var(--se-space-3) !important;
   border: 0 !important;
   border-radius: var(--se-radius-sm) !important;
   background: none !important;
@@ -661,6 +714,9 @@ html.se-store-replay:not(#se-none) .DialogMenuPosition > ._DialogInputContainer 
 html.se-store-replay:not(#se-none) .DialogMenuPosition > ._DialogInputContainer > [role="option"]:is(:hover, :focus-visible) {
   outline: 0;
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -676,8 +732,8 @@ html.se-store-replay:not(#se-none) .DialogMenuPosition > ._DialogInputContainer 
   width: 14px;
   height: 14px;
   background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-check) center / contain no-repeat;
+  mask: var(--se-icon-check) center / contain no-repeat;
 }
 
 /* ---------- Friends' Replays ---------- */
@@ -694,7 +750,7 @@ html.se-store-replay:not(#se-none) .nFsP-fXNWUA- {
 html.se-store-replay:not(#se-none) .c1gySWWvs3I- {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 10px;
+  gap: var(--se-space-3);
   width: 100% !important;
   max-width: none !important;
 }
@@ -716,6 +772,9 @@ html.se-store-replay:not(#se-none) a.Wdvtmz-DIUA- {
 
 html.se-store-replay:not(#se-none) a.Wdvtmz-DIUA-:is(:hover, :focus-visible) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -726,7 +785,8 @@ html.se-store-replay:not(#se-none) a.Wdvtmz-DIUA- img {
 /* Steam's blue on the friends block lives on more than the tile: the section and grid
    wrappers, the tile's inner parts and its pseudo-elements carry gradients and tints. All
    of them go; the tile's own surface is the only colour left. */
-html.se-store-replay:not(#se-none) :is(._30hJH5z6jtk-, .c1gySWWvs3I-),
+html.se-store-replay:not(#se-none) ._30hJH5z6jtk-,
+html.se-store-replay:not(#se-none) .c1gySWWvs3I-,
 html.se-store-replay:not(#se-none) a.Wdvtmz-DIUA- * {
   background-color: transparent !important;
   background-image: none !important;
@@ -745,5 +805,10 @@ html.se-store-replay:not(#se-none) :is(._30hJH5z6jtk-, .c1gySWWvs3I-, a.Wdvtmz-D
 
 html.se-store-replay:not(#se-none) a.Wdvtmz-DIUA- {
   filter: none !important;
-  outline: 0 !important;
+  outline: 0;
+}
+
+html.se-store-replay:not(#se-none) a.Wdvtmz-DIUA-:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
 }

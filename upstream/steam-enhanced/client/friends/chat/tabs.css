@@ -8,7 +8,7 @@
  * `client/friends/chat/chat.js`.
  *
  * This file: the window, the tab strip and the open chat. Chat styles load in order:
- * tabs, header, messages, input, voice, members, icons, groups.
+ * tabs, header, messages, bubbles, input, voice, calls, members, icons, groups.
  */
 /* window */
 .multiChatDialog[data-se-chat] {
@@ -46,11 +46,22 @@
   box-shadow: none !important;
   color: var(--se-text-muted) !important;
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
-.multiChatDialog[data-se-chat] :is( .chatHeader .chatRoomHeaderButton, .chatHeader .chatRoomButton, .chatHeader .chatActionMenuButton, .chatHeader .ContextMenuButton, .chatTabSelector, .chatTabOpenFriendsList, .chatEntry .VoiceToggle, .activeVoiceButtons button, .OneOnOneVoiceRoomControls .VoiceToggleIconCtn ):hover {
+.multiChatDialog[data-se-chat] .chatHeader .chatRoomHeaderButton:hover,
+.multiChatDialog[data-se-chat] .chatHeader .chatRoomButton:hover,
+.multiChatDialog[data-se-chat] .chatHeader .chatActionMenuButton:hover,
+.multiChatDialog[data-se-chat] .chatHeader .ContextMenuButton:hover,
+.multiChatDialog[data-se-chat] .chatTabSelector:not(.se-none):hover,
+.multiChatDialog[data-se-chat] .chatTabOpenFriendsList:not(.se-none):hover,
+.multiChatDialog[data-se-chat] .chatEntry .VoiceToggle:hover,
+.multiChatDialog[data-se-chat] .activeVoiceButtons button:not(.se-none):hover,
+.multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls .VoiceToggleIconCtn:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -64,7 +75,19 @@
   filter: none !important;
 }
 
-.multiChatDialog[data-se-chat] :is( .chatHeader .chatRoomHeaderButton, .chatHeader .chatRoomButton, .chatHeader .chatActionMenuButton, .chatHeader .ContextMenuButton, .chatTabSelector, .chatTabOpenFriendsList, .chatEntry .RVIs84dAE6wHcjH9tkinc, .chatEntry .VoiceToggle, .activeVoiceButtons button, .OneOnOneVoiceRoomControls .VoiceToggleIconCtn, .chatTab, .chatRoomTextChannel, .chatRoomVoiceChannel ):focus-visible {
+.multiChatDialog[data-se-chat] .chatHeader .chatRoomHeaderButton:focus-visible,
+.multiChatDialog[data-se-chat] .chatHeader .chatRoomButton:focus-visible,
+.multiChatDialog[data-se-chat] .chatHeader .chatActionMenuButton:focus-visible,
+.multiChatDialog[data-se-chat] .chatHeader .ContextMenuButton:focus-visible,
+.multiChatDialog[data-se-chat] .chatTabSelector:not(.se-none):focus-visible,
+.multiChatDialog[data-se-chat] .chatTabOpenFriendsList:not(.se-none):focus-visible,
+.multiChatDialog[data-se-chat] .chatEntry .RVIs84dAE6wHcjH9tkinc:focus-visible,
+.multiChatDialog[data-se-chat] .chatEntry .VoiceToggle:focus-visible,
+.multiChatDialog[data-se-chat] .activeVoiceButtons button:not(.se-none):focus-visible,
+.multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls .VoiceToggleIconCtn:focus-visible,
+.multiChatDialog[data-se-chat] .chatTab:not(.se-none):focus-visible,
+.multiChatDialog[data-se-chat] .chatRoomTextChannel:not(.se-none):focus-visible,
+.multiChatDialog[data-se-chat] .chatRoomVoiceChannel:not(.se-none):focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
@@ -120,7 +143,7 @@
   box-shadow: none !important;
   color: var(--se-text-muted) !important;
   cursor: pointer !important;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .multiChatDialog[data-se-chat] .chatTab::before,
@@ -139,6 +162,9 @@
 /* The open chat */
 .multiChatDialog[data-se-chat] :is(.chatTab.active, ._2XZq-_f6npaQdAgeRzKIkz.Yd-DsWkYiFiYwpci--Yk_ /* Active */) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
@@ -168,7 +194,8 @@
   transform: none !important;
 }
 
-.multiChatDialog[data-se-chat] .ChatTabs .avatarHolder :is(img.avatar, .avatar) {
+.multiChatDialog[data-se-chat] .ChatTabs .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] .ChatTabs .avatarHolder .avatar:not(se-none) {
   width: 100% !important;
   height: 100% !important;
   border: 0 !important;
@@ -176,8 +203,10 @@
   box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px var(--se-chat-ring, var(--se-border-strong)) !important;
 }
 
-.multiChatDialog[data-se-chat] .ChatTabs .chatTab.active .avatarHolder :is(img.avatar, .avatar),
-.multiChatDialog[data-se-chat] .ChatTabs ._2XZq-_f6npaQdAgeRzKIkz.Yd-DsWkYiFiYwpci--Yk_ .avatarHolder :is(img.avatar, .avatar) {
+.multiChatDialog[data-se-chat] .ChatTabs .chatTab.active .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] .ChatTabs .chatTab.active .avatarHolder .avatar:not(se-none),
+.multiChatDialog[data-se-chat] .ChatTabs ._2XZq-_f6npaQdAgeRzKIkz.Yd-DsWkYiFiYwpci--Yk_ .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] .ChatTabs ._2XZq-_f6npaQdAgeRzKIkz.Yd-DsWkYiFiYwpci--Yk_ .avatarHolder .avatar:not(se-none) {
   box-shadow: 0 0 0 2px var(--se-hover), 0 0 0 4px var(--se-chat-ring, var(--se-border-strong)) !important;
 }
 
@@ -225,9 +254,13 @@
   display: none !important;
 }
 
-/* Close: a small 20 px tile, shown on the open tab and on hover */
+/*
+ * Close: a small 20 px tile, shown on the open tab and on hover. Positioned, so its tooltip's
+ * hit box (client/friends/chat/chat-tooltips.js, inset 0) stays on the button: static, it
+ * stretched over the whole tab, and a click anywhere on the tab closed it.
+ */
 .multiChatDialog[data-se-chat] :is(.chatTabClose, ._1JXI4j2_xSpVK1YjyEuebr /* CloseButton */) {
-  position: static !important;
+  position: relative !important;
   flex: none;
   display: flex !important;
   align-items: center;

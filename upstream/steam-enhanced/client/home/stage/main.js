@@ -16,7 +16,7 @@
  * (shared helpers), tray.js (panel shell, Favorites, Collections), picks.js, stage-settings.js
  * (the stage's settings and the Steam Enhanced | Steam switch), panels-library.js and panels-community.js (more panels), board.js (the board, its
  * pages, adding and removing panels and each panel's ⋯ menu), home-mode.js (which Home shows),
- * stage.js (the stage and the layout pass), data.js, and this one, main.js, which watches Home, runs one layout pass per frame and undoes
+ * stage.js (the stage and the layout pass), stage-art.js (the stage's background art), data.js, and this one, main.js, which watches Home, runs one layout pass per frame and undoes
  * everything in destroy().
  */
 ((SE) => {
@@ -65,6 +65,7 @@
 
   // Throttle ResizeObserver callbacks during window/splitter drags to 120ms.
   function scheduleSize() {
+    ns.staleGeometry();
     const wait = laidAt + 120 - performance.now();
     if (wait <= 0) {
       schedule();
@@ -92,6 +93,12 @@
     }
   }
 
+  // Back in sight: sizes may have changed while hidden
+  function onVisibility() {
+    ns.staleGeometry();
+    schedule();
+  }
+
   function onMotion() {
     if (live.stage) {
       select(live.selected);
@@ -104,12 +111,12 @@
       sync: true,
       ignore: (node) => {
         const el = node.nodeType === 1 ? node : node.parentElement;
-        return Boolean(el?.closest(`.se-hs-stage, .se-hs-board, .se-placed, .se-hs-back, ${SE.SIDE}`));
+        return Boolean(el?.closest(`.se-hs-stage, .se-hs-board, .se-placed, ${SE.SIDE}`));
       },
     });
     sizes = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleSize) : null;
     addEventListener('resize', onResize);
-    document.addEventListener('visibilitychange', schedule);
+    document.addEventListener('visibilitychange', onVisibility);
     reducedMotion.addEventListener?.('change', onMotion);
     ns.startParallax();
     schedule();
@@ -120,14 +127,17 @@
       watcher?.disconnect();
       sizes?.disconnect();
       removeEventListener('resize', onResize);
-      document.removeEventListener('visibilitychange', schedule);
+      document.removeEventListener('visibilitychange', onVisibility);
       reducedMotion.removeEventListener?.('change', onMotion);
       cancelPass();
       clearTimeout(sizeTimer);
       teardown();
+      live.newsOff?.(); // What's New's news listener (panels-news.js)
+      live.newsOff = null;
       ns.stopParallax(); // after teardown(): its stopArtMedia() queues a centring frame
       setOn(false);
-      ns.paintBackButton(null);
+      ns.stopStageSettings?.();
+      ns.dropArtDetails();
       forgetStage();
       removeEventListener('DOMContentLoaded', start);
       delete window.__seHomeStage;

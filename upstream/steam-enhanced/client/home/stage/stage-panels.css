@@ -21,8 +21,8 @@
   mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
 }
 
-.se-hs-list::-webkit-scrollbar {
-  width: 0;
+.se-hs-list {
+  --se-bar: none;
 }
 
 .se-hs-list > * {
@@ -379,4 +379,86 @@
   font-size: var(--se-fs-sm);
   line-height: 1.35;
   color: var(--se-text);
+}
+
+/* ---------- What's New (stage/panels-news.js): a row per news item, its picture first ---------- */
+
+.se-hs-nitem {
+  flex: none;
+  border-radius: var(--se-radius-sm);
+}
+
+.se-hs-nitem:hover {
+  background: var(--se-white-07);
+}
+
+.se-hs-nmain {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  width: 100%;
+  padding: var(--se-space-1);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.se-hs-nmain:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: -2px; /* inside the list, which clips */
+}
+
+/* The news's picture, Steam's capsule shape */
+.se-hs-nart {
+  flex: none;
+  width: 80px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--se-radius-xs);
+  overflow: hidden;
+  background: var(--se-surface-2);
+}
+
+.se-hs-nart img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Its title on two lines at most, the game and age under it */
+.se-hs-ntext {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+}
+
+.se-hs-ntext b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--se-text-strong);
+}
+
+.se-hs-ntext small {
+  overflow: hidden;
+  font-size: var(--se-fs-xs);
+  font-weight: 500;
+  color: var(--se-text-faint);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.se-hs-nitem:hover .se-hs-ntext small {
+  --se-text-faint: var(--se-text-muted);
+  color: var(--se-text-muted);
 }

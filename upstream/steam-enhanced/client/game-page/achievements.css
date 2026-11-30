@@ -1,7 +1,7 @@
 /*
  * Game page › achievements: the card, its rows and icons, tooltips, rarity tiers and the
  * progress banner.
- * Game page styles load in order: layout, play-bar, overview, achievements, friends, cards, activity.
+ * Game page styles load in client/loader.js's order.
  */
 
 /*
@@ -209,7 +209,7 @@
   cursor: pointer;
   background: var(--se-surface-2);
   font: inherit;
-  transition: transform var(--se-dur) ease-out, box-shadow var(--se-dur) ease-out, filter var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease), filter var(--se-dur) var(--se-ease);
 }
 
 .se-ach-ico img {
@@ -252,6 +252,9 @@
 
 .se-ach-more:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -267,32 +270,43 @@
  * own icons get the theme's gold edge, so they match whether or not the theme draws the row.
  * The image takes the frame's rounding; hover lifts the icon and firms the edge, without glow.
  */
-:is([data-se-sec="achievements"], [data-se-sec="activity"]) :is(._2HUbCbZUn27MliiC8gRxGB, ._2D_EJk8-jCnfqiwoKkOMVh, ._1Z2eJs9-zNTKcWKy4M-oDE, ._1R1QQtfmrxNkfIGlKSdDqG, .kt0NXHlg2kFjVkiN_2eEL, ._3vFmYitX2pXuOenxR0blk8):not(#se-none) {
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._2HUbCbZUn27MliiC8gRxGB:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._2D_EJk8-jCnfqiwoKkOMVh:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1Z2eJs9-zNTKcWKy4M-oDE:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) .kt0NXHlg2kFjVkiN_2eEL:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._3vFmYitX2pXuOenxR0blk8:not(#se-none) {
   display: none !important;
 }
 
-:is([data-se-sec="achievements"], [data-se-sec="activity"]) :is(._3s4Rq3jnntBVP7HbJj1RMQ, ._2BCoqu4wd4ehkJkelVhjb3):not(#se-none) {
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._3s4Rq3jnntBVP7HbJj1RMQ:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._2BCoqu4wd4ehkJkelVhjb3:not(#se-none) {
   box-shadow: none !important;
 }
 
 /* IconGlow: also on the image itself, so only its light goes */
-[data-se-sec="achievements"] :is(._2HUbCbZUn27MliiC8gRxGB, ._1R1QQtfmrxNkfIGlKSdDqG):not(#se-none),
-[data-se-sec="achievements"] :is(._2HUbCbZUn27MliiC8gRxGB, ._1R1QQtfmrxNkfIGlKSdDqG):not(#se-none)::before,
-[data-se-sec="achievements"] :is(._2HUbCbZUn27MliiC8gRxGB, ._1R1QQtfmrxNkfIGlKSdDqG):not(#se-none)::after {
+[data-se-sec="achievements"] ._2HUbCbZUn27MliiC8gRxGB:not(#se-none),
+[data-se-sec="achievements"] ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none),
+[data-se-sec="achievements"] ._2HUbCbZUn27MliiC8gRxGB:not(#se-none)::before,
+[data-se-sec="achievements"] ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none)::before,
+[data-se-sec="achievements"] ._2HUbCbZUn27MliiC8gRxGB:not(#se-none)::after,
+[data-se-sec="achievements"] ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none)::after {
   background: none !important;
   animation: none !important;
   filter: none !important;
   box-shadow: none !important;
 }
 
-:is([data-se-sec="achievements"], [data-se-sec="activity"]) :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none) {
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none) {
   position: relative !important;
   border-radius: var(--se-radius-md) !important;
   overflow: hidden !important;
-  transition: transform var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease);
 }
 
-:is([data-se-sec="achievements"], [data-se-sec="activity"]) :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none)::after {
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none)::after,
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -305,18 +319,23 @@
   border-radius: inherit !important;
 }
 
-[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none),
-[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none) {
+[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none),
+[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none),
+[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none),
+[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none) {
   transform: translateY(-2px);
 }
 
-[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none)::after {
+[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none)::after,
+[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none)::after {
   box-shadow: var(--se-edge);
 }
 
 .se-ach-ico:hover::after,
-[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none)::after,
-[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none)::after {
+[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none)::after,
+[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none)::after,
+[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none)::after,
+[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none)::after {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-gold) 70%, transparent) !important;
 }
 
@@ -336,7 +355,8 @@
 }
 
 /* The latest-unlock icon is the same size as the icons in the rows. */
-[data-se-sec="achievements"] ._1j_gja8bHXjiS-BeSQk8hb :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none) {
+[data-se-sec="achievements"] ._1j_gja8bHXjiS-BeSQk8hb ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none),
+[data-se-sec="achievements"] ._1j_gja8bHXjiS-BeSQk8hb ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none) {
   --icon-size: 52px !important;
   width: 52px !important;
   height: 52px !important;
@@ -405,12 +425,15 @@
   pointer-events: none;
   border-radius: var(--se-radius-lg);
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
   box-shadow: var(--se-shadow-pop);
   font-family: var(--se-font);
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity var(--se-dur) ease-out, transform var(--se-dur) var(--se-ease);
+  transition: opacity var(--se-dur) var(--se-ease), transform var(--se-dur) var(--se-ease);
 }
 
 .se-ach-tip[data-on] {
@@ -591,7 +614,7 @@
   left: 0;
   width: 250%;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 230, 170, .1) 50%, transparent 60%);
+  background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--se-gold) 10%, transparent) 50%, transparent 60%);
   transform: translateX(-90%);
   animation: se-ach-sweep var(--se-dur-sweep) linear infinite;
 }
@@ -693,8 +716,8 @@
 }
 
 .se-ach-banner-eyebrow {
-  font: 800 var(--se-fs-xs)/14px var(--se-font);
-  letter-spacing: .14em;
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
   text-transform: uppercase;
   color: var(--se-banner);
 }
@@ -802,7 +825,7 @@
       color-mix(in srgb, var(--se-lead) 4%, transparent)) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-lead) 18%, transparent);
   cursor: pointer;
-  transition: box-shadow var(--se-dur) ease-out;
+  transition: box-shadow var(--se-dur) var(--se-ease);
 }
 
 [data-se-ach-body] > ._1j_gja8bHXjiS-BeSQk8hb[data-se-ach-lead]:hover:not(#se-none) {
@@ -833,8 +856,8 @@
 }
 
 .se-ach-lead-eyebrow {
-  font: 800 var(--se-fs-xs)/14px var(--se-font);
-  letter-spacing: .14em;
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
   text-transform: uppercase;
   color: var(--se-lead, var(--se-gold));
 }

@@ -1,0 +1,10 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Page width, Edge to edge. Store and Community pages
+ * take the whole window but their gutter, however wide the screen (--se-page-max uncapped:
+ * web/store/shared/layout.css and web/community/shared/ui.css cap it at 1760px). The doubled
+ * class outranks those, which load after.
+ */
+:root.se-store.se-store,
+:root.se-community-ui.se-community-ui {
+  --se-page-max: 100vw;
+}

@@ -1,44 +1,8 @@
 /*
  * Chat › the log: speaker lines, messages, reactions, media, day and unread lines.
- * Chat styles load in order: tabs, header, messages, input, voice, members, icons, groups.
+ * Chat styles load in order: tabs, header, messages, bubbles, input, voice, calls, members, icons,
+ * groups.
  */
-
-/*
- * The owner's crown (Steam's rankIcon, first in the speaker line, its glyph pinned 5 px up and
- * left of an empty box, so it fell under the name): a small gold crown after the name
- */
-.multiChatDialog[data-se-chat] .ChatSpeaker .speakerHoverArea {
-  gap: var(--se-space-1);
-}
-
-.multiChatDialog[data-se-chat] .ChatSpeaker .speakerHoverArea > .speakerName {
-  order: 1;
-}
-
-.multiChatDialog[data-se-chat] .ChatSpeaker .speakerHoverArea > .rankIcon {
-  order: 2;
-  position: relative !important;
-  flex: none;
-  align-self: center;
-  display: flex;
-  width: 14px;
-  height: 14px;
-  margin: 0 !important;
-}
-
-.multiChatDialog[data-se-chat] .ChatSpeaker .rankIcon > * {
-  position: static !important;
-  width: 14px !important;
-  height: 14px !important;
-  margin: 0 !important;
-  background: none !important;
-}
-
-.multiChatDialog[data-se-chat] .ChatSpeaker .rankIcon .SVGIcon_Crown,
-.multiChatDialog[data-se-chat] .ChatSpeaker .rankIcon .SVGIcon_Crown * {
-  fill: var(--se-gold) !important;
-  stroke: none !important;
-}
 
 .multiChatDialog[data-se-chat] .ChatSpeaker .speakerName .playerNickname {
   font-weight: 500;
@@ -55,6 +19,53 @@
   font: 500 var(--se-fs-sm)/1.4 var(--se-font), sans-serif !important;
   color: var(--se-text-faint) !important;
   opacity: 1 !important;
+}
+
+/*
+ * The time only (chat.js data-se-time): the day line above gives the date. Steam writes its date
+ * as bare text, so the stamp's own text goes to no size and the time comes back at full size.
+ * !important: the stamp's type above.
+ */
+.multiChatDialog[data-se-chat] .speakerTimeStamp[data-se-time] {
+  font-size: 0 !important;
+}
+
+.multiChatDialog[data-se-chat] .speakerTimeStamp[data-se-time] > * {
+  display: none !important;
+}
+
+.multiChatDialog[data-se-chat] .speakerTimeStamp[data-se-time]::after {
+  content: attr(data-se-time);
+  font: 500 var(--se-fs-sm) / 1.4 var(--se-font);
+}
+
+/*
+ * A run (chat.js data-se-run): the sender's next block within ten minutes, no speaker line of its
+ * own, its lines spaced as one block's (the block before keeps no foot either)
+ */
+.multiChatDialog[data-se-chat] .ChatMessageBlock[data-se-run] {
+  padding-top: 0 !important;
+}
+
+.multiChatDialog[data-se-chat] .ChatMessageBlock:has(+ .ChatMessageBlock[data-se-run]) {
+  padding-bottom: 0 !important;
+}
+
+.multiChatDialog[data-se-chat] .ChatMessageBlock[data-se-run] .ChatSpeaker {
+  display: none !important;
+}
+
+/* A day line with nothing under it (chat.js data-se-trailing) */
+.multiChatDialog[data-se-chat] .msg.timeDivision[data-se-trailing] {
+  display: none !important;
+}
+
+/* The lines start where the name does (Steam indents both by its own amounts) */
+.multiChatDialog[data-se-chat] .ChatSpeaker .speakerHoverArea,
+.multiChatDialog[data-se-chat] .ChatSpeaker .speakerName,
+.multiChatDialog[data-se-chat] .ChatMessageBlock .msgText {
+  padding-inline-start: 0 !important;
+  margin-inline-start: 0 !important;
 }
 
 /* The lines */
@@ -97,14 +108,17 @@
   text-align: center !important;
 }
 
-/* React, reply, more: the floating bar over a hovered line, as tiles */
+/*
+ * React, reply, more: the floating bar over a hovered line, as tiles on the bubbles' surface with
+ * a hairline edge and a light shadow (a toolbar, not a panel)
+ */
 .multiChatDialog[data-se-chat] ._3qYm9oxf8MdyvQDJgbfCrF ._10OzYaCdn7cgVMec9ozEJG /* Addons */ {
   top: -22px !important;
   gap: var(--se-space-half);
   padding: var(--se-space-half) !important;
   border-radius: var(--se-radius-ml) !important;
-  background: var(--se-sidebar) !important;
-  box-shadow: var(--se-shadow-pop) !important;
+  background: var(--se-surface-2) !important;
+  box-shadow: var(--se-edge-mid), var(--se-shadow-sm) !important;
 }
 
 .multiChatDialog[data-se-chat] ._10OzYaCdn7cgVMec9ozEJG > * {
@@ -120,6 +134,9 @@
 
 .multiChatDialog[data-se-chat] ._10OzYaCdn7cgVMec9ozEJG > :hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -135,15 +152,17 @@
  * (an <img> or <svg>) is painted out.
  */
 .multiChatDialog[data-se-chat] ._10OzYaCdn7cgVMec9ozEJG {
-  --se-chat-ico-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.5' r='1.9'/%3E%3Ccircle cx='12' cy='12' r='1.9'/%3E%3Ccircle cx='12' cy='18.5' r='1.9'/%3E%3C/svg%3E");
+  /* Across, as the header's More (client/friends/chat/chat.js) */
+  --se-chat-ico-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5.5' cy='12' r='1.9'/%3E%3Ccircle cx='12' cy='12' r='1.9'/%3E%3Ccircle cx='18.5' cy='12' r='1.9'/%3E%3C/svg%3E");
 }
 
 .multiChatDialog[data-se-chat] ._10OzYaCdn7cgVMec9ozEJG > * {
   --se-chat-addon-ico: var(--se-chat-ico-dots);
 }
 
+/* React: the face with a plus (icons.css), not a plain emoticon that reads as one to send */
 .multiChatDialog[data-se-chat] ._10OzYaCdn7cgVMec9ozEJG > :first-child {
-  --se-chat-addon-ico: var(--se-chat-ico-emoticon);
+  --se-chat-addon-ico: var(--se-chat-ico-react);
 }
 
 .multiChatDialog[data-se-chat] ._10OzYaCdn7cgVMec9ozEJG ._2ovvDFSsxzUoYuqzJsxecQ {
@@ -171,6 +190,11 @@
   flex-wrap: wrap;
   gap: var(--se-space-1);
   margin-top: var(--se-space-1);
+}
+
+/* No reactions yet: no row (its margin spaced every line apart) */
+.multiChatDialog[data-se-chat] ._1Ab0f8lGXvkC0tPjkFoYj8:empty {
+  display: none;
 }
 
 .multiChatDialog[data-se-chat] .UA15KlVbtDSJkqSpIAMIN /* MessageReaction */ {
@@ -205,11 +229,14 @@
   background: none !important;
 }
 
-.multiChatDialog[data-se-chat] .chatImageContainer :is(.chatImageFull, img.chatImage) {
+.multiChatDialog[data-se-chat] .chatImageContainer .chatImageFull:not(se-none),
+.multiChatDialog[data-se-chat] .chatImageContainer img.chatImage {
   border-radius: var(--se-radius-md) !important;
 }
 
-.multiChatDialog[data-se-chat] .msg :is(div.ChatMessageOpenGraph, div.SteamPublishedFile, .ChatMessageSteamStore) {
+.multiChatDialog[data-se-chat] .msg div.ChatMessageOpenGraph,
+.multiChatDialog[data-se-chat] .msg div.SteamPublishedFile,
+.multiChatDialog[data-se-chat] .msg .ChatMessageSteamStore:not(se-none) {
   border-radius: var(--se-radius-lg) !important;
   background: var(--se-surface) !important;
   box-shadow: inset 0 0 0 1px var(--se-white-07) !important;
@@ -366,6 +393,9 @@
 
 .multiChatDialog[data-se-chat] .inviteAnotherFriendButton:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -384,7 +414,7 @@
   height: 5px;
   margin-inline-end: var(--se-space-2);
   vertical-align: middle;
-  background: radial-gradient(circle at 2.5px 2.5px, var(--se-text-muted) 2.5px, transparent 2.6px) 0 0 / 8px 5px no-repeat, radial-gradient(circle at 2.5px 2.5px, rgba(152, 162, 173, .7) 2.5px, transparent 2.6px) 8px 0 / 8px 5px no-repeat, radial-gradient(circle at 2.5px 2.5px, rgba(152, 162, 173, .4) 2.5px, transparent 2.6px) 16px 0 / 8px 5px no-repeat;
+  background: radial-gradient(circle at 2.5px 2.5px, var(--se-text-muted) 2.5px, transparent 2.6px) 0 0 / 8px 5px no-repeat, radial-gradient(circle at 2.5px 2.5px, color-mix(in srgb, var(--se-text-muted) 70%, transparent) 2.5px, transparent 2.6px) 8px 0 / 8px 5px no-repeat, radial-gradient(circle at 2.5px 2.5px, color-mix(in srgb, var(--se-text-muted) 40%, transparent) 2.5px, transparent 2.6px) 16px 0 / 8px 5px no-repeat;
 }
 
 .multiChatDialog[data-se-chat] .FriendChatTypingNotification {
@@ -412,4 +442,33 @@
   text-transform: uppercase;
   color: var(--se-on-danger) !important;
   transform: translateX(-50%);
+}
+
+/* "Loading older messages…" while scrolling up: a small centred pill with the theme's spinner, not
+   Steam's spaced capitals in the corner over the first bubble (sp.css .LoadingOlderMessages).
+   Hidden keeps Steam's fade. */
+.multiChatDialog[data-se-chat] .LoadingOlderMessages {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  inset-inline-start: 50%;
+  top: var(--se-space-2);
+  padding: var(--se-space-1) var(--se-space-3) var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-pill);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge-mid), var(--se-shadow-card);
+  font: var(--se-type-small);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--se-text-muted);
+  transform: translateX(-50%);
+}
+
+.multiChatDialog[data-se-chat] .LoadingOlderMessages::before {
+  content: "";
+  flex: none;
+  width: var(--se-icon-sm);
+  height: var(--se-icon-sm);
+  background: var(--se-spinner-image) center / contain no-repeat;
 }

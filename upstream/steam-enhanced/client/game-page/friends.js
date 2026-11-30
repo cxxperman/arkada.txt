@@ -5,6 +5,7 @@
   const ns = window.__seGamePageParts;
   if (!ns) return;
   const { BODY, drop, isWide, own, schedule, sharedParent, srcOf } = ns;
+  const { live } = ns;
 
   const { C, esc, fromProps, mark } = SE;
 
@@ -59,6 +60,25 @@
 
   const emptyOf = (el) => !el.querySelector('img, svg') && !el.closest('svg') && !el.textContent.trim();
 
+  /*
+   * What's marked already, by its shape (child count): the page's pass runs on every change in
+   * the window (a feed loading under a scroll: ~5 a second), and each walked every avatar's
+   * subtree again (~2 ms a pass with a few hundred friends). A friend's state is read every pass:
+   * it changes with no new markup, but from their persona found once (Steam's live object, so the
+   * state read is current). On `live`: the base's destroy() takes the marks off and starts it
+   * afresh (main.js).
+   */
+  live.frShapes = new WeakMap(); // avatar → its child count, grid → `${avatars}|${children}`, when marked
+  const personas = new WeakMap(); // avatar picture → its friend's persona
+  const personaOf = (av, img) => {
+    let pr = personas.get(img);
+    if (!pr) {
+      pr = fromProps(av, 8, (p) => p.friend?.persona) || fromProps(img, 8, (p) => p.friend?.persona);
+      if (pr) personas.set(img, pr);
+    }
+    return pr;
+  };
+
   function frMark(sub) {
     let imgs = [...sub.querySelectorAll('[data-status-position] img')].filter((i) => !/frame/i.test(i.className));
     if (!imgs.length) {
@@ -69,20 +89,23 @@
     for (const img of imgs) {
       const av = img.closest('[data-status-position]') || img.parentElement;
       if (!av || !sub.contains(av)) continue;
-      mark(img, 'data-se-fr-pic');
-      mark(av, 'data-se-fr-av');
-      for (const ch of av.querySelectorAll('*')) {
-        if (
-          ch !== img &&
-          !ch.contains(img) &&
-          ch.tagName !== 'IMG' &&
-          !ch.querySelector('img') &&
-          !ch.textContent.trim()
-        ) {
-          mark(ch, 'data-se-fr-status');
+      if (live.frShapes.get(av) !== av.childElementCount) {
+        live.frShapes.set(av, av.childElementCount);
+        mark(img, 'data-se-fr-pic');
+        mark(av, 'data-se-fr-av');
+        for (const ch of av.querySelectorAll('*')) {
+          if (
+            ch !== img &&
+            !ch.contains(img) &&
+            ch.tagName !== 'IMG' &&
+            !ch.querySelector('img') &&
+            !ch.textContent.trim()
+          ) {
+            mark(ch, 'data-se-fr-status');
+          }
         }
       }
-      const pr = fromProps(av, 8, (p) => p.friend?.persona) || fromProps(img, 8, (p) => p.friend?.persona);
+      const pr = personaOf(av, img);
       if (pr) mark(img, 'data-se-fr-state', frState(pr));
     }
     if (!imgs.length) return;
@@ -90,6 +113,9 @@
     const grid =
       imgs.length > 1 ? sharedParent(imgs[0], imgs[1], sub) : one && sub.contains(one) ? one.parentElement : null;
     if (!grid || grid === sub) return;
+    const shape = `${imgs.length}|${grid.childElementCount}`;
+    if (live.frShapes.get(grid) === shape) return;
+    live.frShapes.set(grid, shape);
     mark(grid, 'data-se-fr-grid');
 
     for (let w = grid.parentElement; w && w !== sub; w = w.parentElement) mark(w, 'data-se-fr-wrap');
@@ -105,8 +131,16 @@
     });
   }
 
-  const avatarSrcs = (sub, k) =>
-    [...new Set([...sub.querySelectorAll('img[data-se-fr-pic]')].map(srcOf).filter(Boolean))].slice(0, k);
+  // The first k distinct pictures (a stack shows six of a few hundred)
+  const avatarSrcs = (sub, k) => {
+    const srcs = new Set();
+    for (const img of sub.querySelectorAll('img[data-se-fr-pic]')) {
+      const src = srcOf(img);
+      if (src) srcs.add(src);
+      if (srcs.size >= k) break;
+    }
+    return [...srcs];
+  };
 
   function frTabs(sec, subs, counts, tab, tabs) {
     let bar = sec.querySelector('.se-fr-tabs');

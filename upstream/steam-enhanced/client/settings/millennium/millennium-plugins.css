@@ -4,7 +4,7 @@
  * Four stat tiles, the All / On / Off filter with its pager, then each plugin as a card, two to a
  * row and six to a page, and the save bar at the window's foot. Millennium's own rows are the
  * cards: this file lays them out; millennium-plugins.js adds the tile, the footer and the bar.
- * Three ids in the selectors outrank the settings cards' row rules (client/settings/layout.css).
+ * Three ids in the selectors outrank the settings cards' row rules (client/settings/dialog/layout.css).
  */
 .MillenniumSettings [data-se-mill-page="plugins"] .DialogBody:has(> .MillenniumPlugins_PluginField):not(#se-none):not(#se-p2) {
   display: grid !important;
@@ -148,8 +148,10 @@
 
 /* Steam's wrappers around the switch and menu keep their own width and margins: drop them, so the
    pair sits at the card's right edge, level with the tile. */
-.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField > .PSZtxj2h3MlyYv-c9dgke > :is(div, span):not(._9Ql-oVe_j8E-vsDdyVdWo):not(#se-none):not(#se-p2):not(#se-p3),
-.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField > .PSZtxj2h3MlyYv-c9dgke > :is(div, span):not(._9Ql-oVe_j8E-vsDdyVdWo) > :is(div, span):not(._9Ql-oVe_j8E-vsDdyVdWo):not(#se-none):not(#se-p2):not(#se-p3) {
+.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField > .PSZtxj2h3MlyYv-c9dgke > div:not(._9Ql-oVe_j8E-vsDdyVdWo):not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField > .PSZtxj2h3MlyYv-c9dgke > span:not(._9Ql-oVe_j8E-vsDdyVdWo):not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField > .PSZtxj2h3MlyYv-c9dgke > :is(div, span):not(._9Ql-oVe_j8E-vsDdyVdWo) > div:not(._9Ql-oVe_j8E-vsDdyVdWo):not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField > .PSZtxj2h3MlyYv-c9dgke > :is(div, span):not(._9Ql-oVe_j8E-vsDdyVdWo) > span:not(._9Ql-oVe_j8E-vsDdyVdWo):not(#se-none):not(#se-p2):not(#se-p3) {
   display: flex !important;
   align-items: center;
   gap: var(--se-space-1);
@@ -160,7 +162,8 @@
   padding: 0 !important;
 }
 
-.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField .PSZtxj2h3MlyYv-c9dgke :is(._9Ql-oVe_j8E-vsDdyVdWo, .MillenniumIconButton):not(#se-none):not(#se-p2):not(#se-p3) {
+.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField .PSZtxj2h3MlyYv-c9dgke ._9Ql-oVe_j8E-vsDdyVdWo:not(#se-none):not(#se-p2):not(#se-p3),
+.MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField .PSZtxj2h3MlyYv-c9dgke .MillenniumIconButton:not(#se-none):not(#se-p2):not(#se-p3) {
   margin: 0 !important;
 }
 
@@ -208,6 +211,9 @@
 
 .MillenniumSettings [data-se-mill-page="plugins"] .MillenniumPlugins_PluginField .MillenniumIconButton:hover:not(#se-none):not(#se-p2) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 

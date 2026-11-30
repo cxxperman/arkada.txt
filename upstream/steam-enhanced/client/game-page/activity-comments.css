@@ -149,6 +149,9 @@
 [data-se-sec="activity"] ._39nnaT_CLE0m_WXVIrAwaG .DeleteButton:hover:not(#se-none),
 [data-se-sec="activity"] .ActivityCommentThread .DeleteButton:hover:not(#se-none) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   border-radius: var(--se-radius-sm) !important;
 }
 
@@ -292,6 +295,9 @@
 
 .se-cm-tabs button:hover:not(:disabled) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
 }
 
@@ -335,7 +341,8 @@
   justify-content: flex-start !important;
 }
 
-[data-se-sec="activity"] [data-se-shot-side] [data-se-clist] > :is(._515RL2DZmyqkYq3yOP_m7, .Comment):not([data-se-pg]):not(#se-none) {
+[data-se-sec="activity"] [data-se-shot-side] [data-se-clist] > ._515RL2DZmyqkYq3yOP_m7:not([data-se-pg]):not(#se-none),
+[data-se-sec="activity"] [data-se-shot-side] [data-se-clist] > .Comment:not([data-se-pg]):not(#se-none) {
   display: none !important;
 }
 

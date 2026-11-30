@@ -38,7 +38,8 @@ html.se-checkout:not(#se-none) a:hover {
 
 /* ---------- Step header ---------- */
 
-html.se-checkout:not(#se-none) :is(.cart_tab, .cart_tab_spacer) {
+html.se-checkout:not(#se-none) .cart_tab,
+html.se-checkout:not(#se-none) .cart_tab_spacer {
   font: var(--se-type-label);
 }
 
@@ -62,7 +63,8 @@ html.se-checkout:not(#se-none) .cart_tab_on {
 }
 
 /* Steam's pointer under the current tab */
-html.se-checkout:not(#se-none) :is(.cart_tab_left_on, .cart_tab_right_on) {
+html.se-checkout:not(#se-none) .cart_tab_left_on,
+html.se-checkout:not(#se-none) .cart_tab_right_on {
   display: none;
 }
 
@@ -173,7 +175,8 @@ html.se-checkout:not(#se-none) .cart_total_rule ~ .cart_total_row .price {
   font-weight: 800;
 }
 
-html.se-checkout:not(#se-none) :is(.cart_total_row.savings, .cart_price_total_sub_text) {
+html.se-checkout:not(#se-none) .cart_total_row.savings,
+html.se-checkout:not(#se-none) .cart_price_total_sub_text:not(.se-none) {
   color: var(--se-text-faint);
 }
 
@@ -197,7 +200,8 @@ html.se-checkout:not(#se-none) .checkout_steam_rewards_banner div.left {
 }
 
 /* Steam's gradient-clipped points text: the accent, solid */
-html.se-checkout:not(#se-none) .checkout_steam_rewards_banner :is(div.right div.points div, div div.congratulations) {
+html.se-checkout:not(#se-none) .checkout_steam_rewards_banner div.right div.points div,
+html.se-checkout:not(#se-none) .checkout_steam_rewards_banner div.congratulations:not(.se-none):not(se-none):not(se-none) {
   background: none;
   color: var(--se-accent);
   -webkit-text-fill-color: currentColor;
@@ -216,7 +220,9 @@ html.se-checkout:not(#se-none) .review_row .review_row_label {
   text-transform: uppercase;
 }
 
-html.se-checkout:not(#se-none) :is(.review_row .review_row_value, .review_payment_method_label, .review_steam_account_name) {
+html.se-checkout:not(#se-none) .review_row .review_row_value,
+html.se-checkout:not(#se-none) .review_payment_method_label:not(.se-none),
+html.se-checkout:not(#se-none) .review_steam_account_name:not(.se-none) {
   color: var(--se-text);
 }
 
@@ -226,8 +232,11 @@ html.se-checkout:not(#se-none) .payment_method_review_method_label {
 }
 
 /* Text fields (security code, card details) */
-html.se-checkout:not(#se-none) .checkout_content_box :is(input[type="text"], input[type="password"], input[type="tel"]),
-html.se-checkout:not(#se-none) :is(#security_code, #security_code_cached) {
+html.se-checkout:not(#se-none) .checkout_content_box input[type="text"],
+html.se-checkout:not(#se-none) .checkout_content_box input[type="password"],
+html.se-checkout:not(#se-none) .checkout_content_box input[type="tel"],
+html.se-checkout:not(#se-none) #security_code,
+html.se-checkout:not(#se-none) #security_code_cached {
   box-sizing: border-box;
   height: var(--se-ctl);
   padding: 0 var(--se-space-3);
@@ -239,13 +248,17 @@ html.se-checkout:not(#se-none) :is(#security_code, #security_code_cached) {
   font: 600 var(--se-fs-md)/var(--se-ctl) var(--se-font);
 }
 
-html.se-checkout:not(#se-none) :is(#security_code, #security_code_cached) {
+html.se-checkout:not(#se-none) #security_code,
+html.se-checkout:not(#se-none) #security_code_cached {
   width: 4.5rem;
 }
 
 /* Focused: the one focus ring every field wears (search, wishlist) */
-html.se-checkout:not(#se-none) .checkout_content_box :is(input[type="text"], input[type="password"], input[type="tel"]):focus-visible,
-html.se-checkout:not(#se-none) :is(#security_code, #security_code_cached):focus-visible {
+html.se-checkout:not(#se-none) .checkout_content_box input[type="text"]:focus-visible,
+html.se-checkout:not(#se-none) .checkout_content_box input[type="password"]:focus-visible,
+html.se-checkout:not(#se-none) .checkout_content_box input[type="tel"]:focus-visible,
+html.se-checkout:not(#se-none) #security_code:focus-visible,
+html.se-checkout:not(#se-none) #security_code_cached:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: 0;
 }
@@ -356,7 +369,8 @@ html.se-checkout:not(#se-none) :is(.block .block_content, #col_right_review .blo
   font: var(--se-type-small);
 }
 
-html.se-checkout:not(#se-none) :is(.checkout_notes, .checkout_footer_notes) {
+html.se-checkout:not(#se-none) .checkout_notes,
+html.se-checkout:not(#se-none) .checkout_footer_notes {
   color: var(--se-text-faint);
   font: var(--se-type-caption);
 }

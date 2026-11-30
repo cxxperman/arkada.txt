@@ -52,20 +52,12 @@
 
   /* The forum-style tabs' header sits outside .apphub_Content: it takes the same width itself */
   /* !important: max-width, width can come inline from Steam's markup or scripts */
-  html.se-community-hub :is(.game_title_area, .sharedfiles_item_page_header):has(.apphub_HomeHeaderContent):not(:has(.apphub_HomeHeader)) {
+  html.se-community-hub .game_title_area:has(.apphub_HomeHeaderContent):not(:has(.apphub_HomeHeader)),
+  html.se-community-hub .sharedfiles_item_page_header:has(.apphub_HomeHeaderContent):not(:has(.apphub_HomeHeader)) {
     box-sizing: border-box;
     width: var(--se-community-width) !important;
     max-width: none !important;
   }
-}
-
-/* ---------- Icons ---------- */
-
-html.se-community-hub {
-  --se-hub-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --se-hub-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15.3 2.3 21.7 8.7l-2.1.7-3.8 3.8.4 4.6-1.5 1.5-3.5-3.5-5.6 5.6-1.4-1.4 5.6-5.6-3.5-3.5 1.5-1.5 4.6.4 3.8-3.8z' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E");
-  --se-hub-help: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M9 8.5a3 3 0 1 1 4.2 2.75c-.75.35-1.2 1.1-1.2 1.95V14'/%3E%3Ccircle cx='12' cy='17.8' r='.4' stroke-width='2.6'/%3E%3C/svg%3E");
-  --se-hub-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 5.1v13.8a1 1 0 0 0 1.5.9l10.7-6.9a1 1 0 0 0 0-1.7L9.5 4.2A1 1 0 0 0 8 5.1z' fill='white' fill-opacity='.32' stroke='white' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E");
 }
 
 /* ---------- Backdrop ---------- */
@@ -89,7 +81,7 @@ html.se-community-hub :is(.apphub_HomeHeader, :is(.game_title_area, .sharedfiles
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   /* The footer's two halves (social links, feed note) share one row in any DOM order: on tabs
-     where they're added, the note can come first, which pushed the links to a row of their own */
+     where they're added the note can come first, and dense flow keeps the links beside it */
   grid-auto-flow: row dense;
   align-items: center;
   margin: var(--se-space-5) auto var(--se-space-6) !important;
@@ -176,7 +168,9 @@ html.se-community-hub .apphub_HomeHeaderContent:not(:has(.apphub_Stats, .apphub_
 
 /* !important: Steam's own rules (apphub.css, apphub_gamepad.css) set display at equal or higher
    weight */
-html.se-community-hub :is(.apphub_HeaderTop, .apphub_HeaderBottom, .apphub_HeaderStandardTop) {
+html.se-community-hub .apphub_HeaderTop,
+html.se-community-hub .apphub_HeaderBottom,
+html.se-community-hub .apphub_HeaderStandardTop {
   display: contents !important;
 }
 
@@ -271,7 +265,8 @@ html.se-community-hub .apphub_OtherSiteInfo > * {
 
 /* !important: Steam's own rules (buttons.css) set color with !important; another rule in this file
    sets background with !important */
-html.se-community-hub:not(#se-none) .apphub_OtherSiteInfo > :is([class*="btn_"], [class*="btnv6_"]):first-child {
+html.se-community-hub:not(#se-none) .apphub_OtherSiteInfo > [class*="btn_"]:first-child,
+html.se-community-hub:not(#se-none) .apphub_OtherSiteInfo > [class*="btnv6_"]:first-child {
   background: var(--se-btn-primary-bg) !important;
   box-shadow: none;
   color: var(--se-btn-primary-color) !important;
@@ -279,9 +274,10 @@ html.se-community-hub:not(#se-none) .apphub_OtherSiteInfo > :is([class*="btn_"],
 
 /* !important: Steam's own rules (buttons.css) set color with !important; another rule in this file
    sets background with !important */
-html.se-community-hub:not(#se-none) .apphub_OtherSiteInfo > :is([class*="btn_"], [class*="btnv6_"]):first-child:hover {
+html.se-community-hub:not(#se-none) .apphub_OtherSiteInfo > [class*="btn_"]:first-child:hover,
+html.se-community-hub:not(#se-none) .apphub_OtherSiteInfo > [class*="btnv6_"]:first-child:hover {
   background: var(--se-btn-primary-bg-hover) !important;
-  color: var(--se-on-accent) !important;
+  color: var(--se-btn-primary-color) !important;
 }
 
 /* Stats: glass chips. The "|" separators and wrapper spans go; the in-game count leads with a
@@ -298,9 +294,9 @@ html.se-community-hub .apphub_Stats {
   height: auto !important;
   padding: 0 !important;
   color: var(--se-text-dim);
-  /* Steam puts "&nbsp;" around a separator; each became a spaced flex item and widened one
-     gap. At font-size 0 they have no width, and the chips space themselves (margin below), so
-     an empty item adds nothing */
+  /* Steam puts "&nbsp;" around a separator; each is a flex item that would widen its gap. At
+     font-size 0 they have no width, and the chips space themselves (margin below), so an empty
+     item adds nothing */
   font: 600 0/1 var(--se-font);
 }
 
@@ -434,16 +430,16 @@ html.se-community-hub .apphub_Stats #statsselect_arrow {
   height: var(--se-icon-sm) !important;
   margin: 0 !important;
   background: currentColor;
-  -webkit-mask: var(--se-hub-chevron) center / contain no-repeat;
-  mask: var(--se-hub-chevron) center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
 }
 
-/* Friends who play: the count as a pill, then the avatars in a row, each with its whole status
-   ring (overlapped, the covered ring was cut or hidden) */
+/* Friends who play: the count, then the avatars in a row, each with its whole status ring (not
+   overlapped, so no ring is covered) */
 /* !important: Steam's own rules (apphub_gamepad.css) set display, padding at equal or higher
    weight; another rule in this file sets display with !important; height, width can come inline
-   from Steam's markup or scripts. Steam clips the area (overflow: hidden), which cut the first
-   avatar's ring and the hover lift. */
+   from Steam's markup or scripts. Steam clips the area (overflow: hidden), which would cut the
+   first avatar's ring and the hover lift: overflow is visible. */
 html.se-community-hub .apphub_recentFriendsArea {
   grid-area: friends;
   display: flex !important;
@@ -556,7 +552,8 @@ html.se-community-hub a.apphub_more_friends_who_play:focus-visible {
    (.se-hub-sort, hub/page.js) are the same control */
 /* !important: Steam's own rules (community_gamepad.css) set display, margin, padding at equal or
    higher weight; height, width can come inline from Steam's markup or scripts */
-html.se-community-hub :is(.apphub_sectionTabs, .se-hub-sort) {
+html.se-community-hub .apphub_sectionTabs,
+html.se-community-hub .se-hub-sort {
   grid-area: tabs;
   justify-self: start;
   display: flex !important;
@@ -578,7 +575,8 @@ html.se-community-hub :is(.apphub_sectionTabs, .se-hub-sort) {
    font, height, margin, padding at equal or higher weight (apphub.css underlines the active tab on
    hover with a blue border-bottom); another rule in this file sets background, color with
    !important; display can come inline from Steam's markup or scripts */
-html.se-community-hub :is(.apphub_sectionTab, .se-hub-sort__chip) {
+html.se-community-hub .apphub_sectionTab,
+html.se-community-hub .se-hub-sort__chip {
   display: inline-flex !important;
   align-items: center;
   float: none !important;
@@ -614,15 +612,20 @@ html.se-community-hub .apphub_sectionTab.admin {
 }
 
 /* !important: another rule in this file sets color with !important */
-html.se-community-hub :is(.apphub_sectionTab, .se-hub-sort__chip):hover {
+html.se-community-hub .apphub_sectionTab:hover,
+html.se-community-hub .se-hub-sort__chip:hover {
   color: var(--se-white) !important;
 }
 
 /* !important: Steam's own rules (buttons.css, community_gamepad.css, friendsv2.css) set
    background, color at equal or higher weight; the theme's shared rules (web/community/shared/ui.css)
    set background, color with !important */
-html.se-community-hub :is(.apphub_sectionTab.active, .se-hub-sort__chip[aria-pressed="true"]) {
+html.se-community-hub .apphub_sectionTab.active,
+html.se-community-hub .se-hub-sort__chip[aria-pressed="true"] {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   box-shadow: var(--se-shadow-sm);
   color: var(--se-white) !important;
 }
@@ -640,7 +643,8 @@ html.se-community-hub :is(.apphub_HomeHeader, :is(.game_title_area, .sharedfiles
   display: none;
 }
 
-html.se-community-hub :is(.apphub_HomeHeader, :is(.game_title_area, .sharedfiles_item_page_header):has(.apphub_HomeHeaderContent):not(:has(.apphub_HomeHeader))) > :is(.social_links, .se-hub-social) {
+html.se-community-hub :is(.apphub_HomeHeader, :is(.game_title_area, .sharedfiles_item_page_header):has(.apphub_HomeHeaderContent):not(:has(.apphub_HomeHeader))) > .social_links,
+html.se-community-hub :is(.apphub_HomeHeader, :is(.game_title_area, .sharedfiles_item_page_header):has(.apphub_HomeHeaderContent):not(:has(.apphub_HomeHeader))) > .se-hub-social {
   position: relative;
   z-index: var(--se-z-raised);
   grid-column: 1;
@@ -741,7 +745,8 @@ html.se-community-hub .apphub_AllContentText {
 
 /* The note and its "?" on one centred line, whether the "?" sits in the note or beside it (an
    inline glyph rode the text's baseline and sat low) */
-html.se-community-hub :is(.apphub_AllContentText, :is(.apphub_HomeHeader, :is(.game_title_area, .sharedfiles_item_page_header):has(.apphub_HomeHeaderContent):not(:has(.apphub_HomeHeader))) > div:has(> .apphub_AllContentText)) {
+html.se-community-hub .apphub_AllContentText:not(.se-none):not(.se-none):not(.se-none):not(se-none),
+html.se-community-hub :is(.apphub_HomeHeader, :is(.game_title_area, .sharedfiles_item_page_header):has(.apphub_HomeHeaderContent):not(:has(.apphub_HomeHeader))) > div:has(> .apphub_AllContentText) {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -775,8 +780,8 @@ html.se-community-hub .apphub_MostPopularLink::before {
   width: var(--se-icon-xs);
   height: var(--se-icon-xs);
   background: currentColor;
-  -webkit-mask: var(--se-hub-help) center / contain no-repeat;
-  mask: var(--se-hub-help) center / contain no-repeat;
+  -webkit-mask: var(--se-icon-question) center / contain no-repeat;
+  mask: var(--se-icon-question) center / contain no-repeat;
 }
 
 /* The glyph is small; the hit target is the minimum around it */
@@ -796,6 +801,8 @@ html.se-community-hub .apphub_MostPopularLink:active {
 }
 
 /* !important: display can come inline from Steam's markup or scripts */
-html.se-community-hub :is(.apphub_HubDivider, .apphub_HubDividerShadow, .apphub_sectionTabsHR) {
+html.se-community-hub .apphub_HubDivider,
+html.se-community-hub .apphub_HubDividerShadow,
+html.se-community-hub .apphub_sectionTabsHR {
   display: none !important;
 }

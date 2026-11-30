@@ -1,7 +1,8 @@
 /*
  * Navigation, part 4 of 4, listed last (window.__seNavParts; client/navigation/title-bar-search.js
  * names the parts): routing, the rail's page icons and their section menus (opened on click;
- * a right click runs the menu's first row), and the update loop that runs every part.
+ * a right click runs the menu's first row, or the other way round with "Click opens: Page"; a
+ * rest opens it with "Menus open on hover"), and the update loop that runs every part.
  */
 ((SE) => {
   const { C, railMode, mainWindow, navigate: goLibrary } = SE;
@@ -158,30 +159,17 @@
     }
   }
 
-  function openExternalURL(url) {
-    const manager = browserManager();
-    try {
-      if (manager && typeof manager.ShowURL === 'function') {
-        manager.ShowURL(url);
-        return;
-      }
-    } catch {}
-    try {
-      window.SteamClient.URL.ExecuteSteamURL(`steam://openurl/${url}`);
-    } catch {}
-  }
-
   function navigateToLibraryRoute(route) {
     if (goLibrary(route)) return true;
     try {
       window.SteamClient?.URL?.ExecuteSteamURL('steam://nav/library');
-    } catch {}
+    } catch { /* Steam's window API refused (window closed or call missing): nothing to do */ }
     return false;
   }
 
   function activateTarget(target) {
     if (target.route) navigateToLibraryRoute(target.route);
-    else if (target.url) openExternalURL(target.url);
+    else if (target.url) SE.openPage(target.url); // client/shared/open-page.js
   }
 
   function findRetainedPopupMenu(fiber) {
@@ -192,25 +180,55 @@
     return undefined;
   }
 
+  function suppressShow(menu) {
+    if (!menu?.Show || patchedMenus.has(menu)) return;
+    const own = Object.getOwnPropertyDescriptor(menu, 'Show');
+    const original = menu.Show;
+    const show = function (...args) {
+      if (railMode()) return undefined;
+      return original.apply(this, args);
+    };
+    menu.Show = show;
+    patchedMenus.set(menu, { own, show });
+  }
+
+  /*
+   * Steam makes a page icon's menu on its first hover and shows it in the same call
+   * (`menu || CreateContextMenuInstance(...)`, then `Show()`; sp.js), and drops it once hidden:
+   * right after Reload UI there was no menu to patch, and the first hover opened Steam's own
+   * dropdown (seen in Steam). The menu manager the icons render under (their React context,
+   * client/header/menu/api.js contextManager) is wrapped instead, so a menu made on a rail icon
+   * has its Show patched before Steam calls it.
+   */
+  const createWraps = new Map(); // manager → { original, wrapped }
+  const onRailIcon = (el) => Boolean(el?.closest?.(`.${C.SuperNavBar} .${C.SuperNavMenu}`));
+
+  function watchMenuCreation(fiber) {
+    const manager = window.__seSteamMenuParts?.contextManager?.(fiber);
+    if (!manager?.CreateContextMenuInstance || createWraps.has(manager)) return;
+    const original = manager.CreateContextMenuInstance;
+    const wrapped = function (...args) {
+      const menu = original.apply(this, args);
+      // args[1]: the element it's made on (the icon's wrapper). Unwound (destroy) but still in a
+      // chain another wrapper kept: it just passes through
+      if (createWraps.get(manager)?.wrapped === wrapped && (onRailIcon(args[1]) || onRailIcon(menu?.position?.element))) {
+        suppressShow(menu);
+      }
+      return menu;
+    };
+    manager.CreateContextMenuInstance = wrapped;
+    createWraps.set(manager, { original, wrapped });
+  }
+
   function suppressSuperNavDropdown(node) {
     for (let fiber = SE.fiber(node), depth = 0; fiber && depth < 15; fiber = fiber.return, depth++) {
       if (!fiber.memoizedProps?.bSuperNavBehavior) continue;
-      const menu = findRetainedPopupMenu(fiber) || fiber.memoizedProps?.refPopupMenu?.current;
-      if (!menu || patchedMenus.has(menu)) return;
-
-      const own = Object.getOwnPropertyDescriptor(menu, 'Show');
-      const original = menu.Show;
-      const show = function (...args) {
-        if (railMode()) return undefined;
-        return original.apply(this, args);
-      };
-      menu.Show = show;
-      patchedMenus.set(menu, { own, show });
+      watchMenuCreation(fiber);
+      suppressShow(findRetainedPopupMenu(fiber) || fiber.memoizedProps?.refPopupMenu?.current);
       return;
     }
   }
 
-  /* Steam's word for a menu token in the client's language; "#Menu_PointsShop" -> "Points Shop" else */
   /*
    * Steam's own localizer first (the one its menus use, found by client/header/menu/api.js),
    * then its LocalizationManager; a word made from the token only if neither knows it.
@@ -228,18 +246,6 @@
       if (typeof text === 'string' && text && !text.startsWith('#')) return text.replace(/\u2026/g, '...');
     }
     return token.replace(/^#(?:Menu_)?/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
-  }
-
-  /*
-   * A Steam URL, opened as Steam's menus open one: through its navigator's SteamWeb (steam://
-   * links such as steam://url/RedeemWalletVoucher, and Store or Community pages, in the client's
-   * browser). Without the navigator: steam:// links through the client, pages in the browser.
-   */
-  function openSteamURL(url) {
-    const navigator = SE.run(() => SE.global('tempNavStore')?.GetNavigator());
-    if (typeof navigator?.SteamWeb === 'function' && SE.run(() => (navigator.SteamWeb(url), true))) return;
-    if (url.startsWith('steam://')) SE.run(() => window.SteamClient.URL.ExecuteSteamURL(url));
-    else openExternalURL(url);
   }
 
   /* The props Steam renders a page icon's SuperNav menu from (its menuItems among them) */
@@ -272,16 +278,12 @@
     return null;
   }
 
-  /*
-   * Steam's items as menu rows. An item carries a route (the library's pages), a steamURL (a
-   * Store or Community page, resolved by Steam) or its own onClick; hidden ones (visible:
-   * false) are left out, and "Separator" rows become dividers, never doubled or at an end.
-   */
-  // What a Steam menu item does: a route (the library's pages), a steamURL, or its own onClick
+  // What a Steam menu item does: a route (the library's pages), a steamURL (a Store or Community
+  // page), or its own onClick; nothing for a hidden one (visible: false)
   function itemAction(item) {
     if (!item || item.visible === false) return null;
     if (item.route) return () => navigateToLibraryRoute(item.route);
-    if (typeof item.steamURL === 'string' && item.steamURL) return () => openSteamURL(item.steamURL);
+    if (typeof item.steamURL === 'string' && item.steamURL) return () => SE.openPage(item.steamURL);
     // Handed this window: a dialog it opens (Activate a Product) shows here as an overlay
     if (typeof item.onClick === 'function') return () => SE.run(item.onClick, window);
     return null;
@@ -349,6 +351,7 @@
 
   let navMenu = null;
   let navMenuKey = '';
+  let lastToggle = 'none yet'; // the last menu a click tried to open (the element report)
   function closeNavMenu() {
     navMenu?.release();
     navMenu = null;
@@ -377,38 +380,57 @@
         )
       : null;
     if (navMenu) navMenuKey = key;
+    lastToggle = `${key}: ${!rows ? 'no rows' : navMenu ? 'opened' : 'its popup failed'}`;
     return Boolean(navMenu);
   }
 
-  function onNavClick(event) {
-    if (!railMode()) return;
-    const node = event.currentTarget;
-    const key = node.getAttribute('data-se-icon');
-    const entry = NAV_ITEMS[key];
-    if (!entry) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!toggleNavMenu(key, node) && entry.click) activateTarget(entry.click);
+  // The section's menu, or its page if the menu couldn't open
+  function openSectionMenu(key, node) {
+    if (!toggleNavMenu(key, node) && NAV_ITEMS[key].click) activateTarget(NAV_ITEMS[key].click);
   }
 
   /*
-   * A right click skips the menu: the section's first row runs at once (Store: Featured,
-   * Library: Home, Community: Home, Profile: your profile), or its fixed page if Steam's items
-   * can't be read.
+   * The section's page at once: its first row runs (Store: Featured, Library: Home, Community:
+   * Home, Profile: your profile), or its fixed page if Steam's items can't be read.
    */
-  function onNavContext(event) {
-    if (!railMode()) return;
-    const node = event.currentTarget;
-    const key = node.getAttribute('data-se-icon');
-    const entry = NAV_ITEMS[key];
-    if (!entry) return;
-    event.preventDefault();
-    event.stopPropagation();
+  function openSectionPage(key, node) {
     closeNavMenu();
     const first = sectionRows(key, node)?.find((row) => typeof row.run === 'function');
     if (first) first.run();
-    else if (entry.click) activateTarget(entry.click);
+    else if (NAV_ITEMS[key].click) activateTarget(NAV_ITEMS[key].click);
   }
+
+  // The "Click opens" setting (client/shared/settings/settings.js): a click opens the menu and a right
+  // click the page, or the other way round; read at each click, so a change applies at once
+  const clickOpensPage = () => SE.settings?.get('click-opens') === 'page';
+
+  function onNavButton(event, secondary) {
+    if (!railMode()) return;
+    const node = event.currentTarget;
+    const key = node.getAttribute('data-se-icon');
+    if (!NAV_ITEMS[key]) return;
+    event.preventDefault();
+    event.stopPropagation();
+    menuHover.cancel();
+    if (secondary !== clickOpensPage()) openSectionPage(key, node);
+    else openSectionMenu(key, node);
+  }
+  const onNavClick = (event) => onNavButton(event, false);
+  const onNavContext = (event) => onNavButton(event, true);
+
+  /*
+   * The "Menus open on hover" setting: resting on a section's button opens its menu (hover
+   * intent, --se-hover-delay); its leave-closer (SE.layer) closes it as for a clicked one.
+   */
+  const menuHover = SE.hoverIntent((node) => {
+    const key = node.getAttribute('data-se-icon');
+    if (!railMode() || !NAV_ITEMS[key] || (navMenu && !navMenu.released && navMenuKey === key)) return;
+    toggleNavMenu(key, node);
+  }, '--se-rail-hover-delay');
+  function onNavEnter(event) {
+    if (SE.settings?.get('menu-hover') === 'on') menuHover.enter(event.currentTarget);
+  }
+  const onNavLeave = () => menuHover.cancel();
 
   function bindNavItems() {
     for (const key of Object.keys(NAV_ITEMS)) {
@@ -418,9 +440,13 @@
       if (node !== prev) {
         prev?.removeEventListener('click', onNavClick, true);
         prev?.removeEventListener('contextmenu', onNavContext, true);
+        prev?.removeEventListener('pointerenter', onNavEnter);
+        prev?.removeEventListener('pointerleave', onNavLeave);
         if (node) {
           node.addEventListener('click', onNavClick, true);
           node.addEventListener('contextmenu', onNavContext, true);
+          node.addEventListener('pointerenter', onNavEnter);
+          node.addEventListener('pointerleave', onNavLeave);
           node.setAttribute('aria-haspopup', 'menu');
           navNodes.set(key, node);
         } else {
@@ -467,9 +493,12 @@
     ns.search.cleanup();
     ns.titleBar.cleanup();
     closeNavMenu();
+    menuHover.cancel();
     for (const node of navNodes.values()) {
       node.removeEventListener('click', onNavClick, true);
       node.removeEventListener('contextmenu', onNavContext, true);
+      node.removeEventListener('pointerenter', onNavEnter);
+      node.removeEventListener('pointerleave', onNavLeave);
       node.removeAttribute('aria-haspopup');
     }
     navNodes.clear();
@@ -481,6 +510,11 @@
         else delete menu.Show;
       }
       patchedMenus.clear();
+      // Put back where still on top; under another wrapper it stays, passing through
+      for (const [manager, saved] of createWraps) {
+        if (manager.CreateContextMenuInstance === saved.wrapped) manager.CreateContextMenuInstance = saved.original;
+      }
+      createWraps.clear();
     }
   }
 
@@ -498,10 +532,39 @@
     schedule();
   }
 
+  // For the element report (dev/inspector-report.js): each page icon's state, what a click
+  // finds (its button, Steam's menu items, the rows made of them)
+  function why() {
+    if (!railMode()) return 'rail off';
+    return Object.keys(NAV_ITEMS)
+      .filter((key) => !NAV_ITEMS[key].items)
+      .map((key) => {
+        const node = navNodes.get(key);
+        if (!node) return `${key}: no button`;
+        const bound = node.isConnected ? '' : ' (detached)';
+        // How many buttons match, and what a click at the bound one's centre lands on
+        const count = document.querySelectorAll(`.${C.SuperNavBar} .se-menu-icon[data-se-icon="${key}"]`).length;
+        const box = node.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        const lands = !box.width ? 'not drawn' : hit === node || node.contains(hit) ? 'clicks land on it' :
+          `clicks land on ${hit ? `${hit.tagName.toLowerCase()}.${[...hit.classList].join('.')}` : 'nothing'}`;
+        const items = superNavProps(node)?.menuItems;
+        const steam = Array.isArray(items) ? `${items.length} items, ${SE.run(() => sectionRows(key, node))?.length || 0} rows` : 'no Steam items';
+        return `${key}: ${steam}, ${count} button(s), ${lands}${bound}`;
+      })
+      .join('; ') + `; last menu ${lastToggle}`;
+  }
+
   window.__seRailNav = {
+    why,
     // The Games button at the rail's foot (client/header/header-actions.js) opens its menu here
     toggleGames: (button) => toggleNavMenu('games', button, { foot: true }),
+    // Opens the Games menu unless it's open already ("Menus open on hover", header-actions.js)
+    showGames: (button) => {
+      if (!(navMenu && !navMenu.released && navMenuKey === 'games')) toggleNavMenu('games', button, { foot: true });
+    },
     destroy() {
+      removeEventListener('DOMContentLoaded', start);
       observer?.disconnect();
       timer?.disconnect();
       if (frame) cancelAnimationFrame(frame);

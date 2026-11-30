@@ -1,7 +1,7 @@
 /*
  * The Steam menu, in the Settings menu's language (client/header/steam-menu.css): groups under
  * headings, each row an icon, a name and a hint.
- *   Steam:  About Steam, Check for Updates
+ *   Steam:  About Steam, Check for Updates, Theme settings
  *   Client: Big Picture Mode, Restart Steam, Reload UI
  *   Help:   Steam Support, System Information, System Report, Legal (Privacy Policy, Legal
  *           Information, Steam Subscriber Agreement)
@@ -13,7 +13,7 @@
 ((SE) => {
   const ns = window.__seSteamMenuParts;
   if (!ns) return;
-  const { configurations, movedGroups } = ns;
+  const { configurations, heading } = ns;
   const { live } = ns;
 
   const h = (...args) => live.api.React.createElement(...args);
@@ -36,7 +36,7 @@
         h('span', { className: 'se-sm-label' }, label || localized(item.name, item.name)),
         hint && h('span', { className: 'se-sm-hint' }, hint)
       ),
-      keys && h('kbd', { className: 'se-sm-keys' }, keys)
+      keys && h('kbd', { className: 'se-menu-keys' }, keys)
     ),
   });
 
@@ -52,6 +52,11 @@
         { name: '#Menu_CheckForSteamUpdates', dialog: 'CheckForUpdates' },
         { label: 'Check for Updates', hint: 'Get the latest client', icon: '--se-icon-install' }
       ),
+      row(
+        // The theme's settings window (client/settings/theme/), as the rail's Settings menu opens it
+        { name: 'se-theme-settings', onClick: () => window.__seThemeSettings?.open() },
+        { label: 'Theme settings', hint: 'Look, startup, toasts, web pages', icon: '--se-icon-sliders', keys: 'Ctrl+Shift+`' }
+      ),
     ],
     client: [
       row(
@@ -59,13 +64,12 @@
         { label: 'Big Picture Mode', hint: 'TV and controller mode', icon: '--se-icon-tv' }
       ),
       row(
-        // false: a plain restart, as Steam's own Restart buttons make it
-        { name: 'se-restart', onClick: () => SE.steamCall('User', 'StartRestart', false) },
-        // Its shortcut and Reload UI's: client/header/header-actions.js
+        // The action and its shortcut, and Reload UI's: client/header/header-shortcuts.js
+        { name: 'se-restart', onClick: () => SE.restartSteam() },
         { label: 'Restart Steam', hint: 'Close and reopen Steam', icon: '--se-icon-restart', keys: 'Ctrl+Shift+R' }
       ),
       row(
-        { name: 'se-reload', onClick: () => SE.steamCall('Browser', 'RestartJSContext') },
+        { name: 'se-reload', onClick: () => SE.reloadUI() },
         { label: 'Reload UI', hint: 'Refresh the interface', icon: '--se-icon-refresh', keys: 'Ctrl+R' }
       ),
     ],
@@ -88,9 +92,6 @@
     '#Menu_SSA': { icon: '--se-icon-report' },
     '#Menu_SSA_China': { icon: '--se-icon-report' },
   };
-
-  const heading = (text, divided) =>
-    h('div', { className: divided ? 'se-acct-heading se-acct-heading-divided' : 'se-acct-heading', role: 'presentation' }, text);
 
   function SteamMenu() {
     if (!live.api) return null;
@@ -136,23 +137,5 @@
     );
   }
 
-  /*
-   * Once the menu is drawn: every row of Steam's own is hidden, leaving the theme's section
-   * (rows Steam or a plugin adds later are hidden too). Remembered so restorePopups()
-   * (client/header/menu/popups.js) shows them again.
-   */
-  function placeGroup(doc) {
-    const section = doc.querySelector('[data-se-steam-menu]');
-    const parent = section?.parentElement;
-    if (!parent) return;
-    if (!movedGroups.has(parent)) movedGroups.set(parent, { hidden: [] });
-    const saved = movedGroups.get(parent);
-    for (const node of parent.children) {
-      if (node === section || node.style.display === 'none') continue;
-      saved.hidden.push([node, node.style.display]);
-      node.style.display = 'none';
-    }
-  }
-
-  Object.assign(ns, { SteamMenu, placeGroup });
+  Object.assign(ns, { SteamMenu });
 })(window.__se);

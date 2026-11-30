@@ -12,7 +12,7 @@
 /* The row being dragged stays in place, dimmed, so the gap reads as "this one is moving" */
 html[data-se-gamedrag] [data-se-dragsource] {
   opacity: .4;
-  transition: opacity var(--se-dur) ease-out;
+  transition: opacity var(--se-dur) var(--se-ease);
 }
 
 /* ---------- Steam's zones: out of sight and out of the page's flow ---------- */
@@ -79,7 +79,7 @@ html[data-se-gamedrag] [data-se-dragsource] {
   font: 500 var(--se-fs-xs)/1.3 var(--se-font), sans-serif;
   text-align: center;
   pointer-events: auto;
-  transition: border-color var(--se-dur) ease-out, background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: border-color var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .se-gd-card[data-kind="remove"] {
@@ -129,7 +129,7 @@ html[data-se-gamedrag] [data-se-dragsource] {
   width: 14px !important;
   height: 14px !important;
   margin: 0 var(--se-space-half) !important;
-  border-radius: 3px;
+  border-radius: var(--se-radius-xs);
   vertical-align: -2px;
   object-fit: cover;
 }
@@ -146,13 +146,23 @@ html[data-se-gamedrag] [data-se-dragsource] {
   color: var(--se-text-strong);
 }
 
-/* "Drag and hold": the card breathes while Steam's hold timer runs */
+/* "Drag and hold": the card breathes while Steam's hold timer runs (a deeper wash, faded in) */
 .se-gd-card[data-kind="add"][data-se-over] {
-  animation: se-gd-hold .9s ease-in-out infinite alternate;
+  isolation: isolate;
+}
+.se-gd-card[data-kind="add"][data-se-over]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: var(--se-z-under);
+  background: color-mix(in srgb, var(--se-gd-tone) 12%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: se-gd-hold var(--se-dur-busy) var(--se-ease-inout) infinite alternate;
 }
 @keyframes se-gd-hold {
   to {
-    background-color: color-mix(in srgb, var(--se-gd-tone) 26%, var(--se-surface));
+    opacity: 1;
   }
 }
 
@@ -171,7 +181,7 @@ html[data-se-gamedrag] [data-se-dragsource] {
   z-index: calc(var(--se-z-drag) + 1);
   pointer-events: none;
   will-change: transform;
-  transition: opacity var(--se-dur) ease-out;
+  transition: opacity var(--se-dur) var(--se-ease);
 }
 
 .se-gd-ghost[data-se-away] {
@@ -193,7 +203,7 @@ html[data-se-gamedrag] [data-se-dragsource] {
     0 12px 24px -10px var(--se-black-90);
   font: 600 var(--se-fs-base)/1 var(--se-font), sans-serif;
   color: var(--se-text);
-  transition: box-shadow var(--se-dur) ease-out, background-color var(--se-dur) ease-out;
+  transition: box-shadow var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease);
   animation: se-gd-chip-in var(--se-dur) var(--se-ease) both;
 }
 
@@ -253,7 +263,8 @@ html[data-se-gamedrag] [data-se-dragsource] {
 
 @media (prefers-reduced-motion: reduce) {
   .se-gd-tray,
-  .se-gd-card {
+  .se-gd-card,
+  .se-gd-card::before {
     animation: none !important;
     transition: none !important;
   }

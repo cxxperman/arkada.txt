@@ -6,7 +6,7 @@
   const ns = window.__seHomeStageParts;
   if (!ns) return;
   const {
-    appStore, client, collectionStore, ICON_PLAY, imgTag, onImgError, onImgLoad, panelMenuButton,
+    appStore, collectionStore, ICON_PLAY, imgTag, onImgError, onImgLoad, panelMenuButton,
   } = ns;
   const { live } = ns;
 
@@ -37,12 +37,14 @@
 
   function dropOwn(row) {
     const e = own.get(row);
+    if (e) forgetGrids(e.el);
     e?.el.remove();
     own.delete(row);
   }
 
   function dropAllOwn(keep) {
     for (const [row, e] of [...own]) {
+      forgetGrids(e.el);
       if (keep) {
         e.el.remove();
         own.delete(row);
@@ -102,7 +104,7 @@
         if (!app) return;
         if (play) {
           e.stopPropagation();
-          run(() => client().Apps.RunGame(String(app.appid), '', -1, 100));
+          SE.runGame(app);
           return;
         }
         navigate(`/library/app/${app.appid}`);
@@ -123,7 +125,7 @@
       hours ? 'h' : '',
       list.length,
       picks ? 'p' : '',
-      ...shown.map((a) => `${a.appid}:${a.minutes_playtime_forever || 0}:${isInstalled(a) ? 1 : 0}`),
+      ...shown.map((a) => `${a.appid}:${ns.playtimeOf(a).forever}:${isInstalled(a) ? 1 : 0}`),
     ].join('|');
 
     const el = entry.el;
@@ -139,13 +141,53 @@
     return entry;
   }
 
-  // A grid's size, read in layout()'s measuring pass.
-  const boxOf = (grid) => ({ W: grid?.clientWidth || 0, H: grid?.clientHeight || 0 });
+  /*
+   * The panels' fits (paintBoard's [{ entry, grid, fit }]), each given its grid's size. The size
+   * comes from the grid's own ResizeObserver, never a read: its first entry (a grid new to the
+   * board) and every change (a resize, a cell's new span or height) fit it there, before the
+   * frame paints; a pass refits with the kept size. Read in the pass or the callback, a size paid
+   * the style pass of the board just painted, or of Home being drawn again. A grid is sized by
+   * its cell (stage-shelves.css, no padding or border: its content box is its client box),
+   * never by the tiles a fit writes, so a fit can't feed back into the observer.
+   */
+  const fitted = new Map(); // grid → { box, f }; box null until its first entry
+  const readBox = (grid) => ({ W: grid.clientWidth, H: grid.clientHeight });
+  const gridSizes = typeof ResizeObserver === 'function'
+    ? new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        const kept = fitted.get(target);
+        if (!kept) continue;
+        const box = { W: Math.round(contentRect.width), H: Math.round(contentRect.height) };
+        if (box.W === kept.box?.W && box.H === kept.box?.H) continue;
+        kept.box = box;
+        kept.f.fit(kept.f.entry, box);
+      }
+    })
+    : null;
+  function fitGrids(fits) {
+    for (const f of fits) {
+      if (!f.grid) {
+        f.fit(f.entry, { W: 0, H: 0 });
+      } else if (!gridSizes) {
+        f.fit(f.entry, readBox(f.grid));
+      } else {
+        const kept = fitted.get(f.grid);
+        if (!kept) gridSizes.observe(f.grid); // its first entry fits it
+        fitted.set(f.grid, { box: kept?.box ?? null, f });
+        if (kept?.box) f.fit(f.entry, kept.box);
+      }
+    }
+  }
+  // A panel leaves the board: stop observing its grid (a spare one is read afresh when back)
+  function forgetGrids(el) {
+    for (const grid of el.querySelectorAll('.se-hs-grid, .se-hs-cgrid')) {
+      gridSizes?.unobserve(grid);
+      fitted.delete(grid);
+    }
+  }
 
-  // As many rows of capsules as the games need and the cell holds, the last one "+N" when
-  // there are more (Favorites; entry.moreNoun names them). Writes only.
   // Capsules across a panel: 3 for every 4 of the board's 12 columns it spans (its cell's span
-  // out of the board's columns now, board.js)
+  // out of the board's current columns, board.js)
   function tilesAcross(el) {
     const cell = el.closest('.se-hs-cell');
     const span = parseInt(cell?.style.gridColumn.replace('span', ''), 10);
@@ -154,6 +196,8 @@
     return Math.max(1, Math.round(((span / boardCols) * 12) / 4)) * 3;
   }
 
+  // As many rows of capsules as the games need and the cell holds, the last one "+N" when
+  // there are more (Favorites; entry.moreNoun names them). Writes only.
   function fitTiles(entry, { W, H }) {
     const grid = entry.el.querySelector('.se-hs-grid');
     const tiles = [...grid.querySelectorAll('.se-hs-tile')];
@@ -367,7 +411,7 @@
   }
 
   Object.assign(ns, {
-    boxOf, clearMarks, dropAllOwn, dropOwn, fitColl, fitTiles, mark, ownPanel,
+    clearMarks, dropAllOwn, dropOwn, fitColl, fitTiles, fitGrids, mark, ownPanel,
     paintColl, paintFav, scrollerOf, tileHTML, userCollections,
   });
 })(window.__se);

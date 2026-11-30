@@ -46,11 +46,11 @@ html body.se-header-actions-ready[data-se-fdock="rail"] ._1rDh5rXSFZJOqCa4UpnI4z
   gap: var(--se-space-4);
   padding: var(--se-space-3) 0;
   overflow-y: auto;
-  scrollbar-width: none;
 }
 
-.se-fdock[data-mode="rail"]::-webkit-scrollbar {
-  display: none;
+/* No bar; the wheel still scrolls */
+.se-fdock[data-mode="rail"] {
+  --se-bar: none;
 }
 
 .se-fdock button {
@@ -62,7 +62,8 @@ html body.se-header-actions-ready[data-se-fdock="rail"] ._1rDh5rXSFZJOqCa4UpnI4z
   cursor: pointer;
 }
 
-.se-fdock :is(button, [role=button]):focus-visible,
+.se-fdock button:not(.se-none):focus-visible,
+.se-fdock [role=button]:focus-visible,
 .se-fd-fly [role=button]:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
@@ -149,7 +150,10 @@ html body.se-header-actions-ready[data-se-fdock="rail"] ._1rDh5rXSFZJOqCa4UpnI4z
   color: var(--se-text-muted);
 }
 
+/* Over the game glyph, which shows while it loads or once every copy has failed */
 .se-fd-gicon img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border-radius: inherit;
@@ -189,22 +193,15 @@ html body.se-header-actions-ready[data-se-fdock="rail"] ._1rDh5rXSFZJOqCa4UpnI4z
 
 /*
  * Your avatar is at the rail's foot (client/navigation/nav-rail.css), its card on hover: the
- * dock's header (its own, and Steam's list embedded in it) keeps its tools
- * under a "Friends" heading. Status is in the avatar's menu there.
+ * dock's own header keeps its tools under a "Friends" heading. Status is in the avatar's menu
+ * there. (Steam's list in the dock hides its status row: .friendListHeaderContainer below.)
  */
-html .se-fd-me > :is(.se-fd-av, .se-fd-status),
-html .se-fd-steam .currentUserContainer :is(.AvatarAndUser, .ContextMenuButton) {
-  /* Steam's header children are sized and shown by client/friends/list/friends.css with !important */
-  display: none !important;
+.se-fd-me > .se-fd-av,
+.se-fd-me > .se-fd-status {
+  display: none;
 }
 
-html .se-fd-steam .currentUserContainer {
-  display: flex;
-  align-items: center;
-  min-height: var(--se-control-h);
-}
-
-html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
+html .se-fd-me::before {
   content: "Friends";
   flex: 1;
   font: var(--se-label-font);
@@ -263,10 +260,13 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
 
 .se-fd-icon:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
-/* The dock's status menu marks each row with its status dot (client/shared/popup-layer.js menu()) */
+/* The dock's status menu marks each row with its status dot (client/shared/popups/popup-layer.js menu()) */
 .se-menu i {
   flex: none;
   width: 8px;
@@ -284,22 +284,33 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
   background: var(--se-border-strong);
 }
 
+/* The dock's search and the flyout's: the client search field (--se-search-*) */
 .se-fd-search {
   display: flex;
   align-items: center;
-  gap: var(--se-space-2);
-  height: 34px;
+  gap: var(--se-search-gap);
+  height: var(--se-search-h);
   margin: var(--se-space-2) var(--se-space-3) 0;
-  padding: 0 var(--se-space-3);
-  border-radius: var(--se-radius-sm);
-  background: var(--se-field);
-  box-shadow: var(--se-edge);
-  color: var(--se-text-faint);
+  padding: 0 var(--se-search-pad);
+  border-radius: var(--se-search-radius);
+  background: var(--se-search-bg);
+  box-shadow: var(--se-search-edge);
+  color: var(--se-search-icon-color);
+}
+
+.se-fd-search:hover {
+  box-shadow: var(--se-search-edge-hover);
 }
 
 .se-fd-search:focus-within {
   outline: 0;
   box-shadow: var(--se-search-edge-focus);
+}
+
+.se-fd-search > svg {
+  flex: none;
+  width: var(--se-search-icon-size);
+  height: var(--se-search-icon-size);
 }
 
 .se-fd-search input {
@@ -310,8 +321,12 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--se-text);
-  font: normal 500 var(--se-fs-base) var(--se-font), sans-serif;
+  color: var(--se-search-text);
+  font: var(--se-search-font), sans-serif;
+}
+
+.se-fd-search input::placeholder {
+  color: var(--se-search-placeholder);
 }
 
 /* The list */
@@ -321,13 +336,7 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
   min-height: 0;
   overflow-y: auto;
   padding: var(--se-space-2) var(--se-space-2) var(--se-space-4);
-  scrollbar-width: none !important;
-}
-
-.se-fd-scroll::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
+  --se-bar: none;
 }
 
 .se-fd-label {
@@ -364,11 +373,14 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
 
 .se-fd-head:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .se-fd-head .se-fd-chev {
   display: flex;
-  transition: transform var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease);
 }
 
 .se-fd-head[aria-expanded="false"] .se-fd-chev {
@@ -399,6 +411,9 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
 .se-fd-row:hover,
 .se-fd-game:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .se-fd-text {
@@ -479,7 +494,7 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
 .se-fd-game .se-fd-chev {
   display: flex;
   color: var(--se-text-faint);
-  transition: transform var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease);
 }
 
 .se-fd-game.se-fd-open .se-fd-chev {
@@ -516,17 +531,17 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, var(--se-accent-surface), var(--se-surface-2));
+  background: var(--se-initials-bg);
 }
 
 .se-fd-gav:has(> .se-fd-ginit) {
-  box-shadow: var(--se-edge-accent);
+  box-shadow: var(--se-initials-edge);
 }
 
 .se-fd-ginit {
-  font: 700 var(--se-fs-sm)/1 var(--se-font), sans-serif;
-  letter-spacing: .02em;
-  color: var(--se-accent);
+  font: var(--se-initials-weight) var(--se-fs-sm)/1 var(--se-font), sans-serif;
+  letter-spacing: var(--se-initials-spacing);
+  color: var(--se-initials-ink);
   user-select: none;
 }
 
@@ -577,7 +592,8 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
 }
 
 /* Hover: an accent ring around the face, outside a friend's status ring */
-.se-fd-railtile:hover > :is(.se-fd-gicon, .se-fd-gav),
+.se-fd-railtile:hover > .se-fd-gicon,
+.se-fd-railtile:hover > .se-fd-gav,
 .se-fd-railmore:hover > span {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
@@ -632,7 +648,6 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
   color: var(--se-text-muted);
 }
 
-/* A game's card beside the rail */
 /* The dock's cards: the game flyout and the friend card */
 .se-fd-fly,
 .se-fd-card {
@@ -669,7 +684,12 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
   min-height: 64px;
   padding: var(--se-space-2) var(--se-space-3);
   box-sizing: border-box;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--se-bg-ink) 92%, transparent), color-mix(in srgb, var(--se-bg-ink) 40%, transparent)), var(--art, none) center 30% / cover, var(--se-surface-2);
+  /* --art: the header's copies as layers (templates.js headArt); a failed one leaves the next */
+  background-color: var(--se-surface-2);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--se-bg-ink) 92%, transparent), color-mix(in srgb, var(--se-bg-ink) 40%, transparent)), var(--art, none);
+  background-position: center 30%;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .se-fd-flyhead .se-fd-name {
@@ -683,7 +703,7 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
 /*
  * A "+N" flyout (templates.js moreFlyHTML): about ten rows tall (the search finds the rest),
  * less in a short window, its list scrolling under the head and search. --se-wrap-h is the main window's height in a popup card
- * (client/shared/popup-layer-panel.js), whose own viewport is only the card.
+ * (client/shared/popups/popup-layer-panel.js), whose own viewport is only the card.
  */
 .se-fd-fly:has(> .se-fd-flylist) {
   display: flex;
@@ -691,7 +711,8 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
   max-height: min(var(--se-fd-fly-max), calc(var(--se-wrap-h, 100vh) - 2 * var(--se-space-2)));
 }
 
-.se-fd-fly > :is(.se-fd-flyhead, .se-fd-flysearch) {
+.se-fd-fly > .se-fd-flyhead,
+.se-fd-fly > .se-fd-flysearch {
   flex: none;
 }
 
@@ -772,8 +793,8 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
  * The Friends bar (search, requests, add a friend) leads the dock, level with the game list's
  * Favorites header (--se-fd-bar-y, client/friends/dock/dock.js); the favorites follow. The
  * collapse button is in the title bar, beside Friends & Chat (client/header/header-actions.js). Steam draws your status, the favorites and the bar all inside its
- * header (friendListHeaderContainer, SteamTracking sp.js): the status row (the "Friends"
- * heading here) is hidden and the bar moved first. A connection banner stays above it.
+ * header (friendListHeaderContainer, SteamTracking sp.js): the status row is hidden and the bar
+ * moved first. A connection banner stays above it.
  */
 .se-fd-steam .friendlist:not(.GamepadMode) .friendListHeaderContainer {
   display: flex !important;
@@ -804,25 +825,29 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
  * FriendListInsetShadowTop / Bottom, hashed; SteamTracking sp.js). Rows keep their hover; the
  * open game group's count ring matches the fill it now sits on.
  */
-.se-fd-steam .friendlist:not(.GamepadMode) :is(.friendListHeaderContainer, .socialTabSearchContainer, .quickAccessFriends, .FriendsListContent, .friendlistListContainer, .listContentContainer, .FriendsListChatSection, .chatRoomListContainer) {
+.se-fd-steam .friendlist:not(.GamepadMode) .friendListHeaderContainer,
+.se-fd-steam .friendlist:not(.GamepadMode) .socialTabSearchContainer,
+.se-fd-steam .friendlist:not(.GamepadMode) .quickAccessFriends,
+.se-fd-steam .friendlist:not(.GamepadMode) .FriendsListContent,
+.se-fd-steam .friendlist:not(.GamepadMode) .friendlistListContainer,
+.se-fd-steam .friendlist:not(.GamepadMode) .listContentContainer,
+.se-fd-steam .friendlist:not(.GamepadMode) .FriendsListChatSection,
+.se-fd-steam .friendlist:not(.GamepadMode) .chatRoomListContainer {
   background: none !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
-.se-fd-steam :is(._1qeW35auMlJ5pJVNtBC-bF, ._1osHa9KHOmdCDNrA232z4N, ._2OoTJwlWvzvAysWOOEQaXS) {
+.se-fd-steam ._1qeW35auMlJ5pJVNtBC-bF,
+.se-fd-steam ._1osHa9KHOmdCDNrA232z4N,
+.se-fd-steam ._2OoTJwlWvzvAysWOOEQaXS {
   display: none !important;
 }
 
 /*
- * The dock lists who's around: offline friends go — the Offline section, and offline friends in
- * your own categories (Steam's taggedGroup). Only there: friend requests, Unread Messages and
- * the rest list whoever they list. Offline favorites (the favorites strip) and offline friends with unread
- * messages (Unread Messages) stay. The footer under the list goes too (Steam's friendListFooter).
- * The Friends window keeps them all.
+ * The footer under the dock's list goes (Steam's friendListFooter). Offline friends go too
+ * while Offline friends is Hidden (options/friends/offline-hidden.css).
  */
-.se-fd-steam .friendlist:not(.GamepadMode) .friendGroup.offlineFriends,
-.se-fd-steam .friendlist:not(.GamepadMode) .friendGroup.taggedGroup :is(.friendCategoryContainer:has(> .friend.offline), .friend.offline),
 .se-fd-steam .friendlist:not(.GamepadMode) .friendListFooter {
   display: none !important;
 }
@@ -903,10 +928,6 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
   background: var(--se-sidebar) !important;
 }
 
-.se-fd-steam .friendlist:not(.GamepadMode) .currentUserContainer {
-  padding-inline-end: 84px !important;
-}
-
 .se-fd-steam .friendlist:not(.GamepadMode) .friendListButtons {
   top: 15px !important;
   inset-inline-end: 40px !important;
@@ -916,6 +937,15 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
 .se-fd-icon svg {
   width: 20px;
   height: 20px;
+}
+
+/* A core icon as a mask (templates.js) */
+.se-fd-icon .se-fd-mask {
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-invite) center / contain no-repeat;
+  mask: var(--se-icon-invite) center / contain no-repeat;
 }
 
 /*
@@ -932,7 +962,9 @@ html :is(.se-fd-me, .se-fd-steam .currentUserContainer)::before {
  * Steam's window buttons are matched by class too); the standalone window keeps them
  */
 .se-fd-steam [data-se-dock-stray],
-.se-fd-steam :is(.title-bar-actions, .title-area-icon, .windowControlButton) {
+.se-fd-steam .title-bar-actions,
+.se-fd-steam .title-area-icon,
+.se-fd-steam .windowControlButton {
   display: none !important;
 }
 

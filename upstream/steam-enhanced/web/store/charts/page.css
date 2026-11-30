@@ -34,7 +34,8 @@ html.se-store-charts:not(#se-none) .SteamChartsShell {
   font-family: inherit !important;
 }
 
-html.se-store-charts:not(#se-none) .SteamChartsShell :is(.Y4tvTqCXrtc-, .z5nOrshT4UU-) {
+html.se-store-charts:not(#se-none) .SteamChartsShell .Y4tvTqCXrtc-,
+html.se-store-charts:not(#se-none) .SteamChartsShell .z5nOrshT4UU- {
   max-width: var(--se-charts-max) !important;
   padding: 0 !important;
 }
@@ -83,11 +84,17 @@ html.se-store-charts:not(#se-none) .-IN79XL9SlI- .Tn4B4CyfYls- a {
 
 html.se-store-charts:not(#se-none) .-IN79XL9SlI- .Tn4B4CyfYls- a:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
 html.se-store-charts:not(#se-none) .-IN79XL9SlI- .Tn4B4CyfYls- a.yY5kIMMmcbU- {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -100,7 +107,8 @@ html.se-store-charts:not(#se-none) .-IN79XL9SlI- .Tn4B4CyfYls- a svg {
   color: inherit;
 }
 
-html.se-store-charts:not(#se-none) .-IN79XL9SlI- .Tn4B4CyfYls- a svg :is(path, polygon) {
+html.se-store-charts:not(#se-none) .-IN79XL9SlI- .Tn4B4CyfYls- a svg path,
+html.se-store-charts:not(#se-none) .-IN79XL9SlI- .Tn4B4CyfYls- a svg polygon {
   fill: currentColor !important;
 }
 
@@ -125,7 +133,8 @@ html.se-store-charts:not(#se-none) .HlR2pryjZOg- h1 {
   text-transform: none !important;
 }
 
-html.se-store-charts:not(#se-none) :is(.gVg7T-9KFfY-, .BRQQe76HnTs-) {
+html.se-store-charts:not(#se-none) .gVg7T-9KFfY-,
+html.se-store-charts:not(#se-none) .BRQQe76HnTs- {
   margin-bottom: var(--se-space-6) !important;
   color: var(--se-text-muted) !important;
   font-size: var(--se-fs-lg) !important;
@@ -133,19 +142,22 @@ html.se-store-charts:not(#se-none) :is(.gVg7T-9KFfY-, .BRQQe76HnTs-) {
 }
 
 /* Section titles ("Players Online", "Top Selling Games", "Weekly Oct 27"): the front page's. */
-html.se-store-charts:not(#se-none) :is(.GpbRWedhZd4-, .Kdj9Bbw3CHY-) {
+html.se-store-charts:not(#se-none) .GpbRWedhZd4-,
+html.se-store-charts:not(#se-none) .Kdj9Bbw3CHY- {
   margin: 0 0 var(--se-space-4) !important;
   color: var(--se-text-muted) !important;
   font-weight: 400 !important;
 }
 
 html.se-store-charts:not(#se-none) :is(.GpbRWedhZd4-, .Kdj9Bbw3CHY-) b,
-html.se-store-charts:not(#se-none) :is(.GpbRWedhZd4-, .Kdj9Bbw3CHY-):not(:has(b)) {
+html.se-store-charts:not(#se-none) .GpbRWedhZd4-:not(:has(b)),
+html.se-store-charts:not(#se-none) .Kdj9Bbw3CHY-:not(:has(b)) {
   color: var(--se-text) !important;
   font-weight: 700 !important;
 }
 
-html.se-store-charts:not(#se-none) :is(.wnzEl6A2mnI-, ._8VVAVAJ3uG0-) {
+html.se-store-charts:not(#se-none) .wnzEl6A2mnI-,
+html.se-store-charts:not(#se-none) ._8VVAVAJ3uG0- {
   margin-bottom: var(--se-space-7) !important;
 }
 
@@ -249,6 +261,9 @@ html.se-store-charts:not(#se-none) .S0OGjWAy4Co- {
 
 html.se-store-charts:not(#se-none) .S0OGjWAy4Co-:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store-charts:not(#se-none) .S0OGjWAy4Co- ._7zmpUGEGDTM- {
@@ -284,7 +299,8 @@ html.se-store-charts:not(#se-none) .S0OGjWAy4Co- > div:last-child {
   font-variant-numeric: tabular-nums;
 }
 
-html.se-store-charts:not(#se-none) .S0OGjWAy4Co- :is(.hv-Pl2EA7-c-, .kY5DWfq2Oe0-) {
+html.se-store-charts:not(#se-none) .S0OGjWAy4Co- .hv-Pl2EA7-c-,
+html.se-store-charts:not(#se-none) .S0OGjWAy4Co- .kY5DWfq2Oe0- {
   color: var(--se-text-faint) !important;
   font-size: var(--se-fs-xs) !important;
   font-weight: 700 !important;
@@ -409,6 +425,9 @@ html.se-store-charts:not(#se-none) .SteamChartsShell [role="combobox"] {
 
 html.se-store-charts:not(#se-none) .SteamChartsShell [role="combobox"]:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Subtitles that carry a picker inline (Most Played, Steam Deck): text and field on one line. */
@@ -419,7 +438,8 @@ html.se-store-charts:not(#se-none) .BRQQe76HnTs-:has([role="combobox"]) {
   gap: var(--se-space-3) var(--se-space-3);
 }
 
-html.se-store-charts:not(#se-none) .BRQQe76HnTs- :is(.kYQK8GGNzkk-, .XK8YJcjBiLw-) {
+html.se-store-charts:not(#se-none) .BRQQe76HnTs- .kYQK8GGNzkk-,
+html.se-store-charts:not(#se-none) .BRQQe76HnTs- .XK8YJcjBiLw- {
   margin: 0 !important;
 }
 
@@ -464,12 +484,18 @@ html.se-store-charts:not(#se-none) [role="listbox"] [role="option"] {
 
 html.se-store-charts:not(#se-none) [role="listbox"] [role="option"]:is(:hover, :focus-visible, [data-highlighted], [aria-current="true"]) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
   outline: none;
 }
 
 html.se-store-charts:not(#se-none) [role="listbox"] [role="option"][aria-selected="true"] {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -604,7 +630,11 @@ html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- .Orilt6rfaTI-:has(svg polygon) 
 }
 
 /* Price, change and weeks: muted figures; Steam's up / down colours kept, badges rounded. */
-html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- ._6-rISlJoUe0- :is(.owxxTzCprsc-, .VVPCVBQFI2k-, ._0UyVznhx0AQ-, .AMqeZJOLXaA-, .-pKIiUTXq-w-) {
+html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- ._6-rISlJoUe0- .owxxTzCprsc-,
+html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- ._6-rISlJoUe0- .VVPCVBQFI2k-,
+html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- ._6-rISlJoUe0- ._0UyVznhx0AQ-,
+html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- ._6-rISlJoUe0- .AMqeZJOLXaA-,
+html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- ._6-rISlJoUe0- .-pKIiUTXq-w- {
   color: var(--se-text-dim);
   font-size: var(--se-fs-md);
   font-weight: 600;
@@ -620,7 +650,8 @@ html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- ._6-rISlJoUe0- .VVPCVBQFI2k-.Do
   color: #f0a050 !important;
 }
 
-html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- .VVPCVBQFI2k- :is(.FXMJgCmo-ew-, ._755rxrliZlU-) {
+html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- .VVPCVBQFI2k- .FXMJgCmo-ew-,
+html.se-store-charts:not(#se-none) .cCE5WXLdwQ4- .VVPCVBQFI2k- ._755rxrliZlU- {
   padding: var(--se-space-1) var(--se-space-2) !important;
   border-radius: var(--se-radius-control) !important;
   font-size: var(--se-fs-xs) !important;
@@ -649,7 +680,8 @@ html.se-store-charts:not(#se-none) .tynMzW2BivY- {
 }
 
 /* Both pagers' arrows: the round buttons, a size smaller on a raised fill. */
-html.se-store-charts:not(#se-none) :is(.tynMzW2BivY- .n-IZj12HrBI- .CYLNhM6Qimg-, .YqWcdxOb1HQ- .lEUeKqj6qis- .V0nSJVwdJYU-) {
+html.se-store-charts:not(#se-none) .tynMzW2BivY- .n-IZj12HrBI- .CYLNhM6Qimg-,
+html.se-store-charts:not(#se-none) .YqWcdxOb1HQ- .lEUeKqj6qis- .V0nSJVwdJYU- {
   position: relative;
   margin: 0 !important;
   --se-arrow-size: 40px;
@@ -660,7 +692,8 @@ html.se-store-charts:not(#se-none) :is(.tynMzW2BivY- .n-IZj12HrBI- .CYLNhM6Qimg-
 }
 
 /* Steam's triangles give way to chevrons drawn on the circle. */
-html.se-store-charts:not(#se-none) .tynMzW2BivY- :is(._08s9A9T59Mc-, ._4zfV87Y14Ag-) {
+html.se-store-charts:not(#se-none) .tynMzW2BivY- ._08s9A9T59Mc-,
+html.se-store-charts:not(#se-none) .tynMzW2BivY- ._4zfV87Y14Ag- {
   display: none !important;
 }
 
@@ -766,11 +799,17 @@ html.se-store-charts:not(#se-none) .kGCpjDEp6bU- ._7dLEN2CpT-A- a {
 
 html.se-store-charts:not(#se-none) .kGCpjDEp6bU- ._7dLEN2CpT-A- a:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
 html.se-store-charts:not(#se-none) .kGCpjDEp6bU- ._7dLEN2CpT-A- a:is(.ncC-B6lB610-, [aria-current="page"]) {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -786,7 +825,8 @@ html.se-store-charts:not(#se-none) .kGCpjDEp6bU- ._7dLEN2CpT-A- a svg {
   color: inherit;
 }
 
-html.se-store-charts:not(#se-none) .kGCpjDEp6bU- ._7dLEN2CpT-A- a svg :is(path, polygon) {
+html.se-store-charts:not(#se-none) .kGCpjDEp6bU- ._7dLEN2CpT-A- a svg path,
+html.se-store-charts:not(#se-none) .kGCpjDEp6bU- ._7dLEN2CpT-A- a svg polygon {
   fill: currentColor !important;
 }
 
@@ -815,7 +855,8 @@ html.se-store-charts:not(#se-none) .YqWcdxOb1HQ-._9fTbvJQq5II- {
   background: none !important;
 }
 
-html.se-store-charts:not(#se-none) .YqWcdxOb1HQ- :is(._8wtllXu9kAY-, .JFpy0tqsydo-) {
+html.se-store-charts:not(#se-none) .YqWcdxOb1HQ- ._8wtllXu9kAY-,
+html.se-store-charts:not(#se-none) .YqWcdxOb1HQ- .JFpy0tqsydo- {
   display: none !important;
 }
 
@@ -846,6 +887,9 @@ html.se-store-charts:not(#se-none) ._2eSm1Y7y2zQ- {
 
 html.se-store-charts:not(#se-none) ._2eSm1Y7y2zQ-:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   box-shadow: var(--se-edge-glass) !important;
 }
 
@@ -917,7 +961,8 @@ html.se-store-charts:not(#se-none) .rdtPicker .rdtSwitch:hover {
   color: var(--se-text) !important;
 }
 
-html.se-store-charts:not(#se-none) .rdtPicker :is(.rdtPrev, .rdtNext) {
+html.se-store-charts:not(#se-none) .rdtPicker .rdtPrev,
+html.se-store-charts:not(#se-none) .rdtPicker .rdtNext {
   width: 34px !important;
   min-width: 34px;
   max-width: 34px;
@@ -934,13 +979,18 @@ html.se-store-charts:not(#se-none) .rdtPicker :is(.rdtPrev, .rdtNext) span {
   line-height: 32px;
 }
 
-html.se-store-charts:not(#se-none) .rdtPicker :is(.rdtPrev, .rdtNext):is(.rdtDisabled, :has(.rdtDisabled)) {
+html.se-store-charts:not(#se-none) .rdtPicker .rdtPrev:is(.rdtDisabled, :has(.rdtDisabled)),
+html.se-store-charts:not(#se-none) .rdtPicker .rdtNext:is(.rdtDisabled, :has(.rdtDisabled)) {
   opacity: .35;
   pointer-events: none;
 }
 
-html.se-store-charts:not(#se-none) .rdtPicker :is(.rdtPrev, .rdtNext):hover {
+html.se-store-charts:not(#se-none) .rdtPicker .rdtPrev:hover,
+html.se-store-charts:not(#se-none) .rdtPicker .rdtNext:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -958,6 +1008,9 @@ html.se-store-charts:not(#se-none) .rdtPicker .rdtMonth {
 
 html.se-store-charts:not(#se-none) .rdtPicker .rdtMonth:not(.rdtDisabled):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -973,7 +1026,10 @@ html.se-store-charts:not(#se-none) .rdtPicker .rdtMonth.rdtDisabled {
 }
 
 /* Tiers: theme cards tinted by their metal instead of Steam's foil gradients and glows. */
-html.se-store-charts:not(#se-none) :is(.GrtMVCtr-vo-, .gff1kM2EfSA-, .YhTNq9btf6k-, .KDYpaqyoTj8-) {
+html.se-store-charts:not(#se-none) .GrtMVCtr-vo-,
+html.se-store-charts:not(#se-none) .gff1kM2EfSA-,
+html.se-store-charts:not(#se-none) .YhTNq9btf6k-,
+html.se-store-charts:not(#se-none) .KDYpaqyoTj8- {
   --se-tier: 164, 174, 190;
   border: 0 !important;
   border-radius: var(--se-radius-xl) !important;

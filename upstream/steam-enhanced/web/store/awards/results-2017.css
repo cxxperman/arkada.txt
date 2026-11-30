@@ -24,7 +24,9 @@
  * draw their own surfaces.
  */
 html.se-store-awards:not(#se-none) body,
-html.se-store-awards:not(#se-none) :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content) {
+html.se-store-awards:not(#se-none) .responsive_page_frame,
+html.se-store-awards:not(#se-none) .responsive_page_content,
+html.se-store-awards:not(#se-none) .responsive_page_template_content {
   background-color: var(--se-bg) !important;
   background-image: none !important;
 }
@@ -77,7 +79,8 @@ html.se-store-awards:not(#se-none) .steamawards_header_ctn > * {
 
 /* 2021 boxes the text in purple with a black frame: the header card is the only surface. */
 html.se-store-awards:not(#se-none) .steamawards_header_text,
-html.se-store-awards:not(#se-none) .steamawards_header_text > :is(.steamawards_header_title:not(.purple_title), .steamawards_header_desc) {
+html.se-store-awards:not(#se-none) .steamawards_header_text > .steamawards_header_title:not(.purple_title),
+html.se-store-awards:not(#se-none) .steamawards_header_text > .steamawards_header_desc:not(.se-none) {
   border: 0 !important;
   border-radius: 0 !important;
   outline: 0 !important;
@@ -293,7 +296,7 @@ html.se-store-awards:not(#se-none) .steamawards_card::after {
   inset: 0;
   z-index: var(--se-z-raised);
   border-radius: inherit;
-  background: linear-gradient(to top, rgba(12, 14, 18, .94) 0%, var(--se-chip) 55%, rgba(12, 14, 18, .1) 100%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--se-bg-ink) 94%, transparent) 0%, var(--se-chip) 55%, color-mix(in srgb, var(--se-bg-ink) 10%, transparent) 100%);
   box-shadow: var(--se-edge);
   pointer-events: none;
 }
@@ -622,7 +625,8 @@ html.se-store-awards:not(#se-none) .category_nominations_ctn > div.currently_fea
   transform: none !important;
 }
 
-html.se-store-awards:not(#se-none) .category_nominations_ctn > div.currently_featured_app :is(.nomination_app_link, img.category_nomination) {
+html.se-store-awards:not(#se-none) .category_nominations_ctn > div.currently_featured_app .nomination_app_link:not(se-none),
+html.se-store-awards:not(#se-none) .category_nominations_ctn > div.currently_featured_app img.category_nomination {
   padding: 0 !important;
   border: 0 !important;
   outline: 0 !important;
@@ -715,6 +719,9 @@ html.se-store-awards:not(#se-none) .category_nominations_footer button > span > 
 
 html.se-store-awards:not(#se-none) .category_nominations_footer button:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /*
@@ -834,7 +841,8 @@ html.se-store-awards:not(#se-none) .faq_section .badge_tasks > :not(.badge_tasks
   display: none !important;
 }
 
-html.se-store-awards:not(#se-none) .faq_section :is(.badge_tasks_left, .badge_tasks_right) {
+html.se-store-awards:not(#se-none) .faq_section .badge_tasks_left,
+html.se-store-awards:not(#se-none) .faq_section .badge_tasks_right {
   float: none !important;
   width: auto !important;
   margin: 0 !important;
@@ -900,7 +908,10 @@ html.se-store-awards:not(#se-none) .faq_section .faq_a a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.se-store-awards:not(#se-none) .results_carousel :is(.winner, .runnerup, .winner img, .runnerup img) {
+  html.se-store-awards:not(#se-none) .results_carousel .winner:not(se-none),
+  html.se-store-awards:not(#se-none) .results_carousel .runnerup:not(se-none),
+  html.se-store-awards:not(#se-none) .results_carousel .winner img,
+  html.se-store-awards:not(#se-none) .results_carousel .runnerup img {
     transition: none;
   }
 }

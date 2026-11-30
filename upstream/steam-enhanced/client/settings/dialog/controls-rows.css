@@ -1,0 +1,388 @@
+/*
+ * Settings › controls, continued (controls.css, listed just before): controller rows, rows with a
+ * control beside them (voice, links, slider values and widths), the default carat, checkboxes
+ * and page specifics.
+ */
+
+/*
+ * Connected controllers (Steam Controller, XInput…): Steam draws their icon inside the
+ * name (client/settings/dialog/ marks the row [data-se-ctl]), so it gets the same 34px
+ * tile as every other row (see Row icons); the connection ("USB",
+ * "Steam Controller Puck") reads as a quiet detail beside Details.
+ */
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-ctl] ._2tALpM7z8naXJ35Pp5fNAG,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-ctl] ._2VcTlXFC64Jtg9gvtT6cmY,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-ctl] ._3jMlJm4PQCA8SfNlUR99Fo,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-ctl] .JASigq2q1TdofKTOw7MQt,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-ctl] ._3IdIX2_eZXnDrm2wqIpTSQ,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-ctl] ._28B5PnW21FOp5fzffM9K6 {
+  position: static !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .JASigq2q1TdofKTOw7MQt > ._30lE6NZfqKKk3ozfL--IYQ:not(#se-none),
+.CFTLX2wIKOK3hNV-fS7_V ._3IdIX2_eZXnDrm2wqIpTSQ > ._30lE6NZfqKKk3ozfL--IYQ:not(#se-none),
+.CFTLX2wIKOK3hNV-fS7_V ._28B5PnW21FOp5fzffM9K6 > ._30lE6NZfqKKk3ozfL--IYQ:not(#se-none) {
+  position: absolute !important;
+  left: 26.5px;
+  top: 50%;
+  width: 17px !important;
+  height: 17px !important;
+  margin: calc(-1 * var(--se-space-2)) 0 0 !important;
+  color: var(--se-text-muted) !important;
+  fill: currentColor;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .JASigq2q1TdofKTOw7MQt,
+.CFTLX2wIKOK3hNV-fS7_V ._3IdIX2_eZXnDrm2wqIpTSQ,
+.CFTLX2wIKOK3hNV-fS7_V ._28B5PnW21FOp5fzffM9K6 {
+  gap: var(--se-space-2) !important;
+  padding: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .JASigq2q1TdofKTOw7MQt > ._1afD5GFkn8LOOPGvTn_n3a,
+.CFTLX2wIKOK3hNV-fS7_V ._3IdIX2_eZXnDrm2wqIpTSQ > ._1afD5GFkn8LOOPGvTn_n3a,
+.CFTLX2wIKOK3hNV-fS7_V ._28B5PnW21FOp5fzffM9K6 > ._1afD5GFkn8LOOPGvTn_n3a {
+  font: 500 var(--se-fs-base) var(--se-font) !important;
+  color: var(--se-text-muted) !important;
+}
+
+/*
+ * Non-game controller layouts: Edit and the layout-settings button sit at the row's end;
+ * the settings button is a 34px square with the theme's sliders icon instead of a cog.
+ */
+.CFTLX2wIKOK3hNV-fS7_V ._3FYSCKU0zMm_zbWS56SCVu {
+  width: auto !important;
+  min-width: 0 !important;
+  gap: var(--se-space-2) !important;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V button._1S-PihOJGJBAP5oCKeB7jy.DialogButton:not(#se-none):not(#se-p2) {
+  position: relative;
+  width: var(--se-control-h) !important;
+  min-width: var(--se-control-h) !important;
+  height: var(--se-control-h) !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V button._1S-PihOJGJBAP5oCKeB7jy > svg {
+  display: none !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V button._1S-PihOJGJBAP5oCKeB7jy.DialogButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 17px;
+  height: 17px;
+  background: var(--se-text-muted);
+  -webkit-mask: var(--se-icon-sliders) center / 17px 17px no-repeat;
+  mask: var(--se-icon-sliders) center / 17px 17px no-repeat;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V button._1S-PihOJGJBAP5oCKeB7jy.DialogButton:hover::after {
+  background: var(--se-text-strong);
+}
+
+/* Icons Steam puts inside the label (first controller row) join the tile column (see Row icons). */
+.CFTLX2wIKOK3hNV-fS7_V [data-se-licon-el] {
+  position: absolute !important;
+  left: 26.5px;
+  top: 50%;
+  width: 17px !important;
+  height: 17px !important;
+  margin: calc(-1 * var(--se-space-2)) 0 0 !important;
+  z-index: var(--se-z-raised);
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  color: var(--se-text-muted) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [data-se-licon-el] svg,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-licon-el] img,
+.CFTLX2wIKOK3hNV-fS7_V svg[data-se-licon-el] {
+  width: 17px !important;
+  height: 17px !important;
+}
+
+/* Notifications: Steam's pinned "Email / Toast / Mobile / Feed" header gets the page color behind it. */
+.CFTLX2wIKOK3hNV-fS7_V [data-se-sticky] {
+  background: var(--se-bg) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  z-index: var(--se-z-sticky) !important;
+  box-shadow: 0 8px 8px -4px var(--se-bg);
+}
+
+/* Voice: microphone test row. */
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-name]::before {
+  content: attr(data-se-name);
+  flex: 0 0 auto;
+  font: 600 var(--se-fs-md)/19px var(--se-font);
+  color: var(--se-text);
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-name] > ._2tALpM7z8naXJ35Pp5fNAG:empty {
+  display: none !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c][data-se-name] > .PSZtxj2h3MlyYv-c9dgke {
+  flex: 1 1 auto !important;
+  max-width: none !important;
+  justify-content: flex-end;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2Dptk9e7W_k4zYB5wfRTcp {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2Dptk9e7W_k4zYB5wfRTcp .Qeg4qAFIMLaYd3mHOBndS {
+  flex: 0 1 220px !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._2Dptk9e7W_k4zYB5wfRTcp button.DialogButton:not(#se-none):not(#se-mt) {
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+}
+
+/* Controls with a link beside them (Broadcast › Configure microphone): keep them together on the right. */
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .PSZtxj2h3MlyYv-c9dgke ._2o2fXzn99OddeqZMjbDuxQ {
+  justify-content: flex-end !important;
+  gap: var(--se-space-4) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .PSZtxj2h3MlyYv-c9dgke a {
+  font: 600 var(--se-fs-base) var(--se-font) !important;
+  color: var(--se-accent) !important;
+}
+
+/* Slider value (Music volume) after the slider. */
+.CFTLX2wIKOK3hNV-fS7_V .SliderControlPanelGroup {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--se-space-3) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .SliderControlPanelGroup > ._32UKkQuhmS8Wq50hS4B1-m,
+.CFTLX2wIKOK3hNV-fS7_V .SliderControlPanelGroup > ._11I0_AlsB40ak50752rsuy,
+.CFTLX2wIKOK3hNV-fS7_V ._1aw7cA3mAZfWt8idAlVJWi:has(.SliderControlPanelGroup) ._32UKkQuhmS8Wq50hS4B1-m,
+.CFTLX2wIKOK3hNV-fS7_V ._1aw7cA3mAZfWt8idAlVJWi:has(.SliderControlPanelGroup) ._11I0_AlsB40ak50752rsuy,
+.CFTLX2wIKOK3hNV-fS7_V ._2o2fXzn99OddeqZMjbDuxQ:has(> .SliderControlPanelGroup) > :not(.SliderControlPanelGroup) {
+  order: 3;
+}
+
+/* Sliders in rows: fixed widths (wider with notch labels). */
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .SliderControlPanelGroup:not(#se-none) {
+  width: 260px !important;
+  min-width: 260px !important;
+  max-width: 260px !important;
+  flex: 0 0 260px !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .SliderControlPanelGroup:has(:is(.e0efcQA_bsMrsliwxhqgM, ._2yM7SDNRgnEnGEZIf-WSoG)):not(#se-none) {
+  width: 320px !important;
+  min-width: 320px !important;
+  max-width: 320px !important;
+  flex-basis: 320px !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V ._33qb7abUTG1LOwGga5vNvA,
+.CFTLX2wIKOK3hNV-fS7_V ._2aCoHO7mXYYdPXMN0USBAW {
+  display: none !important;
+}
+
+/* Default-value carat */
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .SliderControlPanelGroup ._3MFttrfqgYK9N5XuY4_jB9,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .SliderControlPanelGroup ._23hjXB5XSry64xirVGpWAY,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .SliderControlPanelGroup ._1Bp-Dhm6lWLcZvwcL4tmu_,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .SliderControlPanelGroup ._1udlGGE4F5pggcpxovorUd,
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c] .SliderControlPanelGroup .SliderControl {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [data-se-sval] {
+  position: absolute !important;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0 !important;
+  min-width: 28px;
+  text-align: right;
+  font: 700 var(--se-fs-base) var(--se-font) !important;
+  color: var(--se-text) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [data-se-c]:has([data-se-sval]) ._1aw7cA3mAZfWt8idAlVJWi {
+  margin-right: var(--se-space-7) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V button.DialogButton[data-se-primary]:not(#se-none):not(#se-p) {
+  background: var(--se-accent) !important;
+  color: var(--se-bg-ink) !important;
+}
+
+/* Checkboxes (notification "Notify me via" grid) */
+.CFTLX2wIKOK3hNV-fS7_V .DialogCheckbox:not(.se-none):not(.se-none):not(.se-none):not(se-none):not(#se-none),
+.CFTLX2wIKOK3hNV-fS7_V [role="checkbox"]:not(.eKmEXJCm_lgme24Fp_HWt):not(button):not(._9Ql-oVe_j8E-vsDdyVdWo):not(._3Sl0QHQ69uK7ZMQo5vBfrA):not(#se-none) {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  border-radius: var(--se-radius-xs) !important;
+  border: 0 !important;
+  background: var(--se-white-07) !important;
+  box-shadow: var(--se-edge-mid) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V .DialogCheckbox.Active:not(.se-none):not(.se-none):not(.se-none):not(se-none):not(#se-none),
+.CFTLX2wIKOK3hNV-fS7_V [role="checkbox"][aria-checked="true"]:not(.eKmEXJCm_lgme24Fp_HWt):not(button):not(._9Ql-oVe_j8E-vsDdyVdWo):not(._3Sl0QHQ69uK7ZMQo5vBfrA):not(#se-none) {
+  background: var(--se-accent) !important;
+  box-shadow: none !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V [role="checkbox"][aria-checked="true"][aria-disabled="true"]:not(.eKmEXJCm_lgme24Fp_HWt):not(button):not(._9Ql-oVe_j8E-vsDdyVdWo):not(._3Sl0QHQ69uK7ZMQo5vBfrA):not(#se-none) {
+  background: var(--se-control-off) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V :is(.DialogCheckbox, [role="checkbox"]:not(.eKmEXJCm_lgme24Fp_HWt):not(button):not(._9Ql-oVe_j8E-vsDdyVdWo):not(._3Sl0QHQ69uK7ZMQo5vBfrA)) svg {
+  width: 12px !important;
+  height: 12px !important;
+  color: var(--se-bg-ink) !important;
+}
+
+.CFTLX2wIKOK3hNV-fS7_V :is(.DialogCheckbox, [role="checkbox"]:not(.eKmEXJCm_lgme24Fp_HWt):not(button):not(._9Ql-oVe_j8E-vsDdyVdWo):not(._3Sl0QHQ69uK7ZMQo5vBfrA)) svg path,
+.CFTLX2wIKOK3hNV-fS7_V :is(.DialogCheckbox, [role="checkbox"]:not(.eKmEXJCm_lgme24Fp_HWt):not(button):not(._9Ql-oVe_j8E-vsDdyVdWo):not(._3Sl0QHQ69uK7ZMQo5vBfrA)) svg polyline {
+  stroke: var(--se-bg-ink) !important;
+}
+
+/* Page specifics */
+/* Account's header row: its avatar and name (the banner around them: pages.css, Account). */
+.lqhIkQ_wpSeJd6Y8bYFCo,
+._2SLehb0Hvx-jWmuv0gPqB- {
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  gap: var(--se-space-4);
+  align-items: center !important;
+}
+
+._3pvJGaTdYhMOK8Tq7hShp4,
+._2Qyhcy1iiwhD1Mn6m4teKQ {
+  /* Avatar */
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: var(--se-avatar-radius) !important;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px var(--se-surface), 0 0 0 4px var(--se-online) !important;
+}
+
+._3pvJGaTdYhMOK8Tq7hShp4 img,
+._2Qyhcy1iiwhD1Mn6m4teKQ img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: var(--se-avatar-radius) !important;
+  object-fit: cover;
+}
+
+._2neyMP841w6Hpbx1y_-nOs,
+._2nksWzc3nto0qQdizUQHbE {
+  font: 600 var(--se-fs-base) var(--se-font) !important;
+}
+
+._2neyMP841w6Hpbx1y_-nOs > :first-child,
+._2nksWzc3nto0qQdizUQHbE > :first-child {
+  font: 800 var(--se-fs-3xl)/28px var(--se-font) !important;
+  color: var(--se-text-strong) !important;
+}
+
+.onPxgvGKxGbKdE7dDWrMx {
+  display: flex !important;
+  gap: var(--se-space-3) !important;
+  margin: var(--se-space-5) 0 0 !important;
+  padding: 0 !important;
+}
+
+/* FatButtonRow */
+.TEWmsM70ZLEOxLAjDMpcv:not(#se-none),
+.JA6JIY08WWMEfWP-sZkZ2:not(#se-none) {
+  /* FatButton → tile */
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--se-space-3);
+  align-items: center;
+  align-content: center;
+  justify-items: start;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: var(--se-space-4) !important;
+  text-align: left !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-lg) !important;
+  background: var(--se-surface) !important;
+  box-shadow: var(--se-edge) !important;
+  transition: background-color var(--se-dur) var(--se-ease) !important;
+}
+
+.TEWmsM70ZLEOxLAjDMpcv:not(#se-none):hover,
+.JA6JIY08WWMEfWP-sZkZ2:not(#se-none):hover {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.TEWmsM70ZLEOxLAjDMpcv > :first-child,
+.JA6JIY08WWMEfWP-sZkZ2 > :first-child {
+  grid-row: 1 / span 2;
+  width: 42px !important;
+  height: 42px !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+  padding: var(--se-space-3);
+  border-radius: var(--se-radius-md);
+  background: var(--se-white-07) !important; /* a wash that shows on the tile in any state; !important: Steam's icon styles (sp.css) */
+  color: var(--se-text-muted) !important;
+  fill: currentColor;
+}
+
+.TEWmsM70ZLEOxLAjDMpcv > :first-child svg,
+.JA6JIY08WWMEfWP-sZkZ2 > :first-child svg {
+  width: 100% !important;
+  height: 100% !important;
+  color: var(--se-text-muted) !important;
+}
+
+.TEWmsM70ZLEOxLAjDMpcv ._3wadwgMy2-9k8uOKh3iSdT,
+.JA6JIY08WWMEfWP-sZkZ2 ._3wadwgMy2-9k8uOKh3iSdT {
+  margin: 0 !important;
+  font: 700 var(--se-fs-md) var(--se-font) !important;
+  color: var(--se-text) !important;
+  align-self: end;
+}
+
+.TEWmsM70ZLEOxLAjDMpcv ._3Wb9yDmYPUJksCr7HmaT9H,
+.JA6JIY08WWMEfWP-sZkZ2 ._3Wb9yDmYPUJksCr7HmaT9H {
+  margin: var(--se-space-half) 0 0 !important;
+  font: 500 var(--se-fs-sm) var(--se-font) !important;
+  color: var(--se-text-muted) !important;
+  align-self: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+._35ztZulp_gETT1gOElpfvK {
+  color: var(--se-accent) !important;
+}

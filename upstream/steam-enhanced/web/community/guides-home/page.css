@@ -47,7 +47,8 @@ html.se-community-guides-home body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  html.se-community-guides-home .main_content > :is(.page_top, .page_footer) {
+  html.se-community-guides-home .main_content > .page_top,
+  html.se-community-guides-home .main_content > .page_footer {
     grid-column: 1 / -1;
   }
 
@@ -199,7 +200,10 @@ html.se-community-guides-home .section_body > br {
   display: none;
 }
 
-html.se-community-guides-home .section_body > :is(.preview_images, .guide_examples, .instructions, .played_apps) {
+html.se-community-guides-home .section_body > .preview_images,
+html.se-community-guides-home .section_body > .guide_examples,
+html.se-community-guides-home .section_body > .instructions,
+html.se-community-guides-home .section_body > .played_apps {
   margin-top: var(--se-space-4) !important;
 }
 
@@ -351,6 +355,9 @@ html.se-community-guides-home .guide_example {
 
 html.se-community-guides-home .guide_example:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* !important: Steam's own rules (updatepage_guides.css) set float, height, margin, width at equal or
@@ -560,6 +567,9 @@ html.se-community-guides-home .most_played_app > a {
 
 html.se-community-guides-home .most_played_app > a:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* !important: Steam's own rules (updatepage_guides.css) set float, height, margin, width at equal or
@@ -662,7 +672,9 @@ html.se-community-guides-home .footer_text a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.se-community-guides-home :is(.main_content a, .guide_example, .most_played_app > a) {
+  html.se-community-guides-home .main_content a,
+  html.se-community-guides-home .guide_example:not(se-none),
+  html.se-community-guides-home .most_played_app > a {
     transition: none;
   }
 }

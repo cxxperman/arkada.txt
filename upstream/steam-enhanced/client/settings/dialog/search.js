@@ -150,6 +150,8 @@
       best.closest(
         `${FIELD}, [data-se-c], .${C.RecordingModeOption}, .${C.ActionSection} button, .${C.NotificationSectionHeader}`
       ) || best;
+    // A page that hides some rows (In Game's tabs) shows the found one before it's scrolled to
+    for (const reveal of ns.revealers) reveal(row);
 
     let sc = row.parentElement;
     while (sc && sc !== document.body) {
@@ -188,7 +190,7 @@
     learned[name] = labels;
     try {
       localStorage.setItem(LEARNED_KEY, JSON.stringify(learned));
-    } catch {}
+    } catch { /* storage refused (full or blocked): kept in memory only */ }
   }
   Object.assign(ns, { filter, learn, norm, pageNameOf, revealHit });
 })(window.__se);

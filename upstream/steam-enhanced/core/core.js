@@ -15,7 +15,10 @@
  * A new version swaps the build in place: copies of the current stylesheets hold the page's
  * look, the site's destroy() undoes every feature, the loader starts again at the new version,
  * and the copies go once the new sheets have loaded. No page reload, no Steam restart. A
- * "Live <version>" badge (bottom-left) shows it is running and flashes on each swap.
+ * "Live <version>" badge (bottom-left) shows it is running and flashes on each swap. While it is
+ * on, pages also load the theme's files afresh: ?v= carries the version and a stamp of the page
+ * load (tagOf), since the web view keeps a file long unchanged on disk for hours under the same
+ * version. It takes effect from the next page load after live reload is switched on.
  */
 (() => {
   const SITES = {
@@ -34,20 +37,117 @@
       if (!event.isTrusted || event.target !== window) return;
       try {
         window.SteamClient?.BrowserView?.PostMessageToParent('SteamEnhanced.ChatBrowserFocus', event.type);
-      } catch {}
+      } catch { /* Steam's window API refused (window closed or call missing): nothing to do */ }
     };
     addEventListener('focus', relay);
     addEventListener('blur', relay);
     window.__seBrowserChatClicks = true;
   }
-  // "Web pages" setting, Steam's own: Millennium puts options/web/restyle-off.css in the page's
-  // HTML as a <link>, ahead of this script, and the theme stays out of the page entirely.
-  if (document.querySelector('link[href*="/options/web/restyle-off.css"]')) return;
-
-  const { loader } = site;
   const coreSrc = document.currentScript?.src ||
     [...document.scripts].find((script) => /\/core\/core\.js(?:[?#]|$)/.test(script.src))?.src;
-  if (!coreSrc || document.querySelector('[data-se-feature]')) return;
+  if (!coreSrc) return;
+
+  /*
+   * The theme's settings (client/shared/settings/settings.js): the option stylesheets and colour palette
+   * the client sent this site, kept in its own localStorage "se-settings" and put in one
+   * <style id="se-options"> before anything shows. The main window sends a change to its browser
+   * view as it happens and answers a page that asks as it loads; the site's other views follow
+   * through the storage event.
+   */
+  const SETTINGS_KEY = 'se-settings';
+  const VERSION_KEY = 'se-theme-version'; // the theme build last seen on this site
+  const LIVE_KEY = 'se-live-reload'; // set while dev/live-reload.json is on (startLiveReload)
+  let fresh = false;
+  try {
+    fresh = localStorage.getItem(LIVE_KEY) === '1';
+  } catch { /* storage unreadable: the default stands */ }
+  const STAMP = Date.now().toString(36);
+  /** The ?v= value for a build: its version, and this page load's stamp under live reload. */
+  const tagOf = (version) => (version && fresh ? `${version}.${STAMP}` : version);
+  const readSettings = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+      return saved && typeof saved === 'object' ? saved : {};
+    } catch {
+      return {};
+    }
+  };
+  if (!window.__seWebSettings) {
+    window.__seWebSettings = true;
+    const OPTION_FILE = /^options\/[a-z-]+\/[a-z0-9-]+\.css$/;
+    let version = null;
+    try {
+      version = localStorage.getItem(VERSION_KEY);
+    } catch { /* storage unreadable: the default stands */ }
+    let current = null;
+    const apply = (saved) => {
+      const files = (Array.isArray(saved.web) ? saved.web : []).filter((file) => OPTION_FILE.test(file));
+      // The colour palette's base tokens, each name and colour checked
+      const pairs = Object.entries(saved.vars && typeof saved.vars === 'object' ? saved.vars : {}).filter(([name, value]) =>
+        /^--se-[a-z0-9-]+$/.test(name) &&
+        /^(?:#[0-9a-f]{6}|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(?:0|1|0?\.\d+)\s*\))$/i.test(value));
+      const palette = pairs.length ? `:root:root{${pairs.map(([name, value]) => `${name}:${value}`).join(';')}}` : '';
+      const imports = files.map((file) => {
+        const url = new URL(`../${file}`, coreSrc);
+        if (version) url.searchParams.set('v', tagOf(version));
+        return `@import url("${url.href}");`;
+      });
+      const css = [...imports, palette].join('\n');
+      if (current?.textContent === css) return;
+      const style = document.createElement('style');
+      style.id = 'se-options';
+      style.textContent = css;
+      const old = current;
+      current = style;
+      if (!old) {
+        (document.head ?? document.documentElement).append(style);
+      } else if (!files.length) {
+        old.replaceWith(style);
+      } else {
+        // The old look stays until the new one is in
+        old.after(style);
+        style.addEventListener('load', () => old.remove(), { once: true });
+        style.addEventListener('error', () => old.remove(), { once: true });
+      }
+    };
+    apply(readSettings());
+    addEventListener('storage', (event) => {
+      if (event.key === SETTINGS_KEY) apply(readSettings());
+    });
+    try {
+      window.SteamClient?.BrowserView?.RegisterForMessageFromParent?.((message, args) => {
+        if (message !== 'SteamEnhanced.Settings') return;
+        let saved = null;
+        try {
+          saved = JSON.parse(args);
+        } catch { /* a stored value that won't parse: the default stands */ }
+        if (!saved || typeof saved !== 'object') return;
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(saved));
+        } catch { /* storage refused (full or blocked): kept in memory only */ }
+        apply(saved);
+      });
+      window.SteamClient?.BrowserView?.PostMessageToParent?.('SteamEnhanced.SettingsRequest', '');
+    } catch { /* no message channel to the client here: the page keeps the settings it has */ }
+  }
+
+  /*
+   * "Themed sites" (client/shared/settings/settings.js): a site turned off is left as Steam draws it, the
+   * theme out of the page entirely but for options/web/restyle-off.css, which gives Steam's font
+   * back (core/font.css reaches every web view). Applies as a page loads.
+   */
+  const SITE_KEYS = { __seStore: 'store', __seCommunity: 'community', __seHelp: 'help', __seCheckout: 'checkout' };
+  const themed = readSettings().values?.['web-sites'];
+  if (Array.isArray(themed) && !themed.includes(SITE_KEYS[site.global])) {
+    const plain = document.createElement('link');
+    plain.rel = 'stylesheet';
+    plain.href = new URL('../options/web/restyle-off.css', coreSrc).href;
+    (document.head ?? document.documentElement).append(plain);
+    return;
+  }
+
+  const { loader } = site;
+  if (document.querySelector('[data-se-feature]')) return;
 
   // No flash of Steam's own look: until the site's loader has its first stylesheets and page
   // scripts in ([data-se-styled], set by the loader), the page shows only the theme's
@@ -66,6 +166,25 @@
   }
   const reveal = () => root.setAttribute('data-se-styled', '');
 
+  // The client hears when the page has its look (SteamEnhanced.Styled): the main window's splash
+  // lets a page Steam starts on show only then (client/library/start-on-page.js)
+  const tellStyled = () => {
+    try {
+      window.SteamClient?.BrowserView?.PostMessageToParent?.('SteamEnhanced.Styled', location.href);
+    } catch { /* Steam's window API refused (window closed or call missing): nothing to do */ }
+  };
+  if (root.hasAttribute('data-se-styled')) tellStyled();
+  else {
+    // Own observer on purpose: one attribute on <html>, on a page whose shared observer (dom.js)
+    // may not have loaded yet; disconnects once it's set
+    const styled = new MutationObserver(() => {
+      if (!root.hasAttribute('data-se-styled')) return;
+      styled.disconnect();
+      tellStyled();
+    });
+    styled.observe(root, { attributes: true, attributeFilter: ['data-se-styled'] });
+  }
+
   const SITE_LOADER = '../web/shared/site-loader.js';
 
   // The site loader, then the site's config: classic scripts, downloaded together and run in
@@ -73,7 +192,7 @@
   const load = (version) => {
     const versioned = (file) => {
       const url = new URL(file, coreSrc);
-      if (version) url.searchParams.set('v', version);
+      if (version) url.searchParams.set('v', tagOf(version));
       return url.href;
     };
     const head = document.head ?? document.documentElement;
@@ -87,6 +206,11 @@
         script.addEventListener('error', reject, { once: true });
         head.append(script);
       });
+    // The profiler, once armed on this site (Ctrl+Shift+P, dev/perf.js): first, so it times
+    // everything the theme starts, as client/loader.js does in a client window
+    try {
+      if (localStorage.getItem('se-perf') === '1') add('../dev/perf.js').catch(() => {});
+    } catch { /* storage unreadable: the profiler stays off */ }
     Promise.all([add(SITE_LOADER), add(loader)])
       .then(() => window.__seWeb.start(site.global))
       .catch((error) => {
@@ -180,7 +304,7 @@
       try {
         const version = await readVersion();
         if (version && current && version !== current) swap(version);
-      } catch {}
+      } catch { /* skin.json unreadable this time: the next poll tries again */ }
     }
     setTimeout(poll, LIVE_MS);
   };
@@ -189,6 +313,10 @@
     fetch(new URL(`../dev/live-reload.json?t=${Date.now()}`, coreSrc), { cache: 'no-store' })
       .then((response) => (response.ok ? response.json() : null))
       .then((config) => {
+        try {
+          if (config?.enabled) localStorage.setItem(LIVE_KEY, '1');
+          else localStorage.removeItem(LIVE_KEY);
+        } catch { /* storage refused (full or blocked): kept in memory only */ }
         if (!config?.enabled) return;
         if (document.body) showBadge();
         else addEventListener('DOMContentLoaded', showBadge, { once: true });
@@ -200,17 +328,16 @@
    * The build to load: the version last seen on this site, so the page doesn't wait on a
    * skin.json round trip. skin.json is still read on every load; if it names another version
    * (the theme was updated), that build swaps in once the first one has started, as live reload
-   * does. First visit: wait for skin.json, as before.
+   * does. On a first visit, with no version seen yet, the load waits for skin.json.
    */
-  const VERSION_KEY = 'se-theme-version';
   let seen = null;
   try {
     seen = localStorage.getItem(VERSION_KEY);
-  } catch {}
+  } catch { /* storage unreadable: the default stands */ }
   const remember = (version) => {
     try {
       if (version) localStorage.setItem(VERSION_KEY, version);
-    } catch {}
+    } catch { /* storage refused (full or blocked): kept in memory only */ }
   };
   // The first build's loader has run start() (its site global exists), or 5 s have passed
   const started = (since = performance.now()) =>
@@ -243,71 +370,117 @@
 })();
 
 /*
- * Element picker (dev/inspector.js), a theming aid: Ctrl+Shift+E in any Steam window or
- * web page. Loaded only on the first press, so it costs nothing until then, or at once when
- * its "Catch next dialog" wait is armed in this tab (it survives a reload to catch dialogs
- * a page shows while it loads).
+ * Dev hotkeys, theming and performance aids: Ctrl+Shift+<key> loads a dev/ script on its first
+ * press, so each costs nothing until then. One listener for all; a key whose `ready` fails
+ * passes through to Steam untouched.
  */
 (() => {
-  if (window.__seInspectorHotkey) return;
-  window.__seInspectorHotkey = true;
+  if (window.__seDevHotkeys) return;
+  window.__seDevHotkeys = true;
   const coreSrc = document.currentScript?.src ||
     [...document.scripts].find((script) => /\/core\/core\.js(?:[?#]|$)/.test(script.src))?.src;
-  const load = () => {
-    if (!coreSrc) {
-      console.warn('[Steam Enhanced] Element picker: theme folder not found from this window.');
-      return;
-    }
+  // A dev/ script, fresh from disk unless `cached` (perf.js: the loader loads it plain too)
+  const load = (file, cached = false) => {
     const script = document.createElement('script');
-    const url = new URL('../dev/inspector.js', coreSrc);
-    url.searchParams.set('v', String(Date.now()));
+    const url = new URL(`../dev/${file}`, coreSrc);
+    if (!cached) url.searchParams.set('v', String(Date.now()));
     script.src = url.href;
+    script.async = false; // in call order: a split tool's parts rely on it
     (document.head ?? document.documentElement).append(script);
   };
-  addEventListener(
-    'keydown',
-    (event) => {
-      if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.code !== 'KeyE') return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (window.__seInspector) window.__seInspector.toggle();
-      else load();
-    },
-    true
-  );
-  try {
-    if (sessionStorage.getItem('se-inspector-catch') === '1') load();
-  } catch {} // storage blocked: no armed catch to resume
-})();
+  const loadInspector = () => {
+    if (coreSrc) ['inspector-report.js', 'inspector.js'].forEach((file) => load(file));
+    else console.warn('[Steam Enhanced] Element picker: theme folder not found from this window.');
+  };
+  const inClient = () => Boolean(window.__seClient && coreSrc);
+  // fn once dev/live-reload.json, read at each press, says {"enabled": true}
+  const whenDevReload = (fn) => {
+    fetch(new URL(`../dev/live-reload.json?t=${Date.now()}`, coreSrc), { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((config) => {
+        if (config?.enabled) fn();
+      })
+      .catch(() => {});
+  };
 
-/*
- * Profiler (dev/perf.js), a performance aid: Ctrl+Shift+P arms it in every client window
- * (localStorage "se-perf"; client/loader.js then loads it before the runtime) and opens its
- * panel here. Costs nothing until pressed.
- */
-(() => {
-  if (window.__sePerfHotkey) return;
-  window.__sePerfHotkey = true;
-  const coreSrc = document.currentScript?.src ||
-    [...document.scripts].find((script) => /\/core\/core\.js(?:[?#]|$)/.test(script.src))?.src;
+  // event.code → { alt: Alt allowed, ready: client-only gate, run }
+  const HOTKEYS = new Map([
+    // Element picker (inspector.js): any Steam window or web page; later presses toggle it
+    ['KeyE', { run: () => (window.__seInspector ? window.__seInspector.toggle() : loadInspector()) }],
+    // Startup preview (startup-preview.js): draws the startup window's screens; runs client/startup/
+    ['KeyL', { ready: inClient, run: () => load('startup-preview.js') }],
+    // Dialog launcher (dialog-launcher.js): opens Steam's own dialogs; later presses toggle it
+    [
+      'KeyD',
+      {
+        ready: inClient,
+        run: () => (window.__seDialogLauncher ? window.__seDialogLauncher.toggle() : load('dialog-launcher.js')),
+      },
+    ],
+    // Toast preview (toast-preview.js): fires Steam's test toasts; later presses toggle it
+    [
+      'KeyT',
+      {
+        ready: inClient,
+        run: () => (window.__seToastPreview ? window.__seToastPreview.toggle() : load('toast-preview.js')),
+      },
+    ],
+    // Profiler (perf.js): arms it in every client window, or on a web page its site (localStorage
+    // "se-perf"; client/loader.js, or the web boot above, then loads it before the theme's
+    // scripts) and opens its panel here
+    [
+      'KeyP',
+      {
+        run: () => {
+          if (window.__sePerf) return window.__sePerf.toggle();
+          if (!coreSrc) return;
+          try {
+            localStorage.setItem('se-perf', '1');
+          } catch { /* storage refused (full or blocked): kept in memory only */ }
+          load('perf.js', true);
+        },
+      },
+    ],
+    // Dev reload (client/loader.js devReload): stylesheets, with Alt scripts too, in every client
+    // window. Armed only while dev/live-reload.json says {"enabled": true} (excluded from git),
+    // read at each press, so released builds never reload.
+    [
+      'KeyU',
+      {
+        alt: true,
+        ready: () => Boolean(window.__seClient?.devReload && coreSrc),
+        run: (event) => {
+          const scripts = event.altKey;
+          whenDevReload(() => window.__seClient.devReload(scripts));
+        },
+      },
+    ],
+    // Reload one file (client/loader.js devPick): a list of this window's files, this window only;
+    // armed as dev reload is. Later presses close it
+    [
+      'KeyY',
+      {
+        ready: () => Boolean(window.__seClient?.devPick && coreSrc),
+        run: () => whenDevReload(() => window.__seClient.devPick()),
+      },
+    ],
+  ]);
+
   addEventListener(
     'keydown',
     (event) => {
-      if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey || event.code !== 'KeyP') return;
+      const hotkey = HOTKEYS.get(event.code);
+      if (!hotkey || !event.ctrlKey || !event.shiftKey || event.metaKey || (event.altKey && !hotkey.alt)) return;
+      if (hotkey.ready && !hotkey.ready()) return;
       event.preventDefault();
       event.stopPropagation();
-      if (window.__sePerf) {
-        window.__sePerf.toggle();
-        return;
-      }
-      if (!coreSrc) return;
-      try {
-        localStorage.setItem('se-perf', '1');
-      } catch {}
-      const script = document.createElement('script');
-      script.src = new URL('../dev/perf.js', coreSrc).href;
-      (document.head ?? document.documentElement).append(script);
+      hotkey.run(event);
     },
     true
   );
+  // The picker's "Catch next dialog" wait survives a reload to catch dialogs a page shows while
+  // it loads: armed in this tab, load it at once
+  try {
+    if (sessionStorage.getItem('se-inspector-catch') === '1') loadInspector();
+  } catch {} // storage blocked: no armed catch to resume
 })();

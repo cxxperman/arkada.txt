@@ -26,17 +26,12 @@
 
 html.se-community-market {
   --se-mkt-side: clamp(300px, 20vw, 360px);
-  --se-mkt-gap: 24px;
+  --se-mkt-gap: var(--se-space-5);
   --se-mkt-tile: 48px;
-  --se-mkt-row-gap: 12px;
+  --se-mkt-row-gap: var(--se-space-3);
   --se-mkt-lead: calc(var(--se-mkt-tile) + var(--se-mkt-row-gap)); /* row content before the name */
   --se-mkt-qty-w: 120px;
   --se-mkt-price-w: 130px;
-  --se-mkt-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-  --se-mkt-icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-opacity='.35' d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20z'/%3E%3Cpath d='M11 10.5h2V17h-2zM12 6.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z'/%3E%3C/svg%3E");
-  /* Empty-state icons (masks, coloured by web/community/market/listings.css) */
-  --se-mkt-icon-tag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-opacity='.4' d='M2.5 4.5a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6l8.3 8.3a2 2 0 0 1 0 2.8l-7.3 7.3a2 2 0 0 1-2.8 0L3.1 13.2a2 2 0 0 1-.6-1.4z'/%3E%3Cpath d='M8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4z'/%3E%3C/svg%3E");
-  --se-mkt-icon-cart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath fill-opacity='.4' d='M5.5 6h16l-2 8.5a2 2 0 0 1-2 1.5H8.3a2 2 0 0 1-2-1.6z'/%3E%3Cpath d='M1.5 3h3.2l3.1 13H19v2H6.2L3.1 5H1.5zM9 19.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM17 19.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z'/%3E%3C/svg%3E");
 }
 
 /* ---------- Page ---------- */
@@ -67,7 +62,8 @@ html.se-community-market {
   }
 
   /* Steam's floats and wrappers: their children are placed in #BG_bottom's grid instead */
-  html.se-community-market:not(#se-none) :is(#mainContents, #sellListings) {
+  html.se-community-market:not(#se-none) #mainContents,
+  html.se-community-market:not(#se-none) #sellListings {
     display: contents !important;
   }
 
@@ -76,7 +72,8 @@ html.se-community-market {
    * adds no height of its own (contain: size), so the sidebar sets the row and the panel
    * fills it, scrolling inside.
    */
-  html.se-community-market:not(#se-none) :is(#myListings, #sellListings > .market_content_block) {
+  html.se-community-market:not(#se-none) #myListings:not(.se-none),
+  html.se-community-market:not(#se-none) #sellListings > .market_content_block {
     grid-area: panel;
     align-self: stretch;
     contain: size;
@@ -91,7 +88,9 @@ html.se-community-market {
    * from its own height up to a cap; past the panel, it scrolls. Steam hides the inactive
    * tables with an inline display: none, which still wins over this flex.
    */
-  html.se-community-market:not(#se-none) :is(#popularItemsTable, #sellListingsTable, #soldListingTable) {
+  html.se-community-market:not(#se-none) #popularItemsTable,
+  html.se-community-market:not(#se-none) #sellListingsTable,
+  html.se-community-market:not(#se-none) #soldListingTable {
     display: flex;
     flex-direction: column;
   }
@@ -106,19 +105,22 @@ html.se-community-market {
     min-height: min-content !important;
   }
 
-  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > [id$="Rows"] > :is(a.market_listing_row_link, .market_listing_row) {
+  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > [id$="Rows"] > a.market_listing_row_link,
+  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > [id$="Rows"] > .market_listing_row:not(se-none) {
     display: flex;
     flex: 1 1 0;
     min-height: calc(var(--se-mkt-tile) + 12px);
     max-height: 96px;
   }
 
-  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > :is(.market_listing_table_showmore, .market_listing_table_header) {
+  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > .market_listing_table_showmore,
+  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > .market_listing_table_header {
     flex: none;
   }
 
   /* Steam's empty spacers (clear divs, line breaks) would add height under "Find more" */
-  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > :is(div:empty, br) {
+  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > div:empty,
+  html.se-community-market :is(#popularItemsTable, #sellListingsTable, #soldListingTable) > br:not(.se-none) {
     display: none !important;
   }
 
@@ -133,7 +135,8 @@ html.se-community-market {
     flex-direction: column;
   }
 
-  html.se-community-market #myListings > :is(#tabContentsMyListings, #tabContentsMyMarketHistory) {
+  html.se-community-market #myListings > #tabContentsMyListings,
+  html.se-community-market #myListings > #tabContentsMyMarketHistory {
     flex: 1 0 auto;
   }
 
@@ -295,6 +298,9 @@ html.se-community-market .se-mkt-stat {
 
 html.se-community-market .se-mkt-stat:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -320,7 +326,7 @@ html.se-community-market .se-mkt-stat[data-se-mkt-empty] .se-mkt-stat-n {
 /* Hero art: popular items fanned behind the wallet (page.js) */
 html.se-community-market .se-mkt-art {
   position: absolute;
-  z-index: 0;
+  z-index: var(--se-z-base);
   top: 50%;
   right: -40px;
   display: grid;

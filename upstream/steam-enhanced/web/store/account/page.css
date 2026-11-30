@@ -2,7 +2,7 @@
  * Account pages (/account/ and the pages its sidebar links to), as rebuilt by account/page.js:
  *
  *   [ Home › Account                                               ]
- *   [ connorn3794's Account                                        ]
+ *   [ AccountName's Account                                        ]
  *   [ ▭ Steam ID 7656119…  ⧉ ↗ ]
  *   [ sidebar (sticky)  ][ ▣ Store & Purchase History               ]
  *   [  👤 Account det…  ][ [ $0.00 wallet ][ links ]                ]
@@ -17,7 +17,8 @@
  * .two_column.right. Account details fills the right column with .account_header_line bars over
  * .account_setting_block > .account_setting_sub_block floats. The layout keys on the frame
  * itself (.page_content:has(> .two_column.left)), so an /account/ page without the sidebar
- * (purchase history ...) keeps its own layout. Store looks follow shared/ui.css. Rules use
+ * (purchase history ...) keeps its own layout. Store looks follow shared/ui.css; the cards,
+ * chips, icons, row links and green buttons every account page shares, shared/account.css. Rules use
  * html.se-store-account:not(#se-none) for ID-level weight over Steam's rules. Until the
  * script is done ([data-se-account-ready]) the content column is held back so it never jumps
  * from Steam's look to the cards; if the script fails it shows after 1.5s anyway.
@@ -29,27 +30,15 @@
 /* ---------- Page ---------- */
 
 html.se-store-account:not(#se-none) body,
-html.se-store-account:not(#se-none) :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content, .page_content_ctn) {
+html.se-store-account:not(#se-none) .responsive_page_frame,
+html.se-store-account:not(#se-none) .responsive_page_content,
+html.se-store-account:not(#se-none) .responsive_page_template_content,
+html.se-store-account:not(#se-none) .page_content_ctn {
   background: var(--se-bg) !important;
 }
 
 html.se-store-account:not(#se-none) [data-se-account-hidden] {
   display: none !important;
-}
-
-:is(.se-account-id, .se-account-nav-icon, .se-account-chip) svg {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-:is(.se-account-id, .se-account-nav-icon, .se-account-chip) svg .d {
-  fill: currentColor;
-  fill-opacity: .3;
-  stroke: none;
 }
 
 /* ---------- Header ---------- */
@@ -72,7 +61,8 @@ html.se-store-account:not(#se-none) .page_header_ctn .breadcrumbs {
 }
 
 /* The current page's name: a .pageheader span on some pages, which Steam sets as a title */
-html.se-store-account:not(#se-none) .page_header_ctn .breadcrumbs :is(.pageheader, .breadcrumb_current_page) {
+html.se-store-account:not(#se-none) .page_header_ctn .breadcrumbs .pageheader,
+html.se-store-account:not(#se-none) .page_header_ctn .breadcrumbs .breadcrumb_current_page {
   margin: 0 !important;
   padding: 0 !important;
   background: none !important;
@@ -82,7 +72,9 @@ html.se-store-account:not(#se-none) .page_header_ctn .breadcrumbs :is(.pageheade
   text-transform: none !important;
 }
 
-html.se-store-account:not(#se-none) h2.pageheader {
+/* The page title; the newer pages' (newer.css) the same */
+html.se-store-account:not(#se-none) h2.pageheader,
+html.se-store-account:not(#se-none) [data-se-account-modern="title"] {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -114,7 +106,7 @@ html.se-store-account:not(#se-none) .youraccount_steamid {
   color: var(--se-text-muted);
 }
 
-.se-account-id > svg {
+.se-account-id > .se-account-icon {
   width: 17px;
   height: 17px;
   color: var(--se-text-faint);
@@ -136,6 +128,7 @@ html.se-store-account:not(#se-none) .youraccount_steamid {
 }
 
 html.se-store-account:not(#se-none) .se-account-id-btn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -144,20 +137,27 @@ html.se-store-account:not(#se-none) .se-account-id-btn {
   padding: 0;
   border: 0;
   border-radius: var(--se-radius-control);
-  background: none;
-  color: var(--se-text-faint);
+  background: var(--se-btn-ghost-bg);
+  color: var(--se-btn-ghost-color);
   cursor: pointer;
   transition: background-color var(--se-dur), color var(--se-dur);
 }
 
-.se-account-id-btn svg {
+/* A --se-hit box around the smaller face, so the row keeps its look */
+.se-account-id-btn::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--se-ctl-sm) - var(--se-hit)) / 2) calc((30px - var(--se-hit)) / 2);
+}
+
+.se-account-id-btn .se-account-icon {
   width: 16px;
   height: 16px;
 }
 
 html.se-store-account:not(#se-none) .se-account-id-btn:hover {
-  background: var(--se-hover);
-  color: var(--se-white);
+  background: var(--se-btn-ghost-bg-hover);
+  color: var(--se-btn-ghost-color-hover);
 }
 
 html.se-store-account:not(#se-none) .se-account-id-btn[data-copied] {
@@ -208,12 +208,12 @@ html.se-store-account:not(#se-none) .page_content:has(> .two_column.left) > .two
   gap: var(--se-space-half);
   height: auto !important;
   padding: var(--se-space-3) !important;
-  border-radius: var(--se-radius-card);
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge);
 }
 
-html.se-store-account:not(#se-none) a.nav_item {
+/* Sidebar links; the newer pages' (newer.css) the same, their icon chip drawn by pseudo-elements */
+html.se-store-account:not(#se-none) a.nav_item,
+html.se-store-account:not(#se-none) [data-se-account-modern="link"],
+html.se-store-account:not(#se-none) [data-se-account-modern="link-active"] {
   display: flex !important;
   align-items: center;
   gap: var(--se-space-3);
@@ -235,8 +235,12 @@ html.se-store-account:not(#se-none) a.nav_item {
   transition: background-color var(--se-dur), color var(--se-dur);
 }
 
-html.se-store-account:not(#se-none) a.nav_item:hover {
+html.se-store-account:not(#se-none) a.nav_item:hover,
+html.se-store-account:not(#se-none) [data-se-account-modern="link"]:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
@@ -248,7 +252,8 @@ html.se-store-account:not(#se-none) a.nav_item::after {
   display: none !important;
 }
 
-html.se-store-account:not(#se-none) a.nav_item.active {
+html.se-store-account:not(#se-none) a.nav_item.active,
+html.se-store-account:not(#se-none) [data-se-account-modern="link-active"] {
   background: var(--se-accent-surface) !important;
   color: var(--se-text) !important;
 }
@@ -258,7 +263,9 @@ html.se-store-account:not(#se-none) a.nav_item[data-se-account-nav] > img {
   display: none !important;
 }
 
-.se-account-nav-icon {
+.se-account-nav-icon,
+html.se-store-account:not(#se-none) [data-se-account-modern="link"]::before,
+html.se-store-account:not(#se-none) [data-se-account-modern="link-active"]::before {
   flex: none;
   display: flex;
   align-items: center;
@@ -271,7 +278,7 @@ html.se-store-account:not(#se-none) a.nav_item[data-se-account-nav] > img {
   transition: background-color var(--se-dur), color var(--se-dur);
 }
 
-.se-account-nav-icon svg {
+.se-account-nav-icon .se-account-icon {
   width: 16px;
   height: 16px;
 }
@@ -280,7 +287,8 @@ a.nav_item:hover > .se-account-nav-icon {
   color: var(--se-text-dim);
 }
 
-a.nav_item.active > .se-account-nav-icon {
+a.nav_item.active > .se-account-nav-icon,
+html.se-store-account:not(#se-none) [data-se-account-modern="link-active"]::before {
   background: var(--se-accent);
   color: var(--se-on-accent);
 }
@@ -295,9 +303,6 @@ html.se-store-account:not(#se-none) .page_content:has(> .two_column.left) > .two
 
 .se-account-card {
   padding: var(--se-space-5) var(--se-space-6) var(--se-space-6);
-  border-radius: var(--se-radius-card);
-  background: var(--se-surface);
-  box-shadow: var(--se-edge);
 }
 
 /* Header bar → card title */
@@ -329,25 +334,18 @@ html.se-store-account:not(#se-none) .se-account-card .account_header_line img {
 }
 
 .se-account-chip {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 38px;
   height: var(--se-ctl);
-  border-radius: var(--se-radius-md);
-  background: var(--se-pill);
-  box-shadow: var(--se-edge);
-  color: var(--se-text-dim);
 }
 
-.se-account-chip svg {
+.se-account-chip .se-account-icon {
   width: 20px;
   height: 20px;
 }
 
 /* Block → a grid of tiles (Steam floats half-width columns) */
-html.se-store-account:not(#se-none) .se-account-card :is(.account_setting_block, .account_setting_block_short) {
+html.se-store-account:not(#se-none) .se-account-card .account_setting_block,
+html.se-store-account:not(#se-none) .se-account-card .account_setting_block_short {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: var(--se-space-3);
@@ -363,7 +361,8 @@ html.se-store-account:not(#se-none) .se-account-card .account_setting_block + .a
   margin-top: var(--se-space-3) !important;
 }
 
-html.se-store-account:not(#se-none) .se-account-card :is(.account_setting_sub_block, .account_setting_sub_block_long):not([data-se-account-hidden]) {
+html.se-store-account:not(#se-none) .se-account-card .account_setting_sub_block:not([data-se-account-hidden]),
+html.se-store-account:not(#se-none) .se-account-card .account_setting_sub_block_long:not([data-se-account-hidden]) {
   box-sizing: border-box;
   display: flex !important;
   flex-direction: column;
@@ -375,9 +374,9 @@ html.se-store-account:not(#se-none) .se-account-card :is(.account_setting_sub_bl
   margin: 0 !important;
   padding: var(--se-space-4) var(--se-space-5) !important;
   float: none !important;
-  border-radius: var(--se-radius-card);
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
+  border-radius: var(--se-card-radius);
+  background: var(--se-surface-2) !important; /* a card inside a card: one step up */
+  box-shadow: var(--se-card-edge);
   color: var(--se-text-dim) !important;
   font: var(--se-type-body-lg) !important;
 }
@@ -387,14 +386,16 @@ html.se-store-account:not(#se-none) .se-account-card .account_setting_sub_block 
   display: none;
 }
 
-html.se-store-account:not(#se-none) .se-account-card :is(p, .account_setting_sub_block > div) {
+html.se-store-account:not(#se-none) .se-account-card p:not(.se-none),
+html.se-store-account:not(#se-none) .se-account-card .account_setting_sub_block > div {
   margin: 0 !important;
   padding: 0;
   color: var(--se-text-dim);
   font: inherit;
 }
 
-html.se-store-account:not(#se-none) .se-account-card :is(b, strong) {
+html.se-store-account:not(#se-none) .se-account-card b,
+html.se-store-account:not(#se-none) .se-account-card strong {
   color: var(--se-text);
 }
 
@@ -453,18 +454,7 @@ html.se-store-account:not(#se-none) .se-account-card .account_setting_sub_block 
   height: 1.15em;
   margin: 0 var(--se-space-1) 0 var(--se-space-1);
   vertical-align: -.22em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
   color: var(--se-text-muted);
-}
-
-.se-account-inline-icon .d {
-  fill: currentColor;
-  fill-opacity: .3;
-  stroke: none;
 }
 
 /* Named anchors between sections (scroll targets): out of the column's flow, so they add no gap */

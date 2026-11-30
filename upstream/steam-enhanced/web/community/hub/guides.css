@@ -37,7 +37,10 @@ html.se-community-hub-guides #ig_bottom a {
   text-decoration: none;
 }
 
-html.se-community-hub-guides #ig_bottom :is(a, input, select, label):focus-visible {
+html.se-community-hub-guides #ig_bottom a:focus-visible,
+html.se-community-hub-guides #ig_bottom input:focus-visible,
+html.se-community-hub-guides #ig_bottom select:focus-visible,
+html.se-community-hub-guides #ig_bottom label:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
@@ -87,7 +90,7 @@ html.se-community-hub-guides #ig_bottom #create_guide_btn {
 /* !important: Steam's own rules (buttons.css) set color with !important */
 html.se-community-hub-guides #ig_bottom #create_guide_btn:hover {
   background: var(--se-btn-primary-bg-hover);
-  color: var(--se-on-accent) !important;
+  color: var(--se-btn-primary-color) !important;
 }
 
 html.se-community-hub-guides #ig_bottom #create_guide_btn:active {
@@ -122,7 +125,12 @@ html.se-community-hub-guides #ig_bottom #guides_content_ctn {
 /* !important: Steam's own rules set max-width, width at a weight the id-scoped rule doesn't
    beat */
 html.se-community-hub-guides #ig_bottom #guides_content_ctn > *,
-html.se-community-hub-guides #ig_bottom .apphub_ContentGuides :is(.detailBox, .guides_home_list_ctn, [data-se-guide-list], .category_blocks_ctn, .workshopItemCollectionContainer, a.workshopItemCollection) {
+html.se-community-hub-guides #ig_bottom .apphub_ContentGuides .detailBox:not(se-none),
+html.se-community-hub-guides #ig_bottom .apphub_ContentGuides .guides_home_list_ctn:not(se-none),
+html.se-community-hub-guides #ig_bottom .apphub_ContentGuides [data-se-guide-list]:not(se-none),
+html.se-community-hub-guides #ig_bottom .apphub_ContentGuides .category_blocks_ctn:not(se-none),
+html.se-community-hub-guides #ig_bottom .apphub_ContentGuides .workshopItemCollectionContainer:not(se-none),
+html.se-community-hub-guides #ig_bottom .apphub_ContentGuides a.workshopItemCollection {
   float: none;
   box-sizing: border-box;
   width: auto !important;
@@ -221,6 +229,9 @@ html.se-community-hub-guides #ig_bottom .guides_home_view_all_link a {
 
 html.se-community-hub-guides #ig_bottom .guides_home_view_all_link a:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -339,7 +350,8 @@ html.se-community-hub-guides #ig_bottom .guide_home_category_count {
 /* Two columns of guides once the column is wide enough for two readable cards: the home's
    sections, and a browse view's results (whatever box Steam puts them in: hub/guides.js marks
    it [data-se-guide-list]) */
-html.se-community-hub-guides #ig_bottom :is(.guides_home_list_ctn, [data-se-guide-list]) {
+html.se-community-hub-guides #ig_bottom .guides_home_list_ctn,
+html.se-community-hub-guides #ig_bottom [data-se-guide-list] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
   align-items: stretch; /* cards side by side share a height */
@@ -351,11 +363,13 @@ html.se-community-hub-guides #ig_bottom :is(.guides_home_list_ctn, [data-se-guid
 
 /* A browse view's list is a section box (.detailBox), whose children span its row: the guides
    take one cell each instead, anything else (the paging) still spans */
-html.se-community-hub-guides #ig_bottom .detailBox[data-se-guide-list] > :is(.workshopItemCollectionContainer, a.workshopItemCollection) {
+html.se-community-hub-guides #ig_bottom .detailBox[data-se-guide-list] > .workshopItemCollectionContainer:not(se-none),
+html.se-community-hub-guides #ig_bottom .detailBox[data-se-guide-list] > a.workshopItemCollection {
   grid-column: auto;
 }
 
-html.se-community-hub-guides #ig_bottom :is(.workshopItemClear, .workshopItemCollectionContainer > .backgroundImg) {
+html.se-community-hub-guides #ig_bottom .workshopItemClear:not(.se-none),
+html.se-community-hub-guides #ig_bottom .workshopItemCollectionContainer > .backgroundImg {
   display: none;
 }
 
@@ -523,7 +537,22 @@ html.se-community-hub-guides #ig_bottom .workshopItemShortDesc * {
 }
 
 /* !important: the author's markup carries inline styles */
-html.se-community-hub-guides #ig_bottom .workshopItemShortDesc :is(input, button, select, textarea, progress, meter, audio, video, iframe, object, embed, canvas, svg, img, script, style) {
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc input,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc button,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc select,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc textarea,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc progress,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc meter,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc audio,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc video,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc iframe,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc object,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc embed,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc canvas,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc svg,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc img,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc script,
+html.se-community-hub-guides #ig_bottom .workshopItemShortDesc style {
   display: none !important;
 }
 
@@ -556,7 +585,8 @@ html.se-community-hub-guides #ig_bottom .workshopBrowsePagingControls {
 
 /* ---------- Side column ---------- */
 
-html.se-community-hub-guides #ig_bottom #rightContents :is(form, .sidebar) {
+html.se-community-hub-guides #ig_bottom #rightContents form:not(.se-none),
+html.se-community-hub-guides #ig_bottom #rightContents .sidebar {
   display: flex;
   flex-direction: column;
   gap: var(--se-space-4);
@@ -566,8 +596,8 @@ html.se-community-hub-guides #ig_bottom #rightContents :is(form, .sidebar) {
   background: none;
 }
 
-/* Search: a pill field; Steam's image button stays the click target, drawn as the theme's icon */
-/* Steam sizes the box to its old field (295px wide) */
+/* Search: the shared search field (web/shared/search-field.css; hub/guides.js tags it, Steam's
+   image button is its magnifier). Steam sizes the box to its old field (295px wide). */
 /* !important: Steam sets height, margin, width at a weight the id-scoped rule doesn't beat */
 html.se-community-hub-guides #ig_bottom .searchTextContainer {
   position: relative;
@@ -586,61 +616,15 @@ html.se-community-hub-guides #ig_bottom .searchTextContainer {
 /* !important: Steam sets the field's width at a weight the id-scoped rule doesn't beat */
 html.se-community-hub-guides #ig_bottom .searchTextContainer > input.searchText {
   position: static;
-  box-sizing: border-box;
   width: 100% !important;
   max-width: none !important;
-  height: var(--se-ctl);
-  margin: 0 !important;
-  padding: 0 calc(var(--se-hit) + var(--se-space-2)) 0 var(--se-space-4);
-  border: 0;
-  border-radius: var(--se-radius-control);
-  background: var(--se-field-bg);
-  box-shadow: var(--se-field-edge);
-  color: var(--se-text);
-  font: var(--se-type-control);
-  outline: 0;
-  transition: box-shadow var(--se-dur);
 }
 
-html.se-community-hub-guides #ig_bottom .searchTextContainer > input.searchText:hover {
-  box-shadow: var(--se-edge-mid);
-}
-
-/* Steam writes its hint into the field as text (.defaultText) */
+/* Steam writes its hint into the field as text (.defaultText)
+   !important: the shared field sets color with !important */
 html.se-community-hub-guides #ig_bottom .searchTextContainer > input.searchText.defaultText {
-  color: var(--se-text-muted);
+  color: var(--se-search-placeholder) !important;
   font-style: normal;
-}
-
-html.se-community-hub-guides #ig_bottom .searchTextContainer > .searchTextSubmitImg {
-  position: absolute;
-  inset: 50% var(--se-space-1) auto auto;
-  z-index: var(--se-z-raised-2);
-  width: var(--se-hit);
-  height: var(--se-hit);
-  margin: 0;
-  translate: 0 -50%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-html.se-community-hub-guides #ig_bottom .searchTextContainer::after {
-  content: "";
-  position: absolute;
-  inset: 50% calc(var(--se-space-1) + (var(--se-hit) - var(--se-icon-md)) / 2) auto auto;
-  z-index: var(--se-z-raised);
-  width: var(--se-icon-md);
-  height: var(--se-icon-md);
-  translate: 0 -50%;
-  background: var(--se-text-muted);
-  -webkit-mask: var(--se-icon-search) center / contain no-repeat;
-  mask: var(--se-icon-search) center / contain no-repeat;
-  pointer-events: none;
-  transition: background-color var(--se-dur);
-}
-
-html.se-community-hub-guides #ig_bottom .searchTextContainer:has(> .searchTextSubmitImg:hover)::after {
-  background: var(--se-white);
 }
 
 /* Boxes: cards (Steam collapses Filter by Category to 15px; here the class hides its content) */
@@ -669,7 +653,9 @@ html.se-community-hub-guides #ig_bottom .rightSectionTopTitle {
   text-transform: uppercase;
 }
 
-html.se-community-hub-guides #ig_bottom :is(.rightDetailsBlock, .rightSectionHolder, #rightContents .panel > .content) {
+html.se-community-hub-guides #ig_bottom .rightDetailsBlock:not(#se-none):not(.se-none),
+html.se-community-hub-guides #ig_bottom .rightSectionHolder:not(#se-none):not(.se-none),
+html.se-community-hub-guides #ig_bottom #rightContents .panel > .content {
   width: auto;
   height: auto;
   margin: 0;
@@ -703,6 +689,9 @@ html.se-community-hub-guides #ig_bottom .browseOption {
 
 html.se-community-hub-guides #ig_bottom .browseOption:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-community-hub-guides #ig_bottom .browseOption.selected {
@@ -730,7 +719,8 @@ html.se-community-hub-guides #ig_bottom .browseOption .rightbox_list_option_cont
 }
 
 /* The link fills the row, so the whole row is the hit target */
-html.se-community-hub-guides #ig_bottom :is(.browseOption > a, .browseOption .rightbox_list_option_content > a) {
+html.se-community-hub-guides #ig_bottom .browseOption > a:not(.se-none),
+html.se-community-hub-guides #ig_bottom .browseOption .rightbox_list_option_content > a {
   display: flex;
   align-items: center;
   min-height: var(--se-hit);
@@ -809,6 +799,9 @@ html.se-community-hub-guides #ig_bottom .guide_category_tags_title {
 
 html.se-community-hub-guides #ig_bottom .guide_category_tags_title:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -885,6 +878,9 @@ html.se-community-hub-guides #ig_bottom .guide_category_tags .filterOption {
 
 html.se-community-hub-guides #ig_bottom .guide_category_tags .filterOption:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-community-hub-guides #ig_bottom .guide_category_tags .filterOption:has(input:checked) {
@@ -1007,8 +1003,6 @@ html.se-community-hub-guides #ig_bottom .guide_category_tags .tag_filter_control
   opacity: 0;
 }
 
-/* Languages: Steam's select is drawn as the theme's dropdown (hub/guides.js, web/shared/select.css) */
-
 /* More About Guides: Steam's art banner becomes a plain link tile */
 /* !important: Steam sets width at a weight the id-scoped rule doesn't beat */
 html.se-community-hub-guides #ig_bottom #about_guides .guideInfo {
@@ -1028,6 +1022,9 @@ html.se-community-hub-guides #ig_bottom #about_guides .guideInfo {
 
 html.se-community-hub-guides #ig_bottom #about_guides .guideInfo:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-community-hub-guides #ig_bottom #about_guides .guideInfo:active {
@@ -1056,7 +1053,8 @@ html.se-community-hub-guides #ig_bottom #about_guides .guideInfo:hover .guideInf
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.se-community-hub-guides #ig_bottom :is(a.workshopItemCollection, a.guide_home_category_selection):hover {
+  html.se-community-hub-guides #ig_bottom a.workshopItemCollection:hover,
+  html.se-community-hub-guides #ig_bottom a.guide_home_category_selection:hover {
     translate: none;
   }
 }

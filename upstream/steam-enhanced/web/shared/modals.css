@@ -47,7 +47,8 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .modal_top_bar {
   display: none !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.newmodal_header_border, .newmodal_content_border) {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_header_border,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_content_border {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -78,7 +79,7 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .title_text {
   white-space: normal !important;
 }
 
-/* Close: a round button with the theme's × */
+/* Close: a square button (the theme's rounded corners) with the theme's × */
 html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close {
   position: static !important;
   flex: none;
@@ -98,7 +99,8 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close::befor
   width: 100%;
   height: 100%;
   background: var(--se-btn-color);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  -webkit-mask: var(--se-icon-close-sm) center / 16px 16px no-repeat;
+  mask: var(--se-icon-close-sm) center / 16px 16px no-repeat;
   transition: background-color var(--se-dur);
 }
 
@@ -172,13 +174,19 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > [c
   color: var(--se-btn-color-hover) !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > :is(.btn_green_steamui, .btn_green_white_innerfade, .btnv6_green_white_innerfade, .btn_blue_steamui) {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_green_steamui,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_green_white_innerfade,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btnv6_green_white_innerfade,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_blue_steamui {
   background: var(--se-btn-primary-bg) !important;
   box-shadow: none;
   color: var(--se-btn-primary-color) !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > :is(.btn_green_steamui, .btn_green_white_innerfade, .btnv6_green_white_innerfade, .btn_blue_steamui):hover {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_green_steamui:hover,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_green_white_innerfade:hover,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btnv6_green_white_innerfade:hover,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_blue_steamui:hover {
   background: var(--se-btn-primary-bg-hover) !important;
   color: var(--se-btn-primary-color) !important;
 }
@@ -196,7 +204,8 @@ html:is(.se-store, .se-community):not(#se-none) :is(dialog, div).newmodal:focus-
  * theme's larger spinner off: the row sizes to the spinner instead.
  */
 /* !important: height, line-height can come inline from Steam's markup or scripts */
-html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .waiting_dialog_container,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .waiting_dialog_centered {
   display: flex;
   align-items: center;
   gap: var(--se-space-4);
@@ -207,7 +216,10 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_co
 }
 
 /* !important: height, margin, width can come inline from Steam's markup or scripts */
-html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) :is(.waiting_dialog_throbber, .LoadingThrobber, .throbber, img) {
+html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) .waiting_dialog_throbber,
+html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) .LoadingThrobber,
+html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) .throbber,
+html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) img:not(.se-none) {
   flex: none;
   width: var(--se-tile-lg) !important;
   height: var(--se-tile-lg) !important;
@@ -231,7 +243,9 @@ html:is(.se-store, .se-community):not(#se-none) #modalBG {
    anything taller than its own layout */
 /* !important: Steam's own rules set background, border, padding at equal or higher weight; height
    comes inline from Steam's scripts */
-html:is(.se-store, .se-community):not(#se-none) :is(.modal_frame, .modal_frame .modal_box, .modal_frame .modal_box_ctn) {
+html:is(.se-store, .se-community):not(#se-none) .modal_frame:not(.se-none),
+html:is(.se-store, .se-community):not(#se-none) .modal_frame .modal_box,
+html:is(.se-store, .se-community):not(#se-none) .modal_frame .modal_box_ctn {
   height: auto !important;
 }
 
@@ -353,6 +367,9 @@ html:is(.se-store, .se-community):not(#se-none) #modalContentDismiss img {
 /* !important: another rule in this file sets background with !important */
 html:is(.se-store, .se-community):not(#se-none) #modalContentDismiss:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 

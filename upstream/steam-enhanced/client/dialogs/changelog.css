@@ -1,0 +1,171 @@
+/*
+ * The changelog dialog (client/dialogs/changelog.js), in Steam's dialog frame
+ * (ModalPosition_Content, rounded by dialogs-rebuilt.css): a head tinted in the accent with the
+ * mark, What's new as the eyebrow, the version and its date; the entry's summary and its changes
+ * under their area labels, scrolling when long; Full changelog and Got it (the one primary
+ * action) at its foot.
+ */
+.se-chlog {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100vw - 2 * var(--se-space-7)));
+  max-height: min(640px, calc(100vh - 2 * var(--se-space-7)));
+  background: var(--se-surface);
+  color: var(--se-text);
+  font: var(--se-type-body);
+}
+
+.se-chlog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  padding: var(--se-space-5) var(--se-space-5) var(--se-space-4);
+  background: linear-gradient(180deg, var(--se-accent-surface), var(--se-surface));
+}
+
+.se-chlog-mark {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--se-radius-md);
+  background: var(--se-brand-mark) center / 70% no-repeat, var(--se-accent-tint);
+  box-shadow: inset 0 0 0 1px var(--se-accent-line);
+}
+
+.se-chlog-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.se-chlog-eyebrow {
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+  color: var(--se-eyebrow-color);
+}
+
+.se-chlog-title {
+  margin: var(--se-space-half) 0 0;
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+.se-chlog-date {
+  flex: none;
+  align-self: flex-start;
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+.se-chlog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--se-space-5) var(--se-space-4);
+}
+
+.se-chlog-summary {
+  margin: 0;
+  color: var(--se-text-dim);
+  font: var(--se-type-body-lg);
+}
+
+.se-chlog-group {
+  margin-top: var(--se-space-4);
+}
+
+.se-chlog-label {
+  margin: 0 0 var(--se-space-2);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-label-color);
+}
+
+.se-chlog-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each change behind a small accent dot; its area in bold, as the changelog writes it */
+.se-chlog-list li {
+  position: relative;
+  padding-inline-start: var(--se-space-4);
+}
+
+.se-chlog-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: var(--se-space-1);
+  top: .6em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--se-accent);
+}
+
+.se-chlog-list b {
+  color: var(--se-text-strong);
+  font-weight: 700;
+}
+
+.se-chlog-list code {
+  font: var(--se-fs-sm) var(--se-font-mono);
+  color: var(--se-text-dim);
+}
+
+.se-chlog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--se-space-3);
+  padding: var(--se-space-3) var(--se-space-5);
+  box-shadow: var(--se-rule-top);
+}
+
+.se-chlog-full,
+.se-chlog-ok {
+  height: var(--se-btn-h);
+  padding: var(--se-btn-pad);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  font: var(--se-btn-font);
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+/* A quiet link-like button: the full changelog opens in the browser */
+.se-chlog-full {
+  background: var(--se-btn-ghost-bg);
+  color: var(--se-accent);
+}
+
+.se-chlog-full:hover {
+  background: var(--se-btn-ghost-bg-hover);
+  color: var(--se-accent-hover);
+}
+
+.se-chlog-ok {
+  min-width: 96px;
+  background: var(--se-btn-primary-bg);
+  color: var(--se-btn-primary-color);
+}
+
+.se-chlog-ok:hover {
+  background: var(--se-btn-primary-bg-hover);
+}
+
+.se-chlog-full:active,
+.se-chlog-ok:active {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-chlog-full:focus-visible,
+.se-chlog-ok:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}

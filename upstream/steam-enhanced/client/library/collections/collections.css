@@ -1,0 +1,1107 @@
+/*
+ * Individual Collection and All Collections page styles.
+ *
+ * A collection's hero header and Your collections' title (`.se-cb-*`), Grid view cover
+ * metadata strips (`.se-cc-*`) and the collection tiles (`.se-ct-*`). Paired with the scripts
+ * beside it (collections.js and its parts). Its part, listed right after it (client/loader.js):
+ *   collections-list.css  List view's table (`.se-clist`, `.se-cl-*`), both pages
+ */
+/* The headers (both pages) */
+[data-se-cpage] {
+  /* The hero's art; its text, chips and the sort and view controls sit over its foot */
+  --se-cb-h: 320px;
+  --se-cb-pad: var(--se-space-6);
+  --se-cb-foot: var(--se-space-5);
+  /* The controls' row (34 px, Steam's sort bar too), centred on the chips' */
+  --se-cb-ctrl-h: 34px;
+  /* One height for the row at the hero's foot: the filter chips, the sort picker, the view switch */
+  --se-cb-chip-h: var(--se-cb-ctrl-h);
+  --se-cb-ctrl-b: calc(var(--se-cb-foot) - (var(--se-cb-ctrl-h) - var(--se-cb-chip-h)) / 2);
+}
+
+._2q70uOe6xM3-c5XIVfBLe6[data-se-cpage]:not(#se-none) {
+  position: relative;
+  padding: 0 0 var(--se-space-5);
+  border-color: transparent;
+}
+
+.u1xD3KJEgksF_J_5TLZzO[data-se-cpage]:not(#se-none) {
+  padding: 0 0 var(--se-space-5);
+}
+
+[data-se-cbanner]:not(#se-none) {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  align-items: center;
+  column-gap: var(--se-space-2);
+  height: auto;
+  margin: 0 0 var(--se-space-1);
+  padding: var(--se-space-6) var(--se-cb-pad) var(--se-space-4);
+  text-transform: none;
+  color: var(--se-text);
+}
+
+/* A collection: the hero's text sits at its foot */
+[data-se-cbanner="collection"]:not(#se-none) {
+  height: var(--se-cb-h);
+  padding: 0 var(--se-cb-pad) var(--se-cb-foot);
+  overflow: hidden;
+}
+
+[data-se-cbanner] > * {
+  order: 1;
+}
+
+.se-cb-art,
+.se-cart,
+.se-cpv-art {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--se-cb-h);
+  z-index: var(--se-z-under);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.se-cb-hero,
+.se-cb-blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* No hero copy loaded: the cover, blurred, fills the art instead */
+.se-cb-blur {
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  filter: blur(36px) saturate(1.2);
+  opacity: .55;
+}
+
+/* Dark on the left for the name, fading into the page at the foot */
+.se-cb-art::after,
+.se-cart::after,
+.se-cpv-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, var(--se-bg) 0%, color-mix(in srgb, var(--se-bg) 0%, transparent) 45%),
+    linear-gradient(90deg, color-mix(in srgb, var(--se-bg) 92%, transparent) 0%, color-mix(in srgb, var(--se-bg) 55%, transparent) 45%, transparent 75%);
+}
+
+[data-se-cbanner] > .se-cb-eyebrow {
+  order: 0;
+  flex: 0 0 100%;
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+  color: var(--se-eyebrow-color);
+}
+
+/*
+ * A collection's eyebrow is a link back to Your collections ("‹ Collections"): only as wide as
+ * its words, the line break after it drawn by the header's ::before (a full-width flex item)
+ */
+[data-se-cbanner="collection"]::before {
+  content: '';
+  order: 0;
+  flex: 0 0 100%;
+}
+
+[data-se-cbanner] > .se-cb-back {
+  order: -1;
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  margin: 0 0 0 calc(-1 * var(--se-space-half));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: color var(--se-dur) var(--se-ease);
+}
+
+/* The hit area grows to --se-hit; the look stays */
+.se-cb-back::before {
+  content: '';
+  position: absolute;
+  inset: calc((100% - var(--se-hit)) / 2) calc(-1 * var(--se-space-2));
+}
+
+.se-cb-back:hover {
+  color: var(--se-text-strong);
+}
+
+.se-cb-back:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+/* The name: Steam's CollectionName / Your collections' Label */
+[data-se-cbanner] ._2oJt3qYLAqr6xMjnpmBFLN:not(#se-none),
+[data-se-cbanner] ._3ONu7-h8EhRcUI72YoSVbD:not(#se-none) {
+  min-width: 0;
+  max-width: 100%;
+  margin: var(--se-space-1) 0 var(--se-space-3);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 800 40px/1.1 var(--se-font), sans-serif;
+  letter-spacing: -.02em;
+  text-transform: none;
+  color: var(--se-text);
+}
+
+/* A long name: a step smaller, on two lines before it's cut */
+[data-se-cbanner][data-se-long] ._2oJt3qYLAqr6xMjnpmBFLN:not(#se-none) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--se-fs-4xl);
+}
+
+/*
+ * Renaming: Steam swaps the name for a text field (input.DialogTextInputBase with its
+ * CollectionName class, in a DialogInput_Wrapper): the field at the name's size on a faint ink
+ * fill, no edge.
+ * !important: over the theme's shared field look (client/dialogs/dialogs.css .DialogTextInputBase).
+ */
+[data-se-cbanner="collection"] > .DialogInput_Wrapper {
+  flex: 0 1 720px;
+  min-width: 0;
+  margin: var(--se-space-1) 0 var(--se-space-3);
+}
+
+[data-se-cbanner="collection"] input._2oJt3qYLAqr6xMjnpmBFLN:not(#se-none) {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: var(--se-space-half) var(--se-space-2) !important;
+  border-radius: var(--se-radius-sm) !important;
+  background: color-mix(in srgb, var(--se-bg-ink) 55%, transparent) !important;
+  box-shadow: none !important;
+  font: 800 40px/1.2 var(--se-font) !important;
+  letter-spacing: -.02em;
+  color: var(--se-text) !important;
+}
+
+/*
+ * No pencil and no close button: the name itself renames (collections.js onNameClick, Enter or
+ * Space once focused), and the field saves on Enter or a click away and cancels on Esc
+ * (onRenameKey). Steam's buttons (EditButton + Pencil, + Close) stay in the page, hidden, as what
+ * the name and Esc press.
+ */
+[data-se-cbanner] ._12pDikfkuNH_o3MHKU1skz:not(#se-none) {
+  display: none;
+}
+
+[data-se-cbanner="collection"] ._2oJt3qYLAqr6xMjnpmBFLN[tabindex]:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+/* Under the rename field: another collection's name (a warning) and the letters used near the limit */
+[data-se-cbanner] > .se-cb-rename-hint {
+  order: 4;
+  flex: 0 0 100%;
+  /* A row of its own; its text no wider than the field, so the count ends under its end */
+  box-sizing: border-box;
+  padding-inline-end: max(0px, calc(100% - 720px));
+  display: flex;
+  gap: var(--se-space-3);
+  margin: calc(-1 * var(--se-space-2)) 0 var(--se-space-2);
+  font: 500 var(--se-fs-sm)/1.3 var(--se-font), sans-serif;
+}
+
+.se-cb-taken {
+  color: var(--se-warning);
+}
+
+.se-cb-count-left {
+  margin-inline-start: auto;
+  color: var(--se-text-muted);
+}
+
+.se-cb-rename-hint:has(> span:empty + span:empty) {
+  display: none;
+}
+
+/*
+ * A dynamic collection's rules under the header (Steam's DynamicCollectionSubHeader: its
+ * SearchFilterInput's FilterTags, Steam's bright blue; an Error tag red): the theme's chips in
+ * the accent, a rule being what the collection is made of
+ */
+[data-se-cpage="collection"] ._172OFJhtx4Jt2ydY6-9IUm ._3gzh_NvTKey56JeHY7Q1WW:not(#se-none) {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0 var(--se-space-2) 0 0;
+  padding: 0 var(--se-space-3);
+  align-items: center;
+  gap: var(--se-space-1);
+  border-radius: var(--se-radius-sm);
+  background: var(--se-accent-tint);
+  box-shadow: var(--se-edge-accent);
+  font: 600 var(--se-fs-sm)/1 var(--se-font), sans-serif;
+  color: var(--se-accent);
+}
+
+[data-se-cpage="collection"] ._172OFJhtx4Jt2ydY6-9IUm ._3gzh_NvTKey56JeHY7Q1WW._2cpSBApqycTLpwhqkkTLNf:not(#se-none) {
+  background: color-mix(in srgb, var(--se-danger) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-danger) 40%, transparent);
+  color: var(--se-danger);
+}
+
+/*
+ * An empty collection's message (Steam's EmptyGridMessageContainer and its lines): a dashed
+ * panel where the covers would be, the theme's muted text
+ */
+[data-se-cpage="collection"] .Vl8Ft_SzabXluAKbqE-vN:not(#se-none) {
+  margin-top: var(--se-space-4);
+  padding: var(--se-space-7) var(--se-space-5);
+  border-radius: var(--se-radius-lg);
+  box-shadow: inset 0 0 0 2px var(--se-hairline);
+}
+
+[data-se-cpage="collection"] .Vl8Ft_SzabXluAKbqE-vN ._15p_9xq6fzy0U3pCRV0mAC:not(#se-none) {
+  margin: 0;
+  font: 500 var(--se-fs-md)/1.5 var(--se-font), sans-serif;
+  color: var(--se-text-muted);
+}
+
+/* Clicking the name renames it, where it has a pencil (collections.js onNameClick) */
+[data-se-cbanner="collection"]:has(._12pDikfkuNH_o3MHKU1skz) ._2oJt3qYLAqr6xMjnpmBFLN {
+  cursor: pointer;
+}
+
+[data-se-cbanner="all"] ._3ONu7-h8EhRcUI72YoSVbD:not(#se-none) {
+  margin-bottom: 0;
+  font-size: var(--se-fs-4xl);
+}
+
+/* Your collections' info icon and the dynamic-collection button sit beside the name */
+[data-se-cbanner] > :not([class*="se-cb-"]):not(._2oJt3qYLAqr6xMjnpmBFLN):not(._3ONu7-h8EhRcUI72YoSVbD) {
+  margin-bottom: var(--se-space-3);
+}
+
+[data-se-cbanner="all"] > :not([class*="se-cb-"]):not(._3ONu7-h8EhRcUI72YoSVbD) {
+  order: 3;
+  margin-bottom: 0;
+}
+
+[data-se-cbanner] ._8JUfQypf4Uxt2i_hxBk_t:not(#se-none) {
+  border-radius: var(--se-radius-sm);
+}
+
+[data-se-cbanner] ._2cTiGDjpUyBonh9hRHHcwz:not(#se-none) {
+  font: 600 var(--se-fs-base)/16px var(--se-font), sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The chips and the count replace Steam's "(8)" and the rule */
+[data-se-cbanner] ._3Xgxj6vaGiKSEal2iaSrYl,
+[data-se-cbanner] ._1grg9gmk1v5ri4iOuDymaz,
+[data-se-cbanner] ._2wbrxC_eBJa8BqRcsMJhlb {
+  display: none !important;
+}
+
+[data-se-cbanner] > .se-cb-count {
+  order: 2;
+  font: 500 var(--se-fs-lg)/1 var(--se-font), sans-serif;
+  color: var(--se-text-faint);
+}
+
+/* Under a collection's name: its games, time played and when last played */
+[data-se-cbanner] > .se-cb-summary {
+  order: 2;
+  flex: 0 0 100%;
+  margin: calc(-1 * var(--se-space-2)) 0 var(--se-space-3);
+  font: 500 var(--se-fs-md)/1.3 var(--se-font), sans-serif;
+  color: var(--se-text-muted);
+}
+
+[data-se-cbanner] > .se-cb-chips {
+  order: 5;
+  flex: 0 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+}
+
+/* A collection's chips share their row with the sort and view controls on the right */
+[data-se-cbanner="collection"] > .se-cb-chips {
+  box-sizing: border-box;
+  padding-right: 340px;
+}
+
+/*
+ * The filter chips (collections.js filterChips): the name and its count, the one on filled; on the
+ * art, the darker ink
+ */
+.se-cb-chip {
+  box-sizing: border-box;
+  height: var(--se-cb-chip-h);
+  padding: 0 var(--se-space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-chip-hover);
+  font: 500 var(--se-fs-base)/1 var(--se-font), sans-serif;
+  color: var(--se-text-muted);
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-cb-chip b {
+  font-weight: 600;
+  color: var(--se-text-faint);
+}
+
+.se-cb-chip[data-filter="friends"] span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: var(--se-space-2);
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: var(--se-running);
+}
+
+.se-cb-chip:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
+}
+
+.se-cb-chip[aria-pressed="true"] {
+  background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+  cursor: default;
+}
+
+.se-cb-chip:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+/* Controls on the right: the theme's (view switch …) and Steam's sort bar beside them */
+.se-cb-ctrl {
+  position: absolute;
+  right: var(--se-cb-pad);
+  bottom: var(--se-space-4);
+  z-index: var(--se-z-raised-2);
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+/* A collection's sit level with its chips */
+[data-se-cbanner="collection"] > .se-cb-ctrl {
+  bottom: var(--se-cb-ctrl-b);
+}
+
+/*
+ * The row's controls at the chips' height: the view switch's track (its buttons less the track's
+ * 2 px inset each side) and the sort picker (client/shared/popups/picker.css). :not(#se-none): over the
+ * theme's general button heights
+ */
+[data-se-cpage="collection"] .se-cb-ctrl .se-seg button:not(#se-none) {
+  height: calc(var(--se-cb-chip-h) - 2 * var(--se-space-half));
+  min-height: 0;
+}
+
+[data-se-cpage="collection"] .BpxCzVzPf5Y8EFlz5bZrP .se-pick-btn:not(#se-none) {
+  height: var(--se-cb-chip-h);
+  min-height: 0;
+}
+
+[data-se-cpage="collection"] .rz1mrOnj9WN6UErES7qsq {
+  position: static !important;
+}
+
+[data-se-cpage="collection"] .rz1mrOnj9WN6UErES7qsq > .BpxCzVzPf5Y8EFlz5bZrP:not(#se-none) {
+  position: absolute;
+  z-index: var(--se-z-raised-3);
+  top: calc(var(--se-cb-h) - var(--se-cb-ctrl-b) - var(--se-cb-ctrl-h));
+  right: calc(var(--se-cb-pad) + var(--se-cb-ctrl-w, 76px) + 10px);
+  height: var(--se-cb-ctrl-h);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+/*
+ * Steam's "Showing ready to play only" beside the sort picker (Library setting): its box holds
+ * the line, drawn as the ready to play button (client/library/library.css)
+ */
+[data-se-cpage="collection"] ._3t1pLSlyQNch796PyUolcK {
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+/* What follows the header keeps the page's side margins */
+[data-se-cpage="collection"] > :not([data-se-cbanner]):not(.se-clist),
+[data-se-cpage="all"] > :not([data-se-cbanner]):not(.se-clist) {
+  margin-left: var(--se-cb-pad);
+  margin-right: var(--se-cb-pad);
+}
+
+[data-se-cpage="collection"] .rz1mrOnj9WN6UErES7qsq {
+  padding-top: var(--se-space-3);
+}
+
+/*
+ * A section with no name (every sort but the grouped ones) still draws Steam's header: an empty
+ * label and the rule, sticky at the top. Nothing to say there
+ */
+[data-se-cpage="collection"] ._3bWISeqP3H2j6YJnFwVEwu:has(> ._2hvQbTq62AjXQS4tZqVepi:empty) {
+  display: none;
+}
+
+/*
+ * Sections side by side (collections-grid.js sizeSection): each as wide as its covers
+ * (--se-section-w), a full row at most, flowing in rows; its header no wider than it (Steam runs
+ * it 48 px past the section, 24 of them shifted back left)
+ */
+[data-se-sections] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--se-space-6);
+}
+
+[data-se-sections] > [data-se-section][data-se-empty] {
+  display: none;
+}
+
+[data-se-sections] > [data-se-section] {
+  flex: 0 0 min(100%, var(--se-section-w, 100%));
+  min-width: 0;
+}
+
+/* The section's count beside its name ("OVER 100 HOURS  1"; collections-grid.js sizeSection) */
+._3bWISeqP3H2j6YJnFwVEwu > ._2hvQbTq62AjXQS4tZqVepi[data-se-count]:not(:empty)::after {
+  content: attr(data-se-count);
+  margin-inline-start: var(--se-space-2);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--se-text-faint);
+}
+
+[data-se-section] > ._3bWISeqP3H2j6YJnFwVEwu:not(#se-none) {
+  margin-inline-end: calc(-1 * var(--se-space-5));
+}
+
+/* Segmented controls (.se-seg: view switch, Your collections' sort): client/shared/segmented.css */
+.se-cb-new:focus-visible,
+.se-cl-btn:focus-visible,
+.se-clist-row:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+.se-cb-filter {
+  box-sizing: border-box;
+  width: 180px;
+  height: var(--se-search-h);
+  padding: 0 var(--se-search-pad);
+  display: flex;
+  align-items: center;
+  gap: var(--se-search-gap);
+  border-radius: var(--se-search-radius);
+  background: var(--se-search-bg);
+  box-shadow: var(--se-search-edge);
+  color: var(--se-search-icon-color);
+  transition: box-shadow var(--se-dur) var(--se-ease);
+}
+
+.se-cb-filter:hover:not(:focus-within) {
+  box-shadow: var(--se-search-edge-hover);
+}
+
+.se-cb-filter:focus-within {
+  box-shadow: var(--se-search-edge-focus);
+}
+
+.se-cb-filter input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--se-search-text);
+  font: var(--se-search-font);
+}
+
+.se-cb-filter input::placeholder {
+  color: var(--se-search-placeholder) !important;
+  font-style: normal !important;
+}
+
+.se-cb-new {
+  height: 34px;
+  padding: 0 var(--se-space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-accent-tint);
+  box-shadow: var(--se-edge-accent);
+  color: var(--se-accent);
+  font: 700 var(--se-fs-base)/1 var(--se-font), sans-serif;
+  cursor: pointer;
+}
+
+.se-cb-new:hover {
+  background: color-mix(in srgb, var(--se-accent) 22%, transparent);
+}
+
+/* Your collections: filter, sort and New collection belong to the list */
+[data-se-cpage="all"]:not([data-se-view="list"]) .se-cb-filter,
+[data-se-cpage="all"]:not([data-se-view="list"]) .se-cb-sort,
+[data-se-cpage="all"]:not([data-se-view="list"]) .se-cb-new {
+  display: none;
+}
+
+/* Grid: a collection's covers as cards */
+[data-se-cpage="collection"] .WYgDg9NyCcMIVuMyZ_NBC._3ANruIVwRSgaU7L1eWRnf8:not(#se-none) {
+  position: relative;
+  border-radius: var(--se-radius-lg);
+  box-shadow: inset 0 0 0 1px var(--se-hairline), 0 16px 30px -16px var(--se-black-90);
+}
+
+/*
+ * The name and line under each cover (collections-grid.js grows the grid's rows by
+ * its height, LABEL_H): the cover keeps the cell's top, the label hangs in the room below
+ */
+[data-se-cpage="collection"] {
+  --se-cc-label-h: 60px;
+}
+
+[data-se-grown] ._1pwP4eeP1zQD7PEgmsep0W {
+  height: calc(100% - var(--se-cc-label-h));
+}
+
+/*
+ * Wide view (collections-grid.js wideArt): the game's header capsule fills the cover, first in
+ * it so Steam's chips, buttons and shine stay over it; Steam's vertical cover
+ * (PortraitImage ._2IYf7aM4eYQ2Oh-ntmzHbm) hidden under it
+ */
+.se-cc-wide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+[data-se-wide] ._2IYf7aM4eYQ2Oh-ntmzHbm {
+  visibility: hidden;
+}
+
+.se-cc-label {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: var(--se-cc-label-h);
+  box-sizing: border-box;
+  /* Clear of the cover's hover lift (Steam's translateZ grows it ~6 px at its foot) */
+  padding-top: var(--se-space-3);
+  cursor: pointer;
+}
+
+.se-cc-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: 500 var(--se-fs-sm)/1.3 var(--se-font), sans-serif;
+  color: var(--se-text);
+}
+
+.se-cc-label:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+  border-radius: var(--se-radius-xs);
+}
+
+.se-cc-label:hover .se-cc-name {
+  color: var(--se-text-strong);
+  text-decoration: underline;
+}
+
+.se-cc-meta {
+  margin-top: var(--se-space-half);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 500 var(--se-fs-xs)/1.3 var(--se-font), sans-serif;
+  color: var(--se-text-faint);
+}
+
+/* Where Home's sort tag sits (library-home.css .se-sort-tag): the cover's top right */
+.se-cc-badges {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 10px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  pointer-events: none;
+}
+
+/* Friends playing: the top left */
+.se-cc-friends {
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 10px;
+  z-index: 6;
+  display: flex;
+  pointer-events: none;
+}
+
+/* Its pill (library.css) in the state chip's look: a dot the size of Installed's */
+.se-cc-friends .se-friends-pill {
+  height: 24px;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-sm);
+  background: color-mix(in srgb, var(--se-bg-ink) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--se-white-12);
+}
+
+.se-cc-friends .se-friends-pill > i {
+  width: 6px;
+  height: 6px;
+  box-shadow: none;
+}
+
+.se-cc-friends .se-friends-pill > b {
+  line-height: 24px;
+}
+
+/* The release chip (client/library/cover-state.css) shares the top left: friends playing after it */
+.WYgDg9NyCcMIVuMyZ_NBC:has(> .se-cover-release) > .se-cc-friends {
+  inset-inline-start: calc(6px + 24px + var(--se-space-1));
+}
+
+.se-cc-badges:empty,
+.se-cc-friends:empty {
+  display: none;
+}
+
+/* Home's sort tag's look (library-home.css .se-sort-tag) */
+.se-cc-chip {
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-sm);
+  /* No backdrop blur: drawn once per cover, a blur each made shelves scroll heavily */
+  background: color-mix(in srgb, var(--se-bg-ink) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--se-white-12);
+  font: 700 var(--se-fs-xs)/24px var(--se-font), sans-serif;
+  white-space: nowrap;
+  color: var(--se-text);
+}
+
+/* Friends playing: the theme's pill (client/library/library.css), here in the card's corner */
+[data-se-cpage="collection"] .WYgDg9NyCcMIVuMyZ_NBC:has(> .se-cc-badges) ._3dncOt2dhpnFYQn-WYQ3Mb._1To_QGbZaU8E2oNA55J2Ye {
+  display: none !important;
+}
+
+/*
+ * Steam's note for the current sort (LibraryItemBoxSubscript, under the cover) is the label's
+ * line instead (collections-grid.js); Metacritic keeps its color as a small pill
+ */
+/* !important: over the theme's own flex for a note with a medal (library-home.css, "100% Complete") */
+[data-se-grown] ._1LJqx_qFOC8199RBQO5kU8 {
+  display: none !important;
+}
+
+/*
+ * Achievements (client/library/sort-labels.js's fill): "22%" and a 3 px line beside it, filled as
+ * far; gold when all are done
+ */
+.se-cc-meta[data-fill] {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+.se-cc-meta[data-fill]::after {
+  content: "";
+  flex: 1;
+  height: 3px;
+  border-radius: var(--se-radius-xs);
+  background:
+    linear-gradient(var(--se-accent), var(--se-accent)) left / var(--se-cc-fill, 0%) 100% no-repeat,
+    var(--se-white-12);
+}
+
+.se-cc-meta[data-fill="done"] {
+  color: var(--se-gold-text);
+}
+
+.se-cc-meta[data-fill="done"]::after {
+  background: var(--se-gold);
+}
+
+/*
+ * A score under a cover, as Home's chips draw one: a dot in its colour before the figure. A
+ * review's (client/library/sort-labels.js, data-tone) or Metacritic's (Steam's note, data-mc)
+ */
+/* The covers' lines and List view's cells alike (collections-list.js) */
+.se-cc-meta[data-tone="good"]::before,
+.se-cc-meta[data-tone="mixed"]::before,
+.se-cc-meta[data-tone="bad"]::before,
+.se-cc-meta[data-mc]::before,
+.se-cl-val[data-tone="good"]::before,
+.se-cl-val[data-tone="mixed"]::before,
+.se-cl-val[data-tone="bad"]::before,
+.se-cl-val[data-mc]::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: var(--se-space-1);
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: var(--se-review-positive);
+}
+
+.se-cc-meta[data-tone="mixed"]::before,
+.se-cl-val[data-tone="mixed"]::before {
+  background: var(--se-warning);
+}
+
+.se-cc-meta[data-tone="bad"]::before,
+.se-cl-val[data-tone="bad"]::before {
+  background: var(--se-danger);
+}
+
+.se-cc-meta[data-mc="good"]::before,
+.se-cl-val[data-mc="good"]::before {
+  background: var(--se-mc-good);
+}
+
+.se-cc-meta[data-mc="mixed"]::before,
+.se-cl-val[data-mc="mixed"]::before {
+  background: var(--se-mc-mixed);
+}
+
+.se-cc-meta[data-mc="bad"]::before,
+.se-cl-val[data-mc="bad"]::before {
+  background: var(--se-mc-bad);
+}
+
+
+/*
+ * Grid: Your collections' tiles as cards, the fanned covers above a footer with the name and
+ * the line of totals (.se-ct-line). Steam's tiles are square (its grid sizes them), so the
+ * footer takes its height from the cover art's room.
+ */
+._3IWn-2rn7x98o5fDd0rAxb {
+  --se-ct-foot: 64px;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb._3W8lKTPeGjQw_u3gHgyNWd {
+  --se-ct-foot: 40px;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb:not(._2_dwxMdH27kBf-gQ3Wrk7z):not(#se-none) {
+  border-radius: var(--se-radius-lg) !important;
+  background: var(--se-surface) !important;
+  box-shadow: inset 0 0 0 1px var(--se-hairline), 0 16px 30px -16px var(--se-black-90);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb:not(._2_dwxMdH27kBf-gQ3Wrk7z):not(#se-none):is(:hover, :focus) {
+  box-shadow: var(--se-shadow-ring);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5:not(#se-none) {
+  perspective: none;
+}
+
+/* The covers' room: the tile above its footer, a shade darker than the card */
+._3IWn-2rn7x98o5fDd0rAxb:not(._2_dwxMdH27kBf-gQ3Wrk7z) ._2ERAQD94mxjbyV0G5P9ic5:not(#se-none) {
+  bottom: var(--se-ct-foot);
+  overflow: hidden;
+  background: var(--se-bg);
+}
+
+/* A soft blur of the collection's most-played game behind the covers */
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5 .akZKnBQkmOCFmiD2JWwfo:not(#se-none) {
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(24px) saturate(1.3);
+  opacity: .4;
+  mix-blend-mode: normal;
+  z-index: 0;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2I7jw4GCsxatT6FjGyk7c8 {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Three of its covers, fanned */
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5 ._3n796D6GS1fdlXhRnRUfRv:not(#se-none) {
+  inset: 0;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: block;
+  -webkit-mask-image: none;
+  mask-image: none;
+  z-index: var(--se-z-raised);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5 ._3vMgn8Qn1EVGWMwVbRBBUA:not(#se-none) {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  margin: 0;
+  transform: none;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5 ._2UWA0lTcI8lQgQsbWucD8x:not(#se-none) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: none !important;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5 ._2zbkblS0wKex2zlrf1kmkQ:not(#se-none) {
+  position: absolute;
+  top: 12.5%;
+  left: 33.5%;
+  width: 33%;
+  margin: 0;
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  overflow: hidden;
+  filter: none;
+  transform-origin: 50% 120%;
+  box-shadow: 0 10px 20px -8px var(--se-black-90), 0 0 0 1px var(--se-divider);
+  transition: transform var(--se-dur-slow) var(--se-ease);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2zbkblS0wKex2zlrf1kmkQ:nth-child(n+4) {
+  display: none !important;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5 ._2zbkblS0wKex2zlrf1kmkQ:nth-child(1):not(#se-none) {
+  left: 14.5%;
+  transform: rotate(-9deg);
+  z-index: var(--se-z-raised);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5 ._2zbkblS0wKex2zlrf1kmkQ:nth-child(2):not(#se-none) {
+  left: 33.5%;
+  transform: none;
+  z-index: var(--se-z-raised-3);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5 ._2zbkblS0wKex2zlrf1kmkQ:nth-child(3):not(#se-none) {
+  left: 52.5%;
+  transform: rotate(9deg);
+  z-index: var(--se-z-raised-2);
+}
+
+/* One or two games: centered and larger, or a pair; the lone game's art fills the tile behind it */
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5._3R8nXajfnNy5rZnEzeV1MR ._2zbkblS0wKex2zlrf1kmkQ:nth-child(1):not(#se-none) {
+  top: 8%;
+  left: 29%;
+  width: 42%;
+  transform: none;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5._3R8nXajfnNy5rZnEzeV1MR .akZKnBQkmOCFmiD2JWwfo:not(#se-none) {
+  opacity: .7;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5.Bd6i4gNn_kJb7zE-pfKSI ._2zbkblS0wKex2zlrf1kmkQ:nth-child(1):not(#se-none) {
+  left: 22%;
+  transform: rotate(-6deg);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._2ERAQD94mxjbyV0G5P9ic5.Bd6i4gNn_kJb7zE-pfKSI ._2zbkblS0wKex2zlrf1kmkQ:nth-child(2):not(#se-none) {
+  left: 45%;
+  transform: rotate(6deg);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb:hover ._2ERAQD94mxjbyV0G5P9ic5 ._2zbkblS0wKex2zlrf1kmkQ:nth-child(1):not(#se-none) {
+  transform: rotate(-12deg) translateX(-4%);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb:hover ._2ERAQD94mxjbyV0G5P9ic5 ._2zbkblS0wKex2zlrf1kmkQ:nth-child(3):not(#se-none) {
+  transform: rotate(12deg) translateX(4%);
+}
+
+/* A lone cover has no fan to open: it stays square to the tile */
+._3IWn-2rn7x98o5fDd0rAxb:hover ._2ERAQD94mxjbyV0G5P9ic5._3R8nXajfnNy5rZnEzeV1MR ._2zbkblS0wKex2zlrf1kmkQ:nth-child(1):not(#se-none) {
+  transform: none;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb ._1Nb1zAXqh_mFJMZDAHu6L6 {
+  display: block;
+  width: 100%;
+}
+
+/* The name at the footer's top, the line of totals under it */
+._3IWn-2rn7x98o5fDd0rAxb:not(._2_dwxMdH27kBf-gQ3Wrk7z) ._1J1LQ0vGtpM3n0xw7XwQM6:not(#se-none) {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: var(--se-ct-foot);
+  box-sizing: border-box;
+  padding: var(--se-space-3) var(--se-space-4) 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--se-space-1);
+  background: var(--se-surface);
+  text-align: start;
+  text-transform: none;
+  text-shadow: none;
+  letter-spacing: 0;
+  font: 800 var(--se-fs-md)/1.3 var(--se-font), sans-serif;
+  color: var(--se-text);
+}
+
+/* The name on one line, cut */
+._3IWn-2rn7x98o5fDd0rAxb:not(._2_dwxMdH27kBf-gQ3Wrk7z) ._1J1LQ0vGtpM3n0xw7XwQM6 > div:first-child {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Steam's count (CollectionLabelCount): the line of totals says it */
+._3IWn-2rn7x98o5fDd0rAxb:not(._2_dwxMdH27kBf-gQ3Wrk7z) ._36QQLBgXFUVTOhU9jMkCWD {
+  display: none !important;
+}
+
+.se-ct-line {
+  position: absolute;
+  left: var(--se-space-4);
+  right: var(--se-space-4);
+  bottom: var(--se-space-3);
+  z-index: 7;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 500 var(--se-fs-sm)/1.3 var(--se-font), sans-serif;
+  color: var(--se-text-faint);
+  pointer-events: none;
+}
+
+/* Small tiles: the name only */
+._3IWn-2rn7x98o5fDd0rAxb._3W8lKTPeGjQw_u3gHgyNWd .se-ct-line {
+  display: none;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb[data-se-coll="favorite"] ._1J1LQ0vGtpM3n0xw7XwQM6 > div:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: var(--se-space-1);
+  vertical-align: -2px;
+  background: var(--se-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb._3W8lKTPeGjQw_u3gHgyNWd ._1J1LQ0vGtpM3n0xw7XwQM6:not(#se-none) {
+  padding: 0 var(--se-space-2);
+  align-items: center;
+  font-size: var(--se-fs-sm);
+}
+
+/* The dynamic-collection mark moves to the top corner */
+._3IWn-2rn7x98o5fDd0rAxb .sZaUDqkKPd-EtHyaNfoKG svg:not(#se-none) {
+  top: 8px;
+  bottom: auto;
+  right: 8px;
+  border-radius: var(--se-radius-xs);
+  background-color: var(--se-chip-hover);
+}
+
+/* New collection */
+._3IWn-2rn7x98o5fDd0rAxb._2_dwxMdH27kBf-gQ3Wrk7z:not(#se-none) {
+  flex-direction: column;
+  gap: var(--se-space-2);
+  border-radius: var(--se-radius-lg) !important;
+  background: transparent !important;
+  box-shadow: inset 0 0 0 2px var(--se-hairline) !important;
+  color: var(--se-text-muted);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb._2_dwxMdH27kBf-gQ3Wrk7z:not(#se-none):hover {
+  box-shadow: inset 0 0 0 2px var(--se-accent-line) !important;
+  background: color-mix(in srgb, var(--se-accent) 5%, transparent) !important;
+  color: var(--se-accent);
+}
+
+._3IWn-2rn7x98o5fDd0rAxb._2_dwxMdH27kBf-gQ3Wrk7z .g0-tUEN69PBXlaY8cML51:not(#se-none) {
+  position: static;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  color: inherit;
+  transform: none;
+}
+
+._3IWn-2rn7x98o5fDd0rAxb._2_dwxMdH27kBf-gQ3Wrk7z ._1J1LQ0vGtpM3n0xw7XwQM6:not(#se-none) {
+  position: static;
+  width: auto;
+  padding: 0;
+  text-align: center;
+  text-transform: none;
+  text-shadow: none;
+  letter-spacing: 0;
+  font: 700 var(--se-fs-md)/1.3 var(--se-font), sans-serif;
+  color: inherit;
+}
+
+/* Match the Library cover hover ring in collection game grids. */
+.WYgDg9NyCcMIVuMyZ_NBC._3ANruIVwRSgaU7L1eWRnf8:is(:hover, ._2YsY_x7hLyKlUqjX9bhn0R) {
+  box-shadow: var(--se-shadow-ring) !important;
+}

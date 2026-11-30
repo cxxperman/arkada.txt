@@ -27,11 +27,14 @@
   margin: var(--se-space-2) 0 var(--se-space-half);
   padding-inline-end: var(--se-space-half);
   border-radius: var(--se-radius-sm);
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 .friendlist:not(.GamepadMode) .friendGroup .groupHeaderContainer:has(> .SortByRecent):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .friendlist:not(.GamepadMode) .friendGroup .groupHeaderContainer:has(> .SortByRecent) > .groupName {
@@ -52,7 +55,13 @@
   padding: 0 !important;
   border-radius: var(--se-radius-sm);
   color: var(--se-text-muted);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out, opacity var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease), opacity var(--se-dur) var(--se-ease);
+}
+
+/* Folded, Steam only fades the button (sp.css: opacity 0): it still took hovers (its "Sorting
+   alphabetically" tip) and the row's end, the header's box and ring stopping short. It goes. */
+.friendlist:not(.GamepadMode) .groupHeaderContainer > .SortByRecent.Collapsed {
+  display: none;
 }
 
 /* No tile of its own: the row lights on hover and the icon brightens */
@@ -111,7 +120,7 @@
   border-bottom: 1.75px solid currentColor;
   /* Offset by transform, not margin, so the turn animates on the compositor */
   transform: translateY(-3px) rotate(45deg);
-  transition: transform var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease);
 }
 
 .friendlist:not(.GamepadMode) .friendGroup .groupName:is(.Collapsed, [data-se-fold="close"]) .ExpandPlusMinus::before {
@@ -129,10 +138,12 @@
   overflow: hidden !important;
   /* Layout transition on purpose: a fold has to move what sits below it, which a transform can't.
      It runs only while [data-se-folding] / a fold is in progress. */
-  transition: height var(--se-dur-relaxed) ease-in-out, opacity var(--se-dur-relaxed) ease-in-out, padding var(--se-dur-relaxed) ease-in-out, margin var(--se-dur-relaxed) ease-in-out;
+  transition: height var(--se-dur-relaxed) var(--se-ease-inout), opacity var(--se-dur-relaxed) var(--se-ease-inout), padding var(--se-dur-relaxed) var(--se-ease-inout), margin var(--se-dur-relaxed) var(--se-ease-inout);
 }
 
-.friendlist:not(.GamepadMode) [data-se-folding] :is([class*="friend-anim-appear"], [class*="friend-anim-enter"], [class*="friend-anim-exit"]) {
+.friendlist:not(.GamepadMode) [data-se-folding] [class*="friend-anim-appear"],
+.friendlist:not(.GamepadMode) [data-se-folding] [class*="friend-anim-enter"],
+.friendlist:not(.GamepadMode) [data-se-folding] [class*="friend-anim-exit"] {
   opacity: 1 !important;
   margin-bottom: 0 !important;
   transition: none !important;
@@ -163,6 +174,9 @@
 
 .friendlist:not(.GamepadMode) .friendGroup:is(:not(.gameGroup), .OtherGamesGroup) .groupName:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Lit (hovered or selected): faint text steps up to muted, AA on --se-hover and --se-selected
@@ -230,6 +244,9 @@
 
 .friendlist:not(.GamepadMode) .gameGroup:not(.OtherGamesGroup) > .groupName:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .friendlist:not(.GamepadMode) .gameGroup:not(.OtherGamesGroup) > .groupName:not(.Collapsed) {
@@ -371,6 +388,9 @@
 
 .friendlist:not(.GamepadMode) .friendGroup .friend:is(:hover, .Friend_ContextMenuActive) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .friendlist:not(.GamepadMode) .friend {
@@ -435,13 +455,15 @@
 }
 
 /* Away and snoozing: the faded status ring (--se-away), as everywhere. */
-.friendlist:not(.GamepadMode) :is(.friend, .currentUserContainer).awayOrSnooze .avatarHolder :is(img.avatar, .avatar) {
+.friendlist:not(.GamepadMode) :is(.friend, .currentUserContainer).awayOrSnooze .avatarHolder img.avatar,
+.friendlist:not(.GamepadMode) :is(.friend, .currentUserContainer).awayOrSnooze .avatarHolder .avatar:not(se-none) {
   box-shadow: none !important;
   outline: 2px solid var(--se-away) !important;
   outline-offset: 2px;
 }
 
-.friendlist:not(.GamepadMode) :is(.friend, .currentUserContainer).awayOrSnooze.ingame .avatarHolder :is(img.avatar, .avatar) {
+.friendlist:not(.GamepadMode) :is(.friend, .currentUserContainer).awayOrSnooze.ingame .avatarHolder img.avatar,
+.friendlist:not(.GamepadMode) :is(.friend, .currentUserContainer).awayOrSnooze.ingame .avatarHolder .avatar:not(se-none) {
   outline-color: var(--se-away-ingame) !important;
 }
 
@@ -574,11 +596,13 @@
   height: 24px !important;
 }
 
-.friendlist:not(.GamepadMode) .CompactFriendsList .friend .avatarHolder :is(img.avatar, .avatar) {
+.friendlist:not(.GamepadMode) .CompactFriendsList .friend .avatarHolder img.avatar,
+.friendlist:not(.GamepadMode) .CompactFriendsList .friend .avatarHolder .avatar:not(se-none) {
   box-shadow: 0 0 0 2px var(--se-sidebar), 0 0 0 3.5px var(--se-fd-ring) !important;
 }
 
-.friendlist:not(.GamepadMode) .CompactFriendsList .friend:is(.awayOrSnooze) .avatarHolder :is(img.avatar, .avatar) {
+.friendlist:not(.GamepadMode) .CompactFriendsList .friend:is(.awayOrSnooze) .avatarHolder img.avatar,
+.friendlist:not(.GamepadMode) .CompactFriendsList .friend:is(.awayOrSnooze) .avatarHolder .avatar:not(se-none) {
   box-shadow: none !important;
   outline-width: 1.5px !important;
 }

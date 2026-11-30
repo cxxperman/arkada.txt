@@ -19,18 +19,11 @@
     const store = appStore();
     let list = [];
     if (store) {
-      const hidden = (id) => run(() => collectionStore().BIsHidden(id)) || false;
+      const collections = collectionStore();
       list =
         run(() =>
           store.allApps
-            .filter(
-              (a) =>
-                a &&
-                a.rt_last_time_played > 0 &&
-                (a.app_type === 1 || a.app_type === 1073741824) &&
-                a.visible_in_game_list !== false &&
-                !hidden(a.appid)
-            )
+            .filter((a) => a?.rt_last_time_played > 0 && SE.isLibraryGame(a, collections))
             .sort((a, b) => b.rt_last_time_played - a.rt_last_time_played)
             .slice(0, 10)
         ) || [];
@@ -42,7 +35,7 @@
   const CDN = (id) => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}`;
 
   /*
-   * Hero and logo art: Steam's own lists first, then the bare names (core/runtime.js). The Home
+   * Hero and logo art: Steam's own lists first, then the bare names (core/runtime-art.js). The Home
    * finds Steam's art module itself (libraryArt scans); the core lists only reuse it.
    */
   const heroURLs = (app) => {
@@ -53,6 +46,22 @@
     libraryArt();
     return SE.logoURLs(app.appid, appStore());
   };
+
+  // fn once Steam has the game's details (SE.whenArtDetails), waited on until the Home goes
+  const artWaits = new Set();
+  function whenArtDetails(appid, fn) {
+    libraryArt();
+    const wait = SE.whenArtDetails(appid, () => {
+      artWaits.delete(wait);
+      fn();
+    });
+    artWaits.add(wait);
+  }
+
+  function dropArtDetails() {
+    artWaits.forEach((wait) => wait.cancel());
+    artWaits.clear();
+  }
 
   const achievements = new Map();
 
@@ -84,7 +93,7 @@
   })();
   try {
     localStorage.removeItem('se-home-desc');
-  } catch {}
+  } catch { /* storage refused: the old entry stays, unused */ }
 
   const infoAsked = new Set();
   let langAsk = null;
@@ -145,7 +154,7 @@
         for (const k of keys.slice(60)) delete infoCache[k];
         try {
           localStorage.setItem(INFO_KEY, JSON.stringify(infoCache));
-        } catch {}
+        } catch { /* storage refused (full or blocked): kept in memory only */ }
         if (live.apps[live.selected]?.appid === id) paintGame();
       })
       .catch(() => {});
@@ -171,7 +180,40 @@
     return hit?.count ?? null;
   }
 
+  /*
+   * A game's playtime in minutes ({ forever, recent }). A non-Steam game's library entry keeps
+   * none (minutes_playtime_* stay 0): Steam records it in the game's app details
+   * (nPlaytimeForever, as its game page shows it), asked once per game and kept for the session.
+   */
+  const SHORTCUT = 1073741824; // k_EAppType_Shortcut
+  const shortcutTimes = new Map(); // appid → { forever, recent }, or null while asked
+  function playtimeOf(app) {
+    const own = { forever: app?.minutes_playtime_forever || 0, recent: app?.minutes_playtime_last_two_weeks || 0 };
+    if (!app || app.app_type !== SHORTCUT || own.forever) return own;
+    const id = app.appid;
+    if (shortcutTimes.has(id)) return shortcutTimes.get(id) || own;
+    shortcutTimes.set(id, null);
+    let handle = null;
+    const take = (details) => {
+      if (!details || shortcutTimes.get(id)) return;
+      shortcutTimes.set(id, { forever: Number(details.nPlaytimeForever) || 0, recent: Number(details.nPlaytimeLastTwoWeeks) || 0 });
+      run(() => handle?.unregister());
+      if (live.apps[live.selected]?.appid === id) paintGame();
+      ns.schedule();
+    };
+    const store = run(() => SE.global('appDetailsStore', (s) => typeof s.GetAppDetails === 'function'));
+    const now = run(() => store?.GetAppDetails(id));
+    if (now) take(now);
+    else {
+      handle = typeof store?.RegisterForAppData === 'function'
+        ? run(() => store.RegisterForAppData(id, take))
+        : SE.steamCall('Apps', 'RegisterForAppDetails', id, take);
+    }
+    return shortcutTimes.get(id) || own;
+  }
+
   Object.assign(ns, {
-    CDN, achievementsOf, heroURLs, infoOf, logoURLs, playersOf, recentApps,
+    CDN, achievementsOf, dropArtDetails, heroURLs, infoOf, logoURLs, playersOf, playtimeOf,
+    recentApps, whenArtDetails,
   });
 })(window.__se);

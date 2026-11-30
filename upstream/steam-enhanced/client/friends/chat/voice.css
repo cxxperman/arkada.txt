@@ -1,7 +1,8 @@
 /*
  * Chat › voice: voice rooms, one-to-one voice, voice buttons and notices; group chat
- * channel lists.
- * Chat styles load in order: tabs, header, messages, input, voice, members, icons, groups.
+ * channel lists. The call bars and their buttons continue in calls.css, listed right after.
+ * Chat styles load in order: tabs, header, messages, bubbles, input, voice, calls, members, icons,
+ * groups.
  */
 
 /*
@@ -92,8 +93,10 @@
   display: none !important;
 }
 
-.friendlist:not(.GamepadMode) .activeVoiceButtons :is(button, .VoiceControlPanelButton),
-.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons :is(button, .VoiceControlPanelButton) {
+.friendlist:not(.GamepadMode) .activeVoiceButtons button:not(.se-none),
+.friendlist:not(.GamepadMode) .activeVoiceButtons .VoiceControlPanelButton,
+.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons button:not(.se-none),
+.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons .VoiceControlPanelButton {
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -111,17 +114,21 @@
   box-shadow: none !important;
   color: var(--se-text-muted) !important;
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
-.friendlist:not(.GamepadMode) .activeVoiceButtons :is(button, .VoiceControlPanelButton):hover,
-.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons :is(button, .VoiceControlPanelButton):hover {
+.friendlist:not(.GamepadMode) .activeVoiceButtons button:not(.se-none):hover,
+.friendlist:not(.GamepadMode) .activeVoiceButtons .VoiceControlPanelButton:hover,
+.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons button:not(.se-none):hover,
+.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons .VoiceControlPanelButton:hover {
   background: color-mix(in srgb, var(--se-running) 14%, transparent) !important;
   color: var(--se-text-strong) !important;
 }
 
-.friendlist:not(.GamepadMode) .activeVoiceButtons :is(button, .VoiceControlPanelButton) :is(svg, .SVGIcon_Shadow),
-.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons :is(button, .VoiceControlPanelButton) :is(svg, .SVGIcon_Shadow) {
+.friendlist:not(.GamepadMode) .activeVoiceButtons :is(button, .VoiceControlPanelButton) svg:not(.se-none),
+.friendlist:not(.GamepadMode) .activeVoiceButtons :is(button, .VoiceControlPanelButton) .SVGIcon_Shadow,
+.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons :is(button, .VoiceControlPanelButton) svg:not(.se-none),
+.CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .activeVoiceButtons :is(button, .VoiceControlPanelButton) .SVGIcon_Shadow {
   display: none !important;
 }
 
@@ -160,7 +167,7 @@
 
 .friendlist:not(.GamepadMode) .VoiceControlPanelButton.chatInvite,
 .CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .VoiceControlPanelButton.chatInvite {
-  --se-chat-ico: var(--se-chat-ico-invite);
+  --se-chat-ico: var(--se-icon-invite);
 }
 
 .friendlist:not(.GamepadMode) .VoiceControlPanelButton.chatEndVoiceChat,
@@ -207,8 +214,8 @@ a.connectionStatus:not(.GamepadMode *) {
 }
 
 /*
- * Who is in a voice channel: full brightness (Steam dims everyone outside your own call to 70 %),
- * with the muted marks as small red glyphs at the row's end
+ * Who is in a voice channel: Steam's dimming filter off, 75 % outside your own call and full
+ * brightness in it, with the muted marks as small red glyphs at the row's end
  */
 .multiChatDialog[data-se-chat] .VoiceChannelParticipants .friend {
   filter: none !important;
@@ -259,7 +266,8 @@ a.connectionStatus:not(.GamepadMode *) {
   fill: currentColor !important;
 }
 
-.multiChatDialog[data-se-chat] .voicestatusIcon .SVGIcon_Button :is(line, .MicStrike) {
+.multiChatDialog[data-se-chat] .voicestatusIcon .SVGIcon_Button line:not(.se-none),
+.multiChatDialog[data-se-chat] .voicestatusIcon .SVGIcon_Button .MicStrike {
   stroke: currentColor !important;
 }
 
@@ -268,7 +276,7 @@ a.connectionStatus:not(.GamepadMode *) {
  * over a dimmed backdrop, its title bar as a small-caps header with a close tile
  */
 .multiChatDialog[data-se-chat] .VoiceRoomChatHistory {
-  background-color: rgba(10, 12, 15, .55) !important;
+  background-color: color-mix(in srgb, var(--se-bg-ink) 55%, transparent) !important;
 }
 
 .multiChatDialog[data-se-chat] .VoiceRoomChatWindow {
@@ -317,6 +325,9 @@ a.connectionStatus:not(.GamepadMode *) {
 
 .multiChatDialog[data-se-chat] .VoiceRoomChatTitle .MinimizeTextChat:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -347,11 +358,11 @@ a.connectionStatus:not(.GamepadMode *) {
 
 /*
  * One-to-one voice
- * The strip over the log: Steam sizes it at 100 % of the window and then the theme's side
- * margins pushed its end (and the hang-up button) off the right edge; now it fits. Your
- * avatar and your friend's are round with a green ring (an empty dashed ring while they
- * haven't joined); End / Stop Voice Chat is the theme's red button (Steam reuses its green
- * "join" class for it), Start Talking the green one, Decline a plain one.
+ * The strip over the log: Steam sizes it at 100 % of the window, past the theme's side margins;
+ * auto width keeps its end (and the hang-up button) inside. Your avatar and your friend's are
+ * round with a green ring (an empty dashed ring while they haven't joined); Start Talking is the
+ * green button, Decline a plain one. End / Stop Voice Chat (Steam's green "join" class again) is
+ * hidden on the bar: the hang-up does it (calls.css).
  */
 .multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls {
   box-sizing: border-box !important;
@@ -365,10 +376,15 @@ a.connectionStatus:not(.GamepadMode *) {
   overflow: hidden;
 }
 
+/*
+ * In the row, not lifted out of it (Steam places the gear absolutely). Positioned, so its
+ * tooltip's hit box (chat-tooltips.js, inset 0) stays on it: static, the box spread over the
+ * whole chat, and a click anywhere opened voice settings.
+ */
 .multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls > .VoiceToggleIconCtn {
-  position: static !important;
+  position: relative !important;
+  inset: auto !important;
   margin: 0 !important;
-  top: auto !important;
 }
 
 .multiChatDialog[data-se-chat] .OneOnOneVoiceMembers {
@@ -420,7 +436,8 @@ a.connectionStatus:not(.GamepadMode *) {
 }
 
 /* The friend who hasn't joined yet: an empty, dashed ring */
-.multiChatDialog[data-se-chat] .OneOnOneVoiceMembers .friend.emptyFriend .avatarHolder :is(img.avatar, .avatar) {
+.multiChatDialog[data-se-chat] .OneOnOneVoiceMembers .friend.emptyFriend .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] .OneOnOneVoiceMembers .friend.emptyFriend .avatarHolder .avatar:not(se-none) {
   opacity: 0;
   box-shadow: none !important;
 }
@@ -451,7 +468,7 @@ a.connectionStatus:not(.GamepadMode *) {
   box-shadow: none !important;
   font: 600 var(--se-fs-base)/1 var(--se-font), sans-serif !important;
   white-space: nowrap;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 /* Start Talking (you were invited): green */
@@ -464,17 +481,6 @@ a.connectionStatus:not(.GamepadMode *) {
   filter: brightness(1.1);
 }
 
-/* End / Stop Voice Chat (you are in it): red */
-.multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls:not(.WaitingForYou) .inviteButton.inviteButtonJoinVoice {
-  background: color-mix(in srgb, var(--se-danger) 16%, transparent) !important;
-  color: var(--se-danger) !important;
-}
-
-.multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls:not(.WaitingForYou) .inviteButton.inviteButtonJoinVoice:hover {
-  background: color-mix(in srgb, var(--se-danger) 90%, transparent) !important;
-  color: var(--se-text-strong) !important;
-}
-
 .multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls .inviteButton.inviteButtonDeclineVoice {
   background: var(--se-surface-2) !important;
   color: var(--se-text) !important;
@@ -482,6 +488,9 @@ a.connectionStatus:not(.GamepadMode *) {
 
 .multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls .inviteButton.inviteButtonDeclineVoice:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -500,9 +509,11 @@ a.connectionStatus:not(.GamepadMode *) {
   font-weight: 600 !important;
 }
 
+/* Positioned for the same reason as the gear (a click anywhere hung up) */
 .multiChatDialog[data-se-chat] .OneOnOneVoiceRoomControls > .OneOnOneVoiceClose {
   flex: none;
-  position: static !important;
+  position: relative !important;
+  inset: auto !important;
   box-sizing: border-box;
   display: flex !important;
   align-items: center;
@@ -513,7 +524,7 @@ a.connectionStatus:not(.GamepadMode *) {
   padding: 0 !important;
   border-radius: var(--se-radius-sm) !important;
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 /*
@@ -538,6 +549,9 @@ a.connectionStatus:not(.GamepadMode *) {
 .friendlist:not(.GamepadMode) .VoiceControlPanelButton:active:not(.chatEndVoiceChat),
 .CloseActiveVoiceWindowConfirmation:not(.GamepadMode *) .VoiceControlPanelButton:active:not(.chatEndVoiceChat) {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /*
@@ -603,7 +617,7 @@ a.connectionStatus:not(.GamepadMode *) {
 
 /*
  * "X has opened voice chat…": Steam floats it right in blue italics; the log's quiet centered
- * notice line, with a small green phone
+ * notice line, with a small green phone (the notices' small type; balanced when it wraps)
  */
 .multiChatDialog[data-se-chat] .msg.voiceChannelInvite {
   float: none !important;
@@ -614,9 +628,10 @@ a.connectionStatus:not(.GamepadMode *) {
   width: 100%;
   margin: var(--se-space-1) 0 !important;
   padding: 0 !important;
-  font: 500 var(--se-fs-base)/1.5 var(--se-font), sans-serif !important;
+  font: var(--se-type-small) !important;
   font-style: normal !important;
   text-align: center;
+  text-wrap: balance;
   color: var(--se-text-faint) !important;
 }
 
@@ -626,15 +641,16 @@ a.connectionStatus:not(.GamepadMode *) {
   width: 14px;
   height: 14px;
   background: var(--se-running);
-  -webkit-mask: var(--se-chat-ico-phone) center / contain no-repeat;
-  mask: var(--se-chat-ico-phone) center / contain no-repeat;
+  -webkit-mask: var(--se-icon-phone) center / contain no-repeat;
+  mask: var(--se-icon-phone) center / contain no-repeat;
 }
 
-.multiChatDialog[data-se-chat] .ChatMessageBlock:has(> .msg.voiceChannelInvite) {
+/* The notice sits in a wrapper .msg, beside an empty .voiceChannelInviteClear */
+.multiChatDialog[data-se-chat] .ChatMessageBlock:has(.msg.voiceChannelInvite) {
   padding-inline-start: var(--se-chat-gutter) !important;
 }
 
-.multiChatDialog[data-se-chat] .ChatMessageBlock:has(> .msg.voiceChannelInvite:only-of-type):hover {
+.multiChatDialog[data-se-chat] .ChatMessageBlock:has(.msg.voiceChannelInvite):hover {
   background: none !important;
 }
 
@@ -702,11 +718,21 @@ a.connectionStatus:not(.GamepadMode *) {
   border: 0 !important;
 }
 
-.multiChatDialog[data-se-chat] .chatHeader .chatRoomGroupHeader .ChatRoomGroupAvatar {
+.multiChatDialog[data-se-chat] .chatHeader .chatRoomGroupHeader .ChatRoomGroupAvatar,
+.multiChatDialog[data-se-chat] .chatHeader .chatRoomGroupHeader .ChatRoomMultiFriendAvatar {
   flex: none;
   width: 36px !important;
   height: 36px !important;
   margin: 0 !important;
+}
+
+/* A group without its own picture (its members'): a rounded square as the dock's, no frame */
+.multiChatDialog[data-se-chat] .chatHeader .chatRoomGroupHeader .ChatRoomMultiFriendAvatar {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--se-radius-md);
+  box-shadow: none;
+  transform: none;
 }
 
 .multiChatDialog[data-se-chat] .chatHeader .chatRoomGroupHeader .ChatRoomGroupAvatar img {
@@ -757,8 +783,14 @@ a.connectionStatus:not(.GamepadMode *) {
 }
 
 /* Section labels (Text channels, Voice channels, Online…) */
-.multiChatDialog[data-se-chat] .chatRoomGroupNavColumn :is(.ChannelTypeTitle, .ChannelTypeLabel, .chatRoomChannelGroups .chatSectionTitle, .groupName),
-.multiChatDialog[data-se-chat] .MemberListColumn :is(.ChannelTypeTitle, .ChannelTypeLabel, .chatRoomChannelGroups .chatSectionTitle, .groupName) {
+.multiChatDialog[data-se-chat] .chatRoomGroupNavColumn .ChannelTypeTitle:not(.se-none),
+.multiChatDialog[data-se-chat] .chatRoomGroupNavColumn .ChannelTypeLabel:not(.se-none),
+.multiChatDialog[data-se-chat] .chatRoomGroupNavColumn .chatRoomChannelGroups .chatSectionTitle,
+.multiChatDialog[data-se-chat] .chatRoomGroupNavColumn .groupName:not(.se-none),
+.multiChatDialog[data-se-chat] .MemberListColumn .ChannelTypeTitle:not(.se-none),
+.multiChatDialog[data-se-chat] .MemberListColumn .ChannelTypeLabel:not(.se-none),
+.multiChatDialog[data-se-chat] .MemberListColumn .chatRoomChannelGroups .chatSectionTitle,
+.multiChatDialog[data-se-chat] .MemberListColumn .groupName:not(.se-none) {
   font: var(--se-label-font) !important;
   letter-spacing: var(--se-label-spacing) !important;
   text-transform: uppercase;
@@ -785,6 +817,9 @@ a.connectionStatus:not(.GamepadMode *) {
 
 .multiChatDialog[data-se-chat] .chatRoomTextChannel.ActiveTextChannel {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
@@ -859,7 +894,8 @@ a.connectionStatus:not(.GamepadMode *) {
   overflow: visible !important;
 }
 
-.multiChatDialog[data-se-chat] .chatRoomVoiceChannel .friend .avatarHolder :is(img.avatar, .avatar) {
+.multiChatDialog[data-se-chat] .chatRoomVoiceChannel .friend .avatarHolder img.avatar,
+.multiChatDialog[data-se-chat] .chatRoomVoiceChannel .friend .avatarHolder .avatar:not(se-none) {
   border-radius: var(--se-avatar-radius) !important;
   box-shadow: 0 0 0 2px var(--se-sidebar), 0 0 0 4px var(--se-running) !important;
 }

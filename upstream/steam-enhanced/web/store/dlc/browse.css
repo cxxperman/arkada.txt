@@ -1,6 +1,6 @@
 /*
- * Continues page.css (in order, see web/store/loader.js): Browse; Browse; Browse; Platform
- * icons.
+ * Continues page.css (in order, see web/store/loader.js): Browse: tabs; Browse: filters; Browse:
+ * list; Platform icons; Narrow windows.
  */
 
 /* ---------- Browse: tabs ---------- */
@@ -81,6 +81,9 @@ html.se-store-dlc:not(#se-none) .browse_reviews .browse_tabs > a:hover {
 /* !important: another rule in this file sets background with !important */
 html.se-store-dlc:not(#se-none) .browse_reviews .browse_tabs:not([data-se-dlc-tabs]) > a.selected {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* !important: another rule in this file sets color with !important */
@@ -96,6 +99,9 @@ html.se-store-dlc:not(#se-none) .se-dlc-tabs__pill {
   height: var(--se-ctl);
   border-radius: var(--se-radius-control);
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   box-shadow: var(--se-shadow-sm);
   /* Moved by web.dom.slidePill: the slide and the width change are one transform */
   transform: translate(var(--x, 0), var(--y, 0)) scaleX(var(--sx, 1));
@@ -148,7 +154,8 @@ html.se-store-dlc:not(#se-none) .browse_filters > div {
 }
 
 /* !important: height, padding, width can come inline from Steam's markup or scripts */
-html.se-store-dlc:not(#se-none) :is(#filtertags_container, #client_filter) {
+html.se-store-dlc:not(#se-none) #filtertags_container,
+html.se-store-dlc:not(#se-none) #client_filter {
   display: flex;
   flex-direction: column;
   gap: var(--se-space-half);
@@ -206,6 +213,9 @@ html.se-store-dlc:not(#se-none) :is(#filtertags_container, #client_filter) > a {
    web/store/shared/ui.css) set background, color with !important */
 html.se-store-dlc:not(#se-none) :is(#filtertags_container, #client_filter) > a:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -237,30 +247,47 @@ html.se-store-dlc:not(#se-none) #filtertags_container > a.selected .curator_filt
   color: var(--se-accent) !important;
 }
 
-/* Preferences ("Hide ignored items", "Hide items I own"): rows with a switch at the end. */
+/*
+ * Preferences ("Hide ignored items", "Hide items I own"): rows with a switch at the end, drawn on
+ * the link's ::after (no checkbox to restyle) in the shared switch's tokens and colours
+ * (web/shared/switch.css); the knob is a gradient dot.
+ */
 html.se-store-dlc:not(#se-none) #client_filter > a::after {
   content: '';
   flex: none;
-  width: 30px;
-  height: 18px;
+  width: var(--se-switch-w);
+  height: var(--se-switch-h);
   margin-inline-start: auto;
   border-radius: var(--se-radius-control);
   background:
-    radial-gradient(circle at 9px 50%, var(--se-text-muted) 0 6px, transparent 6.5px),
-    var(--se-surface-2);
-  box-shadow: var(--se-edge);
-  transition: background var(--se-dur);
+    radial-gradient(circle at calc(var(--se-switch-h) / 2) 50%, var(--se-text-muted) 0 calc(var(--se-switch-knob) / 2), transparent calc(var(--se-switch-knob) / 2 + .5px)),
+    var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  transition: box-shadow var(--se-dur);
+}
+
+html.se-store-dlc:not(#se-none) #client_filter > a:hover::after {
+  box-shadow: var(--se-field-edge-hover);
 }
 
 html.se-store-dlc:not(#se-none) #client_filter > a:is(.checked, .selected)::after {
   background:
-    radial-gradient(circle at 21px 50%, var(--se-on-accent) 0 6px, transparent 6.5px),
+    radial-gradient(circle at calc(var(--se-switch-w) - var(--se-switch-h) / 2) 50%, var(--se-on-accent) 0 calc(var(--se-switch-knob) / 2), transparent calc(var(--se-switch-knob) / 2 + .5px)),
     var(--se-accent);
+  box-shadow: none;
+}
+
+html.se-store-dlc:not(#se-none) #client_filter > a:is(.checked, .selected):hover::after {
+  background:
+    radial-gradient(circle at calc(var(--se-switch-w) - var(--se-switch-h) / 2) 50%, var(--se-on-accent) 0 calc(var(--se-switch-knob) / 2), transparent calc(var(--se-switch-knob) / 2 + .5px)),
+    var(--se-accent-hover);
 }
 
 /* Steam's own checkbox sprite in these rows gives way to the switch. */
 /* !important: display can come inline from Steam's markup or scripts */
-html.se-store-dlc:not(#se-none) #client_filter > a > :is(img, .checkbox, span:empty) {
+html.se-store-dlc:not(#se-none) #client_filter > a > img:not(.se-none),
+html.se-store-dlc:not(#se-none) #client_filter > a > .checkbox:not(se-none),
+html.se-store-dlc:not(#se-none) #client_filter > a > span:empty {
   display: none !important;
 }
 
@@ -331,7 +358,7 @@ html.se-store-dlc:not(#se-none) #RecommendationsRows .recommendation > div:first
 }
 
 /* Options button: on the capsule's top-right corner. The capsule anchor is unpositioned (the
-   price chip needs the row), so the corner is measured from the row's 10px padding. */
+   price chip needs the row), so the corner is measured from the row's padding (--se-space-3). */
 html.se-store-dlc:not(#se-none) #RecommendationsRows .ds_options {
   top: var(--se-space-4);
   inset-inline: calc(var(--se-space-3) + var(--se-dlc-cap) - var(--se-space-6)) auto !important; /* Steam can set it inline */
@@ -475,7 +502,7 @@ html.se-store-dlc:not(#se-none) .platform_img.win {
 }
 
 html.se-store-dlc:not(#se-none) .platform_img.music {
-  --se-dlc-platform: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 3v12.5a3.5 3.5 0 1 1-2-3.16V7.3l-9 1.6v8.6a3.5 3.5 0 1 1-2-3.16V5.5z' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E");
+  --se-dlc-platform: var(--se-icon-music);
 }
 
 html.se-store-dlc:not(#se-none) #RecommendationsRows .recommendation_desc {

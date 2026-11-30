@@ -52,20 +52,6 @@
   flex-shrink: 0 !important;
 }
 
-/* Native tooltip hitboxes for Friends & Chat controls. */
-.se-chat-tooltip-host {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-
-.se-chat-tooltip-host > *,
-.se-chat-tooltip-hitbox {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /*
  * Unread chats: Steam's gold "1 Unread Message" bar over the list becomes the theme's accent
  * pill (the chat log's jump bar), and a friend's gold message count in "Unread Messages"
@@ -92,7 +78,7 @@
   text-overflow: ellipsis;
   color: var(--se-bg-ink) !important;
   transform: translateX(-50%);
-  transition: filter var(--se-dur) ease-out;
+  transition: filter var(--se-dur) var(--se-ease);
 }
 
 .friendlist:not(.GamepadMode) .unreadMessageViolator:hover {
@@ -184,7 +170,10 @@
   color: color-mix(in srgb, var(--se-status-icon-color) 70%, transparent);
 }
 
-.KxAI_M9gWx3OnKSshHOs6:not(.GamepadMode *) :is(.SVGIcon_MobilePhone, .SVGIcon_BigPicture, .SVGIcon_SteamDeck, .SVGIcon_VRIcon):not(#se-none) {
+.KxAI_M9gWx3OnKSshHOs6:not(.GamepadMode *) .SVGIcon_MobilePhone:not(#se-none),
+.KxAI_M9gWx3OnKSshHOs6:not(.GamepadMode *) .SVGIcon_BigPicture:not(#se-none),
+.KxAI_M9gWx3OnKSshHOs6:not(.GamepadMode *) .SVGIcon_SteamDeck:not(#se-none),
+.KxAI_M9gWx3OnKSshHOs6:not(.GamepadMode *) .SVGIcon_VRIcon:not(#se-none) {
   display: block;
   width: 14px;
   height: 14px;
@@ -262,7 +251,7 @@
 }
 
 ._1DsumfIa3MlkzUV9EXY5W9._2rXc7hLg6bohWZ-JpRcYEB:not(.GamepadMode *)::before {
-  animation: se-snooze-breathe var(--se-dur-breathe) ease-in-out infinite;
+  animation: se-snooze-breathe var(--se-dur-breathe) var(--se-ease-inout) infinite;
 }
 
 @keyframes se-snooze-breathe {

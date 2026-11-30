@@ -46,15 +46,6 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="wash"] {
  */
 html.se-store-wishlist:not(#se-none) [data-se-wl="page"] {
   --se-wl-rail: 18.5rem;
-  /* The mockup's in-between steps: chips and icon gaps, the compact row's inset and line gap,
-     the cart button's sides. */
-  --se-wl-6: 6px;
-  --se-wl-3: 3px;
-  --se-wl-14: 14px;
-  --se-wl-7: 7px;
-  --se-wl-10: 10px;
-  --se-wl-20: 20px;
-  --se-wl-15: 15px;
   box-sizing: border-box;
   display: grid;
   grid-template-columns: var(--se-wl-rail) minmax(0, 1fr);
@@ -166,7 +157,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-stat"][hidden] {
   display: none;
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="own-stat-value"], [data-se-wl="own-stat-value-sale"]) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-stat-value"],
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-stat-value-sale"] {
   color: var(--se-text-strong);
   font: 800 var(--se-fs-3xl)/1.2 var(--se-font); /* the mockup's figure */
   font-variant-numeric: tabular-nums;
@@ -189,7 +181,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="owner"] h2 {
 }
 
 /* Only the title on a friend's wishlist: centred beside the avatar. */
-html.se-store-wishlist:not(#se-none) [data-se-wl="page"]:not(:has([data-se-wl="share"])) [data-se-wl="owner"] :is(h2, [data-se-wl="own-heading"]) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="page"]:not(:has([data-se-wl="share"])) [data-se-wl="owner"] h2:not(.se-none),
+html.se-store-wishlist:not(#se-none) [data-se-wl="page"]:not(:has([data-se-wl="share"])) [data-se-wl="owner"] [data-se-wl="own-heading"] {
   grid-row: 1 / span 2;
   align-self: center;
 }
@@ -209,7 +202,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="page"]:not(:has([data-se-wl="s
   display: none;
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="own-share"], [data-se-wl="own-notify"]) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-share"],
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-notify"] {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -234,16 +228,19 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-notify"] {
   padding: 0;
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="own-share"], [data-se-wl="own-notify"]):hover {
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-share"]:hover,
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-notify"]:hover {
   background: var(--se-btn-bg-hover);
   color: var(--se-btn-color-hover);
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="own-share"], [data-se-wl="own-notify"]):active {
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-share"]:active,
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-notify"]:active {
   transform: scale(var(--se-press-scale));
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="own-share"], [data-se-wl="own-notify"]):focus-visible {
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-share"]:focus-visible,
+html.se-store-wishlist:not(#se-none) [data-se-wl="own-notify"]:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
@@ -363,9 +360,6 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="list"] {
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="card"] {
   --se-wl-handle-w: 48px;
-  --se-wl-gap: 18px;
-  --se-wl-pad-y: 14px;
-  --se-wl-pad-end: 18px;
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
@@ -381,8 +375,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="card"] {
     "handle capsule tags  cats  added"
     "handle capsule .     .     .    ";
   align-items: start;
-  gap: var(--se-space-2) var(--se-wl-gap);
-  padding: var(--se-wl-pad-y) var(--se-wl-pad-end) var(--se-wl-pad-y) var(--se-space-3);
+  gap: var(--se-space-2) var(--se-space-4);
+  padding: var(--se-space-4) var(--se-space-4) var(--se-space-4) var(--se-space-3);
   border: 0;
   color: var(--se-text-dim);
 }
@@ -424,7 +418,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="handle"] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
   width: auto;
   min-width: 0;
   height: auto;
@@ -465,6 +459,9 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="grip"] > * {
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="grip"]:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
 }
 
@@ -476,8 +473,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="rank"] {
   padding: 0;
   border: 0;
   border-radius: var(--se-radius-sm);
-  background: var(--se-field);
-  box-shadow: var(--se-edge);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
   color: var(--se-text);
   font: 700 var(--se-fs-md)/1 var(--se-font);
   font-variant-numeric: tabular-nums;
@@ -576,7 +573,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="facts"] {
 html.se-store-wishlist:not(#se-none) [data-se-wl="fact"] {
   display: inline-flex;
   align-items: center;
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="fact"]::before {
@@ -591,10 +588,6 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="fact"]::before {
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="fact"]:last-child:not(:first-child) {
   order: -1;
-}
-
-html.se-store-wishlist:not(#se-none) [data-se-wl="fact"]:last-child:not(:first-child) {
-  color: var(--se-accent);
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="fact"]:last-child:not(:first-child)::before {
@@ -612,12 +605,16 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="fact-label"] {
 }
 
 /* How the reviews lean (page.js reads Steam's words): Mixed in amber with the thumb on its
-   side, negative in red with the thumb down. Positive keeps the accent and the thumb up. */
-html.se-store-wishlist:not(#se-none) [data-se-wl="fact"][data-se-wl-review][data-se-wl-review="mixed"] {
+   side, negative in red with the thumb down. Positive in --se-review-positive with the thumb up. */
+html.se-store-wishlist:not(#se-none) [data-se-wl="fact"][data-se-wl-review="positive"] {
+  color: var(--se-review-positive);
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl="fact"][data-se-wl-review="mixed"] {
   color: var(--se-warning);
 }
 
-html.se-store-wishlist:not(#se-none) [data-se-wl="fact"][data-se-wl-review][data-se-wl-review="negative"] {
+html.se-store-wishlist:not(#se-none) [data-se-wl="fact"][data-se-wl-review="negative"] {
   color: var(--se-danger);
 }
 
@@ -629,7 +626,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="fact"][data-se-wl-review="nega
   rotate: 180deg;
 }
 
-/* Steam colours the review summary by score: the mockup's one accent instead. */
+/* Steam colours the review summary by score: the fact's own colour (by its lean) instead. */
 /* !important: Steam colours the summary inline by score */
 html.se-store-wishlist:not(#se-none) [data-se-wl="fact-value"],
 html.se-store-wishlist:not(#se-none) [data-se-wl="fact-value"] * {
@@ -651,7 +648,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="extras"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
   max-height: var(--se-ctl-sm);
   min-width: 0;
   overflow: hidden;
@@ -689,7 +686,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="tag"] {
 }
 
 /* Labels the layout already says: kept for screen readers only. */
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="tags-label"], [data-se-wl="remove-label"]) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="tags-label"],
+html.se-store-wishlist:not(#se-none) [data-se-wl="remove-label"] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -699,17 +697,17 @@ html.se-store-wishlist:not(#se-none) :is([data-se-wl="tags-label"], [data-se-wl=
 }
 
 /* Your categories: a small label, its chips and the add button. */
-/* Right after the tags: 6px from the last one, as chips are spaced (the column gap is wider). */
+/* Right after the tags, spaced from the last one as chips are (the column gap is wider). */
 html.se-store-wishlist:not(#se-none) [data-se-wl="cats"] {
   grid-area: cats;
   align-self: start;
   display: flex;
   align-items: center;
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
   width: auto;
   height: auto;
   min-width: 0;
-  margin: 0 0 0 calc(var(--se-wl-6) - var(--se-wl-gap));
+  margin: 0 0 0 calc(var(--se-space-2) - var(--se-space-4)); /* the column gap, less a chip gap */
 }
 
 /* Steam's category list and its box, while you have none on this game: out of the line, so
@@ -726,7 +724,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="cats"] > * > * {
 html.se-store-wishlist:not(#se-none) [data-se-wl="cats"] > * {
   display: flex;
   align-items: center;
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
   width: auto;
   height: auto;
 }
@@ -744,7 +742,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="cats-label"] {
 /* !important: the shared icon button (shared/ui-buttons.css) sizes it square */
 html.se-store-wishlist:not(#se-none) [data-se-wl="cat-add"] {
   display: inline-flex;
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
   width: auto !important;
   height: var(--se-chip-h) !important;
   padding: var(--se-chip-pad);
@@ -775,7 +773,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="buy"] {
 
 /* !important: Steam boxes the price and button together (background, edge, padding) from its
    own rules at higher weight */
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="buy"], [data-se-wl="buy"] > div) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="buy"]:not(se-none),
+html.se-store-wishlist:not(#se-none) [data-se-wl="buy"] > div {
   display: flex;
   align-items: center;
   gap: var(--se-space-2);
@@ -802,7 +801,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="buy"] a:has([data-se-price]) {
    button: 14px each side, the icon 8px from the label. */
 html.se-store-wishlist:not(#se-none) [data-se-wl="cart"] {
   gap: var(--se-space-2);
-  padding: 0 var(--se-wl-14);
+  padding: 0 var(--se-space-4);
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="cart"]::before {
@@ -828,7 +827,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="added"] {
   align-self: center;
   display: flex;
   align-items: center;
-  gap: var(--se-wl-6);
+  gap: var(--se-space-2);
   margin: 0;
   color: var(--se-text-muted);
   font: 500 var(--se-fs-sm)/1.3 var(--se-font);
@@ -893,7 +892,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="remove"]:active {
  * Add to Cart as an icon and remove. Steam keeps its own row height, so rows are spaced by it.
  */
 html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] [data-se-wl="list"] {
-  padding-block: var(--se-wl-6);
+  padding-block: var(--se-space-2);
   border-radius: var(--se-radius-card);
   background: var(--se-card-bg);
   box-shadow: var(--se-card-edge);
@@ -908,9 +907,9 @@ html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] [data-se-wl="ca
     "handle capsule facts added buy remove";
   align-content: center;
   align-items: center;
-  gap: var(--se-wl-3) var(--se-space-3);
-  margin-inline: var(--se-wl-6);
-  padding: var(--se-wl-6) var(--se-space-2) var(--se-wl-6) var(--se-space-1);
+  gap: var(--se-space-1) var(--se-space-3);
+  margin-inline: var(--se-space-2);
+  padding: var(--se-space-2) var(--se-space-2) var(--se-space-2) var(--se-space-1);
   border-radius: var(--se-radius-ml) !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -1034,7 +1033,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] [data-se-wl="ca
   white-space: nowrap;
 }
 
-html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] :is([data-se-wl="extras"], [data-se-wl="cats"]) {
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] [data-se-wl="extras"],
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] [data-se-wl="cats"] {
   display: none;
 }
 
@@ -1069,7 +1069,8 @@ html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] :is([data-se-wl
     justify-self: start;
   }
 
-  html.se-store-wishlist:not(#se-none) :is([data-se-wl="cats"], [data-se-wl="extras"]) {
+  html.se-store-wishlist:not(#se-none) [data-se-wl="cats"],
+  html.se-store-wishlist:not(#se-none) [data-se-wl="extras"] {
     display: none;
   }
 }

@@ -51,6 +51,9 @@ html.se-store-dlc:not(#se-none) .creator_grid_ctn .navigation_bar > a:hover {
 /* !important: another rule in this file sets background, color with !important */
 html.se-store-dlc:not(#se-none) .creator_grid_ctn .navigation_bar > a.selected {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -94,7 +97,8 @@ html.se-store-dlc:not(#se-none) .creator_grid_ctn .curator_report a::before {
   width: 16px;
   height: 16px;
   background: var(--se-text);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-flag) center / contain no-repeat;
+  mask: var(--se-icon-flag) center / contain no-repeat;
 }
 
 /* ---------- Featured carousels ---------- */
@@ -168,7 +172,7 @@ html.se-store-dlc:not(#se-none) .se-dlc-spot__layer {
   background: center / cover no-repeat;
   opacity: 0;
   scale: 1.04;
-  transition: opacity .8s var(--se-ease), scale 6s linear;
+  transition: opacity var(--se-dur-crossfade) var(--se-ease), scale var(--se-dur-drift) linear;
 }
 
 html.se-store-dlc:not(#se-none) .se-dlc-spot__layer[data-on] {
@@ -433,16 +437,11 @@ html.se-store-dlc:not(#se-none) .curator_featured .screenshots > div[data-se-on]
   border-radius: var(--se-radius-control);
   background: var(--se-accent);
   transform-origin: left;
-  animation: se-dlc-spot-timer var(--se-dlc-spot-ms, 6000ms) linear forwards;
+  animation: se-fill var(--se-dlc-spot-ms, 6000ms) linear forwards;
 }
 
 html.se-store-dlc:not(#se-none) .curator_featured :is(.focus:hover, [data-se-paused]) .screenshots > div[data-se-on]::after {
   animation-play-state: paused;
-}
-
-@keyframes se-dlc-spot-timer {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
 }
 
 /* Paging dots: a short pill for each item, the current one long and accented. */

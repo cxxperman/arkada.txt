@@ -83,7 +83,7 @@ html.se-community-discussions-home #quicklistselect_options :not(.option, .popup
 }
 
 /* Game search: Steam's box art (forums.css: the container's background and its ::before strip)
-   gone; the field a pill; Steam's magnifier image inside it on the right */
+   gone */
 html.se-community-discussions-home .discussions_game_searchoption {
   position: relative;
   flex: 1;
@@ -110,52 +110,22 @@ html.se-community-discussions-home #game_search_form .discussionSearchTextContai
   display: none !important;
 }
 
+/* The shared search field (web/shared/search-field.css; home.js tags it, Steam's image button
+   is its magnifier), at the large height
+   !important: Steam's forums.css places the field absolutely, at equal or higher weight */
 html.se-community-discussions-home #game_search_form .discussionSearchText {
+  --se-search-h: var(--se-ctl-lg);
+  --se-search-font: var(--se-type-control-lg);
   position: static !important;
   inset: auto !important;
   display: block !important;
-  box-sizing: border-box;
   width: 100% !important;
-  height: var(--se-ctl-lg) !important;
-  margin: 0 !important;
-  padding: 0 var(--se-space-7) 0 var(--se-space-5) !important;
-  border: 0 !important;
-  border-radius: var(--se-radius-control) !important;
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge) !important;
-  color: var(--se-text) !important;
-  font: var(--se-type-control-lg) !important;
-  outline: 0 !important;
   transform: none !important;
 }
 
-html.se-community-discussions-home #game_search_form .discussionSearchText::placeholder {
-  color: var(--se-text-faint);
-  font-style: normal;
-}
-
-html.se-community-discussions-home #game_search_form .discussionSearchText:focus {
-  box-shadow: inset 0 0 0 1px var(--se-text-faint) !important;
-}
-
-html.se-community-discussions-home #game_search_form .discussionSearchTextSubmitImg {
-  position: absolute !important;
-  top: 50% !important;
-  right: 16px !important;
-  left: auto !important;
-  margin: 0 !important;
-  opacity: .55;
-  transform: translateY(-50%);
-  cursor: pointer;
-  transition: opacity var(--se-dur);
-}
-
-html.se-community-discussions-home #game_search_form .discussionSearchTextSubmitImg:hover {
-  opacity: .9;
-}
-
 /* Suggestions: one popup the field's width (Steam places it inline; the search option is its
-   containing block), Steam's inner panels flattened, rows that highlight */
+   containing block), the web's menu panel (--se-panel-* / --se-menu-*, as web/shared/select.css),
+   Steam's inner panels flattened, rows that highlight */
 html.se-community-discussions-home #game_select_suggestions_ctn {
   position: absolute !important;
   top: calc(100% + 6px) !important;
@@ -164,14 +134,16 @@ html.se-community-discussions-home #game_select_suggestions_ctn {
   z-index: var(--se-z-dropdown);
   box-sizing: border-box;
   width: auto !important;
-  max-height: 420px;
+  max-height: var(--se-menu-max-h);
   margin: 0 !important;
-  padding: var(--se-space-2) !important;
+  padding: var(--se-menu-pad) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-md);
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-shadow-pop) !important;
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg) !important;
+  box-shadow: var(--se-panel-shadow) !important;
+  backdrop-filter: var(--se-blur-panel);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Steam can leave the popup open with no rows (after the field is cleared): hide it then */
@@ -190,20 +162,27 @@ html.se-community-discussions-home #game_select_suggestions_ctn :not(a, .match, 
   box-shadow: none !important;
 }
 
-html.se-community-discussions-home #game_select_suggestions_ctn :is(a, .match, .popup_menu_item) {
+html.se-community-discussions-home #game_select_suggestions_ctn a:not(.se-none),
+html.se-community-discussions-home #game_select_suggestions_ctn .match,
+html.se-community-discussions-home #game_select_suggestions_ctn .popup_menu_item {
   display: block;
-  padding: var(--se-space-2) var(--se-space-3) !important;
-  border-radius: var(--se-radius-sm);
+  padding: var(--se-menu-item-pad) !important;
+  border-radius: var(--se-menu-item-radius);
   background: none !important;
   color: var(--se-text-dim) !important;
-  font: var(--se-type-body-lg) !important;
+  font: var(--se-menu-item-font) !important;
   text-decoration: none !important;
   cursor: pointer;
   transition: background-color var(--se-dur), color var(--se-dur);
 }
 
-html.se-community-discussions-home #game_select_suggestions_ctn :is(a, .match, .popup_menu_item):is(:hover, .focus, .selected, .active) {
+html.se-community-discussions-home #game_select_suggestions_ctn a:not(.se-none):is(:hover, .focus, .selected, .active),
+html.se-community-discussions-home #game_select_suggestions_ctn .match:is(:hover, .focus, .selected, .active),
+html.se-community-discussions-home #game_select_suggestions_ctn .popup_menu_item:is(:hover, .focus, .selected, .active) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -326,7 +305,8 @@ html.se-community-discussions-home .discussions_game_topics .forum_topic_name.op
   grid-row: 1 / -1;
 }
 
-html.se-community-discussions-home .discussions_game_topics :is(.forum_topic_reply_count, .forum_topic_award_count) {
+html.se-community-discussions-home .discussions_game_topics .forum_topic_reply_count,
+html.se-community-discussions-home .discussions_game_topics .forum_topic_award_count {
   padding: var(--se-space-1) var(--se-space-2) !important;
 }
 
@@ -362,8 +342,9 @@ html.se-community-discussions-home .discussions_game_footer a::after {
   width: 14px;
   height: 14px;
   background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  rotate: -90deg; /* core's chevron points down */
 }
 
 html.se-community-discussions-home .discussions_game_footer a:hover {
@@ -485,7 +466,7 @@ html.se-community-discussions-home .discussions_recentlyplayed[data-se-dsc-cover
   margin: 0 !important;
   border-radius: var(--se-radius-sm);
   object-fit: cover;
-  box-shadow: 0 0 0 1px var(--se-white-14), 0 10px 22px -8px var(--se-black-90);
+  box-shadow: 0 0 0 1px var(--se-white-14), var(--se-shadow-card);
   transition: transform var(--se-dur-slow) var(--se-ease);
 }
 
@@ -520,7 +501,7 @@ html.se-community-discussions-home .discussions_recentlyplayed a::after {
   border-radius: inherit;
 }
 
-/* Unread: the "New" pill (above), placed in the corner; the card's own ::before/::after are
+/* Unread: the "New" pill (home-tabs.css), placed in the corner; the card's own ::before/::after are
    the art */
 html.se-community-discussions-home .discussions_recentlyplayed.unread a::before {
   position: absolute;
@@ -537,12 +518,6 @@ html.se-community-discussions-home .discussions_recentlyplayed.unread a::before 
 }
 
 @media (max-width: 1100px) {
-  html.se-community-discussions-home .forum_list_ctn,
-  html.se-community-discussions-home #forum_list_games > .maincontent {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-
-
   html.se-community-discussions-home #game_results_area {
     grid-template-columns: minmax(0, 1fr);
   }

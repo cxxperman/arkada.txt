@@ -38,11 +38,9 @@
   let searchBar;
   let searchInput;
   let filtersBtn;
-  let viewsSlot;
   let viewsResizeObserver;
   let viewsWatchedNode = null;
   let viewsWidth = -1;
-  let viewsX = null;
 
   /*
    * Runs `callback` once the library's list is mounted, navigating there first if needed.
@@ -88,6 +86,48 @@
     mountWait = null;
   }
 
+  /*
+   * What's typed reaches Steam's field after the letter has painted, at most once per FORWARD_MS:
+   * Steam filters the whole list inside the forwarded input event (up to ~170 ms a key with a big
+   * library), which held up the letter and the next key. A key after a quiet spell goes on the
+   * frame after its paint (a frame, then a task); keys in the meantime go as one change (the
+   * callback reads the field when it runs).
+   */
+  const FORWARD_MS = 150;
+  let forwardTimer = 0;
+  let forwardFrame = 0;
+  let forwardedAt = -Infinity;
+  let forwardFn = null;
+
+  function cancelForward() {
+    cancelAnimationFrame(forwardFrame);
+    clearTimeout(forwardTimer);
+    forwardFrame = 0;
+    forwardTimer = 0;
+    forwardFn = null;
+  }
+
+  function forwardNow() {
+    const fn = forwardFn;
+    cancelForward();
+    fn?.();
+    forwardedAt = performance.now();
+  }
+
+  function forward(fn) {
+    forwardFn = fn;
+    if (forwardTimer || forwardFrame) return;
+    const wait = forwardedAt + FORWARD_MS - performance.now();
+    if (wait > 0) {
+      forwardTimer = setTimeout(forwardNow, wait);
+      return;
+    }
+    forwardFrame = requestAnimationFrame(() => {
+      forwardFrame = 0;
+      forwardTimer = setTimeout(forwardNow, 0);
+    });
+  }
+
   // Title-bar library search and filter button
   const setNativeSearchValue = (value) => {
     const native = document.querySelector(SEARCH_INPUT);
@@ -126,7 +166,6 @@
 
     searchInput = searchBar.querySelector('input');
     filtersBtn = searchBar.querySelector('.se-title-filters');
-    viewsSlot = searchBar.querySelector('.se-title-views');
     let lastTypedAt = 0;
 
     const retainSearchFocus = () => {
@@ -135,7 +174,7 @@
       searchInput.focus({ preventScroll: true });
       try {
         searchInput.setSelectionRange(caretPos, caretPos);
-      } catch {}
+      } catch { /* a field gone or not focusable: nothing to restore */ }
     };
 
     searchInput.addEventListener('input', () => {
@@ -144,15 +183,18 @@
       searchBar.classList.toggle('se-has-text', !!value);
       if (window.__seDownloads?.library) {
         cancelMountWait();
+        cancelForward();
         window.__seDownloads.searchGames(value);
         return;
       }
-      whenLibraryMounted(() => {
-        setNativeSearchValue(searchInput.value);
-        retainSearchFocus();
-        requestAnimationFrame(retainSearchFocus);
-        setTimeout(retainSearchFocus, 120);
-      });
+      forward(() =>
+        whenLibraryMounted(() => {
+          setNativeSearchValue(searchInput.value);
+          retainSearchFocus();
+          requestAnimationFrame(retainSearchFocus);
+          setTimeout(retainSearchFocus, 120);
+        })
+      );
     });
 
     searchInput.addEventListener('blur', () => {
@@ -163,6 +205,7 @@
     searchInput.addEventListener('keydown', (event) => {
       event.stopPropagation();
       if (event.key === 'Escape') {
+        cancelForward();
         searchInput.value = '';
         searchBar.classList.remove('se-has-text');
         const downloads = window.__seDownloads;
@@ -175,6 +218,8 @@
           if (downloads.openFirstGame()) searchInput.blur();
           return;
         }
+        // The list filtered by everything typed first
+        if (forwardFn) forwardNow();
         const firstRow = document.querySelector(GAME_ROW);
         if (firstRow) {
           firstRow.click();
@@ -234,33 +279,36 @@
 
   /*
    * The view toggles (Recent, Ready to play, then Steam's Linux toggle and plugin toggles) sit
-   * fixed inside the title-bar search, just before Filters. The field
-   * reserves the group's measured width in its views slot; the group then takes the slot's
-   * place (--se-title-views-x on <body>). Each value is written only when it changes.
+   * fixed inside the title-bar search, just before Filters. The field reserves the group's
+   * width in its views slot (--se-title-views-w, SE.chromeVars), and the group's place follows from
+   * the field's own (title-bar.css, from --se-title-search-x and -w). Nothing is read: the
+   * width comes with the group's ResizeObserver entries, written there before the frame paints;
+   * measured in the title bar's pass, it and the slot's place each paid the style pass of the
+   * page Steam was drawing.
    */
-  // `measure`: the title bar's geometry may have moved (client/navigation/title-bar.js); else
-  // the last reads stand unless the group itself changed
-  function syncSearchViews(group, measure = true) {
-    if (!searchBar) return;
-    if (!measure && group === viewsWatchedNode) return;
-    if (group !== viewsWatchedNode && window.ResizeObserver) {
-      viewsResizeObserver ??= new ResizeObserver(() => ns.titleBar.markGeometry());
-      if (viewsWatchedNode) viewsResizeObserver.unobserve(viewsWatchedNode);
-      if (group) viewsResizeObserver.observe(group);
-      viewsWatchedNode = group;
+  function setViewsWidth(width) {
+    if (width === viewsWidth) return;
+    viewsWidth = width;
+    searchBar?.classList.toggle('se-has-views', width > 0);
+    SE.chromeVars.set('--se-title-views-w', width > 0 ? `${width}px` : null);
+    SE.attr(document.body, 'data-se-title-views', width > 0 && searchBar?.isConnected ? '' : null);
+  }
+
+  function onViewsSize(entries) {
+    for (const { target, borderBoxSize } of entries) {
+      if (target !== viewsWatchedNode) continue;
+      setViewsWidth(Math.ceil(borderBoxSize?.[0]?.inlineSize || 0));
     }
-    const width = group ? Math.ceil(group.getBoundingClientRect().width) : 0;
-    if (width !== viewsWidth) {
-      viewsWidth = width;
-      searchBar.classList.toggle('se-has-views', width > 0);
-      SE.cssVar(searchBar, '--se-title-views-w', width > 0 ? `${width}px` : null);
-    }
-    const x = width > 0 && searchBar.isConnected
-      ? `${Math.round(viewsSlot.getBoundingClientRect().left)}px`
-      : null;
-    if (x === viewsX) return;
-    viewsX = x;
-    SE.cssVar(document.body, '--se-title-views-x', x);
+  }
+
+  function syncSearchViews(group) {
+    if (!searchBar || group === viewsWatchedNode) return;
+    viewsResizeObserver ??= new ResizeObserver(onViewsSize);
+    if (viewsWatchedNode) viewsResizeObserver.unobserve(viewsWatchedNode);
+    viewsWatchedNode = group;
+    // A group's width comes with its first entry
+    if (group) viewsResizeObserver.observe(group);
+    else setViewsWidth(0);
   }
 
   function cleanup() {
@@ -278,6 +326,7 @@
     },
     destroy() {
       cancelMountWait();
+      cancelForward();
       viewsResizeObserver?.disconnect();
       removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('keydown', onGlobalKeyDown, true);

@@ -14,10 +14,10 @@
   const collectionStore = () => collectionStoreFound || (collectionStoreFound = SE.global('collectionStore'));
   const client = () => SE.global('SteamClient', (sc) => !!sc.Apps) || window.SteamClient;
 
-  // Steam's own source for a game's library art (core/runtime.js)
+  // Steam's own source for a game's library art (core/runtime-art.js)
   const { libraryArt } = SE;
 
-  // The settings menu (client/shared/menu.js), under the names the Home's parts use
+  // The settings menu (client/shared/popups/menu.js), under the names the Home's parts use
   const M = SE.settingsMenu;
   Object.assign(ns, {
     closeMenu: M.close, menuGroup: M.group, menuHeight: M.height, menuOption: M.option, menuRadio: M.radio,
@@ -25,7 +25,7 @@
     openMenu: M.open, placeMenu: M.place, repaintMenu: M.repaint,
   });
 
-  // The art fallback chain (core/runtime.js SE.art)
+  // The art fallback chain (core/runtime-art.js SE.art)
   const { img: artImg, tag: imgTag, onLoad: onImgLoad, onError: onImgError } = SE.art;
 
   // innerHTML only when the markup changed (compared with what was last written, not with the
@@ -45,17 +45,7 @@
   }
 
   // A day relative to today: Today, Yesterday, n days ago, then the date
-  function when(t) {
-    if (!t) return '';
-    const d = new Date(t * 1000);
-    const now = new Date();
-    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-    const days = Math.round((day(now) - day(d)) / 86400000);
-    if (days <= 0) return 'Today';
-    if (days === 1) return 'Yesterday';
-    if (days < 7) return `${days} days ago`;
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  }
+  const when = (t) => SE.day(t, { recent: true });
 
   const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" fill-opacity=".32" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"></path></svg>';
   const ICON_INSTALL = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
@@ -67,7 +57,7 @@
     `<button type="button" class="se-hs-pickbtn" data-panel-menu aria-label="${SE.esc(name)} settings" title="Settings" aria-haspopup="dialog" aria-expanded="false">${ICON_DOTS}</button>`;
 
   // The stage goes narrow at this width of its own (not the window's: the game list and the
-  // Friends dock take a share of it). stage.js reads the Home's width each pass.
+  // Friends dock take a share of it). stage.js reads the Home's width after a resize.
   const NARROW_AT = 1100;
 
   /*

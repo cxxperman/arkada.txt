@@ -1,0 +1,13 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Background motion, Still. The startup backgrounds'
+ * moving parts stop, as under reduced motion (client/startup/startup.css, its last block):
+ * Aurora's glows and the Mosaic's tiles.
+ */
+html[data-se-startup] .se-startup-glow {
+  animation: none;
+}
+
+html[data-se-startup] .se-startup-mosaic > span {
+  animation: none;
+  opacity: .3;
+}

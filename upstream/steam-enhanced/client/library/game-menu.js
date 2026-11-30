@@ -3,14 +3,14 @@
  * (client/library/game-menu.css): a bar of the quick actions on top, an icon over a short word
  * each (Play, Install or Stop tinted as the game page's button; Favorite; Files; Hide;
  * Uninstall in red), then rows with an icon, Steam's name and a hint (Collections, shortcut,
- * back up, private, other rows and plugins' rows), Properties last.
+ * back up, private, CD keys, other rows and plugins' rows), Properties last.
  *
  * Steam's rows stay Steam's (its library context menu: their clicks, plugins' rows) and are told
  * apart by their key or what they run (their onSelected), never by their words. Manage's rows are
  * drawn in the menu itself: the menu class's BuildManageSubmenu hands back its rows, not the
  * submenu. React owns Steam's rows, so they are never moved: the panel is a grid and each row's
  * place is its CSS `order`. Add to › and Remove from › are hidden: Collections opens the
- * theme's picker (SE.picker, client/shared/picker.js) in the menu's place: every collection
+ * theme's picker (SE.picker, client/shared/popups/picker.js) in the menu's place: every collection
  * ticked or not, a search, and a row making a new one; its ‹ shows the menu again. The theme's
  * row and dividers are plain nodes put among Steam's rows (React never owns them).
  *
@@ -37,6 +37,7 @@
     unlist: 'Its files stay on your PC',
     backup: 'Save a copy to restore later',
     private: 'Friends won’t see it',
+    cdkeys: 'Activation keys to copy',
     manage: 'Shortcuts, hide, uninstall',
     dismiss: 'Stop suggesting it',
     properties: 'Updates, launch options, DLC',
@@ -182,8 +183,9 @@
       if ('onSelected' in props) {
         // Browse local files runs the same shared closure as the main action: told by Steam's own (localized) name
         if (props.children && props.children === run(() => live.api?.localize('#GameAction_BrowseLocalFiles'))) return 'browse';
-        // Dismiss from Play Next runs a bound method (no source): told by its localized name
+        // Dismiss from Play Next and CD keys run bound methods (no source): told by their localized names
         if (props.children && props.children === run(() => live.api?.localize('#GameAction_DismissPlayNext'))) return 'dismiss';
+        if (props.children && props.children === run(() => live.api?.localize('#GameAction_ViewCDKeys'))) return 'cdkeys';
         if (!props.onSelected) {
           const kind = disabledKind(f);
           if (kind) disabledRows.add(row);
@@ -240,8 +242,9 @@
    * A row of the theme's, in Steam's row classes (hover, press) so it looks like its neighbours.
    * Pointing at it closes an open submenu (a plugin's), as pointing at Steam's own rows does:
    * through the menu's HideSubMenu, never the submenu's own Hide (that hides its parent too).
+   * { chevron: false } for a row that runs at once (Collections opens a picker).
    */
-  function ownRow(doc, kind, label, instance, onClick) {
+  function ownRow(doc, kind, label, instance, onClick, { chevron = true } = {}) {
     const node = doc.createElement('button');
     node.type = 'button';
     node.className = [live.api?.menuStyles?.MenuItem, C.contextMenuItem, 'contextMenuItem'].filter(Boolean).join(' ');
@@ -249,9 +252,11 @@
     node.setAttribute('data-se-gm', kind);
     node.setAttribute('data-se-gm-slot', kind);
     node.append(label);
-    const chevron = doc.createElement('span');
-    chevron.className = 'se-gm-chevron';
-    node.append(chevron);
+    if (chevron) {
+      const arrow = doc.createElement('span');
+      arrow.className = 'se-gm-chevron';
+      node.append(arrow);
+    }
     node.addEventListener('mouseenter', () => run(() => instance.HideSubMenu?.()));
     node.addEventListener('click', (event) => {
       event.preventDefault();
@@ -292,8 +297,8 @@
   }
 
   /*
-   * The library menus' shared layout (this menu, client/library/collection-menu.js): every Steam
-   * row marked by its kind (spec.kindOf); kinds in spec.bar become bar buttons with a word under
+   * The library menus' shared layout (this menu and those added through ns.libraryMenus): every
+   * Steam row marked by its kind (spec.kindOf); kinds in spec.bar become bar buttons with a word under
    * their icon (spec.word) and Steam's whole name as their tooltip (spec.title, else the name);
    * the rest are rows with a hint (spec.hints); kinds in spec.danger are red. Sets the bar's
    * columns and its divider, there only when rows follow the bar. A bar needs MIN_BAR buttons:
@@ -587,6 +592,7 @@
     if (!proto) return false;
     const original = proto.CreateContextMenuInstance;
     const wrapped = function (...args) {
+      ns.menuOptions(args);
       const instance = original.apply(this, args);
       run(patchLibraryMenu, instance);
       return instance;
@@ -607,12 +613,15 @@
 
   /*
    * The library's menus, each { name, test(props), layout(panel, instance), patched(element, instance) }:
-   * the game menu here; others (client/library/collection-menu.js, client/friends/friend-menu.js,
-   * listed after this file) through ns.libraryMenus.add, with this file's layoutRows, source and
-   * its own / divider / keep for the theme's nodes among Steam's rows
+   * the game menu here; others (client/library/collection-menu.js, home-menus.js;
+   * client/friends/friend-menu.js, group-menus.js; client/shared/popups/text-menu.js, all listed after
+   * this file) through ns.libraryMenus.add, with this file's layoutRows, source and its own /
+   * divider / keep for the theme's nodes among Steam's rows
    */
   kinds.push({ name: 'game', test: isGameMenu, layout, patched: () => flattenManage(menuClass()?.prototype) });
-  ns.libraryMenus = { add: (kind) => kinds.push(kind), layoutRows, source, targetApps, patchLibraryMenu, own, divider, keep };
+  ns.libraryMenus = {
+    add: (kind) => kinds.push(kind), layoutRows, source, targetApps, patchLibraryMenu, own, ownRow, divider, keep,
+  };
 
   ns.createHooks.push(patchLibraryMenu);
   ns.cleanups.push(() => {

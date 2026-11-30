@@ -45,7 +45,7 @@
       const exp = [mod, mod?.default].find(e => typeof e?.FriendStatusHover === 'string');
       hover = firstClass(exp?.FriendStatusHover);
       row = firstClass(exp?.FriendStatusHoverRow);
-    } catch {}
+    } catch { /* a module or window that throws when read is skipped */ }
     hover ||= readHash(src, 'FriendStatusHover');
     row ||= readHash(src, 'FriendStatusHoverRow');
     if (!hover || !row) return null;
@@ -91,7 +91,7 @@
 
   /*
    * The popup has a window to itself when nothing else of the client is drawn in it. A popup
-   * layer window (client/shared/popup-layer.js) holds a copy at its own size: the card keeps its look.
+   * layer window (client/shared/popups/popup-layer.js) holds a copy at its own size: the card keeps its look.
    */
   const ownsWindow = (hover) =>
     !document.documentElement.classList.contains('se-layer-document') &&

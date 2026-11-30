@@ -11,10 +11,11 @@
  *   shared/     every store page: layout, Steam's controls (ui.css), store dialog content
  *               (modals.css; the dialog itself is web/shared/modals.css), the store bar (nav),
  *               sale-page sections (sale);
+ *               account.css: the account pages' cards, chips, icons, row links, green buttons;
  *               rows.css/js: the game rows of the front page and Explore
  *   front/      the store front (/)
  *   app/        game pages (/app/<id>/...); the parts summary.js and hero.js use (player,
- *               viewer, trailers, highlights, deck) are listed before them
+ *               viewer, trailers, highlights, details, deck) are listed before them
  *   explore/    New On Steam (/explore/new/), Upcoming (/explore/upcoming/)
  *   charts/     Steam Charts (/charts/...)
  *   labs/       Steam Labs (/labs/)
@@ -91,18 +92,21 @@
       { css: 'shared/sale/sale-library.css' },
       { css: 'shared/sale/sale-controls.css' },
       { css: 'shared/sale/sale-browser.css' },
+      { css: 'shared/account.css', on: ['account'] },
       { js: 'front/hero-takeover.js', on: ['front'] },
       { css: 'front/hero.css', js: 'front/hero.js', on: ['front'] },
       { css: 'shared/rows.css', js: 'shared/rows.js', on: ['rows'] },
       { css: 'front/sections.css', js: 'front/sections.js', on: ['front'] },
       { css: 'front/tabs.css', js: 'front/tabs.js', on: ['front'] },
       { js: 'app/deck.js', on: ['app'] },
+      { js: 'app/hero-chips.js', on: ['app'] },
       { css: 'app/hero.css', js: 'app/hero.js', on: ['app'] },
       { js: '../shared/select.js', on: ['app'] },
       { js: 'app/player.js', on: ['app'] },
       { js: 'app/viewer.js', on: ['app'] },
       { js: 'app/trailers.js', on: ['app'] },
       { js: 'app/highlights.js', on: ['app'] },
+      { js: 'app/details.js', on: ['app'] },
       { css: 'app/summary.css', js: 'app/summary.js', on: ['app'] },
       { css: 'app/summary-details.css', on: ['app'] },
       { css: 'app/summary-actions.css', on: ['app'] },
@@ -110,7 +114,9 @@
       { css: 'app/about.css', js: 'app/about.js', on: ['app'] },
       { css: 'app/hidden.css', on: ['app'] },
       { css: 'app/purchase.css', js: 'app/purchase.js', on: ['app'] },
+      { css: 'app/sections.css', js: 'app/sections.js', on: ['app'] },
       { css: 'explore/page.css', js: 'explore/page.js', on: ['explore'] },
+      { css: 'explore/tabs.css', on: ['explore'] },
       { css: 'charts/page.css', on: ['charts'] },
       { css: 'labs/page.css', js: 'labs/page.js', on: ['labs'] },
       { css: 'dlc/page.css', js: 'dlc/page.js', on: ['dlc'] },
@@ -118,6 +124,7 @@
       { css: 'dlc/browse.css', on: ['dlc'] },
       { css: 'agecheck/page.css', js: 'agecheck/page.js', on: ['agecheck'] },
       { css: 'cart/page.css', js: 'cart/page.js', on: ['cart'] },
+      { js: 'wishlist/data.js', on: ['wishlist'] },
       { js: 'wishlist/grid.js', on: ['wishlist'] },
       { css: 'wishlist/page.css', js: 'wishlist/page.js', on: ['wishlist'] },
       { css: 'wishlist/column.css', on: ['wishlist'] },

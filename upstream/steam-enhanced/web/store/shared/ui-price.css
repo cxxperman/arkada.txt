@@ -29,7 +29,13 @@
    web/store/shared/sale/sale.css) set align-items, border, border-radius, box-sizing, display,
    flex-direction, gap, height, line-height, margin, min-height, min-width, padding, width with
    !important */
-html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms- > *, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) {
+:where(html.se-store:not(#se-none)) [data-se-price]:not(#se-none):not(#se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none)) .se-cinema__price:not(#se-none):not(#se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) [data-se-nav="panel"]) .dkW-v-f4lTw-:not(#se-none):not(#se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) [data-se-nav="panel"]) .Cj7J5QHbL-0-:not(#se-none):not(#se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-)) .dkW-v-f4lTw-:not(#se-none):not(#se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-)) .Cj7J5QHbL-0-:not(#se-none):not(#se-none):not(.se-none):not(se-none),
+html.se-store:not(#se-none) :is(#module_discounts_and_events .cV6I71ujCms- > *) {
   box-sizing: border-box !important;
   display: inline-flex !important;
   flex-direction: row !important;
@@ -66,7 +72,13 @@ html.se-store:not(#se-none):not(#se-hidden) .se-cinema__price[hidden] {
 
 /* With a discount badge: the badge sits --se-price-pct-inset in from the chip's edge. */
 /* !important: another rule in this file sets padding-inline-start with !important */
-html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms- > *, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)):has(:is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), :is(.nw-DtQ670Sc-, .hPiY1A-1izA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct)) {
+:where(html.se-store:not(#se-none)) [data-se-price]:not(#se-none):not(#se-none):not(.se-none):not(se-none):has(:is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), :is(.nw-DtQ670Sc-, .hPiY1A-1izA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct)),
+:where(html.se-store:not(#se-none)) .se-cinema__price:not(#se-none):not(#se-none):not(.se-none):not(se-none):has(:is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), :is(.nw-DtQ670Sc-, .hPiY1A-1izA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct)),
+:where(html.se-store:not(#se-none) [data-se-nav="panel"]) .dkW-v-f4lTw-:not(#se-none):not(#se-none):not(.se-none):not(se-none):has(:is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), :is(.nw-DtQ670Sc-, .hPiY1A-1izA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct)),
+:where(html.se-store:not(#se-none) [data-se-nav="panel"]) .Cj7J5QHbL-0-:not(#se-none):not(#se-none):not(.se-none):not(se-none):has(:is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), :is(.nw-DtQ670Sc-, .hPiY1A-1izA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct)),
+:where(html.se-store:not(#se-none) :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-)) .dkW-v-f4lTw-:not(#se-none):not(#se-none):not(.se-none):not(se-none):has(:is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), :is(.nw-DtQ670Sc-, .hPiY1A-1izA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct)),
+:where(html.se-store:not(#se-none) :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-)) .Cj7J5QHbL-0-:not(#se-none):not(#se-none):not(.se-none):not(se-none):has(:is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), :is(.nw-DtQ670Sc-, .hPiY1A-1izA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct)),
+html.se-store:not(#se-none) :is(#module_discounts_and_events .cV6I71ujCms- > *):has(:is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), :is(.nw-DtQ670Sc-, .hPiY1A-1izA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct)) {
   padding-inline-start: var(--se-price-pct-inset) !important;
 }
 
@@ -95,7 +107,12 @@ html.se-store:not(#se-none) [data-se-price].StoreSalePriceWidgetContainer > :not
    web/store/front/tabs.css) set align-items, align-self, background, border-radius, box-sizing, color,
    display, font-size, font-weight, height, line-height, margin, min-height, padding with
    !important */
-html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) :is(.discount_pct, :is(.pnC74wQYjms-, .rsMD9WnTopA-), .KY4Cd9W1L6Q-, [data-se-price-pct], .se-cinema__pct) {
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .discount_pct:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .pnC74wQYjms-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .rsMD9WnTopA-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .KY4Cd9W1L6Q-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-pct]:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .se-cinema__pct:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none) {
   box-sizing: border-box !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -127,7 +144,11 @@ html.se-store:not(#se-none) :is([data-se-price], #module_discounts_and_events .c
 /* A bundle's extra "-10%" (classic .bundle_base_discount, React .lhAo55IfauA-) would make some chips wider than others; the main badge carries it. */
 /* !important: Steam's own rules (contenthub.css) set display at equal or higher weight; the
    theme's shared rules (web/store/shared/sale/sale.css) set display with !important */
-html.se-store:not(#se-none) :is([data-se-price], #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) :is(.bundle_base_discount, :is(.lhAo55IfauA-, .YLLe1vrKgVE-), .MH69xixbsuo-, [data-se-price-bundle]) {
+:where(html.se-store:not(#se-none) :is([data-se-price], #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .bundle_base_discount:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .lhAo55IfauA-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .YLLe1vrKgVE-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .MH69xixbsuo-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-bundle]:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none) {
   display: none !important;
 }
 
@@ -135,7 +156,12 @@ html.se-store:not(#se-none) :is([data-se-price], #module_discounts_and_events .c
 /* !important: the theme's shared rules (web/store/explore/page.css, web/store/front/tabs.css,
    web/store/shared/nav.css) set align-items, align-self, background, display, flex-direction, gap,
    height, line-height, margin, padding with !important */
-html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) :is(.discount_prices, :is(.cQ79XIQ7w-Y-, .-OkCLv-56oQ-), .YHonIqDIZys-, [data-se-price-amounts], .se-cinema__amounts) {
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .discount_prices:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .cQ79XIQ7w-Y-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .-OkCLv-56oQ-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .YHonIqDIZys-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-amounts]:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .se-cinema__amounts:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none) {
   display: inline-flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
@@ -151,7 +177,12 @@ html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_disc
 /* !important: the theme's shared rules (web/store/explore/page.css, web/store/front/tabs.css,
    web/store/shared/nav.css) set background, color, font-size, font-weight, line-height, margin,
    padding, text-decoration with !important */
-html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) :is(.discount_original_price, :is(.Cnw9IXSgr7I-, ._9Rf9BwU0xAQ-), .Y9w82-bhx7g-, [data-se-price-was], .se-cinema__was) {
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .discount_original_price:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .Cnw9IXSgr7I-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) ._9Rf9BwU0xAQ-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .Y9w82-bhx7g-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-was]:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .se-cinema__was:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none) {
   margin: 0 !important;
   padding: 0 !important;
   background: none !important;
@@ -165,7 +196,14 @@ html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_disc
 /* Steam's React widget lifts the old price out of the flow (its own offset), which pushes it
    past the chip's top edge; in the stack both prices sit in the flow, where they are drawn. */
 /* !important: Steam's widget positions them from its own rules at equal or higher weight */
-html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) :is(:is(.Cnw9IXSgr7I-, ._9Rf9BwU0xAQ-), .Y9w82-bhx7g-, [data-se-price-was], :is(.JBijjejcvmo-, .-HQzBzl6lqI-), .QYFii1vIT5Q-, [data-se-price-now]) {
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .Cnw9IXSgr7I-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) ._9Rf9BwU0xAQ-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .Y9w82-bhx7g-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-was]:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .JBijjejcvmo-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .-HQzBzl6lqI-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .QYFii1vIT5Q-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-now]:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none) {
   position: relative !important;
   inset: auto !important;
   transform: none !important;
@@ -174,8 +212,22 @@ html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-
 /* Steam's own strike line (a rotated rule drawn over the old price): the stack's
    line-through says it. */
 /* !important: Steam's widget draws it from its own rules at equal or higher weight */
-html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) :is(:is(.Cnw9IXSgr7I-, ._9Rf9BwU0xAQ-), .Y9w82-bhx7g-, [data-se-price-was], :is(.cQ79XIQ7w-Y-, .-OkCLv-56oQ-), .YHonIqDIZys-, [data-se-price-amounts])::before,
-html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) :is(:is(.Cnw9IXSgr7I-, ._9Rf9BwU0xAQ-), .Y9w82-bhx7g-, [data-se-price-was], :is(.cQ79XIQ7w-Y-, .-OkCLv-56oQ-), .YHonIqDIZys-, [data-se-price-amounts])::after {
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .Cnw9IXSgr7I-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::before,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) ._9Rf9BwU0xAQ-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::before,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .Y9w82-bhx7g-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::before,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-was]:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::before,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .cQ79XIQ7w-Y-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::before,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .-OkCLv-56oQ-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::before,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .YHonIqDIZys-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::before,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-amounts]:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::before,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .Cnw9IXSgr7I-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::after,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) ._9Rf9BwU0xAQ-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::after,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .Y9w82-bhx7g-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::after,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-was]:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::after,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .cQ79XIQ7w-Y-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::after,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .-OkCLv-56oQ-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::after,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .YHonIqDIZys-:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::after,
+:where(html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-amounts]:not(#se-none):not(.se-none):not(.se-none):not(.se-none):not(se-none)::after {
   display: none !important;
 }
 
@@ -183,7 +235,14 @@ html.se-store:not(#se-none) :is([data-se-price], [data-se-nav="panel"] :is(.dkW-
 /* !important: the theme's shared rules (web/store/explore/page.css, web/store/front/sections.css,
    web/store/front/tabs.css) set background, color, font-size, font-weight, line-height, margin,
    min-height, padding with !important */
-html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-)) :is(.discount_final_price, :is(.JBijjejcvmo-, .-HQzBzl6lqI-), .QYFii1vIT5Q-, [data-se-price-now], .se-cinema__now, .TSCZ-XXe31E-, .NCC9qjeD1o8-) {
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .discount_final_price:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .JBijjejcvmo-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .-HQzBzl6lqI-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .QYFii1vIT5Q-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) [data-se-price-now]:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .se-cinema__now:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .TSCZ-XXe31E-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none),
+:where(html.se-store:not(#se-none) :is([data-se-price], .se-cinema__price, #module_discounts_and_events .cV6I71ujCms-, [data-se-nav="panel"] :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-), :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-) :is(.dkW-v-f4lTw-, .Cj7J5QHbL-0-))) .NCC9qjeD1o8-:not(#se-none):not(#se-none):not(.se-none):not(.se-none):not(se-none) {
   margin: 0 !important;
   padding: 0 !important;
   min-height: 0 !important;

@@ -17,8 +17,10 @@
  * - data.js        copy, Steam lookups, saved settings and the shared `state`
  * - ui.js          native list clicks, menus, the hover flyout and the frame pass
  * - routing.js     which surface opens a chat (dock, overlay, native window)
+ * - routing-patches.js  Steam's chat methods patched to route through it
  * - flyouts.js     browser clicks, game group flyouts and chat tabs
- * - embed.js       mounting Steam's own Friends & Chat tree
+ * - member-list.js a group's members menu without the offline ones
+ * - embed.js      mounting Steam's own Friends & Chat tree
  * - dock.js        the dock element, rendering and placement
  * - chat-popup.js  the chat flyout: popup window, portal, geometry, minimize chip
  * - friend-card.js the friend card on an avatar hovered in the open panel
@@ -38,9 +40,7 @@
 
   const ICON = {
     search:
-      '<g fill="currentColor" fill-opacity=".32" stroke="none"><circle cx="11" cy="11" r="6.5"/></g><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
-    add:
-      '<g fill="currentColor" fill-opacity=".32" stroke="none"><circle cx="9.5" cy="8" r="3.5"/></g><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c.8-3.4 3.4-5.2 6.5-5.2s5.7 1.8 6.5 5.2M19.5 8.5v6M16.5 11.5h6"/>',
+      '<g fill="currentColor" stroke="none" style="fill-opacity:var(--se-icon-duo)"><circle cx="11" cy="11" r="6.5"/></g><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     down: '<path d="M6 9l6 6 6-6"/>',
     game: '<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3M15.5 12h.01M18 13.5h.01"/>',
@@ -49,25 +49,24 @@
   const svg = (n, s = 16) =>
     `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
-  // Steam's "?" picture, what an account without an avatar reports
-  const DEFAULT_AVATAR = /fef49e7fa7e1997310d705b2a6158ff8dc1cdfeb/i;
-
-  // A friend's face; without a picture of their own (none, or Steam's "?"), their initials
+  // A friend's face; without a picture of their own (none, Steam's "?", or one that failed to
+  // load: onAvatarError in dock.js), their initials
   const avatar = (url, state, size, cls = '', name = '') => {
-    const own = url && !DEFAULT_AVATAR.test(url);
+    const own = url && !SE.isDefaultAvatar(url) && !deadAvatars.has(url);
+    const text = name ? initials(name) : '';
     const face = own
       ? `<img src="${esc(url)}" alt="" draggable="false">`
-      : name
-        ? groupInitials(initials(name))
+      : text
+        ? groupInitials(text)
         : '';
-    return `<span class="se-fd-av ${cls}" data-state="${state}" style="--s:${size}px">${face}</span>`;
+    return `<span class="se-fd-av ${cls}" data-state="${state}"${text ? ` data-initials="${esc(text)}"` : ''} style="--s:${size}px">${face}</span>`;
   };
 
   /*
    * Group chat avatars. A chat without its own art still reports an avatar URL, one with an
-   * empty or all-zero hash that 404s, so the rail showed broken-image tiles. Such URLs are
-   * dropped, any URL that fails to load is remembered (see onAvatarError), and both fall back
-   * to the chat's initials, as Steam draws them.
+   * empty or all-zero hash that 404s (a broken-image tile). Such URLs are dropped, any URL that
+   * fails to load is remembered (see onAvatarError), and both fall back to the chat's initials,
+   * as Steam draws them.
    */
   const EMPTY_AVATAR = /\/(?:0{40})?(?:_medium|_full)?\.jpg(?:[?#]|$)/i;
   const deadAvatars = new Set();
@@ -95,8 +94,26 @@
     }</span>`;
   };
 
-  const gameIcon = (g, size, badge) =>
-    `<span class="se-fd-gicon" style="--s:${size}px">${g.icon ? `<img src="${esc(g.icon)}" alt="" draggable="false">` : svg('game', Math.round(size * 0.55))}${badge ? `<b>${badge}</b>` : ''}</span>`;
+  /*
+   * A game's icon: Steam's cached copies of a game you own first (SE.iconURLs), then the game's
+   * icon from Steam's app info (data.js gameIconOf); the next tried on a failure
+   * (onAvatarError, dock.js). The glyph sits under it, so a game none of whose copies load (or
+   * a card in another window, with no error listener) shows the glyph, not an empty square.
+   */
+  const iconSources = (g) => {
+    const store = SE.appStore();
+    const app = g.appid && SE.run(() => store?.GetAppOverviewByAppID(Number(g.appid)));
+    const urls = app ? SE.iconURLs(app, store) : [];
+    if (g.icon) urls.push(g.icon);
+    return [...new Set(urls)].filter((url) => !deadAvatars.has(url));
+  };
+  const gameIcon = (g, size, badge) => {
+    const [first, ...rest] = iconSources(g);
+    const img = first
+      ? `<img src="${esc(first)}" data-urls="${esc(JSON.stringify(rest))}" alt="" draggable="false">`
+      : '';
+    return `<span class="se-fd-gicon" style="--s:${size}px">${svg('game', Math.round(size * 0.55))}${img}${badge ? `<b>${badge}</b>` : ''}</span>`;
+  };
 
   const statusLabel = (st) => ns.COPY[st] || ns.COPY.online;
   const match = (name) => !ns.state.filter || name.toLowerCase().includes(ns.state.filter);
@@ -137,7 +154,7 @@
     `<button type="button" class="se-fd-status" data-act="status"><span class="se-fd-myname">${esc(me?.name || '')}</span><span class="se-fd-mystate" data-state="${me?.state || 'online'}">${esc(statusLabel(me?.state))}${svg('down', 12)}</span></button>` +
     `<button type="button" class="se-fd-icon" data-act="search" data-se-tip="${ns.COPY.search}" aria-label="${ns.COPY.search}">${svg('search', 20)}</button>` +
     // Collapsing is the title bar's button, beside Friends & Chat (client/header/header-actions.js)
-    `<button type="button" class="se-fd-icon" data-act="add" data-se-tip="${ns.COPY.add}" aria-label="${ns.COPY.add}">${svg('add', 20)}</button></div>` +
+    `<button type="button" class="se-fd-icon" data-act="add" data-se-tip="${ns.COPY.add}" aria-label="${ns.COPY.add}"><span class="se-fd-mask" data-icon="invite" aria-hidden="true"></span></button></div>` +
     (ns.state.steamError ? `<div class="se-fd-error">${esc(ns.state.steamError)}</div>` : '');
 
   function panelHTML(d) {
@@ -158,12 +175,15 @@
       '<div class="se-fd-scroll">' +
       (games ? `<div class="se-fd-label se-fd-pad">${ns.COPY.playing}</div>${games}` : '') +
       section('online', ns.COPY.online, on.length, on.map((f) => friendRow(f, statusLabel(f.state))).join('')) +
-      section(
-        'offline',
-        ns.COPY.offline,
-        off.length,
-        off.map((f) => friendRow(f, f.last ? ns.COPY.lastOnline(ns.ago(f.last)) : ns.COPY.offline)).join('')
-      ) +
+      // Offline friends, Hidden: no section (Steam's list: options/friends/offline-hidden.css)
+      (SE.settings?.get('offline-friends') === 'hidden'
+        ? ''
+        : section(
+            'offline',
+            ns.COPY.offline,
+            off.length,
+            off.map((f) => friendRow(f, f.last ? ns.COPY.lastOnline(ns.ago(f.last)) : ns.COPY.offline)).join('')
+          )) +
       (d.groups.length
         ? section(
             'groups',
@@ -184,7 +204,7 @@
    * settings: compact favorites shrinks Favorites, the compact friends list every other section
    * (smaller faces in a 32 px tile, so the hit target stays, and higher caps).
    */
-  const RAIL_CAP = { favorites: [4, 6], online: [3, 5], groups: [2, 3] };
+  const RAIL_CAP = { favorites: [4, 6], online: [3, 5], offline: [2, 3], groups: [2, 3] };
   const RAIL_AV = [32, 24];
   const RAIL_GAME = [38, 28];
 
@@ -214,6 +234,8 @@
       ['favorites', favorites],
       ['playing', [...shared, ...solo]],
       ['online', take(d.online)],
+      // Offline friends, Shown: the latest online first (data.js), the rest behind "+N"
+      ['offline', SE.settings?.get('offline-friends') === 'shown' ? take(d.offline) : []],
       ['groups', take(d.groups)],
     ];
     return sections
@@ -315,10 +337,17 @@
     root.querySelector('.se-fd-flyempty')?.toggleAttribute('hidden', any);
   }
 
-  // A card head's banner: the game's store header. Non-Steam games (appid 0) have none, and
-  // the head keeps its plain surface.
-  const headArt = (appid) =>
-    appid ? ` style="--art:url('https://shared.steamstatic.com/store_item_assets/steam/apps/${Number(appid)}/header.jpg')"` : '';
+  /*
+   * A card head's banner: the game's header through its copies (SE.headerURLs: newer games keep
+   * it under a hashed path, the bare header.jpg 404s), stacked as background layers so a failed
+   * copy shows the next (friends-dock.css .se-fd-flyhead). Non-Steam games (appid 0) have none,
+   * and the head keeps its plain surface.
+   */
+  const cssURL = (url) => `url("${url.replace(/["\\\n]/g, encodeURIComponent)}")`;
+  const headArt = (appid) => {
+    const urls = (appid && run(() => SE.headerURLs(appid))) || [];
+    return urls.length ? ` style="${esc(`--art:${urls.map(cssURL).join(', ')}`)}"` : '';
+  };
 
   const flyHTML = (g) =>
     `<div class="se-fd-flyhead"${headArt(g.appid)}>` +

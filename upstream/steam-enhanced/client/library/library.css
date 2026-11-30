@@ -66,7 +66,7 @@
  * Friends playing on a cover (FriendsBar.SummaryView)
  * Steam's 6 px lime dot and thin "3" become the theme's pill: a frosted chip with the
  * running-green dot (as in the game list and the play bar) and the count in bold.
- * The same pill marks friends on a collection's cards (.se-friends-pill, client/library/collections.js).
+ * The same pill marks friends on a collection's cards (.se-friends-pill, client/library/collections/collections-grid.js).
  * FriendsBar _3dncOt2dhpnFYQn-WYQ3Mb, SummaryView _1To_QGbZaU8E2oNA55J2Ye,
  * SummaryLeader _2SZ70N1VfFNqP4yDeNTajH, SummaryCount _1CA44fHFH68DkHIPoniGpz.
  */
@@ -216,6 +216,9 @@
 
 ._1YdRdM9TZ_3Xolwv9aVEv-:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Count next to the name: drawn as a badge (client/navigation/sidebar-icons.js marks it) */
@@ -323,69 +326,119 @@
 ._30PVtUudUBJBzac0vEncl_ .DialogDropDown:hover,
 ._1tBzypb5E2AwNuBuVns9Hl .DialogDropDown:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
-/* Page arrows (PageLeft, PageRight): round buttons; Steam's icon is sized inside them */
+/*
+ * Page arrows (PageLeft, PageRight): 32 px rounded-square buttons with the theme's chevron in
+ * the muted tone, like What's New's settings button beside them (library-home.css)
+ */
 ._3uMa3icVa3JTCGQKPeUikO,
 ._2kWWyBO7w_F76NB8sBw86c,
 ._14b-hQsLwSwYcELtknxCUX,
 ._3IIEUTw03Vm3Mk54jlnUaT {
   box-sizing: border-box;
-  width: 30px !important;
-  height: 30px !important;
+  display: flex !important;
+  width: 32px !important;
+  height: 32px !important;
   margin-inline-end: var(--se-space-1) !important;
-  padding: var(--se-space-2) !important;
-  border-radius: 50%;
+  padding: 0 !important;
+  border-radius: var(--se-radius-sm);
   align-items: center;
   justify-content: center;
   background: var(--se-surface-2) !important;
-  color: var(--se-text);
+  color: var(--se-text-muted);
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
   opacity: 1 !important;
   font-size: var(--se-fs-lg) !important;
   line-height: 0;
+}
+
+/* The hit area grows to --se-hit around the button (28 px on Sort by's bar) */
+._3uMa3icVa3JTCGQKPeUikO,
+._2kWWyBO7w_F76NB8sBw86c,
+._14b-hQsLwSwYcELtknxCUX,
+._3IIEUTw03Vm3Mk54jlnUaT {
+  position: relative;
+}
+
+._3uMa3icVa3JTCGQKPeUikO::before,
+._2kWWyBO7w_F76NB8sBw86c::before,
+._14b-hQsLwSwYcELtknxCUX::before,
+._3IIEUTw03Vm3Mk54jlnUaT::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--se-hit)) / 2);
 }
 
 ._3uMa3icVa3JTCGQKPeUikO:hover,
 ._2kWWyBO7w_F76NB8sBw86c:hover,
 ._14b-hQsLwSwYcELtknxCUX:hover,
 ._3IIEUTw03Vm3Mk54jlnUaT:hover {
-  background: var(--se-hover);
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
 }
 
-:is(._3uMa3icVa3JTCGQKPeUikO, ._2kWWyBO7w_F76NB8sBw86c, ._14b-hQsLwSwYcELtknxCUX, ._3IIEUTw03Vm3Mk54jlnUaT):is(._1MNhU5EYdeegJRmQ51prWb, ._16nHYucq6xgfe67DrVWLCI) {
+/* Steam's white polyline goes; the core chevron (drawn pointing down) turned to its side */
+:is(._3uMa3icVa3JTCGQKPeUikO, ._2kWWyBO7w_F76NB8sBw86c, ._14b-hQsLwSwYcELtknxCUX, ._3IIEUTw03Vm3Mk54jlnUaT) svg {
+  display: none !important;
+}
+
+._3uMa3icVa3JTCGQKPeUikO::after,
+._2kWWyBO7w_F76NB8sBw86c::after,
+._14b-hQsLwSwYcELtknxCUX::after,
+._3IIEUTw03Vm3Mk54jlnUaT::after {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  pointer-events: none;
+}
+
+._3uMa3icVa3JTCGQKPeUikO::after,
+._14b-hQsLwSwYcELtknxCUX::after {
+  /* PageLeft */
+  transform: rotate(90deg);
+}
+
+._2kWWyBO7w_F76NB8sBw86c::after,
+._3IIEUTw03Vm3Mk54jlnUaT::after {
+  /* PageRight */
+  transform: rotate(-90deg);
+}
+
+._3uMa3icVa3JTCGQKPeUikO:is(._1MNhU5EYdeegJRmQ51prWb, ._16nHYucq6xgfe67DrVWLCI),
+._2kWWyBO7w_F76NB8sBw86c:is(._1MNhU5EYdeegJRmQ51prWb, ._16nHYucq6xgfe67DrVWLCI),
+._14b-hQsLwSwYcELtknxCUX:is(._1MNhU5EYdeegJRmQ51prWb, ._16nHYucq6xgfe67DrVWLCI),
+._3IIEUTw03Vm3Mk54jlnUaT:is(._1MNhU5EYdeegJRmQ51prWb, ._16nHYucq6xgfe67DrVWLCI) {
   /* Disabled */
   opacity: .35 !important;
 }
 
-/* "Add shelf" */
-._2aw5aUUo3lrK6wxJb4_ms5 {
-  /* AddShowcase */
-  border-radius: var(--se-radius-pill) !important;
-  padding: var(--se-space-1) var(--se-space-3) !important;
-  color: var(--se-text-muted) !important;
-}
-
-._2aw5aUUo3lrK6wxJb4_ms5:hover {
-  background: var(--se-surface-2) !important;
-  color: var(--se-text) !important;
-}
-
 /* What's New */
 /*
- * UpdatesContainer: drop Steam's gray band and use the hero's 20 px sides, so What's
- * New lines up with the shelves below it.
+ * UpdatesContainer: drop Steam's gray band; What's New and the shelves below it keep 24 px on
+ * each side.
  */
 ._17uEBe5Ri8TMsnfELvs8-N {
-  padding-inline: var(--se-space-4) !important;
+  padding-inline: var(--se-space-5) !important;
   /* Even spacing down the home page: the same gap between every section */
   padding-top: var(--se-space-4) !important;
   background: var(--se-bg) !important;
   /*
-   * The card row scrolled under the container's right padding, so the last card ran past
-   * the hero's right edge. Clip at the same 20 px edge (a little room is left above and
-   * below for the hover lift and ring).
+   * The card row scrolls under the container's right padding: clip at its edge, so the row
+   * ends where it starts on the left (a little room is left above and below for the hover
+   * lift and ring). The cards fill the row to that edge (client/home/whats-new.css).
    */
-  clip-path: inset(-12px 20px -12px -12px);
+  clip-path: inset(-12px var(--se-space-5) -12px -12px);
 }
 
 /* Center the initial What's New loader within the entire panel. */
@@ -405,17 +458,8 @@
 }
 
 ._3Sb2o_mQ30IDRh0C72QUUu {
-  /* LibraryHome: shelves on the same 20 px sides */
-  padding-inline: var(--se-space-4) !important;
-}
-
-.fyxt0H7Cwfirf9908slPp {
-  /* WhatsNewHeaderText */
-  font-size: var(--se-fs-2xl) !important;
-  font-weight: 700 !important;
-  letter-spacing: -.01em !important;
-  text-transform: none !important;
-  color: var(--se-text) !important;
+  /* LibraryHome: shelves on the same sides */
+  padding-inline: var(--se-space-5) !important;
 }
 
 .SPz0ipLqfF1oAO7tdrkdY,
@@ -426,8 +470,7 @@
   box-shadow: var(--se-shadow-card);
 }
 
-/* The game the news is about: a small pill under each card */
-._3_xMyCJAh_Dv99KgZ54P3j,
+/* The game the news is about: a small pill under each basic What's New card */
 ._2hemZcvJgBSV9YvlToW1Zv {
   /* GameIconAndName */
   display: inline-flex !important;
@@ -438,7 +481,6 @@
   background: var(--se-surface-2) !important;
 }
 
-._3_xMyCJAh_Dv99KgZ54P3j img,
 ._2hemZcvJgBSV9YvlToW1Zv img {
   border-radius: 50%;
 }
@@ -474,3 +516,55 @@
 }
 
 /* Downloads page: client/downloads/downloads.css */
+
+/*
+ * Ready to play only (client/library/ready-filter.js): Steam's sign that the Library's filter is
+ * on, a shelf's play icon and a collection page's "Showing ready to play only" line, drawn as
+ * one icon button that turns it off. The theme's icon in the accent (the filter is on); Steam's
+ * icon and words hidden (the words stay its label). :not(#se-none): over Steam's
+ * ShowingReadyToPlay line (uppercase, accent; steamui sp.css)
+ */
+[data-se-ready-off]:not(#se-none) {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--se-hit);
+  height: var(--se-hit);
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  font-size: 0;
+  letter-spacing: 0; /* Steam's 1px would keep its hidden words 26 px wide, squeezing the icon */
+  white-space: nowrap;
+  color: var(--se-accent);
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease);
+}
+
+[data-se-ready-off] > svg {
+  display: none;
+}
+
+[data-se-ready-off]::before {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-ready) center / contain no-repeat;
+}
+
+[data-se-ready-off]:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+[data-se-ready-off]:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}

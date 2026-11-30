@@ -1,0 +1,11 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Game icons, Off. The game list's rows lose the small
+ * icon before each name: Steam's GameIcon box (ga1hyw11cdBVodrCAidPF, sp.js) and, on a
+ * downloading or queued row, the frame around it (AppIconDownloading _2kzMb_F7UTOEdecAFftN-l);
+ * that row's bar and text still carry its progress (client/library/game-list.css). Every name
+ * then starts at the row's edge.
+ */
+.Container:is(.Installed, .Uninstalled, .Updating, .Running) .ga1hyw11cdBVodrCAidPF,
+.Container:is(.Installed, .Uninstalled, .Updating, .Running) ._2kzMb_F7UTOEdecAFftN-l {
+  display: none;
+}

@@ -18,10 +18,8 @@
  *    are on sale and coming soon.
  *  - Layout: List (Steam's own rows) or Grid (wishlist/grid.js, drawn from the store data and
  *    following Steam's search, filters, View and Sort), switched in the column and remembered.
- *  - Store data: the wishlist's apps (IWishlistService/GetWishlist), then their prices,
- *    release and top tags (IStoreBrowseService/GetItems) and the tags' names
- *    (IStoreService/GetLocalizedNameForTags), loaded once per page from Steam's Web API as
- *    the store page itself does. It gives the column's Tags section (your top tags and how many
+ *  - Store data (wishlist/data.js): the wishlist's apps, prices, releases and tags, loaded
+ *    once per page from Steam's Web API as the store page itself does. It gives the column's Tags section (your top tags and how many
  *    games carry each; a tag goes into Steam's search, which matches tags) and the header's
  *    sale and coming-soon counts. Without it (a friend's list under a custom URL, a private
  *    list, the API unreachable) those parts stay hidden and Steam's search still finds tags.
@@ -41,6 +39,7 @@
   const DATE = 'data-se-wl-date';
   const ON = 'data-se-wl-on';
   const REVIEW = 'data-se-wl-review';
+  const TOP_TAGS = 8; // tags shown before "Show all" (the column's Tags section)
 
   /** "Very Positive" → positive, "Mixed" → mixed, "Mostly Negative" → negative; else null. */
   const reviewLean = (text) => {
@@ -156,215 +155,6 @@
     for (const box of section.querySelectorAll('input[type="checkbox"]:checked')) box.click();
   };
 
-  /* ---------- Store data ---------- */
-
-  const API = 'https://api.steampowered.com';
-  const BATCH = 100; // apps per GetItems request
-  const ITEM_TAGS = 5; // each game's top tags, as its row shows them
-  const TOP_TAGS = 8; // tags shown before "Show all"
-
-  /**
-   * The store page's own settings (#application_config on most store pages; whichever element
-   * carries them here): language, country, the signed-in user.
-   */
-  const pageConfig = () => {
-    const holder = (name) => document.getElementById('application_config') ?? document.querySelector(`[data-${name}]`);
-    const read = (name) => {
-      try {
-        return JSON.parse(holder(name)?.getAttribute(`data-${name}`) ?? 'null');
-      } catch {
-        return null;
-      }
-    };
-    const node = holder('config') ?? holder('userinfo');
-    const config = read('config') ?? {};
-    const user = read('userinfo') ?? {};
-    const raw = read('loyalty_webapi_token');
-    const token = typeof raw === 'string' && raw ? raw : null;
-    return {
-      language: config.LANGUAGE || 'english',
-      country: config.COUNTRY || undefined,
-      steamid: user.steamid || tokenSubject(token),
-      token,
-      found: `config ${node ? 'yes' : 'no'}, user ${user.steamid ? 'yes' : 'no'}, token ${token ? 'yes' : 'no'}`,
-    };
-  };
-
-  /**
-   * What Steam's own wishlist request said: the list's owner (the request's protobuf starts with
-   * field 1, a fixed64 SteamID) and the token it used. Read from the page's resource timings,
-   * so it works under a custom URL and for a friend's list too.
-   */
-  const steamRequest = () => {
-    const calls = performance.getEntriesByType('resource')
-      .map((resource) => resource.name)
-      .filter((name) => name.startsWith(API))
-      .map((name) => new URL(name));
-    const wishlistCall = calls.find((url) => url.pathname.startsWith('/IWishlistService/'));
-    let steamid = wishlistCall?.searchParams.get('steamid') ?? null;
-    const encoded = wishlistCall?.searchParams.get('input_protobuf_encoded');
-    if (!steamid && encoded) {
-      try {
-        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
-        if (bytes[0] === 0x09 && bytes.length >= 9) steamid = String(new DataView(bytes.buffer, 1, 8).getBigUint64(0, true));
-      } catch {
-        // not the shape expected: no owner from here
-      }
-    }
-    if (!/^\d{17}$/.test(steamid ?? '')) steamid = null;
-    // Any of Steam's own calls carries the signed-in user's token.
-    const token = calls.map((url) => url.searchParams.get('access_token')).find(Boolean) ?? null;
-    return {
-      steamid,
-      token,
-      found: `${calls.length} calls, wishlist ${wishlistCall ? (steamid ? 'yes' : 'unread') : 'no'}, token ${token ? 'yes' : 'no'}`,
-    };
-  };
-
-  /**
-   * The same from the page's HTML as Steam serves it (the live page may have dropped its settings
-   * element by now): the signed-in user's token and SteamID, and the SteamIDs it mentions.
-   */
-  const servedPage = async (signal) => {
-    const response = await fetch(location.href, { signal, credentials: 'include' });
-    if (!response.ok) return { found: `html ${response.status}` };
-    const html = await response.text();
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const read = (name) => {
-      try {
-        return JSON.parse(doc.querySelector(`[data-${name}]`)?.getAttribute(`data-${name}`) ?? 'null');
-      } catch {
-        return null;
-      }
-    };
-    const raw = read('loyalty_webapi_token');
-    const token = typeof raw === 'string' && raw ? raw : null;
-    const self = read('userinfo')?.steamid || tokenSubject(token);
-    const ids = [...new Set(html.match(/7656119\d{10}/g) ?? [])];
-    const country = read('config')?.COUNTRY ?? html.match(/COUNTRY(?:&quot;|")\s*:\s*(?:&quot;|")([A-Z]{2})/)?.[1] ?? null;
-    return { token, self, ids, country, found: `html user ${self ? 'yes' : 'no'}, token ${token ? 'yes' : 'no'}, ids ${ids.length}, country ${country ?? 'no'}` };
-  };
-
-  /** The SteamID a Web API token was issued to (its JWT payload's "sub"). */
-  const tokenSubject = (token) => {
-    try {
-      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const sub = JSON.parse(atob(payload)).sub;
-      return /^\d{17}$/.test(sub) ? sub : null;
-    } catch {
-      return null;
-    }
-  };
-
-  /** One Web API call (GET, JSON in input_json); resolves the response body. */
-  const api = async (path, params, signal) => {
-    const url = new URL(`${API}/${path}`);
-    for (const [name, value] of Object.entries(params)) {
-      if (value != null) url.searchParams.set(name, typeof value === 'string' ? value : JSON.stringify(value));
-    }
-    const response = await fetch(url, { signal, credentials: 'omit' });
-    if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
-    return (await response.json())?.response ?? {};
-  };
-
-  /** Tag names by id: just these tags, else Steam's whole tag list. */
-  const tagNames = async (tagids, language, signal) => {
-    try {
-      const { tags = [] } = await api('IStoreService/GetLocalizedNameForTags/v1/', { input_json: { language, tagids } }, signal);
-      if (tags.length) return new Map(tags.map((tag) => [tag.tagid, tag.name || tag.english_name]));
-    } catch (error) {
-      if (error.name === 'AbortError') throw error;
-    }
-    const { tags = [] } = await api('IStoreService/GetTagList/v1/', { language }, signal);
-    return new Map(tags.map((tag) => [tag.tagid, tag.name]));
-  };
-
-  /**
-   * The wishlist's store data: how many are on sale and coming soon, and its tags by how many
-   * games carry them ([{ name, count }], most first). The owner is the address's SteamID, else
-   * the one Steam's own wishlist request asked for, else on your own list (`own`) the signed-in
-   * user. Null for an empty list.
-   */
-  const loadWishlist = async (own, signal) => {
-    const config = pageConfig();
-    const steam = steamRequest();
-    let token = config.token ?? steam.token ?? null;
-    let steamid = location.pathname.match(/^\/wishlist\/profiles\/(\d{17})/i)?.[1]
-      ?? steam.steamid
-      ?? (own ? config.steamid ?? tokenSubject(token) : null);
-    let served = { found: 'html not read' };
-    if (!steamid || !token || !config.country) {
-      // Last: the page as served. The one SteamID it names other than yours is the owner's; on
-      // your own list, yours (or the only one it names).
-      served = await servedPage(signal);
-      token ??= served.token;
-      const ids = served.ids ?? [];
-      const others = ids.filter((id) => id !== served.self);
-      steamid ??= own
-        ? served.self ?? (ids.length === 1 ? ids[0] : null)
-        : others.length === 1 ? others[0] : null;
-    }
-    if (!steamid) throw new Error(`No owner SteamID on the page (${config.found}; ${steam.found}; ${served.found}; own list ${own ? 'yes' : 'no'})`);
-    // GetItems answers nothing without a country: the page's, else the served page's, else US.
-    const { language } = config;
-    const country = config.country ?? served.country ?? 'US';
-
-    // With your token, so a private or friends-only list loads; without it if that fails.
-    const wishlist = (accessToken) => api('IWishlistService/GetWishlist/v1/', { steamid, access_token: accessToken }, signal);
-    const { items = [] } = token
-      ? await wishlist(token).catch((error) => (error.name === 'AbortError' ? Promise.reject(error) : wishlist(null)))
-      : await wishlist(null);
-    const appids = items.map((item) => item.appid).filter(Boolean);
-    if (!appids.length) return null;
-
-    const batches = [];
-    for (let i = 0; i < appids.length; i += BATCH) batches.push(appids.slice(i, i + BATCH));
-    const stores = await Promise.all(batches.map((ids) => api('IStoreBrowseService/GetItems/v1/', {
-      input_json: {
-        ids: ids.map((appid) => ({ appid })),
-        context: { language, country_code: country, steam_realm: 1 },
-        data_request: {
-          include_assets: true,
-          include_release: true,
-          include_platforms: true,
-          include_tag_count: ITEM_TAGS,
-          include_reviews: true,
-          include_basic_info: true,
-          include_best_purchase_option: true,
-        },
-      },
-    }, signal)));
-    const apps = stores.flatMap((store) => store.store_items ?? []);
-
-    const counts = new Map();
-    for (const app of apps) {
-      const ids = app.tags?.map((tag) => tag.tagid) ?? app.tagids?.slice(0, ITEM_TAGS) ?? [];
-      for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
-    }
-    const names = counts.size ? await tagNames([...counts.keys()], language, signal) : new Map();
-
-    const tagged = apps.filter((app) => app.tags?.length || app.tagids?.length).length;
-    // Each app with its place on the list (rank 1 first), when it was added and its tags' names.
-    const listed = new Map(items.map((item) => [item.appid, item]));
-    const ranked = [...items].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0)).map((item) => item.appid);
-    const rankOf = new Map(ranked.map((appid, i) => [appid, i + 1]));
-    return {
-      total: appids.length,
-      apps: apps.filter((app) => app.appid).map((app) => ({
-        ...app,
-        rank: rankOf.get(app.appid) ?? ranked.length + 1,
-        date_added: listed.get(app.appid)?.date_added ?? 0,
-        tagNames: (app.tags?.map((tag) => tag.tagid) ?? app.tagids?.slice(0, ITEM_TAGS) ?? []).map((id) => names.get(id)).filter(Boolean),
-      })),
-      summary: `wishlist ${appids.length}, store items ${apps.length}, with tags ${tagged}, named ${names.size}, country ${country}`,
-      onSale: apps.filter((app) => (app.best_purchase_option?.discount_pct ?? 0) > 0).length,
-      comingSoon: apps.filter((app) => app.release?.is_coming_soon || app.is_coming_soon).length,
-      tags: [...counts]
-        .filter(([id]) => names.get(id))
-        .map(([id, count]) => ({ name: names.get(id), count }))
-        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
-    };
-  };
 
   /* ---------- Reading the page ---------- */
 
@@ -465,14 +255,14 @@
 
     /* List or Grid: an icon switch leading the View row, shown once the store data (which the grid is
        drawn from) has loaded. The choice is kept for next time. */
-    const layoutButton = (value, label) => dom.el('button', { type: 'button', [ROLE]: 'own-layout-btn', 'data-se-wl-layout': value, 'aria-pressed': 'false', 'aria-label': label, title: label });
+    const layoutButton = (value, label) => dom.el('button', { type: 'button', [ROLE]: 'own-layout-btn', 'data-se-wl-layout-option': value, 'aria-pressed': 'false', 'aria-label': label, title: label });
     const layoutList = layoutButton('list', 'List');
     const layoutGrid = layoutButton('grid', 'Grid');
     const layoutSwitch = $.owned(dom.el('div', { [ROLE]: 'own-layout', role: 'group', 'aria-label': 'Layout', hidden: true }, [layoutList, layoutGrid]));
     let layout = 'list';
     try {
       if (localStorage.getItem(LAYOUT_KEY) === 'grid') layout = 'grid';
-    } catch {}
+    } catch { /* storage unreadable: the default stands */ }
     const grid = web.parts.wishlistGrid?.create(dom, () => ({
       form: options?.querySelector('form') ?? null,
       query: searchBox()?.value ?? '',
@@ -611,7 +401,7 @@
       const gridOn = layout === 'grid' && Boolean(grid) && !layoutSwitch.hidden;
       if (page) dom.mark(page, LAYOUT, gridOn ? 'grid' : 'list');
       for (const button of [layoutList, layoutGrid]) {
-        const on = button.dataset.seWlLayout === (gridOn ? 'grid' : 'list');
+        const on = button.dataset.seWlLayoutOption === (gridOn ? 'grid' : 'list');
         if (button.getAttribute('aria-pressed') !== String(on)) button.setAttribute('aria-pressed', String(on));
       }
       if (grid) {
@@ -620,67 +410,58 @@
       }
     };
     $.listen(layoutSwitch, 'click', (event) => {
-      const button = event.target.closest('[data-se-wl-layout]');
+      const button = event.target.closest('[data-se-wl-layout-option]');
       if (!button) return;
-      if (button.dataset.seWlLayout === layout) return;
-      layout = button.dataset.seWlLayout;
+      if (button.dataset.seWlLayoutOption === layout) return;
+      layout = button.dataset.seWlLayoutOption;
       try {
         localStorage.setItem(LAYOUT_KEY, layout);
-      } catch {}
+      } catch { /* storage refused (full or blocked): kept in memory only */ }
       syncLayout();
       settle();
     });
 
-    const tag = () => {
-      const writes = [];
-      for (const [part, selector] of PAGE) {
-        for (const node of document.querySelectorAll(selector)) writes.push([node, part]);
+    /** Steam's page wrapper, its art wash, the owner, gift card link and filter row, onto writes. */
+    const readPageParts = (writes) => {
+      // Steam's page wrapper and the art wash it paints behind the column.
+      const stage = page.parentElement;
+      writes.push([stage, 'stage']);
+      for (const child of stage.children) if (child !== page && !child.childElementCount) writes.push([child, 'wash']);
+      for (const owner of page.querySelectorAll(SEL.owner)) readOwner(owner, writes);
+      // A friend's wishlist: Steam's "Send a Gift Card" link beside the owner.
+      const pageHead = page.querySelector(SEL.head);
+      if (pageHead && !pageHead.querySelector(SEL.giftcard)) {
+        for (const link of pageHead.querySelectorAll(':scope > a')) writes.push([link, 'giftcard']);
       }
+      // The active filter chips' row.
+      const filter = page.querySelector(SEL.filter);
+      if (filter && filter.parentElement !== page) writes.push([filter.parentElement, 'filters']);
+    };
 
-      // The search field: the shared search field, its magnifier drawn on the column
-      const search = document.querySelector(SEL.search);
-      $.search(search, search?.parentElement);
-
-      page = document.querySelector(SEL.page);
-      options = document.querySelector(SEL.options) ?? document.querySelector(`${SEL.tools} > [popover]:has(> form)`);
-      const menu = document.querySelector(SEL.menu);
-      if (options) writes.push([options, 'options']);
-
-      if (page) {
-        // Steam's page wrapper and the art wash it paints behind the column.
-        const stage = page.parentElement;
-        writes.push([stage, 'stage']);
-        for (const child of stage.children) if (child !== page && !child.childElementCount) writes.push([child, 'wash']);
-        for (const owner of page.querySelectorAll(SEL.owner)) readOwner(owner, writes);
-        // A friend's wishlist: Steam's "Send a Gift Card" link beside the owner.
-        const pageHead = page.querySelector(SEL.head);
-        if (pageHead && !pageHead.querySelector(SEL.giftcard)) {
-          for (const link of pageHead.querySelectorAll(':scope > a')) writes.push([link, 'giftcard']);
-        }
-        // The active filter chips' row.
-        const filter = page.querySelector(SEL.filter);
-        if (filter && filter.parentElement !== page) writes.push([filter.parentElement, 'filters']);
-      }
-      const tools = document.querySelector(SEL.tools);
-      if (tools) readTools(tools, options, menu, writes);
-
-      // Each Options section, by what it sets.
+    /** Each Options section with its key; also points the theme's notify link at Steam's. */
+    const readSections = () => {
       const sections = [];
-      if (options) {
-        for (const section of options.querySelectorAll('form > section')) {
-          const key = optionKey(section);
-          if (key) sections.push([section, key]);
-        }
-        const link = options.querySelector(NOTIFY);
-        if (link && notify.href !== link.href) notify.href = link.href;
+      for (const section of options.querySelectorAll('form > section')) {
+        const key = optionKey(section);
+        if (key) sections.push([section, key]);
       }
+      const link = options.querySelector(NOTIFY);
+      if (link && notify.href !== link.href) notify.href = link.href;
+      return sections;
+    };
 
+    /** Reads every card onto writes; returns their prices. */
+    const readPrices = (writes) => {
       const prices = [];
       for (const card of cardsIn(document)) {
         readCard(card, writes);
         prices.push(...card.querySelectorAll(PRICE));
       }
+      return prices;
+    };
 
+    /** Writes the roles, section keys and prices read, forgetting the ones no longer in the page. */
+    const applyMarks = (writes, sections, prices) => {
       for (const [node, part] of writes) dom.mark(node, ROLE, part);
       for (const [section, key] of sections) {
         dom.mark(section, OPT, key);
@@ -692,27 +473,38 @@
         priced.add(price);
       }
       for (const price of priced) if (!price.isConnected) priced.delete(price);
-      // The Sort menu's row for the order in force.
+    };
+
+    /** The Sort menu's row for the order in force. */
+    const markSortRow = (menu) => {
       const sortText = dom.squash(page?.querySelector(SEL['sort-value'])?.textContent).toLowerCase();
       for (const item of menu?.querySelectorAll(':scope > button') ?? []) {
         if (sortText && dom.squash(item.textContent).toLowerCase() === sortText) dom.mark(item, ON);
         else dom.unmark(item, ON);
       }
-      // How the reviews lean, from Steam's summary words: the fact's icon and colour follow.
+    };
+
+    /** How the reviews lean, from Steam's summary words: the fact's icon and colour follow. */
+    const markReviewLeans = () => {
       for (const value of document.querySelectorAll(`[${ROLE}="fact-value"]`)) {
         const fact = value.closest(`[${ROLE}="fact"]`);
         const lean = reviewLean(value.textContent);
         if (fact && lean) dom.mark(fact, REVIEW, lean);
         else if (fact) dom.unmark(fact, REVIEW);
       }
-      // "Added on Dec 10, 2020": the date alone, for the card's "Added Dec 10, 2020".
+    };
+
+    /** "Added on Dec 10, 2020": the date alone, for the card's "Added Dec 10, 2020". */
+    const markAddedDates = () => {
       for (const added of document.querySelectorAll(`[${ROLE}="added-date"]`)) {
         const date = added.textContent.match(/^\s*Added on\s+(.+?)\s*$/i)?.[1];
         if (date) dom.mark(added, DATE, date);
         else dom.unmark(added, DATE);
       }
+    };
 
-      // The theme's own parts, put back if Steam re-rendered their parents.
+    /** The theme's own parts, put back if Steam re-rendered their parents. */
+    const restoreOwnParts = () => {
       const owner = page?.querySelector(SEL.owner);
       if (owner && heading && heading.parentNode !== owner) owner.append(heading);
       if (owner && meta.parentNode !== owner) owner.append(meta);
@@ -732,6 +524,37 @@
       if (bar && sortLabel.parentNode !== bar) bar.append(sortLabel);
       if (bar && head.parentNode !== bar) bar.append(head);
       if (bar && tags.parentNode !== bar) bar.append(tags);
+    };
+
+    const tag = () => {
+      const writes = [];
+      for (const [part, selector] of PAGE) {
+        for (const node of document.querySelectorAll(selector)) writes.push([node, part]);
+      }
+
+      // The search field: the shared search field, its magnifier drawn on the column
+      const search = document.querySelector(SEL.search);
+      $.search(search, search?.parentElement);
+
+      page = document.querySelector(SEL.page);
+      options = document.querySelector(SEL.options) ?? document.querySelector(`${SEL.tools} > [popover]:has(> form)`);
+      const menu = document.querySelector(SEL.menu);
+      if (options) writes.push([options, 'options']);
+
+      if (page) readPageParts(writes);
+      const tools = document.querySelector(SEL.tools);
+      if (tools) readTools(tools, options, menu, writes);
+
+      // Each Options section, by what it sets.
+      const sections = options ? readSections() : [];
+      const prices = readPrices(writes);
+
+      applyMarks(writes, sections, prices);
+      markSortRow(menu);
+      markReviewLeans();
+      markAddedDates();
+
+      restoreOwnParts();
 
       load();
       sync();
@@ -796,7 +619,7 @@
     const load = () => {
       if (loadStarted || !document.querySelector(SEL.tools) || !/\d/.test(document.querySelector(SEL.count)?.textContent ?? '')) return;
       loadStarted = true;
-      loadWishlist(Boolean(document.querySelector(`[${ROLE}="share"]`)), loading.signal)
+      web.parts.wishlistData.load(Boolean(document.querySelector(`[${ROLE}="share"]`)), loading.signal)
         .then((data) => {
           if (!$.alive || !data) return;
           dom.setText(onSale.value, String(data.onSale));

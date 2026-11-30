@@ -149,7 +149,11 @@
 }
 
 /* Every slot: one tile with a 16 px duotone icon (--se-sidebar-icon) in place of Steam's */
-.se-sidebar-icons :is(._2TKEazUUS3TlniZfpc8OOe a, ._2PF_m-I5yte3WnQhpcz8RC, ._3mzKdQXht__YHo6PX1LmB6, ._1TxHdzOt3OD9ikR3xIseKe, .se-sidebar-search) {
+.se-sidebar-icons ._2TKEazUUS3TlniZfpc8OOe a,
+.se-sidebar-icons ._2PF_m-I5yte3WnQhpcz8RC:not(se-none),
+.se-sidebar-icons ._3mzKdQXht__YHo6PX1LmB6:not(se-none),
+.se-sidebar-icons ._1TxHdzOt3OD9ikR3xIseKe:not(se-none),
+.se-sidebar-icons .se-sidebar-search:not(se-none) {
   box-sizing: border-box;
   height: 36px !important;
   min-height: 36px !important;
@@ -163,11 +167,18 @@
   background: var(--se-surface-2) !important;
   color: var(--se-text-dim);
   border-radius: var(--se-radius-sm) !important;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
-.se-sidebar-icons :is(._2TKEazUUS3TlniZfpc8OOe a, ._2PF_m-I5yte3WnQhpcz8RC, ._3mzKdQXht__YHo6PX1LmB6, ._1TxHdzOt3OD9ikR3xIseKe, .se-sidebar-search):hover {
+.se-sidebar-icons ._2TKEazUUS3TlniZfpc8OOe a:hover,
+.se-sidebar-icons ._2PF_m-I5yte3WnQhpcz8RC:not(se-none):hover,
+.se-sidebar-icons ._3mzKdQXht__YHo6PX1LmB6:not(se-none):hover,
+.se-sidebar-icons ._1TxHdzOt3OD9ikR3xIseKe:not(se-none):hover,
+.se-sidebar-icons .se-sidebar-search:not(se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -176,13 +187,20 @@
   outline-offset: var(--se-focus-offset);
 }
 
-.se-sidebar-icons :is(a.eNLOx4LVceeMwRvTVWh3, ._3mzKdQXht__YHo6PX1LmB6._1QFFkxM5hw-43miIiylbwq, ._1TxHdzOt3OD9ikR3xIseKe._2rILnoW6swWh4_9TDWWc31, .se-sidebar-search[aria-expanded=true]),
+.se-sidebar-icons a.eNLOx4LVceeMwRvTVWh3:not(.se-none),
+.se-sidebar-icons ._3mzKdQXht__YHo6PX1LmB6._1QFFkxM5hw-43miIiylbwq,
+.se-sidebar-icons ._1TxHdzOt3OD9ikR3xIseKe._2rILnoW6swWh4_9TDWWc31,
+.se-sidebar-icons .se-sidebar-search[aria-expanded=true],
 .se-sidebar-icons ._3pSPluBgf0NeR1kkCLWMhR.eNLOx4LVceeMwRvTVWh3 {
   background: var(--se-accent-surface) !important;
   color: var(--se-accent) !important;
 }
 
-.se-sidebar-icons :is(._2TKEazUUS3TlniZfpc8OOe a, ._2PF_m-I5yte3WnQhpcz8RC, ._3mzKdQXht__YHo6PX1LmB6, ._1TxHdzOt3OD9ikR3xIseKe, .se-sidebar-search)::before {
+.se-sidebar-icons ._2TKEazUUS3TlniZfpc8OOe a::before,
+.se-sidebar-icons ._2PF_m-I5yte3WnQhpcz8RC:not(se-none)::before,
+.se-sidebar-icons ._3mzKdQXht__YHo6PX1LmB6:not(se-none)::before,
+.se-sidebar-icons ._1TxHdzOt3OD9ikR3xIseKe:not(se-none)::before,
+.se-sidebar-icons .se-sidebar-search:not(se-none)::before {
   content: '';
   display: block;
   width: 16px;
@@ -226,16 +244,16 @@
   --se-sidebar-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20fill%3D%22white%22%20fill-opacity%3D%22.32%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%227.5%22%3E%3C%2Fcircle%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%227.5%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22m16%2016%205%205%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
 }
 
-.se-sidebar-icons ._1PgAonvorr0o_NMxNKiDFU > ._3mzKdQXht__YHo6PX1LmB6:nth-child(1) {
+.se-sidebar-icons ._1PgAonvorr0o_NMxNKiDFU > ._3mzKdQXht__YHo6PX1LmB6[data-se-view-toggle="recent"] {
   --se-sidebar-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2011a9%209%200%201%201%202.4%207M3%204v7h7M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E");
 }
 
-.se-sidebar-icons ._1PgAonvorr0o_NMxNKiDFU > ._3mzKdQXht__YHo6PX1LmB6:nth-child(2) {
+.se-sidebar-icons ._1PgAonvorr0o_NMxNKiDFU > ._3mzKdQXht__YHo6PX1LmB6[data-se-view-toggle="ready"] {
   --se-sidebar-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20fill%3D%22white%22%20fill-opacity%3D%22.32%22%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%3E%3C%2Fcircle%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22m10%208%206%204-6%204V8Z%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
 }
 
-/* Steam's Linux-games toggle (Linux only; sidebar-icons.js marks it) */
-.se-sidebar-icons ._1PgAonvorr0o_NMxNKiDFU > ._3mzKdQXht__YHo6PX1LmB6[data-se-view="linux"] {
+/* Steam's Linux-games toggle (Linux only) */
+.se-sidebar-icons ._1PgAonvorr0o_NMxNKiDFU > ._3mzKdQXht__YHo6PX1LmB6[data-se-view-toggle="linux"] {
   --se-sidebar-icon: var(--se-icon-tux);
 }
 
@@ -265,8 +283,8 @@
 }
 
 /*
- * The game-type menu (option 4 with a summary header): the panel in the Settings menu's
- * language (client/shared/popup-layer.css .se-menu), then a summary (.se-type-summary,
+ * The game-type menu: the panel in the Settings menu's
+ * language (client/shared/popups/popup-layer.css .se-menu), then a summary (.se-type-summary,
  * sidebar-icons.js: "Showing 4,409", "1 of 5 types · grouped"), then a row per type: the
  * type's duotone icon (drawn on Steam's checkbox, still the click target), its name with the
  * count right after it, and a checkbox at the row's end, accent when on. "Group by Collection",
@@ -324,6 +342,9 @@
 
 .EDl_mzaY3WxkgmYVD8W4d ._1BAKXmqQdWRWmWX9_CbhuY[data-se-type]:not(#se-none):hover {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -391,7 +412,8 @@
   white-space: nowrap;
 }
 
-.EDl_mzaY3WxkgmYVD8W4d :is([data-se-part="count"], ._3A3N3EnrSNMQLL058Qbzsn):not(#se-none) {
+.EDl_mzaY3WxkgmYVD8W4d [data-se-part="count"]:not(#se-none),
+.EDl_mzaY3WxkgmYVD8W4d ._3A3N3EnrSNMQLL058Qbzsn:not(#se-none) {
   display: none !important;
 }
 
@@ -409,7 +431,7 @@
   width: 16px;
   height: 16px;
   box-sizing: border-box;
-  border-radius: 5px;
+  border-radius: var(--se-radius-xs);
   box-shadow: inset 0 0 0 1.5px var(--se-border-strong);
   background: transparent;
   transition: background-color var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
@@ -446,7 +468,8 @@
   }
 }
 
-/* Anchor the existing panel at the Filters slot rather than the old search origin. */
+/* Steam's advanced search panel, anchored at the Filters slot (not at Steam's search field):
+   its container's ::before goes, the panel opens beside the slot */
 .se-sidebar-icons ._20QAC4WMXm8qFE8waUT5oo .vCCmYvn9yQ_V8CpKupllU ._1dgAMymUAUYzUcZjUjOFm7::before {
   display: none;
 }

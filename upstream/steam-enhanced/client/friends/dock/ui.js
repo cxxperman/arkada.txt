@@ -113,6 +113,9 @@
 
   const steamURL = (url) => run(() => window.SteamClient.URL.ExecuteSteamURL(url));
 
+  // An individual account's SteamID64 is this plus its 32-bit account id
+  const STEAMID64_BASE = 76561197960265728n;
+
   function applyMode(m) {
     state.mode = m;
     hideFly(true);
@@ -145,13 +148,17 @@
   }
 
   /*
-   * The dock's menus (status, a friend's): the popup layer's menu (client/shared/popup-layer.js),
+   * The dock's menus (status, a friend's): the popup layer's menu (client/shared/popups/popup-layer.js),
    * in the page on the Library, in a popup window above a Store or Community page. It handles
    * keys and outside clicks itself.
    */
   live.menu = null;
-  // What the status dots in a menu window are styled by
-  const DOCK_SHEETS = ['client/friends/friends-dock.css', 'client/friends/friends-dock-chat.css'];
+  // The dock's stylesheets, from the loader's list (its .css is in before any script runs): what a
+  // popup window showing dock marks copies (here, chat-popup.js, friend-card.js)
+  const DOCK_SHEETS = [...(window.__seClient?.sheets?.keys() || [])].filter((file) =>
+    /^client\/friends\/friends-dock[^/]*\.css$/.test(file)
+  );
+  ns.dockSheets = DOCK_SHEETS;
   const menuOpen = () => Boolean(live.menu && !live.menu.released);
 
   function hideMenu() {
@@ -159,7 +166,7 @@
     live.menu = null;
   }
 
-  // At (x, y), kept a margin inside the main window as the menu always has been.
+  // At (x, y), kept a margin inside the main window.
   function showMenu(items, x, y, owner) {
     hideMenu();
     const margin = SE.px('--se-space-2');
@@ -205,9 +212,42 @@
     );
   }
 
-  function friendMenu(id, x, y) {
+  const sourceOf = (fn) => Function.prototype.toString.call(fn);
+  // Steam's own friend menu (sp.js: show(browserContext, context, friend, event), a forced popup),
+  // found once by its source: the friend menu's props and bForcePopup
+  const steamFriendMenuFn = () =>
+    SE.findModule('friends-dock:friend-menu', (src, id, req) => {
+      if (!src.includes('bForcePopup') || !src.includes('browserContext:')) return null;
+      return Object.values(run(() => req(id)) || {}).find(
+        (v) => typeof v === 'function' && sourceOf(v).includes('bForcePopup') && /browserContext:[\w$]+,context:[\w$]+,friend:[\w$]+,ownerWindow:/.test(sourceOf(v))
+      ) || null;
+    });
+  // The friends UI's browser context for a window (what Steam's rows hand the friend menu)
+  const browserContextFn = () =>
+    SE.findModule('friends-dock:browser-context', (src, id, req) => {
+      if (!src.includes('__FriendsUIBrowserContext')) return null;
+      return Object.values(run(() => req(id)) || {}).find(
+        (v) => typeof v === 'function' && sourceOf(v).includes('__FriendsUIBrowserContext')
+      ) || null;
+    });
+
+  /*
+   * A friend's menu: Steam's own (Voice, Favorite, Manage, Trading...; drawn in the theme's look by
+   * client/friends/friend-menu.js), opened as a friends list row opens it, from a right-click in
+   * this window. A right-click elsewhere (a friend card's window), or Steam's pieces not found:
+   * the theme's short menu (Message, Profile, the game they play)
+   */
+  function friendMenu(id, x, y, event) {
     const f = ns.findFriend(id);
     if (!f) return;
+    const show = event?.view === window ? steamFriendMenuFn() : null;
+    const contextOf = show && browserContextFn();
+    if (show && contextOf) {
+      try {
+        show(contextOf(window), {}, f, event);
+        return;
+      } catch { /* Steam's menu threw (its pieces changed): the theme's below */ }
+    }
     const appid = run(() => f.persona.m_unGamePlayedAppID) || 0;
     const items = [
       // Glyphs and hints as the friend menu's rows (client/friends/friend-menu.css, friend-menu.js)
@@ -216,12 +256,11 @@
         label: COPY.profile,
         icon: '--se-icon-user',
         hint: COPY.profileHint,
+        // The SteamID64 from the account id, opened as Steam's own menus open a page
+        // (SE.openPage: also after a game has run)
         run: () => {
-          const u =
-            run(() => f.persona.GetCommunityProfileURL?.()) ||
-            run(() => f.GetCommunityProfileURL?.()) ||
-            `https://steamcommunity.com/profiles/${run(() => f.persona.GetSteamIDAsString())}/`;
-          steamURL(`steam://openurl/${u}`);
+          const account = run(() => f.accountid) ?? run(() => f.persona.GetAccountID());
+          if (account) SE.openPage(`https://steamcommunity.com/profiles/${STEAMID64_BASE + BigInt(account)}/`);
         },
       },
     ];
@@ -278,9 +317,10 @@
     showMenu(items, x, y);
   }
 
-  // A right-click on a friend or a group: its menu at (x, y), main-window pixels
-  function rowMenu(row, x, y) {
-    if (row.dataset.friend) friendMenu(row.dataset.friend, x, y);
+  // A right-click on a friend or a group: its menu at (x, y), main-window pixels (event: the
+  // right-click, when it came in this window)
+  function rowMenu(row, x, y, event) {
+    if (row.dataset.friend) friendMenu(row.dataset.friend, x, y, event);
     else groupMenu(row.dataset.group, x, y);
   }
 
@@ -294,7 +334,7 @@
 
   /*
    * Over a browser page the flyout is drawn for real in a popup window (a popup-layer panel,
-   * client/shared/popup-layer.js): the dock's own element, in the main window, would sit under the
+   * client/shared/popups/popup-layer.js): the dock's own element, in the main window, would sit under the
    * page's browser view. Same markup and listeners as the dock's own. Returns false when no
    * window could open, and the dock's element shows instead.
    */
@@ -457,7 +497,7 @@
     if (!row || ns.steamHost.contains(row) || !(ns.dock.contains(row) || ns.fly.contains(row))) return;
     e.preventDefault();
     e.stopPropagation();
-    rowMenu(row, e.clientX, e.clientY);
+    rowMenu(row, e.clientX, e.clientY, e);
   }
 
   live.frame = 0;

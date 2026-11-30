@@ -1,6 +1,7 @@
 /*
  * Chat › the group chat layout and the collapsible friends list beside the chat.
- * Chat styles load in order: tabs, header, messages, input, voice, members, icons, groups.
+ * Chat styles load in order: tabs, header, messages, bubbles, input, voice, calls, members, icons,
+ * groups.
  */
 
 /*
@@ -38,7 +39,7 @@
   border: 0 !important;
   background: none !important;
   box-shadow: none !important;
-  z-index: 5;
+  z-index: var(--se-z-over-steam);
   pointer-events: none;
 }
 
@@ -200,7 +201,7 @@
   left: auto !important;
   bottom: auto !important;
   margin: 0 !important;
-  z-index: 7;
+  z-index: calc(var(--se-z-over-steam) + 2);
 }
 
 /* Channel list pinned closed: Steam's 46 px column; the card keeps only the avatar */
@@ -276,7 +277,7 @@
   bottom: 0;
   inset-inline-end: 0;
   width: var(--se-g-members) !important;
-  z-index: 6;
+  z-index: calc(var(--se-z-over-steam) + 1);
 }
 
 /* "Friends List" (shown while the list is collapsed): only its icon, as a tile at the strip's start */
@@ -343,7 +344,8 @@
   display: none !important;
 }
 
-.multiChatDialog[data-se-chat] .MemberListOptionsContainer :is(.inputContainer, form) {
+.multiChatDialog[data-se-chat] .MemberListOptionsContainer .inputContainer,
+.multiChatDialog[data-se-chat] .MemberListOptionsContainer form:not(.se-none) {
   margin: 0 !important;
 }
 
@@ -401,4 +403,37 @@
 /* The voice bar over the friends list has no invite button in Steam's design; keep it hidden */
 .friendlist:not(.GamepadMode) .friendListHeaderContainer .VoiceControlPanelButton.chatInvite {
   display: none !important;
+}
+
+/*
+ * A group without its own picture (Steam's mosaic of its members'), in a chat header and the
+ * Friends list (SE.markGroupFaces): its "?" faces left out, the others sharing the tile
+ * (data-se-faces, how many: one fills it, two side by side, three with the first down the left,
+ * four in quarters; every face kept when all are "?"). !important: Steam's
+ * absolute quarters (sp.css .MultiAvatar) and utility/friends.css's heights for two and three.
+ */
+.ChatRoomMultiFriendAvatar > [data-se-bare] {
+  display: none !important;
+}
+
+.ChatRoomMultiFriendAvatar[data-se-faces] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.ChatRoomMultiFriendAvatar[data-se-faces="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ChatRoomMultiFriendAvatar[data-se-faces] > .MultiAvatar {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+/* Three: the first shown face down the left */
+.ChatRoomMultiFriendAvatar[data-se-faces="3"] > :not([data-se-bare]):not(:not([data-se-bare]) ~ *) {
+  grid-row: span 2;
 }

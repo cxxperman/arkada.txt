@@ -41,11 +41,14 @@
   background: var(--se-surface-2);
   color: var(--se-text-muted);
   opacity: 1;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q:hover:not(#se-none) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -54,7 +57,8 @@
   height: 12px;
 }
 
-.bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q svg :is(line, path):not(#se-none) {
+.bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q svg line:not(#se-none),
+.bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q svg path:not(#se-none) {
   stroke: currentColor;
   stroke-width: 24px;
 }
@@ -72,7 +76,7 @@
   box-shadow: var(--se-edge);
   font: 500 var(--se-fs-md)/20px var(--se-font);
   color: var(--se-text-dim);
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 .ut0YcLYGAoSTz2Dnjw9U1._1rjqv6aCi9t7H-prIq99fk:hover:not(#se-none) {
@@ -106,11 +110,14 @@
   border-radius: 50%;
   color: var(--se-text-faint);
   transform: translateY(-50%);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .ut0YcLYGAoSTz2Dnjw9U1 .R2VdUtWzknAHBOsdRzG_d:hover:not(#se-none) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -155,7 +162,8 @@
 }
 
 /* Heights follow the content (Steam fixes them at 170px / 90px) */
-._1OMmVJHDgNwOt0Wqn0hrf9 :is(._2MKO5j24KqDdD-92hH5FXi, ._1iO7MC6rgUjbDf49AE6hCm):not(#se-none) {
+._1OMmVJHDgNwOt0Wqn0hrf9 ._2MKO5j24KqDdD-92hH5FXi:not(#se-none),
+._1OMmVJHDgNwOt0Wqn0hrf9 ._1iO7MC6rgUjbDf49AE6hCm:not(#se-none) {
   height: auto;
 }
 
@@ -398,7 +406,7 @@
   color: var(--se-text);
   filter: none;
   opacity: 0;
-  transition: opacity var(--se-dur) ease-out, background-color var(--se-dur) ease-out;
+  transition: opacity var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease);
 }
 
 ._3JNo1hUKCpMJiJSM2dD5Kq:is(:hover, :focus-within) .gOv9M_tdWa0CEJbaLhOKY:not(#se-none) {
