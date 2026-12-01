@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  Scene "hero": the library's Home with the theme's stage and board, in a see-through window
+  (the plugin's backdrop, «Подложка окна»: Размытие, the default) over the dev.txt wallpaper. The stage moves on to
+  the next game; the pointer rests on a capsule. Invented games only (data.js, art.js).
+-->
+<html lang="ru" class="MillenniumWindow_MainSteamWindow" data-arkada-backdrop="blur">
+<head>
+<meta charset="utf-8">
+{{theme}}
+<link rel="stylesheet" href="{{demo}}/demo.css">
+<script src="{{demo}}/demo.js"></script>
+<script src="{{demo}}/data.js"></script>
+<script src="{{demo}}/art.js"></script>
+</head>
+<body>
+<div class="demo-window SteamUIPopupWindow" data-shell="home">
+  <div class="demo-page">
+    <div data-se-hs style="height: 100%">
+      <div class="se-hs-stage" data-nav="thumbs" data-motion="zoom" style="--se-hs-h: 400px; --se-hs-vh: 644px; --se-hs-cycle: 2.6s">
+        <div class="se-hs-art" aria-hidden="true"><div class="se-hs-grade"></div></div>
+        <div class="se-hs-body">
+          <button type="button" class="se-hs-title" data-logo="yes"><span class="se-hs-name"></span></button>
+          <div class="se-hs-side">
+            <div class="se-hs-top"><span class="se-hs-by"></span><span class="se-hs-chips"></span></div>
+            <p class="se-hs-desc"></p>
+            <div class="se-hs-row">
+              <div class="se-hs-actions"><button type="button" class="se-hs-play" data-kind="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg><span>Играть</span></button></div>
+              <div class="se-hs-meta"></div>
+            </div>
+          </div>
+        </div>
+        <div class="se-hs-strip" role="group"></div>
+      </div>
+      <div class="se-hs-board">
+        <div class="se-hs-cells" style="--se-hs-cols: 12">
+          <section class="se-hs-cell" data-panel="favorites" data-first style="grid-column: span 7">
+            <div class="se-hs-own se-hs-fav">
+              <div class="se-hs-ohead"><span class="se-hs-nh">Недавние</span><span class="se-hs-ncount">· 6</span></div>
+              <div class="se-hs-grid" id="recent" style="--se-hs-fcols: 3; --se-hs-frows: 2"></div>
+            </div>
+          </section>
+          <section class="se-hs-cell" data-panel="collections" style="grid-column: span 5">
+            <div class="se-hs-own se-hs-coll">
+              <div class="se-hs-ohead"><span class="se-hs-nh">Коллекции</span><span class="se-hs-ncount">· 2</span><button type="button" class="se-hs-hall">Все</button></div>
+              <div class="se-hs-clist-box"><div class="se-hs-cgrid" id="colls" role="list" style="--se-hs-ccols: 1; --se-hs-ch: 66px"></div></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="demo-wall"><i></i><i></i><i></i><i></i></div>
+<script src="{{demo}}/shell.js"></script>
+<script>
+(() => {
+  const G = window.DEMO_GAMES;
+  const A = window.demoArt;
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const stage = document.querySelector('.se-hs-stage');
+  const art = stage.querySelector('.se-hs-art');
+  const grade = art.querySelector('.se-hs-grade');
+  const strip = stage.querySelector('.se-hs-strip');
+  const featured = G.slice(0, 5);
+  strip.style.setProperty('--se-hs-n', featured.length);
+
+  // The stage's layers and thumbnails, as client/home/stage/stage.js builds them
+  for (const g of featured) {
+    const layer = document.createElement('div');
+    layer.className = 'se-hs-layer';
+    layer.style.setProperty('--se-hs-art', `url("${A.hero(g)}")`);
+    layer.innerHTML = `<img class="se-hs-hero" src="${A.hero(g)}" alt="">`;
+    art.insertBefore(layer, grade);
+    strip.insertAdjacentHTML('beforeend', `<button type="button" class="se-hs-thumb"><span class="se-hs-pic"><img class="se-hs-thumbimg" src="${A.wide(g)}" alt=""></span></button>`);
+  }
+
+  const stat = (label, value, bar = '', extra = '') => `<span class="se-hs-stat"${extra}><em>${label}</em><b>${value}</b>${bar}</span>`;
+  function select(i) {
+    const g = featured[i];
+    stage.querySelectorAll('.se-hs-layer').forEach((l, n) => l.toggleAttribute('data-on', n === i));
+    stage.querySelectorAll('.se-hs-thumb').forEach((t, n) => {
+      t.toggleAttribute('data-on', n === i);
+      t.querySelector('.se-hs-prog')?.remove();
+      if (n === i) t.insertAdjacentHTML('beforeend', '<span class="se-hs-prog"></span>');
+    });
+    const title = stage.querySelector('.se-hs-title');
+    title.querySelector('.se-hs-logo')?.remove();
+    title.insertAdjacentHTML('afterbegin', `<img class="se-hs-logo" src="${A.logo(g)}" alt="">`);
+    title.querySelector('.se-hs-name').textContent = g.name;
+    stage.querySelector('.se-hs-by').textContent = `${g.by} · ${g.year}`;
+    stage.querySelector('.se-hs-chips').innerHTML =
+      `<span class="se-hs-chip" data-reviews="good"><b>${g.reviews}%</b>очень положительные</span>` +
+      `<span class="se-hs-chip" data-live><i></i><b>${g.now}</b>играют сейчас</span>`;
+    stage.querySelector('.se-hs-desc').textContent = g.desc;
+    const pct = Math.round((g.ach[0] / g.ach[1]) * 100);
+    stage.querySelector('.se-hs-meta').innerHTML =
+      stat(g.recent ? `Вы играли · ${String(g.recent).replace('.', ',')} ч недавно` : 'Вы играли', `${String(g.hours).replace('.', ',')}<small> ч</small>`) +
+      stat('Последний запуск', g.last) +
+      stat('Достижения', `${g.ach[0]}<small> / ${g.ach[1]}</small>`, `<span class="se-hs-achbar"><span style="width:${pct}%"></span></span>`, pct === 100 ? ' data-perfect' : '');
+  }
+
+  // The board: recent games as capsules, collections as cards
+  const recent = [G[0], G[5], G[2], G[1], G[3], G[6]];
+  document.getElementById('recent').innerHTML = recent.map((g) =>
+    `<button type="button" class="se-hs-tile" data-app="${g.id}"><img class="se-hs-timg" src="${A.wide(g)}" alt=""><span class="se-hs-tshade"></span>` +
+    `<span class="se-hs-tfoot"><span class="se-hs-tname">${esc(g.name)}</span><span class="se-hs-thrs">${String(g.hours).replace('.', ',')} ч</span></span><span class="se-hs-tmore"></span></button>`).join('');
+  document.getElementById('colls').innerHTML = window.DEMO_COLLECTIONS.slice(0, 2).map((c) => {
+    const [a, b, d] = c.covers.map(window.demoGame);
+    const cov = (g, k) => `<span class="se-hs-fcov ${k}"><img class="se-hs-fimg2" src="${A.cover(g)}" alt=""></span>`;
+    return `<button type="button" class="se-hs-ccard" role="listitem"><span class="se-hs-ctext"><span class="se-hs-cname">${esc(c.name)}</span><span class="se-hs-csub">${c.count} игр</span></span><span class="se-hs-cfan">${cov(b, 'l')}${cov(d, 'r')}${cov(a, 'm')}</span></button>`;
+  }).join('');
+
+  // The grid's capsule size, as tray.js's fitTiles sets it
+  const grid = document.getElementById('recent');
+  const fit = () => {
+    const W = grid.clientWidth;
+    const w = Math.floor((W - 16) / 3);
+    grid.style.setProperty('--se-hs-fcolw', `${w}px`);
+    grid.style.setProperty('--se-hs-frowh', `${Math.round((w * 215) / 460)}px`);
+  };
+
+  // Scene "look" (hero.html?look): the theme's settings on the same Home. «Акцент» goes through the
+  // palette (the setting's files set --arkada-accent-choice, arkada/options/accent-*.css), then
+  // «Подложка окна» goes Выкл (the window opaque, as Steam draws it) and back to Размытие, the default
+  if (location.search === '?look') {
+    stage.style.setProperty('--se-hs-cycle', '0s');
+    demo.scene({ width: 1280, height: 760, duration: 6400 });
+    demo.at(0, () => {
+      fit();
+      select(0);
+      stage.querySelector('.se-hs-prog')?.remove();
+      demo.settle();
+    });
+    ['purple', 'green', 'orange', 'pink', 'blue'].forEach((c, i) =>
+      demo.at(700 + i * 700, () => document.documentElement.style.setProperty('--arkada-accent-choice', `var(--dt-${c})`)));
+    demo.at(4400, () => document.documentElement.removeAttribute('data-arkada-backdrop'));
+    demo.at(5400, () => document.documentElement.setAttribute('data-arkada-backdrop', 'blur'));
+    return;
+  }
+
+  demo.scene({ width: 1280, height: 760, duration: 6000 });
+  demo.at(0, () => {
+    fit();
+    select(0);
+    demo.settle();
+    // ...but the first game's time on the stage runs from here
+    const on = stage.querySelector('.se-hs-thumb[data-on]');
+    on.querySelector('.se-hs-prog').remove();
+    on.insertAdjacentHTML('beforeend', '<span class="se-hs-prog"></span>');
+    demoCursorJump(1000, 700);
+  });
+  demo.at(400, () => demoCursor(560, 640));
+  demo.at(2600, () => select(1));
+  demo.at(3400, () => {
+    demoCursor(1010, 420);
+  });
+  demo.at(4700, () => select(2));
+})();
+</script>
+</body>
+</html>

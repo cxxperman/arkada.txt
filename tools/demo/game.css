@@ -1,0 +1,208 @@
+/*
+ * The game page scene (game.html): what Steam's own stylesheets lay out on a game page and the theme
+ * only restyles, and the few blocks drawn by the demo itself (achievements, news). Tokens only.
+ */
+.MainPanel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--dt-radius-block);
+}
+
+/* Header: the hero, 1920:620 of the page (layout.css sizes it with a container query) */
+.MainPanel > div:first-child > div {
+  position: relative;
+}
+
+.MainPanel img[src=""],
+.MainPanel img:not([src]) {
+  visibility: hidden;
+}
+
+/* The logo's box over the hero's foot (layout.css places it; Steam makes it absolute) */
+.MainPanel > div:first-child > div > div:last-child {
+  position: absolute;
+  display: block;
+}
+
+.MainPanel > div:first-child > div > div:last-child > div {
+  display: flex;
+}
+
+.MainPanel > div:first-child > div > div:last-child img {
+  position: relative;
+  display: block;
+}
+
+/* The play bar's row: Play, then the stats */
+#grid > div:nth-child(2) > div > div > div {
+  display: flex;
+  align-items: center;
+}
+
+#grid > div:nth-child(2) button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: 44px;
+  min-width: 160px;
+  justify-content: center;
+  padding: 0 var(--se-space-5);
+  border: 0;
+  font: 600 var(--se-fs-lg) var(--se-font);
+}
+
+#stats {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-5);
+  min-height: 44px;
+}
+
+#stats > div {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  color: var(--dt-label-2);
+}
+
+#stats > div > div:last-child > div:first-child {
+  font-size: var(--se-fs-xs);
+  color: var(--dt-label-3);
+}
+
+#stats > div > div:last-child > div:last-child {
+  font-size: var(--se-fs-md);
+  font-weight: 600;
+  color: var(--dt-label);
+  white-space: nowrap;
+}
+
+/* The tabs row */
+#grid > div:nth-child(3) a,
+#grid > div:nth-child(3) [class] {
+  text-decoration: none;
+}
+
+/* Facts under the cover */
+.demo-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.demo-fact span {
+  font-size: var(--se-fs-xs);
+  color: var(--dt-label-3);
+}
+
+.demo-fact b {
+  font-weight: 600;
+  color: var(--dt-label);
+}
+
+/* Tags */
+#tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+}
+
+.demo-tag {
+  padding: 4px 10px;
+  border-radius: var(--dt-radius-control);
+  background: var(--arkada-control);
+  box-shadow: inset 0 0 0 1px var(--arkada-edge);
+  font-size: var(--se-fs-sm);
+  color: var(--dt-label-2);
+}
+
+/* A block drawn by the demo: a Fluent card */
+.demo-card {
+  box-sizing: border-box;
+  padding: var(--se-space-4);
+  border-radius: var(--dt-radius-block);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+}
+
+.demo-card-h {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--se-space-3);
+  font-weight: 600;
+  color: var(--dt-label);
+}
+
+.demo-card-h span {
+  font-weight: 400;
+  color: var(--dt-label-2);
+}
+
+.demo-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--se-track);
+  overflow: hidden;
+}
+
+.demo-bar i {
+  display: block;
+  height: 100%;
+  background: var(--arkada-accent);
+}
+
+.demo-icons {
+  display: flex;
+  gap: var(--se-space-2);
+  margin-top: var(--se-space-3);
+}
+
+.demo-icons i {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--dt-radius-control);
+  background: linear-gradient(135deg, hsl(var(--h) 60% 55%), hsl(calc(var(--h) + 40) 50% 30%));
+}
+
+.demo-news {
+  display: flex;
+  gap: var(--se-space-3);
+}
+
+.demo-news img {
+  width: 140px;
+  border-radius: var(--dt-radius-control);
+}
+
+.demo-news div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.demo-news b {
+  font-weight: 600;
+  color: var(--dt-label);
+}
+
+.demo-news span {
+  font-size: var(--se-fs-sm);
+  color: var(--dt-label-3);
+}
+
+.demo-shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--se-space-2);
+}
+
+.demo-shots img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--dt-radius-control);
+}
+
+.demo-shots img:nth-child(2n) { object-position: 20% 40%; }
+.demo-shots img:nth-child(3) { object-position: 80% 70%; }

@@ -13,6 +13,7 @@
     "check": "node tools/build.js --check && node plugin/build.js --check && node tools/check.js",
     "test": "node tools/build.js --check && node plugin/build.js --check && node tools/check.js && node test/patches.test.js && node test/modules.test.js && node test/plugin.test.js",
     "upstream": "node tools/upstream.js",
-    "upstream:check": "node tools/upstream.js --check"
+    "upstream:check": "node tools/upstream.js --check",
+    "record": "node tools/record.js"
   }
 }

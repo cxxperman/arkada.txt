@@ -1,0 +1,235 @@
+<!doctype html>
+<!--
+  Scene "game": a click in the game list opens another game's page. At once a skeleton of plates
+  stands where the page's parts will be (overlay/nav.js, overlay/win11.css: .arkada-skel), the page
+  comes in one crossfade, the play bar's stats fade in one by one (Arkada's «Размер на диске» among
+  them), and the «Время прохождения» card arrives late: it rises into place and the blocks under it
+  slide down, nothing jumps. Invented games only (data.js, art.js).
+
+  Steam's classes are written by name (@PlayBar…): tools/record.js gives them their hashes.
+-->
+<html lang="ru" class="MillenniumWindow_MainSteamWindow" data-arkada-backdrop="blur">
+<head>
+<meta charset="utf-8">
+{{theme}}
+<link rel="stylesheet" href="{{demo}}/demo.css">
+<link rel="stylesheet" href="{{demo}}/game.css">
+<script src="{{demo}}/demo.js"></script>
+<script src="{{demo}}/data.js"></script>
+<script src="{{demo}}/art.js"></script>
+</head>
+<body>
+<div class="demo-window SteamUIPopupWindow" data-shell="paper">
+  <div class="demo-page">
+    <div class="MainPanel">
+      <div class="@Header@AppDetailsOverviewPanel">
+        <div class="@TopCapsule">
+          <div class="@HeaderBackgroundImage"><div class="@ImgContainer"><img class="@ImgSrc" id="hero" alt=""></div></div>
+          <div class="@BoxSizer"><div class="@TitleImageContainer"><img class="@TitleLogo" id="logo" alt=""></div></div>
+        </div>
+      </div>
+      <div class="@Container@SpotlightLeftColumn" id="grid">
+        <span></span>
+        <div class="@Container@PlayBarCloudStatusContainer @InPage">
+          <div class="@PlayBar@PlayBarCloudStatusContainer">
+            <div class="@InnerContainer@PlayBarCloudStatusContainer">
+              <div class="@Row@PlayBarCloudStatusContainer">
+                <div class="@PlayButtonContainer">
+                  <button type="button" class="@PlayButton@StreamingCalloutMessageContainer"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg><div>Играть</div></button>
+                </div>
+                <div class="@StatusAndStats">
+                  <div class="@GameStatsSection" id="stats"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="@LinksSection">
+          <div class="@LinksSectionBody">
+            <div class="@Links@ForcedCarouselPadding">
+              <div class="@Anchor"><div class="@Link@ForcedCarouselPadding"><span class="@Text@ForcedCarouselPadding">Страница в магазине</span></div></div>
+              <div class="@Anchor"><div class="@Link@ForcedCarouselPadding"><span class="@Text@ForcedCarouselPadding">Достижения</span></div></div>
+              <div class="@Anchor"><div class="@Link@ForcedCarouselPadding"><span class="@Text@ForcedCarouselPadding">Обсуждения</span></div></div>
+              <div class="@Anchor"><div class="@Link@ForcedCarouselPadding"><span class="@Text@ForcedCarouselPadding">Руководства</span></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="@ColumnContainer@SpotlightLeftColumn">
+          <div class="@LeftColumn@SpotlightLeftColumn" data-demo-col>
+            <div class="@Portrait@CompatToolContainer"><img class="@BoxArt" id="cover" alt=""></div>
+            <div class="@Stats@CompatToolContainer" id="facts"></div>
+          </div>
+          <div class="@RightColumn@SpotlightLeftColumn" data-demo-col>
+            <div class="@Description@CompatToolContainer"><div class="@GameDescription" id="desc"></div></div>
+            <div class="@FeaturesList" id="tags"></div>
+            <div class="demo-card" data-se-sec="achievements" id="ach"></div>
+            <div class="demo-card" data-se-sec="activity" id="news"></div>
+            <div class="demo-card" id="shots"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<template id="stat-tpl"><div class="@GameStat"{extra}><div class="@GameStatIcon">{icon}</div><div class="@GameStatRight"><div class="@PlayBarLabel">{label}</div><div class="@PlayBarDetailLabel">{value}</div></div></div></template>
+<template id="disk-tpl"><div class="@GameStat @LastPlayed Panel" data-arkada-disk-size><div class="@GameStatIcon @PlaytimeIcon">{icon}</div><div class="@GameStatRight"><div class="@PlayBarLabel">{label}</div><div class="@PlayBarDetailLabel @LastPlayedInfo">{value}</div></div></div></template>
+<div class="demo-wall"><i></i><i></i><i></i><i></i></div>
+<script src="{{demo}}/shell.js"></script>
+<script>
+(() => {
+  const A = window.demoArt;
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const grid = $('grid');
+  const panel = document.querySelector('.MainPanel');
+  const comma = (n) => String(n).replace('.', ',');
+
+  // The page of a game, as Steam fills it
+  function fill(g) {
+    $('hero').src = A.hero(g);
+    $('logo').src = A.logo(g);
+    $('cover').src = A.cover(g);
+    $('facts').innerHTML =
+      `<div class="demo-fact"><span>Разработчик</span><b>${g.by}</b></div>` +
+      `<div class="demo-fact"><span>Дата выхода</span><b>${g.year}</b></div>`;
+    $('desc').textContent = g.desc + ' Сохранения в облаке, поддержка контроллера.';
+    $('tags').innerHTML = ['Для одного игрока', 'Достижения Steam', 'Облако Steam', 'Контроллер'].map((t) => `<span class="demo-tag">${t}</span>`).join('');
+    const pct = Math.round((g.ach[0] / g.ach[1]) * 100);
+    $('ach').innerHTML = `<div class="demo-card-h">Достижения <span>${g.ach[0]} из ${g.ach[1]}</span></div><div class="demo-bar"><i style="width:${pct}%"></i></div>` +
+      '<div class="demo-icons">' + Array.from({ length: 8 }, (_, i) => `<i style="--h:${g.hue + i * 18}"></i>`).join('') + '</div>';
+    $('news').innerHTML = `<div class="demo-card-h">Новости</div><div class="demo-news"><img src="${A.wide(g)}" alt=""><div><b>Обновление 1.4: новые острова</b><span>Вчера · ${g.by}</span></div></div>`;
+    $('shots').innerHTML = '<div class="demo-card-h">Скриншоты</div><div class="demo-shots">' + window.DEMO_GAMES.filter((x) => x !== g).slice(0, 4).map(() => `<img src="${A.hero(g)}" alt="">`).join('') + '</div>';
+    $('stats').innerHTML = '';
+  }
+
+  // A play bar stat, in Steam's classes (Arkada's «Размер на диске» uses the same: plugin/src/disksize.js)
+  const ICONS = {
+    last: '<path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm.6 3v3.3l2.4 1.6-.7 1-3-2V4.5z"/>',
+    time: '<path d="M3 2h10v2l-3.5 4L13 12v2H3v-2l3.5-4L3 4z"/>',
+    ach: '<path d="M4 1.5h8v2h2.5v1.8c0 1.6-1.2 2.9-2.8 3.1A4 4 0 0 1 9 11v1.5h2.5V14h-7v-1.5H7V11a4 4 0 0 1-2.7-2.6C2.7 8.2 1.5 6.9 1.5 5.3V3.5H4z"/>',
+    disk: '<path d="M2 3.5C2 2.7 4.7 2 8 2s6 .7 6 1.5v9c0 .8-2.7 1.5-6 1.5s-6-.7-6-1.5zm1 2.2v2.8c.6.5 2.5 1 5 1s4.4-.5 5-1V5.7c-1.2.5-3 .8-5 .8s-3.8-.3-5-.8z"/>',
+  };
+  const STAT = document.getElementById('stat-tpl').innerHTML;
+  const DISK = document.getElementById('disk-tpl').innerHTML; // plugin/src/disksize.js builds it so
+  const stat = (icon, label, value, extra = '') =>
+    (icon === 'disk' ? DISK : STAT).replace('{icon}', `<svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor">${ICONS[icon]}</svg>`).replace('{label}', label).replace('{value}', value).replace('{extra}', extra);
+  const addStat = (html) => $('stats').insertAdjacentHTML('beforeend', html);
+
+  // Their layout (client/game-page/layout.js fit): each column a stack from row 3, rows of 1 px,
+  // a block's span its height plus the 16 px gap
+  const pieces = () => [...grid.querySelectorAll(':scope > .se-hltb-card, [data-demo-col] > *')];
+  function fit() {
+    const cols = [[], []];
+    pieces().forEach((el, i) => {
+      el.style.setProperty('--se-span', String(Math.ceil((el.offsetHeight + 16) / 1)));
+      const cs = getComputedStyle(el);
+      cols[cs.gridColumnStart === '1' ? 0 : 1].push([parseInt(cs.order, 10) || 0, i, el]);
+    });
+    for (const list of cols) {
+      list.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      let row = 3;
+      for (const [, , el] of list) {
+        el.style.setProperty('--se-row', String(row));
+        row += parseInt(el.style.getPropertyValue('--se-span'), 10);
+      }
+    }
+  }
+
+  // As theirs, placed again whenever a block's size changes (a picture decoded), before it is painted
+  const sizer = new ResizeObserver(() => fit());
+  const observe = () => pieces().forEach((el) => sizer.observe(el));
+
+  // The skeleton (overlay/nav.js showSkeleton): plates where the page's parts are, a game opened before
+  function skeleton() {
+    const p = panel.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'arkada-skel';
+    el.style.cssText = `left:${p.left}px;top:${p.top}px;width:${p.width}px;height:${p.height}px`;
+    const plate = (node, kind = '') => {
+      const r = node.getBoundingClientRect();
+      if (r.top - p.top > p.height || !r.height) return;
+      el.insertAdjacentHTML('beforeend', `<i class="${kind}" style="left:${r.left - p.left}px;top:${r.top - p.top}px;width:${r.width}px;height:${r.height}px"></i>`);
+    };
+    plate(document.querySelector('.MainPanel > div'), 'hero');
+    plate(grid.children[1], 'bar');
+    plate(grid.children[2], 'links');
+    for (const b of pieces()) plate(b);
+    return el;
+  }
+
+  const T = { fade: 167, show: 200, move: 250, easing: 'cubic-bezier(0, 0, 0, 1)' };
+  let skel = null;
+
+  demo.scene({ width: 1280, height: 760, duration: 5400 });
+  demo.at(0, () => {
+    fill(window.demoGame('paper'));
+    addStat(stat('last', 'Последний запуск', 'Вчера'));
+    addStat(stat('time', 'Время игры', '46,1 ч'));
+    addStat(stat('ach', 'Достижения', '18/30'));
+    addStat(stat('disk', 'Размер на диске', '9,2 ГБ'));
+    // The page the scene starts on is already there: its stats do not fade in
+    for (const el of $('stats').children) el.style.animation = 'none';
+    fit();
+    observe();
+    demoCursorJump(700, 600);
+  });
+  demo.at(300, () => demoCursor(110, 222));
+  // The click: the route changes, the skeleton stands in the same frame and Steam builds the new page under it
+  demo.at(1100, () => {
+    const g = window.demoGame('lumen');
+    document.querySelector('[data-app="paper"]').removeAttribute('data-on');
+    document.querySelector('[data-app="lumen"]').setAttribute('data-on', '');
+    fill(g);
+    fit();
+    skel = skeleton();
+    document.body.append(skel);
+    root.setAttribute('data-arkada-gp', 'hold');
+  });
+  // Ready: the page in one crossfade
+  demo.at(1500, () => {
+    root.setAttribute('data-arkada-gp', 'show');
+    const el = skel;
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T.show, easing: T.easing, fill: 'forwards' });
+  });
+  demo.at(1750, () => {
+    skel.remove();
+    root.removeAttribute('data-arkada-gp');
+  });
+  // The play bar's stats come as Steam and the plugin answer
+  demo.at(1600, () => addStat(stat('last', 'Последний запуск', 'Сегодня')));
+  demo.at(1760, () => addStat(stat('time', 'Время игры', '128,4 ч')));
+  demo.at(1920, () => addStat(stat('ach', 'Достижения', '41/52')));
+  demo.at(2300, () => addStat(stat('disk', 'Размер на диске', '38,6 ГБ')));
+  // How long to beat comes late: it fades in rising 6 px, the blocks under it slide down (nav.js)
+  demo.at(3700, () => {
+    const g = window.demoGame('lumen');
+    const card = document.createElement('div');
+    card.className = 'se-hltb-card';
+    card.dataset.seSec = 'hltb';
+    const [a, b, c] = g.hltb;
+    const st = (v) => (g.hours >= v ? 'done' : 'now');
+    card.innerHTML =
+      `<div class="se-hltb-head"><span class="se-hltb-title">Время прохождения</span><span class="se-hltb-you">Вы: ${comma(g.hours)} ч</span></div>` +
+      `<div class="se-hltb-bars" data-all><span class="se-hltb-seg" data-st="${st(a)}"><span style="width:100%"></span></span><span class="se-hltb-seg" data-st="${st(b)}"><span style="width:100%"></span></span><span class="se-hltb-seg" data-st="${st(c)}"><span style="width:100%"></span></span></div>` +
+      `<div class="se-hltb-stages"><span class="se-hltb-stage"><span class="se-hltb-val">${a} ч</span><span class="se-hltb-lab">Сюжет</span></span><span class="se-hltb-stage"><span class="se-hltb-val">${b} ч</span><span class="se-hltb-lab">Сюжет и дополнительное</span></span><span class="se-hltb-stage"><span class="se-hltb-val">${c} ч</span><span class="se-hltb-lab">На 100%</span></span></div>`;
+    const below = pieces().filter((el) => getComputedStyle(el).gridColumnStart === '1' && (parseInt(getComputedStyle(el).order, 10) || 0) > 12);
+    const before = new Map(below.map((el) => [el, el.getBoundingClientRect().top]));
+    grid.append(card);
+    fit();
+    sizer.observe(card);
+    for (const [el, top] of before) {
+      const dy = top - el.getBoundingClientRect().top;
+      if (Math.abs(dy) >= 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: T.move, easing: T.easing, composite: 'add' });
+    }
+    card.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: T.fade, easing: T.easing, fill: 'backwards', composite: 'add' });
+  });
+  demo.at(2000, () => demoCursor(500, 362));
+  // Down the page, to the left column's blocks under the cover
+  demo.at(2900, () => {
+    demoCursor(700, 560);
+    for (const el of panel.children) el.animate([{ transform: 'none' }, { transform: 'translateY(-430px)' }], { duration: 600, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'forwards', composite: 'add' });
+  });
+})();
+</script>
+</body>
+</html>

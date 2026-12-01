@@ -8,3 +8,6 @@ plugin/sl.exe
 
 # the release archive made by npm run package
 /release/
+
+# frames of the README scenes (npm run record)
+/out/

@@ -1,0 +1,280 @@
+/*
+ * The demo pages' stage: a desktop and an invented Steam window on it. What Steam's own stylesheets
+ * would lay out (the window's frame, the title bar, the game list, the bottom bar, the boxes their
+ * CSS restyles) is drawn here, with the theme's tokens only (--dt-…, --se-…, --arkada-…); how it
+ * looks inside comes from the real theme (dist/arkada, linked by tools/record.js as {{theme}}).
+ *
+ * The desktop is the dev.txt family's invented wallpaper (dock.txt: DemoLook.Wallpaper): a dark
+ * ground, a blue to purple wash and a pink glow low on the right.
+ */
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--se-font);
+  font-size: var(--se-fs-md);
+  color: var(--se-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.demo-wall {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(55% 90% at 82% 105%, color-mix(in srgb, var(--dt-pink) 38%, transparent), transparent),
+    linear-gradient(110deg, color-mix(in srgb, var(--dt-blue) 62%, transparent), color-mix(in srgb, var(--dt-purple) 62%, transparent)),
+    var(--dt-surface);
+}
+
+/* Shapes on the wallpaper, so the backdrop under the window has something to blur */
+.demo-wall i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.demo-wall i:nth-child(1) { left: 6%; top: 12%; width: 360px; height: 360px; background: color-mix(in srgb, var(--dt-blue) 70%, transparent); }
+.demo-wall i:nth-child(2) { left: 58%; top: -8%; width: 300px; height: 300px; background: color-mix(in srgb, var(--dt-purple) 80%, transparent); }
+.demo-wall i:nth-child(3) { left: 70%; top: 62%; width: 420px; height: 420px; background: color-mix(in srgb, var(--dt-pink) 55%, transparent); }
+.demo-wall i:nth-child(4) { left: 28%; top: 70%; width: 220px; height: 220px; background: color-mix(in srgb, var(--dt-orange) 45%, transparent); }
+
+/*
+ * The window: Steam's frame (SteamUIPopupWindow, body's first child, which arkada/backdrop.css tints).
+ * The backdrop under it is Windows', not CSS: here a blur of the wallpaper stands in for it («Подложка
+ * окна»: Размытие, Windows' accent blur, adds nothing of its own; Акрил and Mica a dark layer over it).
+ */
+.demo-window {
+  position: absolute;
+  inset: 20px;
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr) 36px;
+  overflow: hidden;
+  border-radius: var(--dt-radius-block);
+  box-shadow: inset 0 0 0 1px var(--arkada-edge), 0 24px 48px color-mix(in srgb, black 40%, transparent);
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(60px) saturate(1.3);
+  backdrop-filter: blur(60px) saturate(1.3);
+}
+
+html:is([data-arkada-backdrop="acrylic"], [data-arkada-backdrop="mica"], :not([data-arkada-backdrop])) .demo-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--dt-raised) 62%, transparent);
+}
+
+/* Without the plugin's backdrop the window is opaque, as Steam draws it */
+html:not([data-arkada-backdrop]) .demo-window {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html:not([data-arkada-backdrop]) .demo-window::before {
+  background: var(--se-bg);
+}
+
+/* The title bar: the menu tile, Store, Library, Community, Profile, the window's buttons */
+.demo-title {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  padding: 0 0 0 var(--se-space-3);
+  font-size: var(--se-fs-md);
+}
+
+.demo-logo {
+  display: grid;
+  grid-template-columns: 6px 6px;
+  gap: 2px;
+  margin-right: var(--se-space-2);
+}
+
+.demo-logo i {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--dt-label-2);
+}
+
+.demo-word {
+  margin-right: var(--se-space-4);
+  font-weight: 600;
+  color: var(--dt-label);
+}
+
+.demo-tab {
+  position: relative;
+  padding: 6px 12px;
+  border-radius: var(--dt-radius-control);
+  color: var(--dt-label-2);
+}
+
+.demo-tab[data-on] {
+  background: var(--arkada-select);
+  color: var(--dt-label);
+}
+
+.demo-tab[data-on]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 16px;
+  height: 3px;
+  margin-left: -8px;
+  border-radius: 2px;
+  background: var(--arkada-accent);
+}
+
+.demo-spacer {
+  flex: 1;
+}
+
+.demo-ctl {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 40px;
+  color: var(--dt-label-2);
+}
+
+.demo-ctl svg {
+  width: 10px;
+  height: 10px;
+  stroke: currentColor;
+  stroke-width: 1;
+  fill: none;
+}
+
+/* The body: the game list and the page, two Fluent layers 8 px apart */
+.demo-body {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: var(--se-space-2);
+  min-height: 0;
+  padding: 0 var(--se-space-2);
+}
+
+.demo-pane,
+.demo-page {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--dt-radius-block);
+  background: var(--arkada-layer);
+  box-shadow: inset 0 0 0 1px var(--arkada-edge);
+}
+
+.demo-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--se-space-2);
+}
+
+.demo-home {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: 32px;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--dt-radius-control);
+  color: var(--dt-label);
+}
+
+.demo-search {
+  height: 30px;
+  margin: var(--se-space-1) 0 var(--se-space-2);
+  padding: 0 var(--se-space-3);
+  border-radius: var(--dt-radius-control);
+  background: var(--se-field);
+  box-shadow: inset 0 0 0 1px var(--arkada-edge);
+  color: var(--dt-label-3);
+  line-height: 30px;
+  font-size: var(--se-fs-sm);
+}
+
+.demo-group {
+  padding: var(--se-space-2) var(--se-space-2) var(--se-space-1);
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+  color: var(--dt-label-2);
+}
+
+.demo-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: 30px;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--dt-radius-control);
+  color: var(--dt-label-2);
+  white-space: nowrap;
+  transition: background-color var(--dt-dur-fast) var(--dt-ease-out);
+}
+
+.demo-row img {
+  width: 20px;
+  height: 20px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.demo-row[data-run] {
+  color: var(--dt-label);
+}
+
+.demo-row[data-hover] {
+  background: var(--arkada-select-hover);
+}
+
+.demo-row[data-on] {
+  background: var(--arkada-select);
+  color: var(--dt-label);
+}
+
+.demo-row[data-on]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 2px;
+  background: var(--arkada-accent);
+}
+
+/* The bottom bar: downloads, friends */
+.demo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--se-space-4);
+  font-size: var(--se-fs-sm);
+  color: var(--dt-label-2);
+}
+
+.demo-foot b {
+  font-weight: 600;
+  color: var(--dt-label);
+}
+
+/* The pointer, drawn: a frame has no system cursor */
+.demo-cursor {
+  position: fixed;
+  z-index: 100;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 24px;
+  pointer-events: none;
+  transition: translate 700ms cubic-bezier(.4, 0, .2, 1);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, black 50%, transparent));
+}

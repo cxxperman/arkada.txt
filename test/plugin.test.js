@@ -2,9 +2,9 @@
 // made-up Steam page (test/fake-steam.js) against the reference hub of kit.txt, started here on a free port.
 //   node test/plugin.test.js [path to kit hub.js]      default: ../kit.txt/hub/hub.js next to this folder
 //   node test/plugin.test.js --bundle <file.js>        check another build of the same plugin, e.g. the script taken
-//                                                      out of dist-star/arkada.star (see README)
+//                                                      out of dist-star/arkada.star (see docs/ARCHITECTURE.md)
 // What this proves: the hub side of the plugin. What it cannot prove: that Steam really has the calls the
-// fake page imitates — see README, «Что не проверено».
+// fake page imitates — see docs/ARCHITECTURE.md, «Что не проверено».
 'use strict';
 const fs = require('fs');
 const net = require('net');
