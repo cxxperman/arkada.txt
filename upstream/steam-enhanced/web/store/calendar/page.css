@@ -1,0 +1,427 @@
+/*
+ * Your Personal Calendar (/personalcalendar): the store front's look, and Upcoming as one grid
+ * of date tiles and games instead of Steam's Monday-to-Friday weeks. Scoped under
+ * html.se-store-calendar (web/store/loader.js).
+ *
+ * A React page whose CSS module (BaGSzaWJ.css) wasn't on SteamTracking yet when this was written:
+ * its hashes come from the element picker. A store update that renames them leaves that part in
+ * Steam's look. The capsules are Steam's sale renderer's (.hAT7-qU1HuU-, shared/sale/).
+ *
+ * Rules use html.se-store-calendar:not(#se-none) for ID-level weight over Steam's page CSS.
+ */
+
+html.se-store-calendar {
+  --se-cal-tag-min: 180px; /* a column of the tag field's suggestions */
+  --se-cal-card-min: 280px; /* a card at its narrowest: as many to a row as fit the column */
+}
+
+/* ---------- Page ---------- */
+
+html.se-store-calendar:not(#se-none) .-eI1hK-YHzA- {
+  background: var(--se-bg);
+}
+
+/* Steam's 1200px column: as wide as the store bar above it (shared/layout.css) */
+html.se-store-calendar:not(#se-none) .MYcXixJRjdQ- {
+  box-sizing: border-box;
+  width: var(--se-page-width);
+  max-width: none;
+  margin-inline: auto;
+  padding: 0 0 var(--se-space-7); /* Steam's 80px above the heading: the heading's own gap instead */
+}
+
+/* ---------- Heading ---------- */
+
+/* Steam centres it and its lines over the column; it starts where the sections below do */
+html.se-store-calendar:not(#se-none) .acXrpsrm6SU- {
+  align-self: stretch;
+  align-items: flex-start;
+  width: auto;
+  margin: 0;
+  padding: var(--se-space-6) 0 0;
+}
+
+html.se-store-calendar:not(#se-none) .qzIo473CVnk-,
+html.se-store-calendar:not(#se-none) .w3jcCRb69Us- {
+  align-self: flex-start;
+  width: auto;
+  max-width: none;
+  text-align: start;
+}
+
+html.se-store-calendar:not(#se-none) .qzIo473CVnk- {
+  margin: 0;
+  padding: 0;
+  color: var(--se-text);
+  font-size: var(--se-fs-display);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  text-transform: none;
+}
+
+html.se-store-calendar:not(#se-none) .w3jcCRb69Us- {
+  margin: var(--se-space-2) 0 0;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-md);
+  line-height: 1.5;
+}
+
+/* ---------- Filters: one toolbar card ---------- */
+
+html.se-store-calendar:not(#se-none) .mNU4nhHun4w- {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--se-space-5);
+  padding: var(--se-space-3) var(--se-space-4);
+  flex-wrap: nowrap; /* Steam's wrap put the growing tag field on a row of its own */
+  justify-content: flex-start;
+  gap: var(--se-space-6);
+  align-items: flex-end;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+/* Each filter: its label over its control, both at its start (Steam centres them) */
+html.se-store-calendar:not(#se-none) .uAYuL5yu4SA-,
+html.se-store-calendar:not(#se-none) .xvzntqGsFoI- {
+  align-items: flex-start;
+  width: auto;
+  text-align: start;
+}
+
+html.se-store-calendar:not(#se-none) .sn49wJzspcE- {
+  margin-bottom: var(--se-space-2);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+/*
+ * Steam's newer controls read their look from variables on each control (its B8ye0J0a.css:
+ * --bg-color and its hover, active and focus copies, --text-color, --padding, --control-radius).
+ * The segmented tracks take the theme's field; the tag field's box goes clear, its <input> being
+ * the shared search field (page.js). The Hide toggles are the shared switch (web/shared/switch.css).
+ */
+html.se-store-calendar:not(#se-none) .xvzntqGsFoI- .pXN5O3YW9VE- {
+  --bg-color: var(--se-field-bg);
+  --bg-color-hover: var(--se-field-bg);
+  --bg-color-active: var(--se-field-bg);
+  --bg-color-focus: var(--se-field-bg);
+  --text-color: var(--se-text-muted);
+  --padding: 0;
+  min-height: 0;
+  border-radius: var(--se-radius-md); /* not --control-radius: Steam's ._-1PRvvg35hk- sets the corner itself */
+  box-shadow: var(--se-field-edge);
+}
+
+/* The segments' row: the track, the same gap round every segment (as .se-seg) */
+html.se-store-calendar:not(#se-none) .xvzntqGsFoI- .UO1--Z7W-a8- {
+  gap: var(--se-space-half);
+  margin: 0;
+  padding: var(--se-space-half);
+}
+
+/* Steam's boxes round the field, clear in every state: on hover they cast a dark shadow off its
+   right and bottom edges (not through Steam's colour variables) */
+html.se-store-calendar:not(#se-none) .uAYuL5yu4SA- .pXN5O3YW9VE-,
+html.se-store-calendar:not(#se-none) .uAYuL5yu4SA- .pXN5O3YW9VE-:hover,
+html.se-store-calendar:not(#se-none) .uAYuL5yu4SA- .pXN5O3YW9VE-:focus-within,
+html.se-store-calendar:not(#se-none) .uAYuL5yu4SA- ._1WHxiF6PoO0-,
+html.se-store-calendar:not(#se-none) .uAYuL5yu4SA- ._1WHxiF6PoO0-:hover {
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+
+html.se-store-calendar:not(#se-none) .uAYuL5yu4SA- .pXN5O3YW9VE- {
+  --padding: 0;
+  align-self: stretch;
+  min-width: 220px;
+}
+
+/* The tag field takes the bar's spare width, the other filters at their own */
+html.se-store-calendar:not(#se-none) .uAYuL5yu4SA- {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* A segment: the theme's segmented control (client/shared/segmented.css) */
+html.se-store-calendar:not(#se-none) .xvzntqGsFoI- .L5RG2a-Ajh8- {
+  box-sizing: border-box;
+  height: calc(var(--se-search-h) - 2 * var(--se-space-half)); /* the track as tall as the tag field */
+  padding: 0 var(--se-space-3);
+  border-radius: var(--se-radius-sm);
+  color: var(--se-text-muted);
+  font: 600 var(--se-fs-base) / 1 var(--se-font);
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+html.se-store-calendar:not(#se-none) .xvzntqGsFoI- .L5RG2a-Ajh8-:hover {
+  background: var(--se-hairline);
+  color: var(--se-text-strong);
+}
+
+/* The chosen segment raised on its own box, as .se-seg's: Steam's sliding face sat a different
+   distance from the track's sides than from its top and bottom */
+html.se-store-calendar:not(#se-none) .xvzntqGsFoI- .L5RG2a-Ajh8-[data-selected="true"] {
+  background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+html.se-store-calendar:not(#se-none) .xvzntqGsFoI- .EVNlC9c2y-U- {
+  background: none;
+}
+
+/* The Hide toggles: a switch before each label, side by side at the controls' height */
+html.se-store-calendar:not(#se-none) .CmWvHIXTlRs- {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--se-space-5);
+  height: var(--se-search-h);
+}
+
+html.se-store-calendar:not(#se-none) .VjNCePsQmsc- {
+  align-items: center;
+  gap: var(--se-space-3);
+  color: var(--se-text);
+  font-size: var(--se-fs-md);
+}
+
+html.se-store-calendar:not(#se-none) .VjNCePsQmsc- > .KDP8ul6OEiY- {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Steam's tick: the switch's knob shows the state instead */
+html.se-store-calendar:not(#se-none) .VjNCePsQmsc- > .KDP8ul6OEiY- svg {
+  display: none;
+}
+
+/* The tag field's suggestions (Steam's listbox, pinned to both of the field's edges): the store
+   search's suggestion panel (shared/nav-suggest.css), its tags in columns across the field's width */
+html.se-store-calendar:not(#se-none) [role="listbox"] {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--se-cal-tag-min), 1fr));
+  align-content: start;
+  gap: var(--se-space-half);
+  max-height: var(--se-menu-max-h);
+  overflow-y: auto;
+  padding: var(--se-menu-pad);
+  border: 0;
+  border-radius: var(--se-radius-menu);
+  background: var(--se-surface);
+  box-shadow: var(--se-elevation-3);
+  animation: se-drop-in var(--se-dur) var(--se-ease);
+}
+
+html.se-store-calendar:not(#se-none) [role="listbox"] [role="option"] {
+  padding: var(--se-menu-item-pad);
+  border-radius: var(--se-menu-item-radius);
+  background: none;
+  color: var(--se-text);
+  font: var(--se-menu-item-font);
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease);
+}
+
+/* Under the pointer, or the one the arrow keys reached */
+html.se-store-calendar:not(#se-none) [role="listbox"] [role="option"]:hover,
+html.se-store-calendar:not(#se-none) [role="listbox"] [role="option"][aria-selected="true"] {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+/* ---------- Sections ---------- */
+
+/* Steam's navy panels (a 1160px minimum, 20px padding): the page colour shows through, each the
+   column's full width (the column centres its children, and Steam sizes them to fit their content) */
+html.se-store-calendar:not(#se-none) .ag682w7MuHY- {
+  box-sizing: border-box;
+  align-self: stretch;
+  align-items: stretch;
+  width: auto;
+  min-width: 0;
+  margin-top: var(--se-space-7);
+  padding: 0;
+  background: none;
+}
+
+html.se-store-calendar:not(#se-none) .u-4NX5LxvFE- {
+  color: var(--se-text);
+  font-size: var(--se-fs-headline);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+
+/* Released: equal cards, as many to a row as fit. Each card's cells (Released's .zc6E7zYwMVQ-,
+   Upcoming's ._70cbzdkL-O0-) are Steam's 170px placeholder box, only as big as the card here. */
+html.se-store-calendar:not(#se-none) .ag682w7MuHY- > ._-3ptyOyQLtw- {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--se-cal-card-min), 1fr));
+  gap: var(--se-space-3);
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-calendar:not(#se-none) .zc6E7zYwMVQ-,
+html.se-store-calendar:not(#se-none) ._70cbzdkL-O0-,
+html.se-store-calendar:not(#se-none) .ag682w7MuHY- .EiOwK7JmDkI-,
+html.se-store-calendar:not(#se-none) .ag682w7MuHY- .ImpressionTrackedElement {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  /* Steam's loading shimmer (lQhZaVbKdr8-) animates the cell's background-color, and a running
+     animation outranks every rule: it painted the grey slab */
+  animation: none;
+}
+
+/* The art at its own shape (Steam's header capsule), across the card */
+html.se-store-calendar:not(#se-none) .zc6E7zYwMVQ- .CapsuleImageCtn {
+  width: 100%;
+  height: auto;
+}
+
+html.se-store-calendar:not(#se-none) .zc6E7zYwMVQ- .fSh6wwrXDUg- {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Every capsule: one rounded card, as on the sale pages */
+html.se-store-calendar:not(#se-none) .ag682w7MuHY- .hAT7-qU1HuU- {
+  overflow: hidden;
+  border-radius: var(--se-radius-ml);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+  transition: transform var(--se-dur-slow) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
+}
+
+html.se-store-calendar:not(#se-none) .ag682w7MuHY- .hAT7-qU1HuU-:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--se-shadow-lift);
+}
+
+html.se-store-calendar:not(#se-none) .ag682w7MuHY- .hAT7-qU1HuU- > a {
+  position: relative;
+  display: block;
+}
+
+/* The price bar: laid over the art's foot (as the sale pages' tiles), not a black strip under it */
+html.se-store-calendar:not(#se-none) .ag682w7MuHY- .CapsuleBottomBar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: var(--se-z-raised);
+  height: auto; /* Steam's 38px border-box bar left the 38px chip 16px of room under the padding */
+  padding: var(--se-space-2);
+  background: none;
+  pointer-events: none;
+}
+
+/* ---------- Upcoming: one grid of date tiles and games ---------- */
+
+/*
+ * Steam's weeks of Monday-to-Friday cells become one grid at the Released cards' size: each release
+ * day a date tile followed by its games. The week rows, day cells and game lists step aside
+ * (display: contents) so their dates and games are the grid's items; empty days go.
+ */
+html.se-store-calendar:not(#se-none) .Q8hjz6kcb8w- {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--se-cal-card-min), 1fr));
+  gap: var(--se-space-3);
+}
+
+html.se-store-calendar:not(#se-none) .Q8hjz6kcb8w- > .u-4NX5LxvFE- {
+  grid-column: 1 / -1;
+  margin-bottom: var(--se-space-1); /* the Released title's 16px to its cards */
+}
+
+html.se-store-calendar:not(#se-none) .Q8hjz6kcb8w- > .cHfjNx33dD8-,
+html.se-store-calendar:not(#se-none) .NCPaSb4YV1I-,
+html.se-store-calendar:not(#se-none) .NCPaSb4YV1I- > ._-3ptyOyQLtw- {
+  display: contents;
+}
+
+/* The weekday header row, and a day without releases */
+html.se-store-calendar:not(#se-none) .cHfjNx33dD8-:has(> .u7nwyvcOBLQ-),
+html.se-store-calendar:not(#se-none) .NCPaSb4YV1I-:has(> ._-3ptyOyQLtw-:empty) {
+  display: none;
+}
+
+/* The date tile: a card of the games' shape, the weekday and month over a large day (page.js
+   reads them from Steam's "December 8"; until then, or when it can't, Steam's text shows) */
+html.se-store-calendar:not(#se-none) .TUgCewSfXl0- {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--se-space-1);
+  aspect-ratio: 616 / 353;
+  padding: var(--se-space-4);
+  border-radius: var(--se-radius-ml);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text);
+  font-size: var(--se-fs-xl);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html.se-store-calendar:not(#se-none) .TUgCewSfXl0-[data-se-cal-day] {
+  font-size: 0; /* Steam's own text: the two parts below say it */
+}
+
+html.se-store-calendar:not(#se-none) .TUgCewSfXl0-[data-se-cal-day]::before {
+  content: attr(data-se-cal-weekday) " · " attr(data-se-cal-month);
+  color: var(--se-eyebrow-color);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+}
+
+html.se-store-calendar:not(#se-none) .TUgCewSfXl0-[data-se-cal-day]::after {
+  content: attr(data-se-cal-day);
+  color: var(--se-text);
+  font-size: var(--se-fs-hero);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1;
+}
+
+/* A day with one game draws its hero art, one with more their capsules: Steam shapes them by a
+   padding-top ratio (the hero's 119.786%: a portrait capsule, the others' 46.7% and 57.3%), the art
+   laid over it. One landscape shape instead, the art cut to fill it */
+html.se-store-calendar:not(#se-none) .NCPaSb4YV1I- .HeroCapsuleImageContainer,
+html.se-store-calendar:not(#se-none) .NCPaSb4YV1I- .CapsuleImageCtn {
+  width: 100%;
+  height: auto;
+  padding: 0;
+  aspect-ratio: 616 / 353;
+  overflow: hidden;
+}
+
+html.se-store-calendar:not(#se-none) .NCPaSb4YV1I- .fSh6wwrXDUg- {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%; /* a portrait capsule (until page.js swaps in the landscape one, or when
+                                   a game has none): its title sits high */
+}

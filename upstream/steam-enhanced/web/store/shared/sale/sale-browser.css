@@ -23,14 +23,18 @@ html.se-store:not(#se-none) .sale_item_browser .SaleSectionForCustomCSS > ._29km
 }
 
 /* !important: another rule in this file sets display with !important */
-html.se-store:not(#se-none) .sale_item_browser :is(.EtG3bD1IPJE-, ._25-ogODAwZc-)::before,
-html.se-store:not(#se-none) .sale_item_browser :is(.EtG3bD1IPJE-, ._25-ogODAwZc-)::after {
+html.se-store:not(#se-none) .sale_item_browser .EtG3bD1IPJE-::before,
+html.se-store:not(#se-none) .sale_item_browser ._25-ogODAwZc-::before,
+html.se-store:not(#se-none) .sale_item_browser .EtG3bD1IPJE-::after,
+html.se-store:not(#se-none) .sale_item_browser ._25-ogODAwZc-::after {
   display: none !important;
 }
 
 /* Steam also fades the bar's ends with a mask (for when its tabs scroll), which faded the
    first tab and the search field into the page. The bar fits its row: crisp ends. */
-html.se-store:not(#se-none) .sale_item_browser :is(.FQuVIvXzECY-, .EtG3bD1IPJE-, ._25-ogODAwZc-) {
+html.se-store:not(#se-none) .sale_item_browser .FQuVIvXzECY-,
+html.se-store:not(#se-none) .sale_item_browser .EtG3bD1IPJE-,
+html.se-store:not(#se-none) .sale_item_browser ._25-ogODAwZc- {
   -webkit-mask-image: none;
   mask-image: none;
 }
@@ -87,7 +91,6 @@ html.se-store:not(#se-none) .sale_item_browser .wvR9NvCjhik- {
   background: none !important;
   box-shadow: none !important;
   color: var(--se-text-dim) !important;
-  font-family: inherit;
   font-size: var(--se-fs-base);
   font-weight: 600 !important;
   letter-spacing: 0;
@@ -105,6 +108,9 @@ html.se-store:not(#se-none) .sale_item_browser .wvR9NvCjhik-::after {
 html.se-store:not(#se-none) .sale_item_browser .wvR9NvCjhik-:not(.Ya1xfGj0Mwk-):is(:hover, :focus-visible) {
   outline: 0;
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
 }
 
@@ -138,7 +144,7 @@ html.se-store:not(#se-none) .sale_item_browser .BpgMlRuOjcU- {
   height: var(--se-ctl) !important;
   padding: 0 !important;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--se-radius-control); /* the web's controls: rounded, never round */
   background: var(--se-surface-2) !important;
   box-shadow: var(--se-edge);
   color: var(--se-text-muted) !important;
@@ -149,6 +155,9 @@ html.se-store:not(#se-none) .sale_item_browser .BpgMlRuOjcU- {
 /* !important: another rule in this file sets background, color with !important */
 html.se-store:not(#se-none) .sale_item_browser .BpgMlRuOjcU-:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -161,9 +170,14 @@ html.se-store:not(#se-none) .sale_item_browser .BpgMlRuOjcU-[aria-pressed="true"
 /* !important: Steam's own rules (DaLGub-2.css, greenenvelope.css) set height, width at equal or
    higher weight; the theme's shared rules (web/store/account/page.css, web/store/agecheck/page.css,
    web/store/charts/page.css) set height, width with !important */
+/* Its icon: the theme's duotone list in place of Steam's solid one (the mask clips all the SVG
+   paints to it) */
 html.se-store:not(#se-none) .sale_item_browser .BpgMlRuOjcU- svg {
   width: 16px !important;
-  height: 12px !important;
+  height: 16px !important;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-list) center / contain no-repeat;
+  mask: var(--se-icon-list) center / contain no-repeat;
 }
 
 /* !important: another rule in this file sets color with !important; height, margin, width can come
@@ -198,7 +212,6 @@ html.se-store:not(#se-none) .sale_item_browser .DUihfqC0e9s- .DialogInput {
   background: var(--se-field) !important;
   box-shadow: var(--se-edge) !important;
   color: var(--se-text) !important;
-  font-family: inherit;
   font-size: var(--se-fs-base) !important;
   outline: 0;
   transition: box-shadow var(--se-dur);
@@ -246,11 +259,11 @@ html.se-store:not(#se-none) .sale_item_browser .hts1AEUagvA- > .-hv44tztogk- {
   grid-column: 1;
   position: sticky !important;
   /* Under the floating store bar (shared/nav.css), with the same gap as the section tabs. */
-  top: calc(var(--se-nav-h, 46px) + var(--se-space-5)) !important;
+  top: calc(var(--se-nav-h, 46px) + var(--se-nav-gap, 0px) + var(--se-space-5)) !important;
   inset-inline: auto !important; /* Steam can set it inline */
   width: auto !important;
   max-width: none !important;
-  max-height: calc(100vh - var(--se-nav-h, 46px) - var(--se-ctl-lg));
+  max-height: calc(100vh - var(--se-nav-h, 46px) - var(--se-nav-gap, 0px) - var(--se-ctl-lg));
   margin: 0 !important;
   transform: none !important;
 }
@@ -293,10 +306,8 @@ html.se-store:not(#se-none) .sale_item_browser button._1sCZkpPvEB8- {
   border: 0;
   border-radius: var(--se-radius-control);
   background: var(--se-surface-2) !important;
-  background-image: none;
   box-shadow: var(--se-edge);
   color: var(--se-text);
-  font-family: inherit;
   font-size: var(--se-fs-base);
   font-weight: 600;
   letter-spacing: 0;
@@ -308,11 +319,14 @@ html.se-store:not(#se-none) .sale_item_browser button._1sCZkpPvEB8- {
 /* !important: another rule in this file sets background with !important */
 html.se-store:not(#se-none) .sale_item_browser button._1sCZkpPvEB8-:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Hubs: the panels' backgrounds Steam writes inline (a purple-to-slate gradient on the tab
    band, the tab panels such as "On Your Wishlist", the browser and its filters). Only the
    gradients: art set as a url() is untouched. */
 html.se-store:not(#se-none) .ContentHubSalePage [style*="linear-gradient"] {
-  background-image: none;
+  background-image: none !important; /* the gradients are inline: without it they won */
 }

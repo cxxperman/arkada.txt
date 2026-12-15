@@ -1,0 +1,546 @@
+/*
+ * Steam Achievement Guide (a browser extension, through Extendium) on the wishlist, listed
+ * after compat/augmented-steam/ in web/store/loader.js: its panel under each row as a spec
+ * bar closing the row's card:
+ *
+ *   Rating   Perfected | 2 Difficulty | 1 Playthroughs | 24 Hours | …     Site guide #1  Site guide #2
+ *                        [✓ Online] [– Paid DLC] …                                     Other site guide
+ *
+ * the headline (Rating, Perfected by), the numbers as cells between hairlines (value over
+ * label), the yes / no stats as the shared chips with a tick or a dash (guide.js marks them
+ * data-se-guide-flag), and the guide links at the end, a line per site. The extension's own links
+ * (Website, Patreon…) are left out.
+ *
+ * Its classes are plain strings; its stat colours are inline backgrounds (dropped), its
+ * percentages' inline colours stay (the rating's tone).
+ */
+
+/* Steam's gap under each card (--item-gap, the card's margin and its holder's min-height) goes
+   under the strip instead. */
+html.se-store-wishlist:not(#se-none) .stg-wishlist-row:has(.achievement-guide) {
+  --item-gap: 0px;
+}
+
+/* The row's card loses its lower corners and its gap: the strip closes it. */
+html.se-store-wishlist:not(#se-none) .stg-wishlist-row:has(.achievement-guide) [data-se-wl="card"] {
+  margin-block-end: 0;
+  border-end-start-radius: 0 !important; /* the shared card rule (web/store/shared/ui.css) is !important */
+  border-end-end-radius: 0 !important;
+}
+
+/* A game matching its filters: its ring in the accent, round with the card (its own is a square
+   2px lime box-shadow). */
+html.se-store-wishlist:not(#se-none) .stg-wishlist-row.stg-filter-match {
+  border-radius: var(--se-radius-card);
+  box-shadow: 0 0 0 2px var(--se-accent);
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-4);
+  margin: 0 0 var(--se-space-3); /* the gap to the next card */
+  padding: var(--se-space-3) var(--se-space-4);
+  border-radius: 0 0 var(--se-radius-card) var(--se-radius-card);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text-dim);
+}
+
+/* ---------- Headline ---------- */
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .guide-stats-row {
+  display: flex;
+  flex: none;
+  gap: var(--se-space-5);
+  margin: 0;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .guide-stats-item {
+  display: block;
+  text-align: start;
+  font: var(--se-type-small);
+  white-space: nowrap;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .guide-stats-label {
+  display: block;
+  margin-block-end: var(--se-space-1);
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .guide-stats-percent {
+  font: 700 var(--se-fs-md)/1.2 var(--se-font);
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .guide-stats-count {
+  color: var(--se-text-dim);
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .guide-stats-muted {
+  color: var(--se-text-faint);
+}
+
+/* ---------- Numbers and flags ---------- */
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stats-grid {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--se-space-2) 0;
+  min-width: 0;
+}
+
+/* A number: value over label, a hairline before it. */
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box:not([data-se-guide-flag]) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: auto;
+  min-width: 0;
+  padding: 0 var(--se-space-4);
+  border-inline-start: 1px solid var(--se-white-10);
+  background: none !important; /* its inline stat colour */
+  text-align: start;
+}
+
+/* The flags on a line of their own under the numbers, lined up with the first number's text. */
+html.se-store-wishlist:not(#se-none) .achievement-guide .stats-grid::after {
+  content: "";
+  order: 1;
+  flex-basis: 100%;
+  height: 0;
+  margin-block: calc(-1 * var(--se-space-1)); /* one row gap across the break, not two */
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag] {
+  order: 2;
+  flex-direction: row;
+  gap: var(--se-space-1);
+  width: auto;
+  margin: 0 var(--se-space-2) 0 0 !important; /* the shared chip's margin: 0 is !important */
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box:nth-child(1 of [data-se-guide-flag]) {
+  margin-inline-start: var(--se-space-4) !important;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box:not([data-se-guide-flag]) .stat-value {
+  color: var(--se-text-strong);
+  font: 700 var(--se-fs-md)/1.2 var(--se-font);
+}
+
+/* Labels in the theme's label type: the headline's, the numbers' and the flags'. */
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-label,
+html.se-store-wishlist:not(#se-none) .achievement-guide .guide-stats-label {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* A flag shows its label after a tick (yes) or a dash (no); its YES / NO stays for screen
+   readers. */
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag]::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: none;
+  background: currentColor;
+  mask: var(--se-check-mask) center / contain no-repeat;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag="no"]::before {
+  mask-image: var(--se-icon-minus);
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag="yes"] .stat-label {
+  color: var(--se-text-strong);
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag] .stat-value {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag="no"] {
+  color: var(--se-text-faint) !important; /* the shared chip's colour is !important */
+}
+
+/* ---------- Guide links ---------- */
+
+/* At the strip's end (first in the panel's markup), right-aligned, a line per site
+   (guide.js groups them). */
+html.se-store-wishlist:not(#se-none) .achievement-guide .guide-links-container {
+  order: 1;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--se-space-1);
+  min-width: 0;
+  margin: 0 0 0 auto;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .se-guide-site {
+  display: flex;
+  gap: var(--se-space-4);
+}
+
+/* The extension's own links (Website, Patreon, Coffee, Discord): left out. */
+html.se-store-wishlist:not(#se-none) .achievement-guide .links-container {
+  display: none;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide a.guide-link-title {
+  margin: 0;
+  color: var(--se-accent);
+  font: var(--se-type-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide a.guide-link-title:hover {
+  color: var(--se-text-strong);
+  text-decoration: underline;
+}
+
+/* ---------- Compact view ---------- */
+
+/*
+ * The wishlist's Compact view (data-se-wl-view="compact"): the strip as one quiet line under the
+ * row, no surface of its own (Compact's rows have none): each value small with its label beside
+ * it, the headline's percentages alone (their counts stay in the row's title), only what stands
+ * out (stats above 0 and not N/A, the "yes" flags as tick words; guide.js marks the rest),
+ * then every guide. It wraps only when the window is too narrow.
+ */
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide {
+  flex-wrap: wrap;
+  gap: var(--se-space-1) var(--se-space-4);
+  margin: 0 var(--se-space-2);
+  padding: 0 var(--se-space-2) var(--se-space-3);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Each game (its row and its line) a card of its own, a gap from the next, as in Expanded: the
+   list's one card (web/store/wishlist/page.css, Compact) gives way, and the hover wash covers the
+   whole card (the row's own, on its top part alone, gives way) */
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] [data-se-wl="list"]:has(.stg-wishlist-row) {
+  padding-block: 0;
+  background: none;
+  box-shadow: none;
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .stg-wishlist-row:has(.achievement-guide) {
+  margin-block-end: var(--se-space-3);
+  padding-block-start: var(--se-space-1);
+  border-radius: var(--se-radius-card);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  transition: background-color var(--se-dur) var(--se-ease);
+}
+
+/* A filter match keeps its ring over the card's edge */
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .stg-wishlist-row.stg-filter-match:has(.achievement-guide) {
+  box-shadow: 0 0 0 2px var(--se-accent);
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .stg-wishlist-row:has(.achievement-guide):is(:hover, :focus-within) {
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  background: color-mix(in srgb, var(--se-hover) 50%, var(--se-card-bg));
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .stg-wishlist-row:has(.achievement-guide) [data-se-wl="card"]::before {
+  display: none;
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .guide-stats-row {
+  gap: var(--se-space-3);
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .guide-stats-item,
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stat-box:not([data-se-guide-flag]) {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--se-space-1);
+  padding: 0;
+  border: 0;
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stat-box[data-se-guide-none],
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stat-box[data-se-guide-flag="no"] {
+  display: none !important; /* the shared chip's display (the "no" flags) is !important */
+}
+
+/* Its card keeps Compact's round corners (the strip has no surface to join) */
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .stg-wishlist-row:has(.achievement-guide) [data-se-wl="card"] {
+  border-radius: var(--se-radius-ml) !important; /* the join above is !important */
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .guide-stats-label,
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stat-box:not([data-se-guide-flag]) .stat-label {
+  order: 1;
+  margin: 0;
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .guide-stats-count,
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .guide-stats-muted {
+  display: none;
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .guide-stats-percent,
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stat-box:not([data-se-guide-flag]) .stat-value {
+  font: var(--se-type-label);
+}
+
+/* The numbers and flags on one line, no break between them */
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stats-grid {
+  flex: 0 1 auto;
+  gap: var(--se-space-1) var(--se-space-3);
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stats-grid::after {
+  display: none;
+}
+
+/* Flags as words: no chip, the tick or dash before the label. !important: the shared chip's
+   height, padding and background are. */
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stat-box[data-se-guide-flag] {
+  height: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .stat-box[data-se-guide-flag]::before {
+  width: 10px;
+  height: 10px;
+}
+
+/* Guides: every site's, on a line, wrapping at the end when they don't fit */
+html.se-store-wishlist:not(#se-none) [data-se-wl-view="compact"] .achievement-guide .guide-links-container {
+  flex: 0 1 auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: var(--se-space-1) var(--se-space-3);
+}
+
+/* ---------- Filters button ---------- */
+
+/* Its floating Guide filters button: the shared button (web/store/shared/ui-buttons.css lists
+   it, told from the dialog's own buttons by its class's prefix), on the panel surface as it
+   floats over the list, its icon at the icon size. */
+html.se-store-wishlist:not(#se-none) button[class*="stg-filter"]:not(.stg-filter-close, .stg-filter-clear, .stg-filter-done) {
+  background: var(--se-panel-bg) !important; /* the shared button's surface is !important */
+  backdrop-filter: var(--se-blur-panel);
+  box-shadow: var(--se-panel-shadow) !important;
+}
+
+html.se-store-wishlist:not(#se-none) button[class*="stg-filter"]:not(.stg-filter-close, .stg-filter-clear, .stg-filter-done) img {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Filter dialog ---------- */
+
+/*
+ * Its Guide filters dialog (dialog.stg-filter-dialog): the frame, close button, checkboxes and
+ * buttons are the shared ones (web/shared/modals.css, web/store/shared/ui-buttons.css), its
+ * dropdowns the theme's (guide.js). Here its inside: the header, each section's heading in
+ * the label type, each section's rows as one group (label left, control right, hairlines
+ * between), the range fields as the shared field.
+ */
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog {
+  width: min(100vw - 2 * var(--se-space-6), 32rem);
+  max-height: calc(100vh - 2 * var(--se-space-6));
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-shell {
+  background: none;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-header {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  padding: var(--se-space-5) var(--se-space-5) var(--se-space-3);
+  border: 0;
+  background: none;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-heading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--se-space-3);
+  min-width: 0;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-heading img {
+  width: 32px;
+  height: 32px;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-heading h2 {
+  margin: 0;
+  color: var(--se-text);
+  font: var(--se-type-heading);
+  letter-spacing: -.01em;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-heading p {
+  margin: 0;
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+/* The close button is the shared dialog's; its "×" gives way to the theme's. */
+html.se-store-wishlist:not(#se-none) .stg-filter-close {
+  border: 0;
+  color: transparent;
+  font-size: 0;
+}
+
+/* Its own styled scrollbar gives way to the theme's overlay thumb (core/scrollbars.js). */
+html.se-store-wishlist:not(#se-none) .stg-filter-body {
+  padding: var(--se-space-2) var(--se-space-5) var(--se-space-4);
+  scrollbar-width: none;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-section {
+  margin: 0 0 var(--se-space-4);
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-section h3 {
+  margin: 0 0 var(--se-space-2);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-fields {
+  overflow: visible; /* the theme's dropdown list opens below its row */
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-white-03);
+  box-shadow: inset 0 0 0 1px var(--se-hairline);
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-fields > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--se-space-4);
+  min-height: var(--se-ctl-lg);
+  margin: 0;
+  padding: var(--se-space-1) var(--se-space-4);
+  border: 0;
+  color: var(--se-text-dim);
+  font: var(--se-type-body);
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-fields > label + label {
+  border-block-start: 1px solid var(--se-hairline);
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-toggle {
+  cursor: pointer;
+}
+
+/* Its native box drawn as the shared checkbox (the box's look is ui-buttons.css). */
+html.se-store-wishlist:not(#se-none) .stg-filter-toggle > input[type="checkbox"] {
+  appearance: none;
+  cursor: pointer;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-range {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--se-space-2);
+  color: var(--se-text-faint);
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-range > input {
+  box-sizing: border-box;
+  width: 5.5rem;
+  height: var(--se-ctl);
+  margin: 0;
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text-strong);
+  font: var(--se-type-body);
+  text-align: start;
+}
+
+/* No spinner arrows: a typed number. */
+html.se-store-wishlist:not(#se-none) .stg-filter-range > input {
+  appearance: textfield;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-range > input::-webkit-inner-spin-button,
+html.se-store-wishlist:not(#se-none) .stg-filter-range > input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-range > input::placeholder {
+  color: var(--se-text-faint);
+  font-style: normal;
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-range > input:hover {
+  box-shadow: var(--se-field-edge-hover);
+}
+
+html.se-store-wishlist:not(#se-none) .stg-filter-range > input:focus {
+  outline: none;
+  box-shadow: var(--se-field-edge-focus);
+}
+
+/* The last section's dropdown opens upward: its list stays in view, no scroll. */
+html.se-store-wishlist:not(#se-none) .stg-filter-section:last-child .se-select__list {
+  inset: auto auto calc(100% + var(--se-space-1)) 0;
+}
+
+/* The theme's dropdown beside its label, the width of a range. */
+html.se-store-wishlist:not(#se-none) .stg-filter-fields > label > .se-select {
+  flex: 0 0 auto;
+  width: calc(11rem + var(--se-space-2) * 2);
+}
+
+/* Its buttons in its own order (Clear filters, then Done on the right): the shared row reverses
+   Steam's, which lists OK first. The shared rules' weight (web/shared/modals.css), later file;
+   !important: the shared row's margin and padding are. */
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-actions {
+  flex-direction: row;
+  justify-content: flex-end;
+  margin: 0 !important;
+  padding: var(--se-space-4) var(--se-space-5) var(--se-space-5) !important;
+  border: 0;
+  background: none;
+}
+
+/* Their label is plain text, not a padded <span> as in Steam's: the button pads it.
+   !important: the shared dialog button's padding: 0 is. */
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-actions > button {
+  flex: none;
+  padding: 0 var(--se-space-5) !important;
+  font: var(--se-btn-font);
+}

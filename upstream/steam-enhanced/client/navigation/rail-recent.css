@@ -1,0 +1,82 @@
+/*
+ * Recent games in the rail (client/navigation/rail-recent.js): a column of game icons in the free
+ * space between the rail's page and foot buttons, centred there, a divider above and below, each
+ * tile a rail button's size and look (nav-rail.css: no tile at rest, a soft fill on hover).
+ */
+.se-rail-recent {
+  position: fixed;
+  left: 0;
+  z-index: var(--se-z-sticky);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--se-rail-gap);
+  width: var(--se-rail-width);
+  pointer-events: none;
+}
+
+.se-rail-recent::before,
+.se-rail-recent::after {
+  content: '';
+  flex: 0 0 1px;
+  width: 24px;
+  background: var(--se-divider);
+}
+
+.se-rail-game {
+  all: unset;
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--se-rail-btn);
+  height: var(--se-rail-btn);
+  border-radius: var(--se-radius-md);
+  color: var(--se-text-muted);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color var(--se-dur) var(--se-ease);
+}
+
+.se-rail-game:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.se-rail-game:active {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-rail-game-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--se-radius-sm);
+  object-fit: cover;
+}
+
+/* No icon: the games glyph in its place */
+.se-rail-game-bare::before {
+  content: '';
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-games) center / contain no-repeat;
+  mask: var(--se-icon-games) center / contain no-repeat;
+}
+
+/* The game you're playing: a dot at the tile's edge, as the rail marks its page */
+.se-rail-game[data-se-running]::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--se-running);
+  box-shadow: 0 0 0 2px var(--se-rail-bg);
+}

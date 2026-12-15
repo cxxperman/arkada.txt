@@ -1,0 +1,398 @@
+/*
+ * The Community Recommends (/communityrecommendations/): community_recommendations.css paints a
+ * navy page, a grey filter panel and a dark strip per game (its art beside a review on a blue
+ * gradient). As a page of the theme:
+ *
+ *   The Community Recommends                       (display title, quiet subtitle)
+ *   [ Filters & Options ......................... ] the filter panel: a card; its groups under
+ *                                                    small caps labels, the shared buttons
+ *   [ art + price chip | "review…"                 ]
+ *   [                  | Read Entire Review        ]  × n: each game a card, its review on the
+ *   [                  | avatar  name · hours       ]  card's raised half, the paging arrows the
+ *                                                       shared buttons
+ *
+ * The cards, buttons and price chip are the shared ones (ui.css, ui-buttons.css, ui-price.css;
+ * communityrecs/page.js tags the prices). Rules use html.se-store-communityrecs:not(#se-none)
+ * for ID-level weight over Steam's.
+ */
+
+/* ---------- Page ---------- */
+
+html.se-store-communityrecs:not(#se-none) body.v6 {
+  background: var(--se-bg);
+  color: var(--se-text-dim);
+}
+
+html.se-store-communityrecs:not(#se-none) .header_area h2.pageheader {
+  margin: var(--se-space-6) 0 var(--se-space-1);
+  color: var(--se-text-strong);
+  font: 800 var(--se-fs-display)/1.15 var(--se-font);
+  letter-spacing: -.02em;
+  text-transform: none;
+  text-shadow: none;
+}
+
+html.se-store-communityrecs:not(#se-none) .header_area h3 {
+  margin: 0;
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+}
+
+/* ---------- Filters ---------- */
+
+html.se-store-communityrecs:not(#se-none) #ReviewControls {
+  margin: var(--se-space-5) 0 var(--se-space-4);
+  padding: var(--se-space-4);
+}
+
+/* The groups in even columns (Steam's flex of 32% boxes left the last row ragged); open, a
+   divider under them */
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--se-space-5) var(--se-space-6);
+  padding: 0 var(--se-space-2);
+  color: var(--se-text-dim);
+  font: var(--se-type-small);
+}
+
+html.se-store-communityrecs:not(#se-none) .show_advanced_controls .trending_reviews_controls {
+  padding-bottom: var(--se-space-5);
+  border-bottom: 1px solid var(--se-divider);
+  line-height: 1.4;
+}
+
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls > div {
+  width: auto;
+  min-width: 0;
+  padding: 0;
+}
+
+/* Steam's spacer after the groups (a div holding a no-break space) */
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls > div:last-child:not([class]) {
+  display: none;
+}
+
+/* Each choice a row: its box beside its words, a comfortable line apart */
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  min-height: var(--se-hit);
+  color: var(--se-text-dim);
+  cursor: pointer;
+}
+
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls label:hover {
+  color: var(--se-text);
+}
+
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls input[type="radio"],
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls input[type="checkbox"] {
+  position: static; /* Steam lifts the label-wrapped ones 3px (community_recommendations.css) */
+  width: 16px;
+  height: 16px;
+  margin: 0 var(--se-space-2) 0 0;
+  vertical-align: middle;
+  accent-color: var(--se-accent);
+  cursor: pointer;
+}
+
+/* Inside a label the gap spaces them */
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls label > input[type="radio"],
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls label > input[type="checkbox"] {
+  margin: 0;
+}
+
+/* The "?" hints: the theme's help glyph in place of Steam's image */
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls a.tooltip {
+  display: inline-block;
+  width: var(--se-fs-sm);
+  height: var(--se-fs-sm);
+  margin-inline-start: var(--se-space-1);
+  vertical-align: -2px;
+  background: var(--se-text-faint);
+  -webkit-mask: var(--se-icon-help) center / contain no-repeat;
+  mask: var(--se-icon-help) center / contain no-repeat;
+  cursor: help;
+}
+
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls a.tooltip img {
+  display: none;
+}
+
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls a.tooltip:hover {
+  background: var(--se-text-muted);
+}
+
+html.se-store-communityrecs:not(#se-none) .tag_filter_controls > div:not([class]) {
+  margin-bottom: var(--se-space-3);
+  color: var(--se-text-muted);
+}
+
+html.se-store-communityrecs:not(#se-none) .tag_filter_controls form {
+  margin-top: var(--se-space-1);
+}
+
+html.se-store-communityrecs:not(#se-none) .trending_reviews_customize_language {
+  padding-top: var(--se-space-2);
+}
+
+/* Save as default: the description, then the last-saved line and its button on one row */
+html.se-store-communityrecs:not(#se-none) .show_advanced_controls .save_preferences_ctn {
+  margin: var(--se-space-4) var(--se-space-2) 0;
+}
+
+html.se-store-communityrecs:not(#se-none) .show_advanced_controls .bottomControls {
+  margin-top: var(--se-space-4);
+}
+
+html.se-store-communityrecs:not(#se-none) .trending_reviews_control_header {
+  margin-bottom: var(--se-space-2);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+}
+
+/* The playtime range: the accent fill on a faint track, a light handle */
+html.se-store-communityrecs:not(#se-none) #app_reviews_playtime_slider {
+  height: 6px;
+  border: 0;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-white-10);
+}
+
+html.se-store-communityrecs:not(#se-none) #app_reviews_playtime_slider .ui-widget-header {
+  height: 100%;
+  margin: 0;
+  border-radius: inherit;
+  background: var(--se-accent);
+}
+
+html.se-store-communityrecs:not(#se-none) #app_reviews_playtime_slider .ui-slider-handle {
+  top: -4px;
+  margin-top: 0;
+  border: 0;
+  background: var(--se-white);
+  box-shadow: var(--se-shadow-card);
+}
+
+/* The tag fields: the theme's field; chosen tags as accent chips */
+html.se-store-communityrecs:not(#se-none) .tag_filter_controls .gray_bevel.for_text_input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+html.se-store-communityrecs:not(#se-none) .tag_filter_controls input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--se-ctl);
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text);
+  font: var(--se-type-control);
+}
+
+html.se-store-communityrecs:not(#se-none) .tag_filter_controls input[type="text"]:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: 0;
+}
+
+html.se-store-communityrecs:not(#se-none) .tag_filter > div {
+  border-radius: var(--se-radius-control);
+  background: var(--se-accent-tint);
+  box-shadow: var(--se-edge-accent);
+  color: var(--se-accent);
+  font: var(--se-chip-font);
+}
+
+/* Its ×: Steam's image gives way to the theme's */
+html.se-store-communityrecs:not(#se-none) .tag_filter > div > span {
+  background: currentColor;
+  -webkit-mask: var(--se-icon-close-sm) center / contain no-repeat;
+  mask: var(--se-icon-close-sm) center / contain no-repeat;
+}
+
+html.se-store-communityrecs:not(#se-none) .preferencesSavedCtn {
+  justify-content: space-between;
+  gap: var(--se-space-3);
+  margin: var(--se-space-2) 0 0;
+  padding: var(--se-space-2) var(--se-space-3);
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+}
+
+html.se-store-communityrecs:not(#se-none) .save_preferences_desc,
+html.se-store-communityrecs:not(#se-none) #preferences_last_saved {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+/* Show or Hide "Filters & Options", one at a time as Steam has it (community_recommendations.css
+   .show_advanced_controls). !important: the shared button (ui-buttons.css) sets display with it */
+html.se-store-communityrecs:not(#se-none) #HideAdvancedControls,
+html.se-store-communityrecs:not(#se-none) .show_advanced_controls #ShowAdvancedControls {
+  display: none !important;
+}
+
+html.se-store-communityrecs:not(#se-none) .show_advanced_controls #HideAdvancedControls {
+  display: inline-flex !important;
+}
+
+/* Its label and chevron on one line, centred */
+html.se-store-communityrecs:not(#se-none) .advanced_controls_toggle_ctn .btn_blue_steamui > span {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* "Filters & Options": its expander image gives way to the theme's chevron, turned while open */
+html.se-store-communityrecs:not(#se-none) div.advanced_controls_toggle_icon {
+  top: 0;
+  width: var(--se-fs-sm);
+  height: var(--se-fs-sm);
+  margin-inline-start: var(--se-space-2);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  vertical-align: middle;
+}
+
+html.se-store-communityrecs:not(#se-none) div.advanced_controls_toggle_icon.up {
+  rotate: 180deg;
+}
+
+html.se-store-communityrecs:not(#se-none) #NoMatchingReviews {
+  color: var(--se-text-muted);
+  font: var(--se-type-title);
+}
+
+/* ---------- Games ---------- */
+
+/* Each game a card: no scale-in or lift (Steam grows it from 0 and pops it on hover) */
+html.se-store-communityrecs:not(#se-none) .trending_reviews_content {
+  gap: var(--se-space-3);
+}
+
+html.se-store-communityrecs:not(#se-none) .reviewed_app,
+html.se-store-communityrecs:not(#se-none) .reviewed_app.visible,
+html.se-store-communityrecs:not(#se-none) .reviewed_app.visible:hover {
+  margin: 0;
+  overflow: hidden;
+  transform: none;
+}
+
+/* The art fills its half (Steam caps it at 616px wide on black, so a wide card showed a black band) */
+html.se-store-communityrecs:not(#se-none) .reviewed_app .details > a {
+  display: block;
+  height: 100%;
+}
+
+html.se-store-communityrecs:not(#se-none) .reviewed_app .reviewed_app_media {
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  background: none;
+}
+
+html.se-store-communityrecs:not(#se-none) .reviewed_app .reviewed_app_image {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+
+/* The price chip on the art's bottom-left corner (the bottom-right one is the small wide cover
+   Steam shows while the trailer plays, .reviewed_app_small_image): art and chip share one grid cell (the shared chip keeps
+   its own position, ui-price.css, so it can't be placed absolutely) */
+html.se-store-communityrecs:not(#se-none) .reviewed_app .details {
+  display: grid;
+}
+
+html.se-store-communityrecs:not(#se-none) .reviewed_app .details > * {
+  grid-area: 1 / 1;
+}
+
+html.se-store-communityrecs:not(#se-none) .reviewed_app .main_cap_discount {
+  z-index: var(--se-z-raised);
+  align-self: end;
+  justify-self: start;
+  translate: var(--se-space-3) calc(-1 * var(--se-space-3)); /* in from the corner: the shared chip pins its margin */
+}
+
+/* The review: the card's raised half */
+html.se-store-communityrecs:not(#se-none) .reviewed_app .right_col,
+html.se-store-communityrecs:not(#se-none) .reviewed_app:hover .right_col {
+  border-radius: 0;
+  background: var(--se-surface-2);
+}
+
+html.se-store-communityrecs:not(#se-none) .review_box {
+  padding: var(--se-space-5);
+}
+
+html.se-store-communityrecs:not(#se-none) .review_box .content {
+  color: var(--se-text);
+  font: 400 var(--se-fs-lg)/1.5 var(--se-font);
+}
+
+html.se-store-communityrecs:not(#se-none) .reviewCopy::before,
+html.se-store-communityrecs:not(#se-none) .reviewCopy::after {
+  color: var(--se-text-faint);
+}
+
+/* Steam's fade over the clipped text, in the card's colour */
+html.se-store-communityrecs:not(#se-none) .review_box .gradient {
+  background: linear-gradient(transparent, var(--se-surface-2));
+}
+
+html.se-store-communityrecs:not(#se-none) .review_box .view_more {
+  text-align: start;
+}
+
+/* The reviewer: the theme's avatar, the name in the text colour, the lines muted */
+html.se-store-communityrecs:not(#se-none) .review_box .author_block {
+  bottom: var(--se-space-5);
+  align-items: center;
+  gap: var(--se-space-3);
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-store-communityrecs:not(#se-none) .review_box .avatar {
+  margin: 0;
+}
+
+html.se-store-communityrecs:not(#se-none) .review_box .avatar .playerAvatar,
+html.se-store-communityrecs:not(#se-none) .review_box .avatar .playerAvatar img {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--se-avatar-radius);
+  background: none;
+}
+
+html.se-store-communityrecs:not(#se-none) .review_box .persona_name a {
+  color: var(--se-text);
+  font: 700 var(--se-fs-md)/1.3 var(--se-font);
+}
+
+/* Several reviews: "1 of 2 reviews" and the arrows (the shared buttons) over a divider */
+html.se-store-communityrecs:not(#se-none) .reviewed_app.has_multiple_reviews .paging_thumbs {
+  align-items: center;
+  gap: var(--se-space-2);
+  padding: var(--se-space-3) var(--se-space-5);
+  border-top: 1px solid var(--se-divider);
+}
+
+html.se-store-communityrecs:not(#se-none) .reviewed_app .paging_thumbs .num_reviews_desc {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}

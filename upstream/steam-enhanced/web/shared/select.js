@@ -69,6 +69,7 @@
       // A menu whose choice isn't one of its options (a quick list) shows its own caption
       dom.setText(label, items.find((item) => item.selected)?.text ?? source.caption?.() ?? '');
       button.disabled = source.disabled();
+      return items;
     };
 
     const setActive = (index) => {
@@ -87,10 +88,10 @@
 
     const open = () => {
       if (button.disabled || !list.hidden) return;
-      render(); // Steam may have changed the options or the value since
+      const items = render(); // Steam may have changed the options or the value since
       list.hidden = false;
       button.setAttribute('aria-expanded', 'true');
-      setActive(source.items().findIndex((item) => item.selected));
+      setActive(items.findIndex((item) => item.selected));
       list.focus({ preventScroll: true });
       document.addEventListener('pointerdown', outside, true);
     };

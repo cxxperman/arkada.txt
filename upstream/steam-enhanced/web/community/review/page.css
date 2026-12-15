@@ -19,7 +19,8 @@
 
 /* !important: Steam's own rules (profilev2.css, profile_recommended.css) set background, margin,
    padding, width at equal or higher weight */
-html.se-community-review :is(#BG_bottom, .bluefade) {
+html.se-community-review #BG_bottom,
+:where(html.se-community-review) .bluefade:not(#se-none):not(se-none) {
   width: auto !important;
   min-height: 0 !important;
   margin: 0 !important;
@@ -41,7 +42,8 @@ html.se-community-review .review_page_content {
 /* Steam's float clearers (br.clear_br, bare empty divs): the grid and flex gaps place everything,
    and an empty item would still take a gap */
 /* !important: display can come inline from Steam's markup or scripts */
-html.se-community-review :is(.review_page_content, #leftContents, #rightContents) > :is(br.clear_br, div:not([id], [class]):not(:has(*))) {
+html.se-community-review :is(.review_page_content, #leftContents, #rightContents) > br.clear_br,
+html.se-community-review :is(.review_page_content, #leftContents, #rightContents) > div:not([id], [class]):not(:has(*)) {
   display: none !important;
 }
 
@@ -408,7 +410,8 @@ html.se-community-review .review_rate_bar > :first-child {
 
 /* !important: Steam's own rules (buttons.css) set background, color at equal or higher weight; the
    theme's shared rules (web/community/shared/ui.css) set background, color with !important */
-html.se-community-review:not(#se-none) .review_rate_bar > :is(.btn_active, .active) {
+html.se-community-review:not(#se-none) .review_rate_bar > .btn_active,
+html.se-community-review:not(#se-none) .review_rate_bar > .active {
   background: var(--se-accent-tint) !important;
   box-shadow: var(--se-edge-accent);
   color: var(--se-accent) !important;
@@ -614,16 +617,14 @@ html.se-community-review .review_app_actions a.general_btn {
 /* !important: another rule in this file sets background, color with !important */
 html.se-community-review .review_app_actions a.general_btn:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
 html.se-community-review .review_app_actions a.general_btn:active {
   transform: scale(var(--se-press-scale));
-}
-
-html.se-community-review .review_app_actions a.general_btn:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: var(--se-focus-offset);
 }
 
 /* Steam's pixel icons give way to the theme's (::before, by the link's kind) */

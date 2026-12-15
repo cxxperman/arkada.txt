@@ -29,7 +29,6 @@
   border-radius: var(--se-radius-xl) !important;
   background: var(--se-surface) !important;
   color: var(--se-text);
-  font-family: var(--se-font);
   box-shadow: var(--se-shadow-pop), var(--se-shadow-lg) !important;
   opacity: 0;
   transform: translate(-50%, -48%) scale(.98) !important;
@@ -50,6 +49,38 @@
   background: var(--se-black-60) !important;
 }
 
+/*
+ * In its own window (Library Manager opens in › Window, library-manager-window.js marks the
+ * window's <html>): the whole window, square, nothing dimmed behind it. !important: the rules above
+ */
+html[data-se-lm-window] .MillenniumDesktopSidebar[data-se-lmx]:not(#se-none) {
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html[data-se-lm-window] .MillenniumDesktopSidebar_Overlay:not(#se-none) {
+  display: none !important;
+}
+
+/* The head moves the window, as Steam's title strip under it did; its buttons stay buttons */
+html[data-se-lm-window] .se-lmx-head {
+  -webkit-app-region: drag;
+}
+
+html[data-se-lm-window] .se-lmx-head button {
+  -webkit-app-region: no-drag !important; /* !important: the head's drag above */
+}
+
+/* Steam's title bar under the head (its drag strip and close): its strip took the head's buttons'
+   clicks as a drag, and the head's Close closes the window */
+html[data-se-lm-window] .TitleBar {
+  display: none !important; /* !important: Steam's title bar rules (sp.css) */
+}
+
 /* Millennium's own title row: the window's head takes its place */
 .MillenniumDesktopSidebar[data-se-lmx] > .MillenniumDesktopSidebar_Title {
   display: none !important;
@@ -65,18 +96,20 @@
   all: unset;
   box-sizing: border-box;
   cursor: pointer;
-  font-family: var(--se-font);
 }
 
-.se-lmx-ib:focus-visible,
-.se-lmx-btn:focus-visible,
+/* The bar's classless buttons: core/motion.css rings the theme's own */
+/* Inside scrolling or clipped strips, so the ring is drawn inside */
+.se-lmx-item:focus-visible {
+  --se-ring-offset: calc(-1 * var(--se-focus-offset)); /* core/motion.css draws it */
+}
+
+/* Buttons with no class of their own, which core/motion.css's ring doesn't reach */
 .se-lmx-bar button:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
 }
 
-/* Inside scrolling or clipped strips, so the ring is drawn inside */
-.se-lmx-item:focus-visible,
 .se-lmx-tabs button:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: calc(-1 * var(--se-focus-offset));
@@ -103,6 +136,9 @@
 
 .se-lmx-ib:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -157,6 +193,9 @@
 .se-lmx-btn:hover,
 .se-lmx-bar button:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -238,7 +277,6 @@
 }
 
 /* Duotone icons (every icon here): outline plus a soft fill, in the text colour */
-.se-lmx-head .se-duo,
 .se-lmx-list .se-duo,
 .se-lmx-ph .se-duo,
 .se-lmx-overview .se-duo,
@@ -359,10 +397,16 @@
 
 .se-lmx-item:hover:not([disabled]) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .se-lmx-item[data-on] {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Nothing to open: shown plainly, not as a link */
@@ -640,6 +684,9 @@
 .se-lmx-result:hover,
 .se-lmx-result[aria-selected="true"] {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .se-lmx-result b {
@@ -662,8 +709,8 @@
   gap: var(--se-space-1);
   padding: 0 var(--se-space-6);
   overflow-x: auto;
-  scrollbar-width: none;
   box-shadow: var(--se-rule-bottom);
+  --se-bar: none; /* they scroll sideways without a bar */
 }
 
 .MillenniumDesktopSidebar[data-se-lmx-tabs] > .se-lmx-tabs:not([hidden]) {
@@ -832,7 +879,7 @@
   flex: none;
 }
 
-/* An On / Off pair: a switch, drawn like the client's own (client/settings/controls.css) */
+/* An On / Off pair: a switch, drawn like the client's own (client/settings/dialog/controls.css) */
 .se-lmx-switch {
   all: unset;
   box-sizing: border-box;
@@ -842,6 +889,9 @@
   height: var(--se-switch-h);
   border-radius: var(--se-radius-pill);
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   cursor: pointer;
   transition: background var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
 }
@@ -869,11 +919,6 @@
   box-shadow: 0 0 0 calc(var(--se-space-1) - 1px) var(--se-hairline);
 }
 
-.se-lmx-switch:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: var(--se-focus-offset);
-}
-
 .se-lmx-switch[aria-checked="true"] {
   background: var(--se-accent);
 }
@@ -898,6 +943,9 @@
 .MillenniumDesktopSidebar[data-se-lmx] .DialogDropDown:hover:not(#se-none):not(#se-p2),
 .MillenniumDesktopSidebar[data-se-lmx] .MillenniumDesktopSidebar_EditorContent .DialogButton:hover:not(#se-none):not(#se-p2) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 

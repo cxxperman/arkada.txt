@@ -15,8 +15,7 @@
     if (!list) return () => {};
 
     const $ = dom.scope();
-    const tiles = [...list.querySelectorAll(':scope > .addfunds_area_purchase_game')];
-    for (const tile of tiles) dom.mark(tile, 'data-se-funds-tile');
+    for (const tile of list.querySelectorAll(':scope > .addfunds_area_purchase_game')) $.mark(tile, 'data-se-funds-tile');
 
     $.listen(list, 'click', (event) => {
       const tile = event.target.closest('[data-se-funds-tile]');
@@ -24,9 +23,6 @@
       tile.querySelector('.game_purchase_action a[href]')?.click();
     });
 
-    return () => {
-      $.destroy();
-      for (const tile of tiles) dom.unmark(tile, 'data-se-funds-tile');
-    };
+    return $.destroy;
   });
 })();

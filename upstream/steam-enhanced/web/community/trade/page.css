@@ -1,0 +1,186 @@
+/*
+ * The trade window (/tradeoffer/new/, an offer's own page /tradeoffer/<id>/): your inventory on
+ * the left, the two sides of the offer on the right. Steam's layout, the theme's look:
+ *
+ *   - Boxes: Steam's bevelled boxes and their header bitmaps as cards; the trade partner's
+ *     header, the trade-hold and protection notices as cards in their status colour.
+ *   - Inventory: the game picker as a field with the theme's panel for its list, every item
+ *     slot a rounded tile (Steam's item colours stay, they name the
+ *     item's quality); the next free slot, while dragging, outlined in the accent.
+ *   - Confirm: Steam's bitmap button as the theme's button, the primary one once the offer can
+ *     go. The ready checkboxes keep Steam's art (they show the state with it).
+ *
+ * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/trade.css). Buttons,
+ * avatars and tooltips are shared/ui*.css.
+ */
+
+/* ---------- Boxes ---------- */
+
+html.se-community-trade .trade_box {
+  overflow: hidden;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-trade .trade_box_contents,
+html.se-community-trade .trade_box#inventory_box.ready > .trade_box_contents {
+  border: 0;
+}
+
+html.se-community-trade .trade_box.trade_box_withbg > .trade_box_contents {
+  background-image: none;
+}
+
+html.se-community-trade .trade_box_bgheader {
+  inset: 0 0 auto;
+  background: linear-gradient(to bottom, var(--se-surface-2), transparent);
+}
+
+html.se-community-trade .trade_box_bgheader.active {
+  background: linear-gradient(to bottom, var(--se-accent-surface), transparent);
+}
+
+html.se-community-trade .offerheader {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-community-trade .offerheader h2 {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-community-trade #trade_theirs_timeout {
+  background: color-mix(in srgb, var(--se-surface) 80%, transparent);
+  color: var(--se-text);
+}
+
+/* ---------- The partner, holds and protection ---------- */
+
+html.se-community-trade .trade_partner_header {
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+}
+
+html.se-community-trade .trade_partner_info_block {
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  color: var(--se-text);
+}
+
+html.se-community-trade .trade_escrow_header,
+html.se-community-trade .trade_protected_status_callout,
+html.se-community-trade .trade_protected_potential_conflict {
+  border-radius: var(--se-card-radius);
+  background: color-mix(in srgb, var(--se-warning) 22%, var(--se-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-warning) 40%, transparent);
+  color: var(--se-text-strong);
+  font: var(--se-type-body);
+}
+
+/* ---------- Inventory ---------- */
+
+/* The game picker */
+html.se-community-trade div.appselect {
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text);
+  font: var(--se-type-body);
+  line-height: 40px;
+}
+
+html.se-community-trade div.appselect_options {
+  padding: var(--se-menu-pad);
+  border: 0;
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+  backdrop-filter: var(--se-blur-panel);
+  color: var(--se-text-dim);
+  font: var(--se-menu-item-font);
+}
+
+html.se-community-trade div.appselect_options div.option {
+  border-bottom: 0;
+  border-radius: var(--se-menu-item-radius);
+}
+
+html.se-community-trade div.appselect_options div.option:hover {
+  background-color: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}
+
+/* Item slots: Steam's slot bitmap gives way to a rounded tile */
+html.se-community-trade .trade_area .itemHolder,
+html.se-community-trade .trade_area .item.hover {
+  border-radius: var(--se-radius-md);
+  background-image: none;
+}
+
+html.se-community-trade .trade_area .itemHolder {
+  background-color: var(--se-surface-2);
+}
+
+html.se-community-trade .trade_offer.readyForDrop .itemHolder.nextTarget {
+  box-shadow: var(--se-edge-accent);
+}
+
+html.se-community-trade .trade_rule {
+  border: 0;
+  background: var(--se-divider);
+}
+
+/* ---------- Log and confirm ---------- */
+
+html.se-community-trade #log .logevent {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-community-trade #log .logevent .item {
+  color: var(--se-text);
+}
+
+html.se-community-trade #log .logevent .timestamp {
+  color: var(--se-text-faint);
+}
+
+html.se-community-trade #log .logevent .warning {
+  color: var(--se-danger);
+}
+
+html.se-community-trade .trade_confirmbtn .cap {
+  display: none;
+}
+
+html.se-community-trade .trade_confirmbtn {
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-text-faint);
+  font: var(--se-type-title-lg);
+  line-height: 50px;
+  -webkit-mask: none;
+  mask: none;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-community-trade .trade_confirmbtn.active {
+  background: var(--se-btn-primary-bg);
+  box-shadow: none;
+  color: var(--se-btn-primary-color);
+  cursor: pointer;
+}
+
+html.se-community-trade .trade_confirmbtn.active:hover {
+  background: var(--se-btn-primary-bg-hover);
+}

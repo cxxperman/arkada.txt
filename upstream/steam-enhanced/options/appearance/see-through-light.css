@@ -1,0 +1,5 @@
+/* Theme setting (client/shared/settings/settings.js): Acrylic tint, Light. Over bright windows
+   text loses contrast: for a dark desktop. Doubled :root outranks core/tokens.css. */
+:root:root {
+  --se-see-through: color-mix(in srgb, var(--se-bg-ink) 42%, transparent);
+}

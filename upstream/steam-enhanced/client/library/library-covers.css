@@ -76,7 +76,7 @@
   z-index: 14;
   /* Width on purpose: the button grows across one cover on hover (absolutely placed, so the
      relayout stays inside it); a scale would stretch its label */
-  transition: width var(--se-dur) ease-out, background var(--se-dur) ease-out, box-shadow var(--se-dur) ease-out;
+  transition: width var(--se-dur) var(--se-ease), background var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease);
 }
 
 ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not(._2mDBhx6RW__a_uRpmFziSW) svg {
@@ -115,39 +115,35 @@
 
 :is(.WYgDg9NyCcMIVuMyZ_NBC:hover, .WYgDg9NyCcMIVuMyZ_NBC:hover ~ *, :has(> .WYgDg9NyCcMIVuMyZ_NBC):hover, ._1esfEVxhqNfh8fzr_kEGKa:hover, ._31TK9DDDCRTzSsZCPgqtxX:hover, :has(> ._3AjoLnMNKxYmNTGTJCLfgs):hover) ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._1_Bo2Ied5s2Od4YKYTOsau:not(._1aml4h4CSJbtrNbX4brUYs),
 ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._1_Bo2Ied5s2Od4YKYTOsau:not(._1aml4h4CSJbtrNbX4brUYs):hover {
-  background: var(--se-play) !important;
-  box-shadow: 0 8px 20px -8px var(--se-play-glow) !important;
+  background: var(--se-play-fill) !important;
+  box-shadow: none !important;
   color: var(--se-text-strong);
 }
 
 :is(.WYgDg9NyCcMIVuMyZ_NBC:hover, .WYgDg9NyCcMIVuMyZ_NBC:hover ~ *, :has(> .WYgDg9NyCcMIVuMyZ_NBC):hover, ._1esfEVxhqNfh8fzr_kEGKa:hover, ._31TK9DDDCRTzSsZCPgqtxX:hover, :has(> ._3AjoLnMNKxYmNTGTJCLfgs):hover) ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])::before,
 ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn]):hover::before {
   order: 2;
-  font: 700 var(--se-fs-md)/1 var(--se-font), sans-serif;
+  /* A word longer than a small cover's bar ("Εγκατάσταση") is cut short beside its icon */
+  max-width: calc(100% - 40px); /* the icon, its gap and 8 px at each end */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 700 var(--se-fs-md)/1.3 var(--se-font), sans-serif;
   white-space: nowrap;
 }
 
 :is(.WYgDg9NyCcMIVuMyZ_NBC:hover, .WYgDg9NyCcMIVuMyZ_NBC:hover ~ *, :has(> .WYgDg9NyCcMIVuMyZ_NBC):hover, ._1esfEVxhqNfh8fzr_kEGKa:hover, ._31TK9DDDCRTzSsZCPgqtxX:hover, :has(> ._3AjoLnMNKxYmNTGTJCLfgs):hover) ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._3yGiLsl__NlNYprnB7rt14::before,
 ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._3yGiLsl__NlNYprnB7rt14:hover::before {
-  content: "Install";
+  content: var(--se-t-install, "Install");
 }
 
 :is(.WYgDg9NyCcMIVuMyZ_NBC:hover, .WYgDg9NyCcMIVuMyZ_NBC:hover ~ *, :has(> .WYgDg9NyCcMIVuMyZ_NBC):hover, ._1esfEVxhqNfh8fzr_kEGKa:hover, ._31TK9DDDCRTzSsZCPgqtxX:hover, :has(> ._3AjoLnMNKxYmNTGTJCLfgs):hover) ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._2PhYbL3_EgtG5edPuoTVtq::before,
 ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._2PhYbL3_EgtG5edPuoTVtq:hover::before {
-  content: "Update";
+  content: var(--se-t-update, "Update");
 }
 
 :is(.WYgDg9NyCcMIVuMyZ_NBC:hover, .WYgDg9NyCcMIVuMyZ_NBC:hover ~ *, :has(> .WYgDg9NyCcMIVuMyZ_NBC):hover, ._1esfEVxhqNfh8fzr_kEGKa:hover, ._31TK9DDDCRTzSsZCPgqtxX:hover, :has(> ._3AjoLnMNKxYmNTGTJCLfgs):hover) ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._1_Bo2Ied5s2Od4YKYTOsau::before,
 ._3AjoLnMNKxYmNTGTJCLfgs:not(.xp7A-08Y404Of3FBHqX32 ._3AjoLnMNKxYmNTGTJCLfgs, .WYgDg9NyCcMIVuMyZ_NBC._3VOR2AeYATx3qSE0I-Pm-5 ._3AjoLnMNKxYmNTGTJCLfgs):not([data-se-cover-btn])._1_Bo2Ied5s2Od4YKYTOsau:hover::before {
-  content: "Play";
-}
-
-/* The two lines inside it carry Steam's box rules too (width, negative margins): reset */
-._3VOR2AeYATx3qSE0I-Pm-5 ._2d1hSvdpY5L2-GN1EnUb9Z > ._3bkuozxKIatrWG3aeisthc ._3bkuozxKIatrWG3aeisthc {
-  width: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 1.35 !important;
+  content: var(--se-t-play, "Play");
 }
 
 /*

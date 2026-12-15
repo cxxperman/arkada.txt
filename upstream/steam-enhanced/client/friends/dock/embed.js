@@ -73,7 +73,7 @@
         } else if (r.own && current !== r.own) {
           r.native.set.call(r.map, window, r.own);
         }
-      } catch {}
+      } catch { /* a map that throws when read is left to Steam */ }
     }
   }
 
@@ -101,7 +101,7 @@
             } else if (value) {
               r.own = value;
             }
-          } catch {}
+          } catch { /* a map that throws when read is left to Steam */ }
         }
         return native.set.call(this, key, value);
       };
@@ -125,7 +125,7 @@
         if (r.map.set !== r.set) continue;
         if (r.saved) Object.defineProperty(r.map, 'set', r.saved);
         else delete r.map.set;
-      } catch {}
+      } catch { /* a frozen or replaced object refuses the undo: the theme's wrapper stays */ }
     }
     libraryManagers = null;
   }
@@ -204,12 +204,7 @@
     } finally {
       state.steamRoot = null;
       state.steamMounted = false;
-      if (state.chatContext) {
-        try {
-          state.chatContext.data.SetFriendsListSingleWindowMode(state.chatContext.previous);
-        } catch {}
-        state.chatContext = null;
-      }
+      ns.releaseChatContext();
       delete ns.dock.dataset.chat;
       ns.resetMinimized();
       ns.chatBack.hidden = true;

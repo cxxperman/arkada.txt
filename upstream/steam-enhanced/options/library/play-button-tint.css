@@ -1,0 +1,56 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Play button, Tint. The main button's face
+ * (--se-pb-fill, client/game-page/play-button.css) a faint tint of its state's colour in place of
+ * the solid face, its icon in that colour: on a game page, its compact bar and Home's stage alike.
+ * Words, hover, press and progress stay as they are; a button with nothing to press keeps its
+ * muted icon (play-button.css's rule outweighs these).
+ */
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="play"],
+.se-hs-play[data-se-pb-tone="play"] {
+  --se-pb-fill: color-mix(in srgb, var(--se-play) 30%, var(--se-surface-2));
+}
+
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="install"],
+.se-hs-play[data-se-pb-tone="install"] {
+  --se-pb-fill: color-mix(in srgb, var(--se-accent) 22%, var(--se-surface-2));
+}
+
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="stop"],
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="error"],
+.se-hs-play[data-se-pb-tone="stop"],
+.se-hs-play[data-se-pb-tone="error"] {
+  --se-pb-fill: color-mix(in srgb, var(--se-danger) 22%, var(--se-surface-2));
+}
+
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="warn"],
+.se-hs-play[data-se-pb-tone="warn"] {
+  --se-pb-fill: color-mix(in srgb, var(--se-warning) 20%, var(--se-surface-2));
+}
+
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="neutral"],
+.se-hs-play[data-se-pb-tone="neutral"] {
+  --se-pb-fill: color-mix(in srgb, var(--se-text-muted) 14%, var(--se-surface-2));
+}
+
+/* The icon in its state's colour (grey states keep their white) */
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="play"] .se-pb-icon,
+.se-hs-play[data-se-pb-tone="play"] .se-pb-icon {
+  color: var(--se-running);
+}
+
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="install"] .se-pb-icon,
+.se-hs-play[data-se-pb-tone="install"] .se-pb-icon {
+  color: var(--se-accent);
+}
+
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="stop"] .se-pb-icon,
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="error"] .se-pb-icon,
+.se-hs-play[data-se-pb-tone="stop"] .se-pb-icon,
+.se-hs-play[data-se-pb-tone="error"] .se-pb-icon {
+  color: var(--se-danger);
+}
+
+._1FnJ6dPuknQFQ2RTpKTI16[data-se-pb-tone="warn"] .se-pb-icon,
+.se-hs-play[data-se-pb-tone="warn"] .se-pb-icon {
+  color: var(--se-warning);
+}

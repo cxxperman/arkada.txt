@@ -30,21 +30,22 @@
   const SIZE = { w: 920, h: 720 };
   const MIN_SIZE = { w: 640, h: 480 };
   const HIDDEN = 'data-se-filtered';
+  const { t } = SE;
   let query = '';
 
   /* ---------- Theme elements ---------- */
 
   const head = SE.el('header', 'se-ext-head');
-  const title = SE.el('h1', 'se-ext-title', 'Extensions');
+  const title = SE.el('h1', 'se-ext-title', t('Extensions'));
   const summary = SE.el('p', 'se-ext-summary');
   head.append(title, summary);
 
   const search = SE.el('label', 'se-ext-search');
   const input = SE.el('input');
   input.type = 'search';
-  input.placeholder = 'Search extensions';
+  input.placeholder = t('Search extensions');
   input.spellcheck = false;
-  input.setAttribute('aria-label', 'Search extensions');
+  input.setAttribute('aria-label', t('Search extensions'));
   search.append(input);
 
   const empty = SE.el('p', 'se-ext-nomatch');
@@ -92,7 +93,7 @@
         (s.availTop || 0) + Math.round((availH - h) / 2),
         window.devicePixelRatio || true
       );
-    } catch {}
+    } catch { /* Steam's window API refused (window closed or call missing): nothing to do */ }
   }
 
   /* ---------- Update ---------- */
@@ -118,9 +119,8 @@
     const on = cards.filter((card) => card.querySelector('.Toggle.On')).length;
     SE.setText(
       summary,
-      cards.length ? `${cards.length} installed · ${on} on` : 'Chrome extensions, running inside Steam'
+      cards.length ? t('{installed} installed · {on} on', { installed: cards.length, on }) : t('Chrome extensions, running inside Steam')
     );
-    SE.attr(root, 'data-se-ext-count', cards.length);
 
     let shown = 0;
     for (const card of cards) {
@@ -130,7 +130,7 @@
     }
 
     if (query && cards.length && !shown) {
-      SE.setText(empty, `No extensions match “${input.value.trim()}”.`);
+      SE.setText(empty, t('No extensions match “{query}”.', { query: input.value.trim() }));
       if (grid.nextElementSibling !== empty) grid.after(empty);
     } else if (empty.isConnected) {
       empty.remove();
@@ -146,7 +146,6 @@
       removeEventListener('keydown', onKey, true);
       detach();
       for (const card of document.querySelectorAll(`[${HIDDEN}]`)) SE.unmark(card, HIDDEN);
-      SE.unmark(document.querySelector(ROOT), 'data-se-ext-count');
       delete window[KEY];
     },
   };

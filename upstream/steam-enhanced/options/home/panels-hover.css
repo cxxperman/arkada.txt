@@ -1,0 +1,14 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Hidden panels, Hover. Pointing at the folded
+ * line raises the board (client/home/stage/board.js), so the line holds the panels' names alone:
+ * no Show panels, and no + (the raised board has its own). With no panel on, nothing raises it:
+ * the + stays. Stage-tray.css draws the line.
+ */
+.se-hs-board[data-folded]:not([data-empty]) .se-hs-show,
+.se-hs-board[data-folded]:not([data-empty]) .se-hs-add {
+  display: none;
+}
+
+.se-hs-board[data-folded]:not([data-empty]) .se-hs-folded {
+  padding-right: 0;
+}

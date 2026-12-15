@@ -1,0 +1,369 @@
+/*
+ * The Discovery Queue (Steam's React modal over any store page, chunk~92250253d8.css): each game a
+ * card (.cHqcdcYARwo-), its trailer on the left and its info on the right (.HX5vY-Q3jvw-). The
+ * trailer's label, Autoplay checkbox and ground are the trailer carousels' (sale.css), the price
+ * the shared chip (ui-price.css), the buttons the shared ones (ui-buttons.css). Here: the card, the
+ * info column, tags, why it's relevant, the arrows, the pips and the links above.
+ * Rules use html.se-store:not(#se-none) for ID-level weight over Steam's module rules.
+ */
+
+/* ---------- The card ---------- */
+
+html.se-store:not(#se-none) .cHqcdcYARwo- {
+  border-radius: var(--se-radius-card);
+  background: var(--se-surface);
+  box-shadow: var(--se-panel-shadow);
+}
+
+html.se-store:not(#se-none) .HX5vY-Q3jvw- {
+  color: var(--se-text);
+}
+
+/* The links over the cards ("Learn More", "Click Here") */
+html.se-store:not(#se-none) .fCsooya3i5U- {
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-base);
+}
+
+html.se-store:not(#se-none) .naQ5--hS5ms- {
+  border-radius: var(--se-radius-control);
+  color: var(--se-accent);
+}
+
+html.se-store:not(#se-none) .naQ5--hS5ms-:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}
+
+/* ---------- The info column ---------- */
+
+/* Its own height (Steam's library cover, 2:3): Steam's height: fit-content left the first row the
+   title's height, so a cover taller than title and price ran over the tags under it */
+html.se-store:not(#se-none) ._-6qCNJHr4Z0- {
+  align-self: start;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  box-shadow: var(--se-shadow-card);
+}
+
+/* The price: the shared chip (ui-price.css) at its own width, not the column's; the review line is
+   the shared review chip (review.js), level with the tags (Steam insets its link) */
+html.se-store:not(#se-none) .mRIBvQf4dkQ- .ReviewScore {
+  margin: 0;
+}
+
+html.se-store:not(#se-none) .HZwPEaho3zY- .StoreSalePriceWidgetContainer {
+  align-self: flex-start;
+}
+
+/* Pre-Purchase: the shared pill (ui-flags.css) on a line of its own over the price, its room kept
+   in the column so a long title never runs under it */
+html.se-store:not(#se-none) .HZwPEaho3zY- .StoreSalePriceWidgetContainer:has(> .StoreSalePrepurchaseLabel) {
+  margin-top: calc(20px + var(--se-space-2));
+}
+
+html.se-store:not(#se-none) .HZwPEaho3zY- .StoreSalePrepurchaseLabel {
+  position: absolute;
+  bottom: calc(100% + var(--se-space-2));
+  left: 0;
+}
+
+html.se-store:not(#se-none) .HZwPEaho3zY- .StoreSalePrepurchaseLabel > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+
+html.se-store:not(#se-none) .HZwPEaho3zY- .QGtGxOFRQ-w- {
+  color: var(--se-text-strong);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+
+/* Tags: the shared chip */
+html.se-store:not(#se-none) .ncEgLH6OqGs- ._830jPtjL2hI- {
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--se-dur);
+}
+
+html.se-store:not(#se-none) .ncEgLH6OqGs- ._830jPtjL2hI-:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}
+
+/* Why it's relevant: a label, then ticked lines in the accent over a divider */
+html.se-store:not(#se-none) .Hw5Md-rtn-k- {
+  margin-bottom: var(--se-space-2);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+html.se-store:not(#se-none) .M9g7Z8vAw60- {
+  border-top-color: var(--se-divider);
+}
+
+html.se-store:not(#se-none) .j-P2Mge5-9c- {
+  margin-top: var(--se-space-2);
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-sm);
+}
+
+html.se-store:not(#se-none) .Gcft-8jrlN4- svg {
+  stroke: var(--se-accent);
+}
+
+html.se-store:not(#se-none) ._7qeKWap2Gvc- {
+  border-radius: var(--se-radius-sm);
+}
+
+/* Friends who own or wishlist it: the theme's rounded avatars, no frame or status strip */
+html.se-store:not(#se-none) .nd1w3QliCfE- {
+  gap: var(--se-space-1);
+}
+
+/* !important: Steam's own rule (.smhvevvCFp8- .EeWmhKXgAF8-.right, the avatars' chunk) shows the
+   strip with it; the friend's row (one friend) has the same avatar */
+html.se-store:not(#se-none) .ASoaeJU9Iow- .EeWmhKXgAF8- {
+  display: none !important;
+}
+
+html.se-store:not(#se-none) .ASoaeJU9Iow- .SZjygYPGg9E- {
+  border: 0;
+  border-radius: var(--se-avatar-radius);
+  box-shadow: none;
+}
+
+/* One friend: a theme friend row, the name in the text colour, the state (Online, Away, a game)
+   in its colour under it */
+html.se-store:not(#se-none) .ASoaeJU9Iow- .pSJl-iNXTZw- {
+  align-items: center;
+  gap: var(--se-space-2);
+  padding: var(--se-space-1) var(--se-space-4) var(--se-space-1) var(--se-space-1);
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+}
+
+html.se-store:not(#se-none) .ASoaeJU9Iow- .pSJl-iNXTZw- .oge6UIoFqiQ- {
+  margin: 0;
+  --se-fr-tone: var(--se-offline);
+}
+
+html.se-store:not(#se-none) .ASoaeJU9Iow- .pSJl-iNXTZw- .oge6UIoFqiQ-.online {
+  --se-fr-tone: var(--se-online);
+}
+
+html.se-store:not(#se-none) .ASoaeJU9Iow- .pSJl-iNXTZw- .oge6UIoFqiQ-.ingame {
+  --se-fr-tone: var(--se-running);
+}
+
+html.se-store:not(#se-none) .ASoaeJU9Iow- .pSJl-iNXTZw- .DiM-YEuAiRQ- {
+  color: var(--se-text);
+  font-size: var(--se-fs-base);
+  font-weight: 600;
+}
+
+html.se-store:not(#se-none) .ASoaeJU9Iow- .pSJl-iNXTZw- .SF1sJnuMqxw-,
+html.se-store:not(#se-none) .ASoaeJU9Iow- .pSJl-iNXTZw- .-rLUGeiOB5k- {
+  color: var(--se-fr-tone);
+  font-size: var(--se-fs-xs);
+}
+
+html.se-store:not(#se-none) .Vw-KXTl20bw- {
+  margin-top: var(--se-space-3);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+  line-height: 1.55;
+}
+
+/* The buttons: the shared ones (ui-buttons.css) at the secondary buttons' height, one primary (the
+   first: Install Demo, else View store page), on one row: the words share it, the icons square */
+html.se-store:not(#se-none) .Ud5K2f6NQFA- {
+  --se-accent-pill-h: var(--se-btn-h);
+}
+
+/* Steam's two button groups (a column, then a wrapping row, which left Ignore on a line of its
+   own) flattened into the action area, one row */
+html.se-store:not(#se-none) .Ud5K2f6NQFA- {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+html.se-store:not(#se-none) .Ud5K2f6NQFA- .sRPPHGX-rq4-,
+html.se-store:not(#se-none) .Ud5K2f6NQFA- .kjR6Qum8rRo- {
+  display: contents;
+}
+
+html.se-store:not(#se-none) .Ud5K2f6NQFA- .BxLuFJsRaUQ-:not(:has(svg)) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* !important: the shared button's padding (ui-buttons.css) is set with it */
+html.se-store:not(#se-none) .Ud5K2f6NQFA- .BxLuFJsRaUQ-:has(svg) {
+  flex: none;
+  width: var(--se-btn-h);
+  padding: 0 !important;
+}
+
+/* Its icon at a fixed size: in the square it shrank to a dot */
+html.se-store:not(#se-none) .Ud5K2f6NQFA- .BxLuFJsRaUQ- svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* The trailer's controls: on a shade rising from the video's foot, quiet icons and time, the
+   progress a slim accent bar on a faint track */
+html.se-store:not(#se-none) .cHqcdcYARwo- .EE0MOLi31qY- {
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--se-bg-ink) 75%, transparent));
+}
+
+html.se-store:not(#se-none) .cHqcdcYARwo- .cOcEiRe-dIg-,
+html.se-store:not(#se-none) .cHqcdcYARwo- .QkF4JCVWpWw- {
+  color: var(--se-text-dim);
+}
+
+html.se-store:not(#se-none) .cHqcdcYARwo- .cOcEiRe-dIg-:hover {
+  color: var(--se-white);
+}
+
+html.se-store:not(#se-none) .cHqcdcYARwo- ._68B-8ItOIlc- .GsDewiltMCM- {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-white-10);
+}
+
+html.se-store:not(#se-none) .cHqcdcYARwo- ._68B-8ItOIlc- .eBjRkRA8NpA- {
+  background: var(--se-accent);
+}
+
+/* The volume: the progress bar's look (Steam fills its track's ::before in --left-track-color),
+   the handle a small light disc */
+html.se-store:not(#se-none) .cHqcdcYARwo- .KiYQJsCfGxI- .SliderTrack,
+html.se-store:not(#se-none) .cHqcdcYARwo- .KiYQJsCfGxI- .SliderControl:hover .SliderTrack {
+  --left-track-color: var(--se-accent);
+  height: 6px;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-white-10);
+  box-shadow: none;
+}
+
+html.se-store:not(#se-none) .cHqcdcYARwo- .KiYQJsCfGxI- .SliderHandle {
+  background: var(--se-white);
+  box-shadow: var(--se-shadow-card);
+}
+
+/* ---------- The end of the queue ---------- */
+
+/* Its title, a label, three stat tiles (the shared card's surface), then Done and Continue: the
+   shared buttons, Continue the primary (ui-buttons.css) */
+html.se-store:not(#se-none) .-gCgopjBEis- {
+  row-gap: var(--se-space-3);
+  color: var(--se-text-dim);
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- .HpPBskZI7NE- {
+  color: var(--se-text-strong);
+  font-size: var(--se-fs-3xl);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- .cxmUHct4Mx8- {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- .aEOWko6pl2Y- {
+  gap: var(--se-space-3);
+  border: 0;
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- .qc--Gu1VOvc- {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--se-space-1);
+  padding: var(--se-space-4) var(--se-space-5);
+  border: 0;
+  border-radius: var(--se-radius-lg);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- .GX9fmB9rByo- {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- ._622HuKrUbVg- {
+  color: var(--se-text-strong);
+  font-size: var(--se-fs-3xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- .jddjtbg0dIU- {
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- .dR6nviGksys- {
+  color: var(--se-accent);
+  text-decoration: none;
+}
+
+html.se-store:not(#se-none) .-gCgopjBEis- .dR6nviGksys-:hover {
+  text-decoration: underline;
+}
+
+html.se-store:not(#se-none) .V-tCdhirF0E- {
+  --se-accent-pill-h: var(--se-btn-h);
+  gap: var(--se-space-2);
+}
+
+/* ---------- Around the cards ---------- */
+
+/* Previous and next: the shared arrow button (ui-flags.css), larger beside the card */
+html.se-store:not(#se-none) .O4OwJvlcb2o- {
+  --se-arrow-size: 56px;
+  --se-arrow-chevron: 12px;
+}
+
+/* The pips: muted, the current one longer, in the accent */
+html.se-store:not(#se-none) .tYEw8zCMszM- .NCpHzW0zAz4- {
+  height: 8px;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-text-muted);
+}
+
+html.se-store:not(#se-none) .tYEw8zCMszM- .bUpZq7n9J9M- {
+  opacity: 1;
+  background: var(--se-accent);
+}

@@ -1,169 +1,98 @@
 /*
- * Game page "About this game" (/app/<id>/...), under the summary strip: the whole description
- * under a heading, flowed into as many columns as keep it within one row's height. Nothing is
- * clipped and nothing scrolls on its own; short descriptions stay one short column.
- *
- * Steam's trailer player is no longer shown inline: the summary strip's trailer tiles open it
- * fullscreen (app/trailers.js). It must stay rendered for that (Steam's fullscreen view is the
- * player itself, raised into the top layer, and an element under display: none can't be), so
- * app/about.css takes it out of the layout without hiding it, and it is paused whenever its
- * fullscreen view is closed.
- *
- * Nothing of Steam's moves: its players measure and position themselves, and React breaks
- * when nodes leave its tree. The player column's parent becomes the layout ([data-se-about];
- * on the store today that is .game_media_and_summary_ctn > #game_highlights > .leftcol): the
- * About column is inserted beside the player column. Steam's own About section further down
- * is hidden; its content is cloned here. Styles: app/about.css.
+ * Game page: system requirements as one table (app/about.css .se-sysreq): Minimum and Recommended
+ * side by side, a row per requirement (OS, Processor, Memory…), each value against the other.
+ * Read from each OS tab's .game_area_sys_req (Steam's, game.css): its two lists
+ * (.game_area_sys_req_leftCol / _rightCol, or _full alone), each a ul headed by a <strong>
+ * ("Minimum:") over li rows of a <strong> label ("OS:") and its value; a row with no label
+ * ("Requires a 64-bit processor…") stays a line across the table. Steam's lists are hidden
+ * ([data-se-sysreq]) while the table stands for them; the words are all Steam's.
+ * The description's banners: Steam writes each picture at its own width, all one size in its 780px
+ * column but not in the card's wider one, so those made for the whole column are marked to fill it.
  */
 (() => {
   'use strict';
   const web = window.__seWeb;
 
-  const ROOT_FLAG = 'se-app-about-on';
+  const BLOCK = '.game_description_column .game_area_sys_req';
+  const MARK = 'data-se-sysreq';
+  const BANNER = 'data-se-banner';
+  const BANNER_MIN = 600; // px: Steam's column was 616, then 780; an icon or a small picture keeps its size
 
   web.define(async (dom) => {
-    const { el, ready, scope } = dom;
-    await ready();
+    const { el, squash } = dom;
+    await dom.ready();
 
-    const life = scope();
-    const media = document.querySelector('.page_top_area .game_media_and_summary_ctn');
-    const player = media?.querySelector('.highlight_ctn')?.closest('.leftcol') ?? media?.querySelector('.leftcol');
-    const host = player?.parentElement;
-    const source = document.getElementById('game_area_description');
-    if (!media || !host || !source) return () => life.destroy();
+    const $ = dom.scope();
+    const text = (node) => squash(node?.textContent);
+    const bare = (words) => words.replace(/[:：]\s*$/, '');
+    const tables = new Map(); // block → its table
 
-    /* ---------- Description ---------- */
-
-    const body = source.cloneNode(true);
-    body.removeAttribute('id'); // Steam's id stays unique to its own (hidden) copy
-    body.querySelector('h2')?.remove(); // "About This Game": our heading replaces it
-
-    // Steam's own section (heading + autocollapse) is hidden once ours mounts.
-    const original = source.closest('.game_page_autocollapse_ctn') ?? source.closest('#aboutThisGame') ?? source;
-    original.setAttribute('data-se-about-source', '');
-
-    /* ---------- Layout ---------- */
-
-    const columns = el('div', { class: 'se-app-about__body' }, [body]);
-    const about = el('section', { class: 'se-app-about', 'aria-labelledby': 'se-app-about-title' }, [
-      el('h2', { class: 'se-app-about__title', id: 'se-app-about-title', text: 'About this game' }),
-      columns,
-    ]);
-
-    host.setAttribute('data-se-about', '');
-    host.append(about);
-    document.documentElement.classList.add(ROOT_FLAG);
-
-    /* ---------- Columns ----------
-     * The text flows into balanced columns across the row. The column count is the fewest
-     * that keep the row within its height (--se-about-row, which follows the window height), up
-     * to as many as fit the width at
-     * --se-about-column-min each. A short description stays one column and only as tall as its
-     * text; one too long even for every column lets the row grow rather than clip.
-     */
-    const px = (style, name) => parseFloat(style.getPropertyValue(name)) || 0;
-
-    /*
-     * The row height is a clamp() of the window height, which getPropertyValue returns
-     * unresolved: a zero-width probe sized by it gives the pixels.
-     */
-    const rowProbe = el('div', { class: 'se-app-about__probe', 'aria-hidden': 'true' });
-    about.append(rowProbe);
-    const rowHeight = () => rowProbe.getBoundingClientRect().height;
-
-    let laidWidth = -1;
-    let laidRow = -1;
-    const layout = () => {
-      const width = columns.clientWidth;
-      if (!width) return;
-      laidWidth = width;
-
-      const style = getComputedStyle(columns);
-      const row = rowHeight();
-      laidRow = row;
-      const minColumn = px(style, '--se-about-column-min');
-      const gap = parseFloat(style.columnGap) || 0;
-      const most = Math.max(1, Math.floor((width + gap) / (minColumn + gap)));
-
-      let count = 1;
-      for (; count < most; count += 1) {
-        columns.style.columnCount = String(count);
-        if (columns.offsetHeight <= row) break;
+    /** A list as { title, rows: [{ label, value }], notes: [text] }. */
+    const readList = (col) => {
+      const list = col.querySelector('ul');
+      if (!list) return null;
+      const title = bare(text(list.querySelector(':scope > strong')));
+      const rows = [];
+      const notes = [];
+      for (const item of list.querySelectorAll('li')) {
+        const strong = item.querySelector(':scope > strong');
+        const label = bare(text(strong));
+        const value = squash(text(item).slice(text(strong).length));
+        if (label && value) rows.push({ label, value });
+        else if (text(item)) notes.push(text(item));
       }
-      columns.style.columnCount = String(count);
-      columns.dataset.seColumns = String(count);
+      return { title, rows, notes };
     };
 
-    // Width changes re-flow; the height changes this makes don't re-trigger it.
-    const sizes = new ResizeObserver(() => {
-      if (columns.clientWidth !== laidWidth) layout();
-    });
-    sizes.observe(columns);
-    life.add(() => sizes.disconnect());
-    // The row follows the window height too.
-    life.listen(window, 'resize', () => {
-      if (rowHeight() !== laidRow) layout();
-    });
-    /*
-     * Banner images and videos (Steam's feature art, often the whole description) fill their
-     * column, so image-only descriptions leave no gaps; small inline images and icons keep their
-     * size. Known once each one has loaded its dimensions.
-     */
-    const WIDE_MEDIA = 240;
-    /*
-     * Tall art (a long infographic) can't break across columns, so it would stretch the row and
-     * leave the columns beside it empty: it is capped at the row's height instead, whole.
-     */
-    const TALL_MEDIA = 1.4; // height / width
-    const sizeMedia = () => {
-      for (const media of body.querySelectorAll('img, video')) {
-        const width = media.naturalWidth || media.videoWidth || 0;
-        const height = media.naturalHeight || media.videoHeight || 0;
-        if (!width) continue;
-        media.toggleAttribute('data-se-wide', width >= WIDE_MEDIA);
-        media.toggleAttribute('data-se-tall', height / width > TALL_MEDIA);
+    const build = (block) => {
+      const cols = [...block.querySelectorAll(':scope > .game_area_sys_req_leftCol, :scope > .game_area_sys_req_rightCol, :scope > .game_area_sys_req_full')]
+        .map(readList)
+        .filter((list) => list && list.rows.length);
+      if (!cols.length) return null;
+      const labels = [...new Set(cols.flatMap((list) => list.rows.map((row) => row.label)))];
+      const notes = [...new Set(cols.flatMap((list) => list.notes))];
+      const table = el('div', { class: 'se-sysreq', role: 'table' }, [
+        el('span', { class: 'se-sysreq__corner', role: 'columnheader' }),
+        ...cols.map((list, i) => el('span', { class: 'se-sysreq__head', role: 'columnheader', 'data-se-rec': i > 0 ? '' : null, text: list.title })),
+        ...notes.map((note) => el('span', { class: 'se-sysreq__note', text: note })),
+        ...labels.flatMap((label) => [
+          el('span', { class: 'se-sysreq__label', role: 'rowheader', text: label }),
+          ...cols.map((list) => {
+            const value = list.rows.find((row) => row.label === label)?.value;
+            return value ? el('span', { role: 'cell', text: value }) : el('span', { class: 'se-sysreq__none', role: 'cell', text: '—' });
+          }),
+        ]),
+      ]);
+      table.style.setProperty('--se-sysreq-cols', String(cols.length));
+      return table;
+    };
+
+    const pass = () => {
+      for (const picture of document.querySelectorAll(`.game_description_column .game_area_description .bb_img_ctn:not([${BANNER}]) .bb_img[width]`)) {
+        if (Number(picture.getAttribute('width')) >= BANNER_MIN) picture.closest('.bb_img_ctn').setAttribute(BANNER, '');
+      }
+      for (const block of document.querySelectorAll(BLOCK)) {
+        const known = tables.get(block);
+        if (known?.isConnected) continue;
+        const table = build(block);
+        if (!table) continue;
+        block.append(table);
+        block.setAttribute(MARK, '');
+        tables.set(block, table);
       }
     };
-    const relayout = () => {
-      sizeMedia();
-      layout();
-    };
 
-    // Images, videos and the theme font change the text's height once they arrive.
-    life.listen(columns, 'load', relayout, true);
-    life.listen(columns, 'loadedmetadata', relayout, true);
-    document.fonts?.ready.then(() => {
-      if (about.isConnected) layout();
+    pass();
+    $.observe(pass, { filter: (record) => !!record.target.closest?.('.game_description_column') && !record.target.closest('.se-sysreq') });
+    $.add(() => {
+      for (const [block, table] of tables) {
+        table.remove();
+        block.removeAttribute(MARK);
+      }
+      tables.clear();
+      for (const box of document.querySelectorAll(`.game_description_column [${BANNER}]`)) box.removeAttribute(BANNER);
     });
-    relayout();
 
-    /* ---------- Steam's player, kept for the fullscreen view ---------- */
-
-    // Paused whenever its fullscreen view is closed, so the off-page player never plays on.
-    const pauseAll = () => player.querySelectorAll('video').forEach((video) => video.pause());
-    const popover = player.querySelector('[popover]');
-    if (popover) {
-      life.listen(popover, 'toggle', (event) => {
-        if (event.newState === 'closed') pauseAll();
-      });
-    }
-    // Steam autoplays the first trailer once it loads; stop it while no fullscreen view is up
-    // (Steam's own: its [popover] open, or the browser's fullscreen on one of its parts).
-    const viewing = () => Boolean(popover?.matches(':popover-open') || (document.fullscreenElement && player.contains(document.fullscreenElement)));
-    life.listen(player, 'play', () => {
-      if (!viewing()) pauseAll();
-    }, true);
-    life.listen(document, 'fullscreenchange', () => {
-      if (!viewing()) pauseAll();
-    });
-    pauseAll();
-
-    return () => {
-      life.destroy();
-      about.remove();
-      host.removeAttribute('data-se-about');
-      original.removeAttribute('data-se-about-source');
-      document.documentElement.classList.remove(ROOT_FLAG);
-    };
+    return () => $.destroy();
   });
 })();

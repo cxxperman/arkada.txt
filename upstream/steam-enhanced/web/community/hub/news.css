@@ -109,8 +109,8 @@ html.se-community-hub #AppHubCards .se-hub-news-summary {
   font: var(--se-type-body);
 }
 
-/* Without hub/page.js: the post's text, cut with a fade (Steam's fade image is hidden) */
-/* !important: another rule in hub/page.css sets padding with !important */
+/* Before hub/news.js tags a card: the post's text, cut with a fade (Steam's fade image is hidden) */
+/* !important: Steam's own rules set padding at equal or higher weight */
 html.se-community-hub #AppHubCards .Announcement_Card:not([data-se-news]) .apphub_CardContentNewsDesc {
   max-height: 15rem;
   margin-top: var(--se-space-4);
@@ -218,7 +218,8 @@ html.se-community-hub .se-hub-reader {
     border-top: 0;
   }
 
-  html.se-community-hub #AppHubCards[data-se-hub-news] .Announcement_Card :is(.appHubNewsIconHolder, .apphub_CardContentAuthorName) {
+  html.se-community-hub #AppHubCards[data-se-hub-news] .Announcement_Card .appHubNewsIconHolder,
+  html.se-community-hub #AppHubCards[data-se-hub-news] .Announcement_Card .apphub_CardContentAuthorName {
     display: none;
   }
 
@@ -228,10 +229,6 @@ html.se-community-hub .se-hub-reader {
     box-shadow: inset 0 0 0 1px var(--se-accent-line), var(--se-shadow-sm);
   }
 
-  html.se-community-hub #AppHubCards[data-se-hub-news] .Announcement_Card:focus-visible {
-    outline: var(--se-focus-outline);
-    outline-offset: var(--se-focus-offset);
-  }
 }
 
 /* ---------- Reader ---------- */
@@ -313,16 +310,14 @@ html.se-community-hub .se-hub-reader__open {
 
 html.se-community-hub .se-hub-reader__open:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
 html.se-community-hub .se-hub-reader__open:active {
   transform: scale(var(--se-press-scale));
-}
-
-html.se-community-hub .se-hub-reader__open:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: var(--se-focus-offset);
 }
 
 /* The post: Steam's own markup, styled by hub/page.css's post rules, at reading size */
@@ -355,12 +350,6 @@ html.se-community-hub .se-hub-reader__body a:hover {
 /* A new post fades in (the change, not decoration) */
 @media (prefers-reduced-motion: no-preference) {
   html.se-community-hub .se-hub-reader__panel[data-se-shown] > * {
-    animation: se-hub-reader-in var(--se-dur-slow) var(--se-ease);
-  }
-}
-
-@keyframes se-hub-reader-in {
-  from {
-    opacity: 0;
+    animation: se-fade-in var(--se-dur-slow) var(--se-ease);
   }
 }

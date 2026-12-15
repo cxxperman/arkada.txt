@@ -23,6 +23,7 @@
 ((SE) => {
   const KEY = '__seUrlBar';
   window[KEY]?.destroy?.();
+  const { t } = SE;
 
   const ATTR = 'data-se-urlbar';
   const LOADING = 'data-se-loading';
@@ -34,8 +35,11 @@
     LockIcon: 'lock',
     StatusIcon: 'status',
   };
-  const PAIR = /([A-Za-z_$][\w$]*):"([\w-]{5,40})"/g;
-  const ADDRESS = "//div[not(*)][starts-with(normalize-space(.), 'http') or starts-with(normalize-space(.), 'steam:')]";
+  // A class map's pair; a newer Steam writes the readable name after the hash ("_2m_or… URLBarText")
+  const PAIR = /([A-Za-z_$][\w$]*):"([\w-]{5,40})(?: [\w-]+)?"/g;
+  // The address: a leaf that is one URL, no space in it (a review or post opening with a link has
+  // words after it, and was taken for the bar: every review's text then wore the bar's look)
+  const ADDRESS = "//div[not(*)][starts-with(normalize-space(.), 'http') or starts-with(normalize-space(.), 'steam:')][not(contains(normalize-space(.), ' '))]";
   const URL_PARTS = /^([a-z][\w+.-]*:\/\/)?([^/?#]*)(.*)$/i;
   const DOM_SCAN_MS = 1000; // the XPath fallback walks the whole window: at most once a second
 
@@ -117,16 +121,15 @@
     const b = SE.global('MainWindowBrowserManager')?.m_browser;
     return b ? [b, b.m_browserView, b.m_browser].filter(Boolean) : [];
   };
-  const method = (name) => views().find(t => typeof t[name] === 'function');
+  // list: the views read once by a caller asking several things (each read walks every window)
+  const method = (name, list = views()) => list.find(view => typeof view[name] === 'function');
   const invoke = (name) => {
     const target = method(name);
-    try {
-      target?.[name]();
-    } catch {}
+    SE.run(() => target?.[name]());
   };
   /** The first non-empty value among the view's candidate fields. */
-  const field = (...names) => {
-    for (const target of views()) {
+  const field = (names, list = views()) => {
+    for (const target of list) {
       for (const name of names) {
         const value = target[name];
         if (value !== undefined && value !== null && value !== '') return value;
@@ -134,8 +137,8 @@
     }
     return undefined;
   };
-  const pageTitle = () => {
-    const value = field('m_strTitle', 'm_title', 'm_strPageTitle');
+  const pageTitle = (list) => {
+    const value = field(['m_strTitle', 'm_title', 'm_strPageTitle'], list);
     return typeof value === 'string' ? value.trim() : null; // null: the view reports no title
   };
   /*
@@ -154,11 +157,11 @@
   /* ---------- Our parts ---------- */
 
   const BUTTONS = [
-    ['back', 'Back', 'start'],
-    ['forward', 'Forward', 'start'],
-    ['copy', 'Copy link', 'end'],
-    ['reload', 'Reload', 'end'],
-    ['external', 'Open in browser', 'end'],
+    ['back', t('Back'), 'start'],
+    ['forward', t('Forward'), 'start'],
+    ['copy', t('Copy link'), 'end'],
+    ['reload', t('Reload'), 'end'],
+    ['external', t('Open in browser'), 'end'],
   ];
 
   const build = () => {
@@ -306,14 +309,15 @@
     if (!ui) return;
     const href = ui.url.textContent.trim();
     const web = /^https?:/i.test(href);
-    const title = pageTitle() || '';
+    const list = views();
+    const title = pageTitle(list) || '';
     setLoading(href);
 
-    toggle(ui.buttons.back, 'hidden', !method('GoBack'));
-    toggle(ui.buttons.forward, 'hidden', !method('GoForward'));
-    toggle(ui.buttons.back, 'disabled', field('m_bCanGoBack', 'm_canGoBack') === false);
-    toggle(ui.buttons.forward, 'disabled', field('m_bCanGoForward', 'm_canGoForward') === false);
-    toggle(ui.buttons.reload, 'hidden', !ui.reload && !method('Reload'));
+    toggle(ui.buttons.back, 'hidden', !method('GoBack', list));
+    toggle(ui.buttons.forward, 'hidden', !method('GoForward', list));
+    toggle(ui.buttons.back, 'disabled', field(['m_bCanGoBack', 'm_canGoBack'], list) === false);
+    toggle(ui.buttons.forward, 'disabled', field(['m_bCanGoForward', 'm_canGoForward'], list) === false);
+    toggle(ui.buttons.reload, 'hidden', !ui.reload && !method('Reload', list));
     toggle(ui.buttons.external, 'hidden', !web);
 
     const key = `${href}\u0001${title}`;
@@ -352,7 +356,7 @@
     load = { ...load, kind, title: pageTitle(), since: performance.now() };
   };
   const setLoading = (href) => {
-    const flag = field('m_bLoading', 'm_bIsLoading', 'm_bPageLoading');
+    const flag = field(['m_bLoading', 'm_bIsLoading', 'm_bPageLoading']);
     let loading = flag;
     if (typeof flag !== 'boolean') {
       if (load.href !== null && href !== load.href) startLoad('nav');
@@ -385,9 +389,7 @@
         else invoke('Reload');
         break;
       case 'external':
-        try {
-          openExternal(ui.url.textContent.trim());
-        } catch {}
+        SE.run(() => openExternal(ui.url.textContent.trim()));
         break;
       case 'copy': {
         // Steam's URL div copies and shows "Copied!" at the click point; hand it the click.

@@ -1,15 +1,15 @@
 /*
  * Game page › achievements: the card, its rows and icons, tooltips, rarity tiers and the
  * progress banner.
- * Game page styles load in order: layout, play-bar, overview, achievements, friends, cards, activity.
+ * Game page styles load in client/loader.js's order.
  */
 
 /*
- * The achievements card. The summary is two columns: a
- * gold ring with the count (client/game-page/achievements.js sets --se-pct and data-se-count) and,
- * beside it, "You've unlocked…" over a gold bar. Steam's medal is hidden (the full
- * ring says the same). Then the latest unlock as an icon with its name, the unlocked
- * icons, and the locked ones under a quiet label.
+ * The achievements card, in the band under the hero (layout.css): the theme's banner, the latest
+ * unlock and the tiers, then the icons (further down). Until the banner is drawn, Steam's summary
+ * shows as two columns: a gold rounded-square tile with the count (client/game-page/achievements.js
+ * sets data-se-count, and --se-pct for the bar) and, beside it, "You've unlocked…" over a gold bar;
+ * Steam's medal is hidden.
  */
 ._2xTb6N-jUUQ-mIkMB6OVMm:not(#se-none) {
   /* HighlightDiv */
@@ -31,9 +31,9 @@
   grid-row: 1 / span 2;
   width: 52px;
   height: 52px;
-  border-radius: 50%;
-  background: conic-gradient(var(--se-gold) calc(var(--se-pct, 0) * 1%), var(--se-selected) 0);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px));
+  border-radius: var(--se-radius-lg);
+  background: color-mix(in srgb, var(--se-gold) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-gold) 35%, transparent);
 }
 
 ._2xTb6N-jUUQ-mIkMB6OVMm::after {
@@ -84,39 +84,14 @@
   background: linear-gradient(90deg, var(--se-gold), var(--se-gold-light)) 0 0 / calc(var(--se-pct, 0) * 1%) 100% no-repeat, var(--se-selected);
 }
 
-/* The latest unlock */
-._1j_gja8bHXjiS-BeSQk8hb:not(#se-none) {
-  /* Featured */
-  display: flex !important;
-  align-items: center !important;
-  gap: var(--se-space-3);
-  margin: var(--se-space-3) 0 var(--se-space-2) !important;
-  padding: 0 !important;
-  background: none !important;
-}
-
-._1j_gja8bHXjiS-BeSQk8hb .zcasgBSVIteabq-j_3g1m:not(#se-none) {
-  flex: none;
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: var(--se-radius-sm);
-  overflow: hidden;
-  margin: 0 !important;
-}
-
-._1j_gja8bHXjiS-BeSQk8hb ._1s_9cSxUjb4609MSH0EjWH:not(#se-none) {
-  padding: 0 !important;
-}
-
-._1j_gja8bHXjiS-BeSQk8hb ._39Y01uSRcLiDg5DneTTR0m:not(#se-none) {
-  margin: 0 0 var(--se-space-half) !important;
-  font: 700 var(--se-fs-md)/1.3 var(--se-font) !important;
-  color: var(--se-text) !important;
-}
-
-._1j_gja8bHXjiS-BeSQk8hb ._2gLHbXukQBdrIKhqEYVvOe:not(#se-none) {
-  font: 500 var(--se-fs-base)/1.4 var(--se-font) !important;
-  color: var(--se-text-muted) !important;
+/*
+ * Steam's latest-unlock tiles (Featured): the banner's recent unlocks have them. The locked section
+ * steps out once its achievements are in the one grid (achievements.js).
+ */
+[data-se-sec="achievements"] ._1j_gja8bHXjiS-BeSQk8hb:not(#se-none),
+[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr[data-se-ach-merged]:not(#se-none) {
+  /* Featured, UnachievedSection: Steam's own display (flex) */
+  display: none !important;
 }
 
 /* Icon rows: rounded, a little gap */
@@ -138,8 +113,8 @@
 
 /* Locked: a quiet label and a 1px divider above */
 ._3ca11X3AK6npLS3emMa5Lr:not(#se-none) {
-  margin-top: var(--se-space-3) !important;
-  padding-top: var(--se-space-3) !important;
+  margin-top: var(--se-space-2) !important;
+  padding-top: var(--se-space-2) !important;
   border: 0 !important;
   box-shadow: var(--se-rule-top);
 }
@@ -148,6 +123,18 @@
   margin-bottom: var(--se-space-2) !important;
   font: 600 var(--se-fs-sm) var(--se-font) !important;
   color: var(--se-text-muted) !important;
+}
+
+/* The theme's grid in it, nothing unlocked beside (achievements.js): placed as the merged grid,
+   no label or divider. !important: the section's own above */
+[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr[data-se-ach-alone]:not(#se-none) {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  box-shadow: none;
+}
+
+[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr[data-se-ach-alone] .uoFNFZ7Hs5cF1IjP2fvPw:not(#se-none) {
+  display: none !important;
 }
 
 /*
@@ -184,24 +171,29 @@
   display: none !important;
 }
 
+/*
+ * A grid as wide as the card: the JS sets how many icons fit a row (--se-ach-cols, 64 px icons
+ * for every game) and how many rows to fill; the icons stretch to the columns.
+ */
 .se-ach-row {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--se-space-3);
-  /* Visible, so sparkles and auras can spill past the icons; the JS fits the count to the width. */
+  display: grid;
+  grid-template-columns: repeat(var(--se-ach-cols, 10), minmax(0, 1fr));
+  gap: var(--se-space-2);
+  /* Visible, so sparkles and auras can spill past the icons. */
   overflow: visible;
-  min-height: 52px;
-  /* Room around the icons for a lifted icon and its sparkles. */
-  margin: calc(-1 * var(--se-space-1)) 0 var(--se-space-1);
-  padding: var(--se-space-2) 0 var(--se-space-2);
+  min-height: 32px;
+  /* Room around the icons for a lifted icon and its sparkles; the gap under the recent unlocks
+     reads as the banner's over them once the sparkles poke into it. */
+  margin: var(--se-space-3) 0 0;
+  padding: var(--se-space-1) 0;
 }
 
 .se-ach-ico,
 .se-ach-more {
   position: relative;
-  flex: none;
-  width: 52px;
-  height: 52px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: var(--se-radius-md);
@@ -209,7 +201,7 @@
   cursor: pointer;
   background: var(--se-surface-2);
   font: inherit;
-  transition: transform var(--se-dur) ease-out, box-shadow var(--se-dur) ease-out, filter var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease), filter var(--se-dur) var(--se-ease);
 }
 
 .se-ach-ico img {
@@ -230,15 +222,15 @@
   pointer-events: none;
 }
 
-.se-ach-row[data-locked] .se-ach-ico img {
+.se-ach-ico[data-locked] img {
   filter: grayscale(1) brightness(.7);
 }
 
-.se-ach-row[data-locked] .se-ach-ico::after {
+.se-ach-ico[data-locked]::after {
   box-shadow: var(--se-edge);
 }
 
-.se-ach-row[data-locked] .se-ach-ico:hover img {
+.se-ach-ico[data-locked]:hover img {
   filter: none;
 }
 
@@ -246,19 +238,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* A tile as the icons are, so the count reads as the row's last cell */
+  box-shadow: var(--se-edge);
   font: 700 var(--se-fs-md) var(--se-font);
   color: var(--se-text-dim);
 }
 
 .se-ach-more:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
-}
-
-.se-ach-ico:focus-visible,
-.se-ach-more:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: var(--se-focus-offset);
 }
 
 /*
@@ -267,32 +258,43 @@
  * own icons get the theme's gold edge, so they match whether or not the theme draws the row.
  * The image takes the frame's rounding; hover lifts the icon and firms the edge, without glow.
  */
-:is([data-se-sec="achievements"], [data-se-sec="activity"]) :is(._2HUbCbZUn27MliiC8gRxGB, ._2D_EJk8-jCnfqiwoKkOMVh, ._1Z2eJs9-zNTKcWKy4M-oDE, ._1R1QQtfmrxNkfIGlKSdDqG, .kt0NXHlg2kFjVkiN_2eEL, ._3vFmYitX2pXuOenxR0blk8):not(#se-none) {
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._2HUbCbZUn27MliiC8gRxGB:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._2D_EJk8-jCnfqiwoKkOMVh:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1Z2eJs9-zNTKcWKy4M-oDE:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) .kt0NXHlg2kFjVkiN_2eEL:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._3vFmYitX2pXuOenxR0blk8:not(#se-none) {
   display: none !important;
 }
 
-:is([data-se-sec="achievements"], [data-se-sec="activity"]) :is(._3s4Rq3jnntBVP7HbJj1RMQ, ._2BCoqu4wd4ehkJkelVhjb3):not(#se-none) {
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._3s4Rq3jnntBVP7HbJj1RMQ:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._2BCoqu4wd4ehkJkelVhjb3:not(#se-none) {
   box-shadow: none !important;
 }
 
 /* IconGlow: also on the image itself, so only its light goes */
-[data-se-sec="achievements"] :is(._2HUbCbZUn27MliiC8gRxGB, ._1R1QQtfmrxNkfIGlKSdDqG):not(#se-none),
-[data-se-sec="achievements"] :is(._2HUbCbZUn27MliiC8gRxGB, ._1R1QQtfmrxNkfIGlKSdDqG):not(#se-none)::before,
-[data-se-sec="achievements"] :is(._2HUbCbZUn27MliiC8gRxGB, ._1R1QQtfmrxNkfIGlKSdDqG):not(#se-none)::after {
+[data-se-sec="achievements"] ._2HUbCbZUn27MliiC8gRxGB:not(#se-none),
+[data-se-sec="achievements"] ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none),
+[data-se-sec="achievements"] ._2HUbCbZUn27MliiC8gRxGB:not(#se-none)::before,
+[data-se-sec="achievements"] ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none)::before,
+[data-se-sec="achievements"] ._2HUbCbZUn27MliiC8gRxGB:not(#se-none)::after,
+[data-se-sec="achievements"] ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none)::after {
   background: none !important;
   animation: none !important;
   filter: none !important;
   box-shadow: none !important;
 }
 
-:is([data-se-sec="achievements"], [data-se-sec="activity"]) :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none) {
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none),
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none) {
   position: relative !important;
   border-radius: var(--se-radius-md) !important;
   overflow: hidden !important;
-  transition: transform var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease);
 }
 
-:is([data-se-sec="achievements"], [data-se-sec="activity"]) :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none)::after {
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none)::after,
+:is([data-se-sec="achievements"], [data-se-sec="activity"]) ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -305,18 +307,23 @@
   border-radius: inherit !important;
 }
 
-[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none),
-[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none) {
+[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none),
+[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none),
+[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none),
+[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none) {
   transform: translateY(-2px);
 }
 
-[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none)::after {
+[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none)::after,
+[data-se-sec="achievements"] ._3ca11X3AK6npLS3emMa5Lr ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none)::after {
   box-shadow: var(--se-edge);
 }
 
 .se-ach-ico:hover::after,
-[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none)::after,
-[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none)::after {
+[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none)::after,
+[data-se-sec="achievements"] ._2H_ytAwp5tfeou0kdWjLl4:hover ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none)::after,
+[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none)::after,
+[data-se-sec="activity"] :is(._26QliGU0MSP6WN4r-RtI5q, .PrimaryAchievement):hover ._1DmdUWkRKPlUYGtbBrrRtx:not(#se-none)::after {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-gold) 70%, transparent) !important;
 }
 
@@ -335,21 +342,49 @@
   color: var(--se-text-muted);
 }
 
-/* The latest-unlock icon is the same size as the icons in the rows. */
-[data-se-sec="achievements"] ._1j_gja8bHXjiS-BeSQk8hb :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx):not(#se-none) {
-  --icon-size: 52px !important;
-  width: 52px !important;
-  height: 52px !important;
-  flex: none !important;
+/*
+ * The card in the band under the hero (client/game-page/layout.css): no surface of its own, it
+ * sits on the page like the description beside it.
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"] > ._2r4TK4BAuU-J4FuF_O7v_5:not(#se-none) {
+  /* AppDetailsSection: the side column's card (overview.css) */
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
-[data-se-sec="achievements"] ._1j_gja8bHXjiS-BeSQk8hb :is(._1fEbX-PfpZ2FhkhttWcm-V, ._1DmdUWkRKPlUYGtbBrrRtx) img:not(#se-none) {
-  width: 100% !important;
-  height: 100% !important;
+[data-se-sec="achievements"] ._31ptFGGMZrSQc5BCX1e5lm:not(#se-none) {
+  /* AppDetailsSectionContainer */
+  margin: var(--se-space-2) 0 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  overflow: visible;
 }
 
-[data-se-sec="achievements"] ._1IIKwlQaVZU6bIeEQJvmTK:not(#se-none) {
-  padding-top: var(--se-space-half) !important;
+[data-se-sec="achievements"] ._31ptFGGMZrSQc5BCX1e5lm ._5uvIN6jXDXzzck59F-nhv:not(#se-none) {
+  /* Body */
+  padding: 0 !important;
+}
+
+/*
+ * In the band, the card's boxes down to its body fill the column; the icons follow the recent
+ * unlocks, the spare room under them.
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"]:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"] > ._2r4TK4BAuU-J4FuF_O7v_5:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"] ._31ptFGGMZrSQc5BCX1e5lm:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"] ._31ptFGGMZrSQc5BCX1e5lm > ._5uvIN6jXDXzzck59F-nhv:not(#se-none) {
+  display: flex !important;
+  flex-direction: column;
+  min-height: 0;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"] > ._2r4TK4BAuU-J4FuF_O7v_5:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"] ._31ptFGGMZrSQc5BCX1e5lm:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"] ._31ptFGGMZrSQc5BCX1e5lm > ._5uvIN6jXDXzzck59F-nhv:not(#se-none) {
+  flex: 1 1 auto;
 }
 
 /* "View My Achievements" as a link on the heading's line (client/game-page/cards.js). */
@@ -405,12 +440,14 @@
   pointer-events: none;
   border-radius: var(--se-radius-lg);
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text);
   box-shadow: var(--se-shadow-pop);
-  font-family: var(--se-font);
   opacity: 0;
   transform: translateY(4px);
-  transition: opacity var(--se-dur) ease-out, transform var(--se-dur) var(--se-ease);
+  transition: opacity var(--se-dur) var(--se-ease), transform var(--se-dur) var(--se-ease);
 }
 
 .se-ach-tip[data-on] {
@@ -480,6 +517,17 @@
   color: var(--se-text-muted);
 }
 
+/* A friend's unlock in the feed: how it stands with you */
+.se-ach-tip-mine {
+  padding: 0 var(--se-space-3) var(--se-space-3);
+  font: 600 var(--se-fs-base)/1.3 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-ach-tip-mine[data-got] {
+  color: var(--se-success);
+}
+
 .se-ach-tip-info {
   display: flex;
   align-items: center;
@@ -537,18 +585,17 @@
   box-shadow: inset 0 0 0 1px var(--se-white-18) !important;
 }
 
-/* The latest-unlock icon's frame would clip the aura and sparkles. */
-._1j_gja8bHXjiS-BeSQk8hb .zcasgBSVIteabq-j_3g1m:is(:has([data-se-tier]), [data-se-tier]):not(#se-none) {
-  overflow: visible !important;
-}
-
 /* Tier initial and sparkles (.se-ach-fx, .se-ach-spark): client/shared/achievement-tiers.css. */
 
+/* Off screen, the card's sparkles stop (achievements.js watchAchSight) */
+[data-se-ach-off] .se-ach-spark {
+  animation-play-state: paused;
+}
 /*
- * Progress banner (client/game-page/achievements.js), in place of Steam's ring and bar.
- * In progress: a ring fills around an outlined trophy, the band is the theme's blue and
- * warms toward gold near 100% (--se-banner, set per game). Mastered: gold, a filled
- * trophy with sparkles and a slow shine across the band. Chips count each tier.
+ * Progress banner (client/game-page/achievements.js), in place of Steam's ring and bar, on the
+ * page with no surface of its own. A rounded-square tile with an outlined trophy, in the theme's
+ * blue warming toward gold near 100% (--se-banner, set per game); mastered: gold, a filled trophy
+ * with sparkles. Each tier is shown on the right by a sample of its achievements.
  */
 ._2xTb6N-jUUQ-mIkMB6OVMm[data-se-replaced]:not(#se-none) {
   /* HighlightDiv: outranks its own display: grid above */
@@ -557,70 +604,23 @@
 
 .se-ach-banner {
   --se-banner: var(--se-accent);
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--se-space-3) var(--se-space-4);
-  margin: var(--se-space-1) 0 var(--se-space-2);
-  padding: var(--se-space-3) var(--se-space-4);
-  overflow: hidden;
-  border-radius: var(--se-radius-ml);
-  background: linear-gradient(90deg,
-      color-mix(in srgb, var(--se-banner) 12%, transparent),
-      color-mix(in srgb, var(--se-banner) 4%, transparent) 55%,
-      transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-banner) 15%, transparent);
-  font-family: var(--se-font);
-}
-
-.se-ach-banner[data-done] {
-  background: linear-gradient(90deg,
-      color-mix(in srgb, var(--se-banner) 16%, transparent),
-      color-mix(in srgb, var(--se-banner) 4%, transparent) 55%,
-      transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-banner) 22%, transparent);
-}
-
-.se-ach-banner[data-done]::before {
-  /* The shine moves by transform (composited), not by repainting a background each frame */
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 250%;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 230, 170, .1) 50%, transparent 60%);
-  transform: translateX(-90%);
-  animation: se-ach-sweep var(--se-dur-sweep) linear infinite;
-}
-
-@keyframes se-ach-sweep {
-  to {
-    transform: translateX(30%);
-  }
-}
-
-.se-ach-banner > * {
-  position: relative;
+  gap: var(--se-space-4);
+  margin: var(--se-space-2) 0 var(--se-space-5);
+  /* Its width decides where the tiers go (below) */
+  container-type: inline-size;
 }
 
 .se-ach-banner-emblem {
+  position: relative;
   flex: none;
   width: 60px;
   height: 60px;
-  border-radius: 50%;
-}
-
-.se-ach-banner-emblem::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(var(--se-banner) calc(var(--se-pct, 0) * 1%), var(--se-selected) 0);
-  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
-  mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px));
+  border-radius: var(--se-radius-lg);
+  background: color-mix(in srgb, var(--se-banner) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-banner) 35%, transparent);
 }
 
 .se-ach-banner-emblem svg {
@@ -693,8 +693,8 @@
 }
 
 .se-ach-banner-eyebrow {
-  font: 800 var(--se-fs-xs)/14px var(--se-font);
-  letter-spacing: .14em;
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
   text-transform: uppercase;
   color: var(--se-banner);
 }
@@ -712,157 +712,176 @@
   color: var(--se-text-muted);
 }
 
+/*
+ * The tiers on the right, past a hairline (achievements.js): each the grid's icon tile at 40 px with
+ * its tier's effects and a trophy in its colour, over the tier's count.
+ */
 .se-ach-banner-tiers {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--se-space-1);
+  gap: var(--se-space-3);
   margin-left: auto;
+  padding-left: var(--se-space-4);
+  box-shadow: inset 1px 0 var(--se-hairline);
 }
 
-.se-ach-banner-chip {
-  display: inline-flex;
+/*
+ * Too narrow for the tiers beside the words (the band's column at 1080p): they wrap to a line of
+ * their own, under the words and starting where they start, without the hairline. Left to the
+ * wrap alone they sat pushed to the right, under nothing.
+ */
+@container (width < 620px) {
+  .se-ach-banner-tiers {
+    /* The line's width less the emblem's room: a line of its own, starting under the words */
+    flex-basis: calc(100% - 60px - var(--se-space-4));
+    margin-left: calc(60px + var(--se-space-4));
+    padding-left: 0;
+    box-shadow: none;
+  }
+}
+
+/* A side column (layout-narrow.css): the line starts at the edge, or the last tiers ran past it */
+@container (width < 380px) {
+  .se-ach-banner-tiers {
+    flex-basis: 100%;
+    gap: var(--se-space-2);
+    margin-left: 0;
+  }
+
+  .se-ach-banner-text {
+    flex: 1 1 0;
+  }
+}
+
+.se-ach-banner-tier {
+  display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--se-space-1);
-  padding: var(--se-space-1) var(--se-space-2) var(--se-space-2);
-  border-radius: var(--se-radius-sm);
-  background: var(--se-chip);
 }
 
-.se-ach-banner-chip[data-full] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-tier) 45%, transparent);
+.se-ach-banner-tier .se-ach-ico {
+  width: 40px;
 }
 
+.se-ach-tier-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.se-ach-tier-trophy {
+  width: 55%;
+  aspect-ratio: 1;
+  background: var(--se-tier);
+  -webkit-mask: var(--se-icon-trophy) center / contain no-repeat;
+}
+
+/* The count in its tier's colour, as the tile's trophy and letter */
 .se-ach-banner-count {
   white-space: nowrap;
-  font: 700 var(--se-fs-base)/16px var(--se-font);
-  color: var(--se-text);
-}
-
-.se-ach-banner-count b {
-  margin-right: var(--se-space-1);
-  font-weight: 800;
-  color: var(--se-tier);
+  font: 700 var(--se-fs-sm)/1.3 var(--se-font);
+  color: var(--se-tier, var(--se-text));
 }
 
 .se-ach-banner-count small {
   font-size: inherit;
   font-weight: 600;
-  color: var(--se-text-muted);
-}
-
-.se-ach-banner-meter {
-  display: block;
-  height: 2px;
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--se-tier) 18%, transparent);
-}
-
-.se-ach-banner-meter > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--se-tier);
+  color: inherit;
 }
 
 /*
- * First row of the card: the banner and the latest unlock side by side (client/game-page/achievements.js
- * tags the card body and the lead card). Everything else in the body spans both columns.
- * The lead card takes its tier's color; without a tier it stays gold. It stacks under the banner
- * when the card is narrow.
+ * Steam's set rows, a game whose achievements come in sets (GroupsSection ._3RNWlqbjgrjY8dgjfUoJvY:
+ * "1 base game set", its DLC row .DLC ._3rlhwEkKW72fm952pZicBK): two chips on one line instead of
+ * Steam's full-width bars (sp.css: a column, a blue wash and a plum gradient). achievements.js
+ * takes their height off the icon grid's room.
  */
-[data-se-ach-body]:not(#se-none) {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 32%);
-  column-gap: var(--se-space-3);
-  align-items: stretch;
-  container: se-ach-body / inline-size;
+[data-se-sec="achievements"] ._3RNWlqbjgrjY8dgjfUoJvY {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+  margin: 0 0 var(--se-space-4);
 }
 
-[data-se-ach-body] > * {
-  grid-column: 1 / -1;
-  min-width: 0;
+[data-se-sec="achievements"] ._3RNWlqbjgrjY8dgjfUoJvY > div {
+  --se-set: var(--se-accent);
+  display: inline-flex;
+  align-items: center;
+  height: var(--se-chip-h);
+  padding: var(--se-chip-pad);
+  border-radius: var(--se-radius-control);
+  background: color-mix(in srgb, var(--se-set) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-set) 30%, transparent);
+  font: var(--se-chip-font);
+  color: var(--se-set);
 }
 
-[data-se-ach-body] > .se-ach-banner {
-  grid-column: 1;
-  grid-row: 1;
+[data-se-sec="achievements"] ._3RNWlqbjgrjY8dgjfUoJvY > div._3rlhwEkKW72fm952pZicBK {
+  --se-set: var(--se-dlc);
 }
 
-[data-se-ach-body] > ._1j_gja8bHXjiS-BeSQk8hb[data-se-ach-lead]:not(#se-none) {
-  /* Featured */
-  --se-lead: var(--se-tier, var(--se-gold));
-  grid-column: 2;
-  grid-row: 1;
-  gap: var(--se-space-3);
-  margin: var(--se-space-1) 0 var(--se-space-2) !important;
-  padding: var(--se-space-3) var(--se-space-4) !important;
-  border-radius: var(--se-radius-ml);
-  background: linear-gradient(90deg,
-      color-mix(in srgb, var(--se-lead) 12%, transparent),
-      color-mix(in srgb, var(--se-lead) 4%, transparent)) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-lead) 18%, transparent);
-  cursor: pointer;
-  transition: box-shadow var(--se-dur) ease-out;
-}
-
-[data-se-ach-body] > ._1j_gja8bHXjiS-BeSQk8hb[data-se-ach-lead]:hover:not(#se-none) {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-lead) 40%, transparent);
-}
-
-[data-se-ach-lead] ._1s_9cSxUjb4609MSH0EjWH:not(#se-none) {
-  /* TextSection */
+/*
+ * Recent unlocks under the banner (achievements.js): the eyebrow in the newest one's tier colour
+ * (gold without a tier), then a line each: a 32 px icon, the name, the date, the tier and rarity.
+ */
+.se-ach-recent {
   display: flex;
   flex-direction: column;
-  gap: var(--se-space-half);
+  gap: var(--se-space-2);
+  margin: 0 0 var(--se-space-4);
+}
+
+/* Stepped aside so the icons get the rows the setting asks for (achievements.js fitRecent) */
+.se-ach-recent[data-se-ach-crowded] {
+  display: none;
+}
+
+.se-ach-recent-eyebrow {
+  margin-bottom: var(--se-space-1);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+  color: var(--se-tier, var(--se-gold));
+}
+
+.se-ach-recent-row {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
   min-width: 0;
 }
 
-[data-se-ach-lead] ._39Y01uSRcLiDg5DneTTR0m:not(#se-none) {
-  /* Name */
-  margin: 0 !important;
-  font: 800 var(--se-fs-lg)/1.25 var(--se-font) !important;
-  color: var(--se-text-strong) !important;
+.se-ach-recent-row .se-ach-ico {
+  flex: none;
+  width: 32px;
 }
 
-[data-se-ach-lead] ._2gLHbXukQBdrIKhqEYVvOe:not(#se-none) {
-  /* Desc */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+.se-ach-recent-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--se-space-3);
+  row-gap: var(--se-space-half);
+}
+
+.se-ach-recent-name {
   overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 var(--se-fs-base)/1.3 var(--se-font);
+  color: var(--se-text-strong);
 }
 
-.se-ach-lead-eyebrow {
-  font: 800 var(--se-fs-xs)/14px var(--se-font);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--se-lead, var(--se-gold));
+.se-ach-recent-when,
+.se-ach-recent-meta {
+  white-space: nowrap;
+  font: 500 var(--se-fs-sm)/1.4 var(--se-font);
+  color: var(--se-text-muted);
 }
 
-.se-ach-lead-meta {
-  font: 600 var(--se-fs-sm)/1.4 var(--se-font);
-  color: var(--se-text-faint);
-}
-
-@container se-ach-body (max-width: 900px) {
-  [data-se-ach-body] > .se-ach-banner,
-  [data-se-ach-body] > ._1j_gja8bHXjiS-BeSQk8hb[data-se-ach-lead]:not(#se-none) {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-
-  [data-se-ach-body] > ._1j_gja8bHXjiS-BeSQk8hb[data-se-ach-lead]:not(#se-none) {
-    margin-top: 0 !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .se-ach-spark {
-    animation: none;
-    opacity: .8;
-  }
-
-  .se-ach-banner[data-done]::before {
-    animation: none;
-  }
+.se-ach-recent-meta b {
+  font-weight: 700;
+  color: var(--se-tier, var(--se-text));
 }

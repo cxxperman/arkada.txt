@@ -64,7 +64,7 @@
     ['rec', '.FrKuhV62L-U-'],
   ];
   const PAGE = PARTS_MAP.find(([part]) => part === 'page')[1];
-  const PRICES = `:is(${PAGE}, [data-se-hcard]) .StoreSalePriceWidgetContainer`;
+  const PRICES = `:is(${PAGE}, [data-se-hcard]) .StoreSalePriceWidgetContainer, ${PAGE} .bKkQiLkI-vk- .dstuYF4eZu4-:has(.-nS4ZC0Bruo-)`;
   const CARD = 'data-se-hcard';
   const PICK_MENU = '.l39SV-qhMqE-';
   // The recommendations' hover card in the cart's store build (DU31Ug13.css: a gradient slab in
@@ -108,14 +108,6 @@
       if (position === 'absolute' || position === 'fixed') return node;
     }
     return null;
-  };
-
-  /** The deepest node holding every one of nodes. */
-  const commonAncestor = (nodes) => {
-    if (!nodes.length) return null;
-    let node = nodes[0].parentElement;
-    while (node && !nodes.every((other) => node.contains(other))) node = node.parentElement;
-    return node;
   };
 
   /**
@@ -174,7 +166,8 @@
     if (title) writes.push([title, 'data-se-hcard-title']);
     // The title, tags and metadata share one column; it takes the card's inset, unless it also
     // holds the screenshot (which stays edge to edge).
-    const text = commonAncestor([title, tags].filter(Boolean));
+    // The store bar's helper (shared/nav.js, listed before this page on every store page)
+    const text = web.parts.nav.commonAncestor([title, tags].filter(Boolean));
     if (text && text !== card && !text.contains(shot)) writes.push([text, 'data-se-hcard-text']);
     writes.push([card, CARD]);
     return writes;
@@ -199,21 +192,47 @@
       return picker ? `${Math.round(picker.getBoundingClientRect().width)}px` : null;
     };
 
-    const tag = () => {
-      // Reads: every card's layout, the picker's width.
-      const pending = [];
-      const found = new Set(document.querySelectorAll(HOVER_CARD));
-      for (const wish of document.querySelectorAll('.WishlistButton')) {
-        if (walked.has(wish)) continue;
-        const card = cardOf(wish);
-        if (card) found.add(card);
-        else walked.add(wish);
+    const ALL_PARTS = PARTS_MAP.map(([, selector]) => selector).join(', ');
+    // root itself and what's under it, matching selector
+    const within = (root, selector) => (root.matches(selector) ? [root, ...root.querySelectorAll(selector)] : [...root.querySelectorAll(selector)]);
+
+    // Hover cards not readable yet (fading in, capsule loading): read again only when something in
+    // them loads, settles or changes, not on every pass
+    const waiting = new Set();
+
+    /** The hover cards in or holding the changed roots. */
+    const cardsIn = (roots) => {
+      const found = new Set();
+      for (const root of roots) {
+        for (const card of within(root, HOVER_CARD)) found.add(card);
+        const holder = root.closest(HOVER_CARD) || [...waiting].find((card) => card.contains(root));
+        if (holder) found.add(holder);
+        for (const wish of within(root, '.WishlistButton')) {
+          if (walked.has(wish)) continue;
+          const card = cardOf(wish);
+          if (card) found.add(card);
+          else walked.add(wish);
+        }
       }
-      for (const card of found) if (!card.hasAttribute(CARD)) pending.push(readCard(card));
+      return found;
+    };
+
+    /** Tags the parts and prices under roots, and reads the given hover cards. */
+    const tag = (roots, toRead) => {
+      // Reads: the cards' layout, the picker's width.
+      const pending = [];
+      for (const card of toRead) {
+        const writes = card.isConnected && !card.hasAttribute(CARD) ? readCard(card) : null;
+        if (writes) pending.push(writes);
+        if (writes || !card.isConnected || card.hasAttribute(CARD)) waiting.delete(card);
+        else waiting.add(card);
+      }
       const pickerWidth = readPicker();
       const parts = new Map();
-      for (const [part, selector] of PARTS_MAP) {
-        for (const node of document.querySelectorAll(selector)) parts.set(node, [...(parts.get(node) || []), part]);
+      for (const root of roots) {
+        for (const node of within(root, ALL_PARTS)) {
+          if (!parts.has(node)) parts.set(node, PARTS_MAP.filter(([, selector]) => node.matches(selector)).map(([part]) => part));
+        }
       }
 
       // Writes.
@@ -222,16 +241,25 @@
         partNodes.add(node);
       }
       for (const node of partNodes) if (!node.isConnected) partNodes.delete(node);
+      // A part React swapped inside a price: its whole price is tagged again, not the part alone
+      const priceRoots = [...roots].map((root) => root.closest?.(PRICES) ?? root);
       for (const writes of pending) {
-        if (!writes) continue;
         for (const [node, name] of writes) dom.mark(node, name);
-        cards.add(writes[writes.length - 1][0]);
+        const card = writes[writes.length - 1][0];
+        cards.add(card);
+        priceRoots.push(card); // its prices match PRICES only now it carries the mark
       }
       for (const card of cards) if (!card.isConnected) cards.delete(card);
 
-      for (const price of document.querySelectorAll(PRICES)) {
-        dom.tagPrice(price);
-        tagged.add(price);
+      for (const root of priceRoots) {
+        for (const price of within(root, PRICES)) {
+          const target = price.matches('.dstuYF4eZu4-') && price.children.length === 1 && price.firstElementChild.children.length >= 1
+            ? price.firstElementChild
+            : price;
+          if (target !== price) dom.untagPrice(price);
+          dom.tagPrice(target);
+          tagged.add(target);
+        }
       }
       for (const price of tagged) if (!price.isConnected) tagged.delete(price);
 
@@ -245,18 +273,38 @@
       for (const menu of menus) if (!menu.isConnected) menus.delete(menu);
     };
 
-    tag();
-    // The cart mounts and re-renders whole subtrees, and mounts the hover card on hover, so any
-    // change may bring new widgets.
-    $.observe(tag);
+    tag([document.body], cardsIn([document.body]));
+    // The cart mounts and re-renders whole subtrees, and mounts the hover card on hover: only
+    // what was added is looked at
+    $.observe((records) => {
+      const roots = new Set();
+      for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1) roots.add(node);
+      tag(roots, cardsIn(roots));
+    }, { filter: (record) => record.addedNodes.length > 0 });
     /*
      * A hover card is tagged only once its capsule has loaded and it has faded in, but an image
      * finishing or a fade ending changes no DOM, so the observer alone would leave that card
-     * as Steam drew it. load doesn't bubble: caught in the capture phase.
+     * as Steam drew it: a waiting card holding the event is read again. load doesn't bubble:
+     * caught in the capture phase.
      */
-    const settle = dom.perFrame(tag);
-    for (const type of ['load', 'transitionend', 'animationend']) $.listen(document, type, settle, true);
+    const settling = new Set();
+    const settle = dom.perFrame(() => {
+      const toRead = [...settling];
+      settling.clear();
+      tag([], toRead);
+    });
+    const onSettle = (event) => {
+      // The event on the card or inside it, or on a wrapper Steam animates around it
+      const card = event.target instanceof Node && [...waiting].find((each) => each.contains(event.target) || event.target.contains(each));
+      if (!card) return;
+      settling.add(card);
+      settle();
+    };
+    for (const type of ['load', 'transitionend', 'animationend']) $.listen(document, type, onSettle, true);
     $.add(() => {
+      settle.cancel();
+      settling.clear();
+      waiting.clear();
       for (const node of partNodes) node.removeAttribute(ROLE);
       for (const price of tagged) dom.untagPrice(price);
       for (const card of cards) untagCard(card);

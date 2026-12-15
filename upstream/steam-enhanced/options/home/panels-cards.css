@@ -1,0 +1,76 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Panel style, Cards. Home's board panels
+ * (client/home/stage/stage-tray.css) each on a card, 12 px apart, in place of the hairlines between
+ * them. The cards are drawn inside the cells, 6 px in from each side, so a cell still meets the next
+ * and the divider's handle (board-resize.js) stands in the gap between two. The outer ones line up
+ * with the stage's sides (24 px). board.js counts these sizes (cardSizes: keep in step).
+ */
+.se-hs-cells {
+  /* 24 px from the sides with the board's 8 and the card's 6: the rest here */
+  margin-inline: calc(24px - 8px - 6px);
+}
+
+.se-hs-cells .se-hs-cell {
+  isolation: isolate;
+  padding: var(--se-space-4) calc(var(--se-space-4) + 6px);
+}
+
+.se-hs-cells .se-hs-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0 6px;
+  z-index: var(--se-z-under);
+  border-radius: var(--se-radius-lg);
+  background: var(--se-hs-card, var(--se-surface));
+  box-shadow: var(--se-edge);
+  pointer-events: none;
+}
+
+/* No hairlines: between two, beside a row's open columns */
+.se-hs-cells .se-hs-cell:not([data-first]),
+.se-hs-cells[data-wide] .se-hs-cell[data-open],
+.se-hs-cells[data-wide] .se-hs-cell:last-child:not([data-end]) {
+  border-inline: 0;
+}
+
+/* Held by its heading: the card lifts, not the cell round it. Solid, whatever is under it */
+.se-hs-cells[data-dragging] .se-hs-cell[data-dragging] {
+  background: none;
+  box-shadow: none;
+}
+
+.se-hs-cells[data-dragging] .se-hs-cell[data-dragging]::before {
+  background: var(--se-surface);
+  box-shadow: var(--se-edge), var(--se-shadow-md);
+}
+
+/* The board's own buttons, on the last card's padding; folded, they stay on its line */
+.se-hs-board:not([data-folded]) .se-hs-hide {
+  right: calc(var(--se-space-4) + 16px);
+}
+
+.se-hs-board:not([data-folded]) .se-hs-add {
+  right: calc(var(--se-space-4) + 16px + var(--se-hit) + var(--se-space-1));
+}
+
+.se-hs-board:not([data-folded]) .se-hs-pages {
+  right: calc(var(--se-space-4) + 16px + 2 * (var(--se-hit) + var(--se-space-1)));
+}
+
+.se-hs-board[data-no-add]:not([data-folded]) .se-hs-pages {
+  right: calc(var(--se-space-4) + 16px + var(--se-hit) + var(--se-space-1));
+}
+
+/* Raised over the art (Hidden panels: Hover, stage-tray.css): the cards alone, no ground behind
+   them, each solid enough to read over the art */
+.se-hs-board[data-peek] {
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* Over Window backdrop's glass card too (backdrop-art.css) */
+.se-hs-board[data-peek] .se-hs-cell::before {
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+}

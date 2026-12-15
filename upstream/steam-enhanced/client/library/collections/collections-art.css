@@ -1,0 +1,214 @@
+/*
+ * Continues client/library/collections/collections.css: a collection's header art drawn from its
+ * games (collections-art.js; the header's data-se-cart names the mode). The layer (.se-cart) is
+ * placed and shaded as the lead game's art (.se-cb-art, collections.css), over it. Paused while
+ * the header is off screen (data-se-cart-off); nothing moves while it's marked
+ * data-se-cart-still (reduced motion).
+ */
+
+/* Its own ground: the lead game's art under it would show through the gaps between panels */
+.se-cart {
+  background: var(--se-bg-ink);
+}
+
+.se-cart-hero {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+/* ── Reel: one game at a time, its hero pushing in, its logo rising ─────── */
+
+.se-cart-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--se-dur-crossfade) var(--se-ease-standard);
+}
+
+.se-cart-slide[data-on] {
+  opacity: 1;
+}
+
+/* The push runs a game's whole time (--se-dur-cycle, collections-art.js REEL_MS) and on while
+   the slide fades under the next */
+.se-cart-slide[data-on] > .se-cart-hero,
+.se-cart-slide[data-was] > .se-cart-hero {
+  animation: se-cart-push calc(var(--se-dur-cycle) + var(--se-dur-crossfade)) linear both;
+}
+
+@keyframes se-cart-push {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.1);
+  }
+}
+
+/* The logo on the right, clear of the name, the chips and the controls */
+.se-cart-logo {
+  position: absolute;
+  right: 6%;
+  bottom: 30%;
+  max-width: 30%;
+  max-height: 34%;
+  object-fit: contain;
+  opacity: 0;
+  filter: drop-shadow(0 4px 16px var(--se-black-60));
+}
+
+.se-cart-slide[data-on] > .se-cart-logo {
+  animation: se-cart-rise var(--se-dur-crossfade) var(--se-ease) var(--se-dur-crossfade) both;
+}
+
+.se-cart-slide[data-was] > .se-cart-logo {
+  opacity: 1;
+}
+
+@keyframes se-cart-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Band: the heroes side by side, gliding without end ─────────────────── */
+
+/* Its games twice over, a gap after each, so half its width is one whole turn */
+.se-cart-track {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  gap: var(--se-space-1);
+  width: max-content;
+  padding-inline-end: var(--se-space-1);
+  animation: se-cart-glide calc(var(--se-cart-n) * var(--se-dur-cycle)) linear infinite;
+}
+
+.se-cart-track > .se-cart-panel {
+  flex: none;
+  width: 360px;
+  height: 100%;
+  overflow: hidden;
+}
+
+@keyframes se-cart-glide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Duotone: panels in the accent, one blooming into colour ────────────── */
+
+.se-cart-row {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: var(--se-space-1);
+}
+
+.se-cart-row > .se-cart-panel {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.se-cart-row > .se-cart-panel > .se-cart-hero {
+  filter: grayscale(1) contrast(1.1) brightness(.85);
+  transition: filter var(--se-dur-ambient) var(--se-ease-standard);
+}
+
+.se-cart-row > .se-cart-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--se-accent);
+  mix-blend-mode: color;
+  opacity: .9;
+  transition: opacity var(--se-dur-ambient) var(--se-ease-standard);
+}
+
+.se-cart-row > .se-cart-panel[data-on] > .se-cart-hero {
+  filter: none;
+}
+
+.se-cart-row > .se-cart-panel[data-on]::after {
+  opacity: 0;
+}
+
+/* ── Spotlight: the collage in near darkness, a light roaming ───────────── */
+
+.se-cart-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: var(--se-space-half);
+}
+
+.se-cart-grid > .se-cart-panel {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The dark with a hole of light in it, three times the header so the hole can travel; moved by
+   transform only */
+.se-cart-light {
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  background: radial-gradient(circle at center, transparent 0, transparent 160px, color-mix(in srgb, var(--se-bg-ink) 88%, transparent) 380px);
+  animation: se-cart-roam var(--se-dur-wander) var(--se-ease-inout) infinite alternate;
+}
+
+@keyframes se-cart-roam {
+  0% {
+    transform: translate(-5%, -8%);
+  }
+
+  30% {
+    transform: translate(12%, 6%);
+  }
+
+  60% {
+    transform: translate(2%, -4%);
+  }
+
+  100% {
+    transform: translate(15%, 8%);
+  }
+}
+
+/* ── Off screen, reduced motion ─────────────────────────────────────────── */
+
+.se-cart[data-se-cart-off] .se-cart-hero,
+.se-cart[data-se-cart-off] .se-cart-logo,
+.se-cart[data-se-cart-off] .se-cart-track,
+.se-cart[data-se-cart-off] .se-cart-light {
+  animation-play-state: paused;
+}
+
+[data-se-cart-still] .se-cart-hero,
+[data-se-cart-still] .se-cart-track,
+[data-se-cart-still] .se-cart-light {
+  animation: none;
+}
+
+[data-se-cart-still] .se-cart-logo {
+  animation: none;
+  opacity: 1;
+}

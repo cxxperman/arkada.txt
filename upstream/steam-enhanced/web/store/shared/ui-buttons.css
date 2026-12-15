@@ -1,11 +1,12 @@
 /*
  * Continues ui.css (in order, see web/store/loader.js): Buttons; Icon buttons; Primary buttons;
- * Accent chips.
+ * Accent chips; Checkboxes.
  */
 
 /* ==========================================================================
- * Buttons (core/tokens.css --se-btn-*): "See more", "Browse all", "Show more", "Follow",
- * "Share" and the like, the web's one button with a thin ring that lights up on hover (and while its menu is open). Members
+ * Buttons (core/tokens.css --se-btn-*): "See more", "Browse all", "Show more", "Read more", "Follow",
+ * "Share" and the like (on the account pages: Licenses' prev / next, Load More Transactions,
+ * the phone page's buttons), the web's one button with a thin ring that lights up on hover (and while its menu is open). Members
  * beside a taller control set --se-pill-h to match it.
  * ========================================================================== */
 /* !important: Steam's own rules (apppageroutes.css, game_gamepad.css, game_mob.css) set
@@ -14,19 +15,47 @@
    web/store/account/page.css) set background, background-image, border, border-radius, box-shadow,
    color, display, font-family, font-size, font-weight, letter-spacing, line-height, margin,
    padding, text-decoration, text-transform with !important */
-html.se-store-rows:not(#se-none) :is([data-se-shelf-more], .nHdn-Ea4zSg- ._37RLKwjtCwE- :is(a, button), .title_grid .see_more_link > a),
+html.se-store-rows:not(#se-none) [data-se-shelf-more]:not(.se-none):not(se-none),
+html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- ._37RLKwjtCwE- a,
+html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- ._37RLKwjtCwE- button,
+html.se-store-rows:not(#se-none) .title_grid .see_more_link > a,
 html.se-store-rows:not(#se-none) [data-se-tile] .creator_follow_btn,
 html.se-store-explore:not(#se-none) :is(.home_block_footer, .bucket > h2 .right, [data-se-explore-tabs] :is(.tab_see_more, .see_more_link)) a,
+html.se-store-explore:not(#se-none) :is(.discovery_queue_customize_ctn, .explore_rightcol_box, .faq_answer) .btnv6_blue_hoverfade,
 html.se-store-front #module_discounts_and_events a.znS2DqGQQHM-,
 html.se-store-rows:not(#se-none) .community_recommendation_app .view_more a,
+html.se-store-front:not(#se-none) .home_tab_content .tab_see_more a,
+html.se-store-curators:not(#se-none) .curator_spotlight .browse_all_btn,
+html.se-store-curators:not(#se-none) .curator_home_suggested h2 .right a,
+html.se-store-front:not(#se-none) .se-tabs__more,
+html.se-store-communityrecs:not(#se-none) .review_box .view_more a,
+html.se-store-communityrecs:not(#se-none) .reviewed_app .paging_thumbs .arrow,
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls_ctn .btnv6_blue_hoverfade,
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls_ctn .btn_blue_steamui,
 html.se-store-charts:not(#se-none) .NBN-f1mBrso- ._4IVE0bUT9m8-,
 html.se-store-charts:not(#se-none) .Hm1VV1Ltxnc- a,
 html.se-store-charts:not(#se-none) .Tc1RM13bONs- button,
 html.se-store:not(#se-none) .SaleOuterContainer .SocialShareButton,
 html.se-store:not(#se-none) .SaleOuterContainer .SaleSectionLabelCtn + :last-child > .DialogButton,
+html.se-store:not(#se-none) .SaleOuterContainer .SaleSectionLabelCtn .DialogButton,
 html.se-store-labs:not(#se-none) .labs-content a.experiment-button,
-html.se-store-dlc:not(#se-none) .se-dlc-hero__store,
-html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtered_warning .settings_tab) {
+html.se-store-creator:not(#se-none) .se-creator-hero__store,
+html.se-store-app:not(#se-none) .se-app-section-more,
+html.se-store-app:not(#se-none) .game_description_column > .steam_curators_block .block_header .right a,
+html.se-store-app:not(#se-none) #app_reviews_hash .XInq2YYReWw-,
+html.se-store-app:not(#se-none) #app_reviews_hash .KbaITRGAFWM-,
+html.se-store-app:not(#se-none) .game_description_column > .early_access_banner > a,
+html.se-store-app:not(#se-none) #app_reviews_hash .uCfEru-Rv30- .Z0aIjhPUXKM-,
+html.se-store-app:not(#se-none) #app_reviews_hash .xzkKYUGfMQo-.RmCtbwbVeB4-,
+html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtered_warning .settings_tab),
+html.se-store-account-licenses:not(#se-none) .license_paginator_ctn a,
+html.se-store-account-history:not(#se-none) #load_more_button,
+html.se-store-phone:not(#se-none) .phone_box a[class*="btn"],
+html.se-store-wishlist:not(#se-none) [data-se-wl="page"] > :not([data-se-wl]) > div > button[type="button"],
+html.se-store-points:not(#se-none) button._7JSvJmQTuhw-,
+html.se-store-points:not(#se-none) button.AqGaS--D2n0-,
+html.se-store-wishlist:not(#se-none) button[class*="stg-filter"]:not(.stg-filter-close, .stg-filter-clear, .stg-filter-done),
+html.se-store:not(#se-none) :is(.Ud5K2f6NQFA-, .V-tCdhirF0E-) .BxLuFJsRaUQ-:is(:not(.VE8INnFzaCw-), .VE8INnFzaCw- ~ .VE8INnFzaCw-) {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -37,7 +66,6 @@ html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtere
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
   background: var(--se-btn-bg) !important;
-  background-image: none !important;
   box-shadow: var(--se-btn-edge) !important;
   color: var(--se-btn-color) !important;
   font: var(--se-btn-font) !important;
@@ -53,27 +81,93 @@ html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtere
    background, color at equal or higher weight; the theme's shared rules
    (web/store/account/funds/page.css, web/store/account/licenses/page.css, web/store/account/page.css) set
    background, color with !important */
-html.se-store-rows:not(#se-none) :is([data-se-shelf-more], .nHdn-Ea4zSg- ._37RLKwjtCwE- :is(a, button), .title_grid .see_more_link > a):hover,
+html.se-store-rows:not(#se-none) [data-se-shelf-more]:not(.se-none):not(se-none):hover,
+html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- ._37RLKwjtCwE- a:hover,
+html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- ._37RLKwjtCwE- button:hover,
+html.se-store-rows:not(#se-none) .title_grid .see_more_link > a:hover,
 html.se-store-rows:not(#se-none) [data-se-tile] .creator_follow_btn:hover,
 html.se-store-explore:not(#se-none) :is(.home_block_footer, .bucket > h2 .right, [data-se-explore-tabs] :is(.tab_see_more, .see_more_link)) a:hover,
+html.se-store-explore:not(#se-none) :is(.discovery_queue_customize_ctn, .explore_rightcol_box, .faq_answer) .btnv6_blue_hoverfade:hover,
 html.se-store-front #module_discounts_and_events a.znS2DqGQQHM-:hover,
 html.se-store-rows:not(#se-none) .community_recommendation_app .view_more a:hover,
+html.se-store-front:not(#se-none) .home_tab_content .tab_see_more a:hover,
+html.se-store-curators:not(#se-none) .curator_spotlight .browse_all_btn:hover,
+html.se-store-curators:not(#se-none) .curator_home_suggested h2 .right a:hover,
+html.se-store-front:not(#se-none) .se-tabs__more:hover,
+html.se-store-communityrecs:not(#se-none) .review_box .view_more a:hover,
+html.se-store-communityrecs:not(#se-none) .reviewed_app .paging_thumbs .arrow:hover,
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls_ctn .btnv6_blue_hoverfade:hover,
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls_ctn .btn_blue_steamui:hover,
 html.se-store-charts:not(#se-none) .NBN-f1mBrso- ._4IVE0bUT9m8-:hover,
 html.se-store-charts:not(#se-none) .Hm1VV1Ltxnc- a:hover,
 html.se-store-charts:not(#se-none) .Tc1RM13bONs- button:hover,
 html.se-store:not(#se-none) .SaleOuterContainer .SocialShareButton:hover,
 html.se-store:not(#se-none) .SaleOuterContainer .SaleSectionLabelCtn + :last-child > .DialogButton:hover,
+html.se-store:not(#se-none) .SaleOuterContainer .SaleSectionLabelCtn .DialogButton:hover,
 html.se-store-labs:not(#se-none) .labs-content a.experiment-button:hover,
-html.se-store-dlc:not(#se-none) .se-dlc-hero__store:hover,
-html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtered_warning .settings_tab):hover {
+html.se-store-creator:not(#se-none) .se-creator-hero__store:hover,
+html.se-store-app:not(#se-none) .se-app-section-more:hover,
+html.se-store-app:not(#se-none) .game_description_column > .steam_curators_block .block_header .right a:hover,
+html.se-store-app:not(#se-none) #app_reviews_hash .XInq2YYReWw-:hover,
+html.se-store-app:not(#se-none) #app_reviews_hash .KbaITRGAFWM-:hover,
+html.se-store-app:not(#se-none) .game_description_column > .early_access_banner > a:hover,
+html.se-store-app:not(#se-none) #app_reviews_hash .uCfEru-Rv30- .Z0aIjhPUXKM-:hover,
+html.se-store-app:not(#se-none) #app_reviews_hash .xzkKYUGfMQo-.RmCtbwbVeB4-:hover,
+html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtered_warning .settings_tab):hover,
+html.se-store-account-licenses:not(#se-none) .license_paginator_ctn a:hover,
+html.se-store-account-history:not(#se-none) #load_more_button:hover,
+html.se-store-phone:not(#se-none) .phone_box a[class*="btn"]:hover,
+html.se-store-wishlist:not(#se-none) [data-se-wl="page"] > :not([data-se-wl]) > div > button[type="button"]:hover,
+html.se-store-points:not(#se-none) button._7JSvJmQTuhw-:hover,
+html.se-store-points:not(#se-none) button.AqGaS--D2n0-:hover,
+html.se-store-wishlist:not(#se-none) button[class*="stg-filter"]:hover:not(.stg-filter-close, .stg-filter-clear, .stg-filter-done),
+html.se-store:not(#se-none) :is(.Ud5K2f6NQFA-, .V-tCdhirF0E-) .BxLuFJsRaUQ-:is(:not(.VE8INnFzaCw-), .VE8INnFzaCw- ~ .VE8INnFzaCw-):hover {
   background: var(--se-btn-bg-hover) !important;
   color: var(--se-btn-color-hover) !important;
 }
 
+/* Steam's label box inside a member (a btnv6_ button's <span>): no fill or shadow, the button's type.
+   !important: Steam's own rules (buttons.css) set its padding, background, box-shadow, font,
+   line-height */
+html.se-store-account-history:not(#se-none) #load_more_button > span,
+html.se-store-app:not(#se-none) .game_description_column > .early_access_banner > a > span,
+html.se-store-explore:not(#se-none) :is(.discovery_queue_customize_ctn, .explore_rightcol_box, .faq_answer) .btnv6_blue_hoverfade > span,
+html.se-store-phone:not(#se-none) .phone_box a[class*="btn"] > span,
+html.se-store-front:not(#se-none) .home_tab_content .tab_see_more a > span,
+html.se-store-curators:not(#se-none) .curator_spotlight .browse_all_btn > span,
+html.se-store-curators:not(#se-none) .curator_home_suggested h2 .right a > span,
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls_ctn .btnv6_blue_hoverfade > span,
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls_ctn .btn_blue_steamui > span {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  font: inherit !important;
+  text-shadow: none !important;
+}
+
 html.se-store:not(#se-none) .SaleOuterContainer .SaleSectionLabelCtn + :last-child > .DialogButton:active,
+html.se-store:not(#se-none) .SaleOuterContainer .SaleSectionLabelCtn .DialogButton:active,
 html.se-store-labs:not(#se-none) .labs-content a.experiment-button:active,
-html.se-store-dlc:not(#se-none) .se-dlc-hero__store:active,
-html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtered_warning .settings_tab):active {
+html.se-store-creator:not(#se-none) .se-creator-hero__store:active,
+html.se-store-app:not(#se-none) .se-app-section-more:active,
+html.se-store-app:not(#se-none) .game_description_column > .steam_curators_block .block_header .right a:active,
+html.se-store-app:not(#se-none) #app_reviews_hash .XInq2YYReWw-:active,
+html.se-store-app:not(#se-none) #app_reviews_hash .KbaITRGAFWM-:active,
+html.se-store-app:not(#se-none) .game_description_column > .early_access_banner > a:active,
+html.se-store-app:not(#se-none) #app_reviews_hash .uCfEru-Rv30- .Z0aIjhPUXKM-:active,
+html.se-store-app:not(#se-none) #app_reviews_hash .xzkKYUGfMQo-.RmCtbwbVeB4-:active,
+html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtered_warning .settings_tab):active,
+html.se-store-front:not(#se-none) .home_tab_content .tab_see_more a:active,
+html.se-store-curators:not(#se-none) .curator_spotlight .browse_all_btn:active,
+html.se-store-curators:not(#se-none) .curator_home_suggested h2 .right a:active,
+html.se-store-front:not(#se-none) .se-tabs__more:active,
+html.se-store-communityrecs:not(#se-none) .review_box .view_more a:active,
+html.se-store-communityrecs:not(#se-none) .reviewed_app .paging_thumbs .arrow:active,
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls_ctn .btnv6_blue_hoverfade:active,
+html.se-store-communityrecs:not(#se-none) .trending_reviews_controls_ctn .btn_blue_steamui:active,
+html.se-store:not(#se-none) :is(.Ud5K2f6NQFA-, .V-tCdhirF0E-) .BxLuFJsRaUQ-:is(:not(.VE8INnFzaCw-), .VE8INnFzaCw- ~ .VE8INnFzaCw-):active {
   transform: scale(var(--se-press-scale));
 }
 
@@ -82,7 +176,8 @@ html.se-store-search:not(#se-none) :is(#sort_by_trigger, .search_results_filtere
  * set --se-icon-btn where they sit beside a taller control, and their own hover colour for a
  * destructive action.
  * ========================================================================== */
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="remove"], [data-se-wl="cat-add"]) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="remove"],
+html.se-store-wishlist:not(#se-none) [data-se-wl="cat-add"] {
   box-sizing: border-box;
   display: inline-grid;
   place-items: center;
@@ -99,16 +194,19 @@ html.se-store-wishlist:not(#se-none) :is([data-se-wl="remove"], [data-se-wl="cat
   cursor: pointer;
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="remove"], [data-se-wl="cat-add"]):hover {
+html.se-store-wishlist:not(#se-none) [data-se-wl="remove"]:hover,
+html.se-store-wishlist:not(#se-none) [data-se-wl="cat-add"]:hover {
   background: var(--se-btn-bg-hover);
   color: var(--se-btn-color-hover);
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="remove"], [data-se-wl="cat-add"]):active {
+html.se-store-wishlist:not(#se-none) [data-se-wl="remove"]:active,
+html.se-store-wishlist:not(#se-none) [data-se-wl="cat-add"]:active {
   transform: scale(var(--se-press-scale));
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="remove"], [data-se-wl="cat-add"]):disabled {
+html.se-store-wishlist:not(#se-none) [data-se-wl="remove"]:disabled,
+html.se-store-wishlist:not(#se-none) [data-se-wl="cat-add"]:disabled {
   opacity: var(--se-btn-disabled-opacity);
   cursor: default;
 }
@@ -120,14 +218,20 @@ html.se-store-wishlist:not(#se-none) :is([data-se-wl="remove"], [data-se-wl="cat
 }
 
 /* ==========================================================================
- * Primary buttons: a view's one main action (Add to Cart on a wishlist row, Search, the Reviews
- * page's calls to action), filled in the
+ * Primary buttons: a view's one main action (Add to Cart on a wishlist row and in a purchase
+ * box, with its other buttons there: links and Steam's onclick spans, shared/purchase.css's
+ * secondary when not the box's main one; Search, the Reviews page's calls to action), filled in the
  * accent at the price chip's height so the two read as one pair; members set --se-accent-pill-h
  * beside a control of another height.
  * ========================================================================== */
 html.se-store-wishlist:not(#se-none) [data-se-wl="cart"],
 html.se-store-search:not(#se-none) .searchbar_left > button,
-html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade {
+html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade,
+html.se-store-app:not(#se-none) .btn_addtocart > a,
+html.se-store-package:not(#se-none) .btn_addtocart > a,
+html.se-store-app:not(#se-none) .btn_addtocart > span[onclick],
+html.se-store-package:not(#se-none) .btn_addtocart > span[onclick],
+html.se-store:not(#se-none) :is(.Ud5K2f6NQFA-, .V-tCdhirF0E-) .BxLuFJsRaUQ-.VE8INnFzaCw-:not(.VE8INnFzaCw- ~ .VE8INnFzaCw-) {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -151,14 +255,20 @@ html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade {
   transition: transform var(--se-dur-fast) var(--se-ease);
 }
 
-/* Steam's label box inside the button: no fill, the button's type. */
+/* Steam's label box inside the button: no fill or shadow (a blue button's label carries a dark
+   box shadow, a halo round the words), the button's type. */
 html.se-store-wishlist:not(#se-none) [data-se-wl="cart"] > *,
 html.se-store-search:not(#se-none) .searchbar_left > button > *,
-html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade > * {
+html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade > *,
+html.se-store-app:not(#se-none) .btn_addtocart > a > *,
+html.se-store-package:not(#se-none) .btn_addtocart > a > *,
+html.se-store-app:not(#se-none) .btn_addtocart > span[onclick] > *,
+html.se-store-package:not(#se-none) .btn_addtocart > span[onclick] > * {
   width: auto;
   height: auto;
   padding: 0;
   background: none;
+  box-shadow: none;
   color: inherit;
   font: inherit;
   text-shadow: none;
@@ -166,13 +276,23 @@ html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade > *
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="cart"]:hover,
 html.se-store-search:not(#se-none) .searchbar_left > button:hover,
-html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade:hover {
+html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade:hover,
+html.se-store-app:not(#se-none) .btn_addtocart > a:hover,
+html.se-store-package:not(#se-none) .btn_addtocart > a:hover,
+html.se-store-app:not(#se-none) .btn_addtocart > span[onclick]:hover,
+html.se-store-package:not(#se-none) .btn_addtocart > span[onclick]:hover,
+html.se-store:not(#se-none) :is(.Ud5K2f6NQFA-, .V-tCdhirF0E-) .BxLuFJsRaUQ-.VE8INnFzaCw-:not(.VE8INnFzaCw- ~ .VE8INnFzaCw-):hover {
   background: var(--se-btn-primary-bg-hover);
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="cart"]:active,
 html.se-store-search:not(#se-none) .searchbar_left > button:active,
-html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade:active {
+html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade:active,
+html.se-store-app:not(#se-none) .btn_addtocart > a:active,
+html.se-store-package:not(#se-none) .btn_addtocart > a:active,
+html.se-store-app:not(#se-none) .btn_addtocart > span[onclick]:active,
+html.se-store-package:not(#se-none) .btn_addtocart > span[onclick]:active,
+html.se-store:not(#se-none) :is(.Ud5K2f6NQFA-, .V-tCdhirF0E-) .BxLuFJsRaUQ-.VE8INnFzaCw-:not(.VE8INnFzaCw- ~ .VE8INnFzaCw-):active {
   transform: scale(var(--se-press-scale));
 }
 
@@ -182,9 +302,12 @@ html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade {
   --se-accent-pill-h: var(--se-ctl);
 }
 
-/* !important: Steam's own rules (buttons.css) set color with !important */
+/* !important: Steam's own rules (buttons.css) set color with !important (Search's blue
+   button too) */
 html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade,
-html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade > * {
+html.se-store-reviews:not(#se-none) .bottom_block .btn_green_white_innerfade > *,
+html.se-store-search:not(#se-none) .searchbar_left > button,
+html.se-store-search:not(#se-none) .searchbar_left > button > * {
   color: var(--se-btn-primary-color) !important;
 }
 
@@ -205,10 +328,14 @@ html.se-store:not(#se-none) [class*="btnv6_"].btn_disabled {
 /* ==========================================================================
  * Accent chips: an active filter, or a tag that is an action (Demo Available), a chip in the
  * accent's tint. Members set --se-accent-chip-h where they sit in a row of other controls; an
- * active filter ends in an × (clicking it clears the filter).
+ * active filter ends in an × (clicking it clears the filter). Search's
+ * chips are clones of a hidden template that keep its id (#searchtag_tmpl), told by .tag_dynamic;
+ * Steam shows each with an inline display, which the chip's !important display beats.
  * ========================================================================== */
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="filter"], [data-se-wl="demo"]),
-html.se-store-search:not(#se-none) .termcontainer .searchtag:not(#searchtag_tmpl) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="filter"],
+html.se-store-wishlist:not(#se-none) [data-se-wl="demo"],
+html.se-store-app:not(#se-none) #app_reviews_hash .rmyhMJV7U78-,
+html.se-store-search:not(#se-none) .termcontainer .searchtag.tag_dynamic {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -228,13 +355,21 @@ html.se-store-search:not(#se-none) .termcontainer .searchtag:not(#searchtag_tmpl
   cursor: pointer;
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="filter"], [data-se-wl="demo"]):hover,
+/* !important: display comes inline from Steam's script (searchpage.js shows each chip inline-block) */
+html.se-store-search:not(#se-none) .termcontainer .searchtag.tag_dynamic {
+  display: inline-flex !important;
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl="filter"]:hover,
+html.se-store-wishlist:not(#se-none) [data-se-wl="demo"]:hover,
+html.se-store-app:not(#se-none) #app_reviews_hash .rmyhMJV7U78-:hover,
 html.se-store-search:not(#se-none) .termcontainer .searchtag:hover {
   box-shadow: inset 0 0 0 1px var(--se-accent-strong);
   color: var(--se-accent-hover);
 }
 
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="filter"], [data-se-wl="demo"]):active,
+html.se-store-wishlist:not(#se-none) [data-se-wl="filter"]:active,
+html.se-store-wishlist:not(#se-none) [data-se-wl="demo"]:active,
 html.se-store-search:not(#se-none) .termcontainer .searchtag:active {
   transform: scale(var(--se-press-scale));
 }
@@ -250,31 +385,53 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="filter"]::after {
 
 /* ==========================================================================
  * Checkboxes: a small rounded box with a ring, filled in the accent with a check when on
- * (Steam's checkbox sprite gives way). Members: the search page's filter rows.
+ * (Steam's checkbox sprite or SVG tick gives way). Members: the search page's filter rows, the News
+ * Hub's Options and Filters (web/store/news/page.css lays out the rows), the reminder menu's choices
+ * (shared/reminder.css), Steam Achievement Guide's filter dialog on the wishlist (its native boxes).
  * ========================================================================== */
-html.se-store-search:not(#se-none) .tab_filter_control_checkbox {
+html.se-store-search:not(#se-none) .tab_filter_control_checkbox,
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .DialogCheckbox,
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .DialogCheckbox,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-toggle > input[type="checkbox"] {
   box-sizing: border-box;
   flex: none;
   display: inline-grid;
   place-items: center;
   width: var(--se-fs-lg);
   height: var(--se-fs-lg);
+  float: none;
   margin: 0;
+  border: 0;
   border-radius: var(--se-radius-xs);
-  background: var(--se-field);
+  background: var(--se-field-bg);
   box-shadow: inset 0 0 0 1px var(--se-border-strong);
+  transform: none; /* Steam nudges its sprite down 3px (search.css), which left the box below its label */
 }
 
-html.se-store-search:not(#se-none) .tab_filter_control.checked .tab_filter_control_checkbox {
+html.se-store-search:not(#se-none) .tab_filter_control.checked .tab_filter_control_checkbox,
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- [aria-checked="true"] .DialogCheckbox,
+html.se-store:not(#se-none) ._8D33ZtA7ymg- [aria-checked="true"] .DialogCheckbox,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-toggle > input[type="checkbox"]:checked {
   background: var(--se-accent);
   box-shadow: none;
 }
 
-html.se-store-search:not(#se-none) .tab_filter_control.checked .tab_filter_control_checkbox::after {
+html.se-store-search:not(#se-none) .tab_filter_control.checked .tab_filter_control_checkbox::after,
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- [aria-checked="true"] .DialogCheckbox::after,
+html.se-store:not(#se-none) ._8D33ZtA7ymg- [aria-checked="true"] .DialogCheckbox::after,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-toggle > input[type="checkbox"]:checked::after {
   content: "";
   width: 75%;
   height: 75%;
   background: var(--se-on-accent);
   -webkit-mask: var(--se-check-mask) center / contain no-repeat;
   mask: var(--se-check-mask) center / contain no-repeat;
+}
+
+/* Steam's gradient tick (the shared box draws its own) and its float clearer */
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .DialogCheckbox svg,
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .DialogCheckbox svg,
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .DialogCheckbox_Container > div[style*="clear"],
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .DialogCheckbox_Container > div[style*="clear"] {
+  display: none;
 }

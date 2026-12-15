@@ -1,0 +1,19 @@
+/* Theme setting (client/shared/settings/settings.js): Menu windows, Solid. Where a popup window can't be
+   transparent (Linux under XWayland), its see-through parts draw black: no room for the shadow
+   around a panel in its own window (--se-pop-room-*, placement.js reads it; the Steam menu's
+   left room follows), and the window's page in the surface colour, so what's past a rounded
+   corner or a menu Steam sized a little small shows that, not black (client/loader.js marks
+   menu windows data-se-menu-window). Corners keep their radius. Doubled :root outranks
+   core/tokens.css. */
+:root:root {
+  --se-pop-room-top: 0px;
+  --se-pop-room-side: 0px;
+  --se-pop-room-bottom: 0px;
+}
+
+/* !important: beats client/dialogs/dialogs.css's transparent context-menu canvas (its own
+   !important, "Keep the detached context-menu canvas clear") */
+html:root[data-se-menu-window],
+html:root[data-se-menu-window] body {
+  background: var(--se-surface) !important;
+}

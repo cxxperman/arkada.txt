@@ -4,7 +4,9 @@
  * rate: Legendary ≤ 5%, Epic ≤ 15%, Rare ≤ 35%, Uncommon ≤ 60%, Common above. Steam's gold glow
  * for rare unlocks gives way to the tier aura.
  */
-._1BnbXfdEvRubouJucJRU7z :is(._1R1QQtfmrxNkfIGlKSdDqG, .kt0NXHlg2kFjVkiN_2eEL, ._3vFmYitX2pXuOenxR0blk8):not(#se-none) {
+._1BnbXfdEvRubouJucJRU7z ._1R1QQtfmrxNkfIGlKSdDqG:not(#se-none),
+._1BnbXfdEvRubouJucJRU7z .kt0NXHlg2kFjVkiN_2eEL:not(#se-none),
+._1BnbXfdEvRubouJucJRU7z ._3vFmYitX2pXuOenxR0blk8:not(#se-none) {
   /* RareAchievementIconGlow and its containers */
   display: none !important;
 }
@@ -33,4 +35,20 @@
   right: 6px;
   bottom: 5px;
   font-size: var(--se-fs-lg);
+}
+
+/*
+ * Sparkles still at rest, twinkling on the row under the pointer: every icon's twinkling at once
+ * (up to five each, ~300 on a 78-achievement list) kept the page drawing every frame.
+ */
+._1BnbXfdEvRubouJucJRU7z .se-ach-spark {
+  animation-name: none;
+  opacity: .8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ._1BnbXfdEvRubouJucJRU7z .ZjLfk-YYYg2BeAX0wJt3k:hover .se-ach-spark {
+    /* AchievementRow */
+    animation-name: se-twinkle;
+  }
 }

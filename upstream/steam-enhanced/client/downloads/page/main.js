@@ -13,21 +13,24 @@
   addEventListener('pointerup', dropPending, true);
   addEventListener('pointercancel', dropPending, true);
 
-  live.overviewSubscription = SE.run(() =>
-    steamDownloads()?.RegisterForDownloadOverview?.((overview) => {
-      live.liveOverview = overview;
-      schedule();
-    })
-  );
+  // Steam's live overview, shared with the rail's Downloads card (client/shared/download-feed.js);
+  // live.overviewSubscription holds the unsubscribe
+  const feed = SE.downloadFeed;
+  live.liveOverview = feed?.overview || null;
+  live.overviewSubscription = feed?.subscribe(() => {
+    live.liveOverview = feed.overview;
+    schedule();
+  }) || null;
 
   // The Library list mounted beside the page and the shell's chrome change all the time and
   // never affect the page
   const besidePage = SE.inside('.se-dl-native-list, .se-dl-library');
   const ignore = (node) => SE.inSide(node) || besidePage(node);
   const watcher = SE.watch(update, { attributes: ['aria-valuenow'], ignore });
-  // RegisterForDownloadOverview above drives the page; this 1.5 s backstop covers per-item
+  // The overview feed above drives the page; this 1.5 s backstop covers per-item
   // fields the overview doesn't carry, only while the page is visible.
   const timer = SE.poll(schedule, 1500, { active: () => SE.visible(PAGE_SELECTOR) });
+  const offSettings = SE.settings?.on(schedule); // Game list › Beside Downloads, switched
   schedule();
   addEventListener('keydown', debugKey, true);
 
@@ -58,10 +61,11 @@
     openFirstGame: () => openGame(live.matches[0]?.appid),
     destroy() {
       watcher.disconnect();
+      offSettings?.();
       syncLibrary();
       live.restoreLibraryRoute?.();
       timer?.disconnect();
-      SE.run(() => live.overviewSubscription?.unregister());
+      live.overviewSubscription?.();
       finishDrag(false);
       for (const type of NATIVE_DRAG_EVENTS) removeEventListener(type, holdNativeDrag, true);
       removeEventListener('pointermove', watchPending, true);

@@ -1,24 +1,24 @@
 /*
  * Library Home card and carousel refinements.
  *
- * Aligns shelf cover edges, deduplicates adjacent What's New date labels, and
+ * Aligns shelf cover edges, deduplicates adjacent basic What's New date labels, and
  * expands cover action buttons (`Play` / `Install` / `Stream`) across card
  * footers on hover. Paired with `client/home/home-shelves.js`.
  */
-/* What's New: a date repeated from the card before is hidden, its line kept */
-._2rlKqvybYupc-uk64cdQ8D,
+/* Basic What's New: a date repeated from the card before is hidden, its line kept */
 ._1xu4iu0Qa3cGcIr-rZAsVb {
-  /* EventTime (both card layouts) */
+  /* EventTime */
   font-size: var(--se-fs-sm) !important;
   font-weight: 600 !important;
   color: var(--se-text-muted) !important;
 }
 
-:is(._2rlKqvybYupc-uk64cdQ8D, ._1xu4iu0Qa3cGcIr-rZAsVb)[data-se-repeat] {
+._1xu4iu0Qa3cGcIr-rZAsVb[data-se-repeat] {
   visibility: hidden;
 }
 
-/* Shelf covers start on the shelf's edge (the script measures the stray gap) */
+/* Shelf covers start on the shelf's edge (the script measures the stray gap); a grid's
+   CSSGrid_Measure takes the same shift, so Steam counts the columns the grid draws */
 .V7RuDNUxhxoBRaiGWbk3B [data-se-shifted] {
   margin-inline-start: calc(-1 * var(--se-cover-shift, 0px)) !important;
 }
@@ -36,7 +36,9 @@
 
 /* Hovering the cover: the bar spans the cover, 10 px from each side */
 ._3AjoLnMNKxYmNTGTJCLfgs[data-se-cover-btn]:not(#se-none)[data-se-hot]:not(._1aml4h4CSJbtrNbX4brUYs),
-._3AjoLnMNKxYmNTGTJCLfgs[data-se-cover-btn]:not(#se-none):hover:not(._1aml4h4CSJbtrNbX4brUYs) {
+._3AjoLnMNKxYmNTGTJCLfgs[data-se-cover-btn]:not(#se-none):hover:not(._1aml4h4CSJbtrNbX4brUYs),
+._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn]:not(#se-none):is([data-se-hot], :hover),
+.WYgDg9NyCcMIVuMyZ_NBC:hover ._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn]:not(#se-none) {
   width: calc(var(--se-cw, 56px) - 20px) !important;
   height: 38px !important;
   background: var(--se-accent) !important;
@@ -45,27 +47,31 @@
 }
 
 ._3AjoLnMNKxYmNTGTJCLfgs[data-se-cover-btn]:not(#se-none)._1_Bo2Ied5s2Od4YKYTOsau:is([data-se-hot], :hover):not(._1aml4h4CSJbtrNbX4brUYs) {
-  background: var(--se-play) !important;
-  box-shadow: 0 8px 20px -8px var(--se-play-glow) !important;
+  background: var(--se-play-fill) !important;
+  box-shadow: none !important;
   color: var(--se-text-strong) !important;
 }
 
 ._3AjoLnMNKxYmNTGTJCLfgs[data-se-cover-btn]:not(#se-none):is([data-se-hot], :hover)::before {
   order: 2;
-  font: 700 var(--se-fs-md)/1 var(--se-font), sans-serif;
+  /* A word longer than a small cover's bar ("Εγκατάσταση") is cut short beside its icon */
+  max-width: calc(100% - 40px); /* the icon, its gap and 8 px at each end */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 700 var(--se-fs-md)/1.3 var(--se-font), sans-serif;
   white-space: nowrap;
 }
 
 ._3AjoLnMNKxYmNTGTJCLfgs[data-se-cover-btn]:not(#se-none)._3yGiLsl__NlNYprnB7rt14:is([data-se-hot], :hover)::before {
-  content: "Install";
+  content: var(--se-t-install, "Install");
 }
 
 ._3AjoLnMNKxYmNTGTJCLfgs[data-se-cover-btn]:not(#se-none)._2PhYbL3_EgtG5edPuoTVtq:is([data-se-hot], :hover)::before {
-  content: "Update";
+  content: var(--se-t-update, "Update");
 }
 
 ._3AjoLnMNKxYmNTGTJCLfgs[data-se-cover-btn]:not(#se-none)._1_Bo2Ied5s2Od4YKYTOsau:is([data-se-hot], :hover)::before {
-  content: "Play";
+  content: var(--se-t-play, "Play");
 }
 
 /* The boxes Steam keeps hidden around a cover button until hover / focus */
@@ -94,7 +100,7 @@
   padding: 0 !important;
   border-radius: var(--se-radius-md) !important;
   /* No backdrop blur: drawn once per cover, a blur each made shelves scroll heavily */
-  background: rgba(12, 14, 18, .8) !important;
+  background: color-mix(in srgb, var(--se-bg-ink) 80%, transparent) !important;
   box-shadow: 0 6px 16px -6px var(--se-black-80), inset 0 0 0 1px var(--se-white-12) !important;
   color: var(--se-text) !important;
   opacity: 1 !important;
@@ -109,7 +115,7 @@
   pointer-events: none !important;
   /* Width on purpose: the button grows across one cover on hover (absolutely placed, so the
      relayout stays inside it); a scale would stretch its label */
-  transition: width var(--se-dur) ease-out, background var(--se-dur) ease-out, box-shadow var(--se-dur) ease-out !important;
+  transition: width var(--se-dur) var(--se-ease), background var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease) !important;
 }
 
 ._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn]:not(#se-none) svg {
@@ -127,24 +133,72 @@
   stroke: currentColor;
 }
 
-/* Hovering the cover */
-._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn]:not(#se-none):is([data-se-hot], :hover),
-.WYgDg9NyCcMIVuMyZ_NBC:hover ._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn]:not(#se-none) {
-  width: calc(var(--se-cw, 56px) - 20px) !important;
-  height: 38px !important;
-  background: var(--se-accent) !important;
-  box-shadow: 0 8px 20px -8px var(--se-accent-strong) !important;
-  color: var(--se-bg-ink) !important;
-}
-
+/* Hovering the cover: the hover rule with the play bar's, above */
 ._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn]:not(#se-none):is([data-se-hot], :hover)::after,
 .WYgDg9NyCcMIVuMyZ_NBC:hover ._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn]:not(#se-none)::after {
-  content: "Install";
-  font: 700 var(--se-fs-md)/1 var(--se-font), sans-serif;
+  content: var(--se-t-install, "Install");
+  /* A word longer than a small cover's bar ("Εγκατάσταση") is cut short beside its icon */
+  max-width: calc(100% - 40px); /* the icon, its gap and 8 px at each end */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 700 var(--se-fs-md)/1.3 var(--se-font), sans-serif;
   white-space: nowrap;
 }
 
 ._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn][data-se-act="stream"]:not(#se-none):is([data-se-hot], :hover)::after,
 .WYgDg9NyCcMIVuMyZ_NBC:hover ._8YrRmy_c6O0FCxFT8gjqo[data-se-cover-btn][data-se-act="stream"]:not(#se-none)::after {
-  content: "Stream";
+  content: var(--se-t-stream, "Stream");
+}
+
+/* The shelf picker's Remove shelf (client/home/shelf-picker.js): red, as the theme's other removes,
+   set apart under a hairline, with no choice mark */
+.se-pick-row[data-pk-row="__remove"] {
+  margin-top: var(--se-space-1);
+  box-shadow: 0 -1px 0 var(--se-hairline);
+  color: var(--se-danger);
+}
+
+.se-pick-row[data-pk-row="__remove"] .se-mn-mark {
+  display: none;
+}
+
+.se-pick-row[data-pk-row="__remove"]:is(:hover, :focus-visible) {
+  background: var(--se-danger-surface);
+  color: var(--se-danger-text);
+}
+
+/*
+ * Recent Games and Play Next spaced as the collection shelves' covers (--se-shelf-gap, read by
+ * client/home/shelf-spacing.js; Steam's 16 px until it's read). RecentGame, PlayNextSuggestion.
+ */
+.V7RuDNUxhxoBRaiGWbk3B ._1esfEVxhqNfh8fzr_kEGKa:not(:last-child) {
+  margin-right: var(--se-shelf-gap, 16px);
+}
+
+.V7RuDNUxhxoBRaiGWbk3B ._2a9SnCjTTOhX5y6SfbKFkC:not(:last-child) {
+  margin-inline-end: var(--se-shelf-gap, 16px);
+}
+
+/*
+ * Play Next's line ("Players like you love…") as its header's subtitle, after the name and its
+ * chevron (client/home/home-shelves.js); Steam's own line under the header goes
+ * (PlayNextSubHead)
+ */
+.se-shelf-sub {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 500 var(--se-fs-base)/1.3 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+._1kdinbVqPuXSbJRQa_pAuw[data-se-moved] {
+  display: none;
+}
+
+/* Arrange shelves' cards say what each shelf is themselves (client/home/shelf-arrange.css) */
+._2Ho8z58cxQIJljp55uGkdt .se-shelf-sub {
+  display: none;
 }

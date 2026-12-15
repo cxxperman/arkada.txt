@@ -12,31 +12,31 @@
 ((SE) => {
   const ns = window.__seSteamMenuParts;
   if (!ns?.libraryMenus) return;
-  const { run } = SE;
+  const { run, t } = SE;
   const { live } = ns;
   const { add, layoutRows, source } = ns.libraryMenus;
 
   // The bar's buttons, by kind, with their word under the icon
   const BAR = {
-    only: 'Only this',
-    showall: 'Show all',
-    collapse: 'Collapse',
-    expand: 'Expand',
-    rename: 'Rename',
-    delete: 'Delete',
+    only: t('Only this'),
+    showall: t('Show all'),
+    collapse: t('Collapse'),
+    expand: t('Expand'),
+    rename: t('Rename'),
+    delete: t('Delete'),
   };
 
   const HINTS = {
-    edit: 'Change its filters',
-    expandall: 'Open every collection',
-    collapseall: 'Fold every collection',
+    edit: t('Change its filters'),
+    expandall: t('Open every collection'),
+    collapseall: t('Fold every collection'),
     // The bar's, as rows when the bar is too short to draw (game-menu.js MIN_BAR)
-    only: 'Hide the other collections',
-    showall: 'Show every collection again',
-    collapse: 'Fold its games away',
-    expand: 'Show its games',
-    rename: 'Give it a new name',
-    delete: 'Its games stay in your library',
+    only: t('Hide the other collections'),
+    showall: t('Show every collection again'),
+    collapse: t('Fold its games away'),
+    expand: t('Show its games'),
+    rename: t('Give it a new name'),
+    delete: t('Its games stay in your library'),
   };
 
   const localize = (token) => run(() => live.api?.localize(token)) || null;
@@ -56,15 +56,11 @@
   }
 
   // The nearest props with an onSelected (a row's), never further: the menu's own come next
-  function kindOf(row) {
-    for (let f = SE.fiber(row), depth = 0; f && depth < 12; f = f.return, depth++) {
-      const props = f.memoizedProps;
-      if (props && typeof props === 'object' && 'onSelected' in props) {
-        return kindOfAction(props.onSelected, typeof props.children === 'string' ? props.children : row.textContent.trim());
-      }
-    }
-    return 'other';
-  }
+  const kindOf = (row) =>
+    SE.fromProps(row, 12, (props) =>
+      ('onSelected' in props
+        ? kindOfAction(props.onSelected, typeof props.children === 'string' ? props.children : row.textContent.trim())
+        : null)) || 'other';
 
   function layout(panel) {
     layoutRows(panel, {

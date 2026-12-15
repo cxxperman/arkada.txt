@@ -1,0 +1,236 @@
+/*
+ * Workshop (/workshop/, a game's /app/<id>/workshop/, browse /workshop/browse/, /sharedfiles/...
+ * lists, a player's /myworkshopfiles; a workshop item or collection at /sharedfiles/filedetails/):
+ * Steam's layout, the theme's look.
+ *
+ *   - Frame: Steam's bitmap headers, rules and fades out; the game's header art card rounded,
+ *     its browse menu as tabs underlined in the accent.
+ *   - Items: each preview rounded on the page's surface, the title in the theme's type, the
+ *     author muted; a status outline (accepted, hidden, banned) keeps Steam's meaning.
+ *   - Side column: each panel a card, its heading a label; filters and browse options as rows,
+ *     a chosen one in the accent's tint.
+ *   - An item's page (not a guide's: guide/page.css): the stats, tags and purchase box as cards,
+ *     the media strip's thumbnails rounded.
+ *
+ * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/workshop.css,
+ * workshop_browse_menu.css, apphub_workshop.css, workshop_itemdetails.css). The header card over
+ * a game's or an item's page is hub/; buttons, comments and paging are shared/ui.css.
+ */
+
+/* ---------- Frame ---------- */
+
+html.se-community-workshop #BG_top_workshop,
+html.se-community-workshop #BG_top_workshop_small,
+html.se-community-workshop #BG_top_workshop_medium,
+html.se-community-workshop #BG_top,
+html.se-community-workshop #BG_bottom,
+html.se-community-workshop .mainContentsBG,
+html.se-community-workshop .detailBox,
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .detailBox {
+  background: none;
+}
+
+html.se-community-workshop .detailBox .headline,
+html.se-community-workshop .detailBox .headline a {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-community-workshop .detailBox .headlineSub,
+html.se-community-workshop .detailBox p {
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+}
+
+/* Buttons: shared/ui.css. Follow and Subscribe keep Steam's box, at its 30px line */
+html.se-community-workshop .general_btn:is(.follow, .subscribe) {
+  font: var(--se-type-label);
+  line-height: 30px;
+}
+
+/* ---------- A game's Workshop header and browse menu ---------- */
+
+html.se-community-workshop .workshop_header {
+  overflow: hidden;
+  border-radius: var(--se-card-radius);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-workshop .customBrowseTitle {
+  font: var(--se-type-heading);
+}
+
+html.se-community-workshop .workshop_browse_menu_area {
+  background: color-mix(in srgb, var(--se-bg) 84%, transparent);
+  backdrop-filter: var(--se-blur-chip);
+}
+
+html.se-community-workshop .workshop_browse_tab,
+html.se-community-workshop .workshop_browse_tab a {
+  color: var(--se-text-muted);
+  font: var(--se-type-control);
+}
+
+html.se-community-workshop .workshop_browse_tab a:hover,
+html.se-community-workshop .workshop_browse_tab.active a:hover {
+  color: var(--se-text-strong);
+}
+
+html.se-community-workshop .workshop_browse_tab.active {
+  border-bottom-color: var(--se-accent);
+}
+
+html.se-community-workshop .workshop_browse_tab.active,
+html.se-community-workshop .workshop_browse_tab.active a {
+  color: var(--se-text-strong);
+}
+
+/* ---------- Items ---------- */
+
+html.se-community-workshop .workshopItemPreviewHolder {
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+  transition: box-shadow var(--se-dur);
+}
+
+html.se-community-workshop .workshopItem:hover .workshopItemPreviewHolder {
+  box-shadow: var(--se-edge-lift);
+}
+
+html.se-community-workshop .workshopItem .workshopItemTitle,
+html.se-community-workshop .workshop_item_title {
+  color: var(--se-text);
+  font: var(--se-type-control);
+}
+
+html.se-community-workshop .workshopItem:hover .workshopItemTitle {
+  color: var(--se-text-strong);
+}
+
+html.se-community-workshop .workshopItem .workshopItemAuthorName {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+/* Steam's status outline (accepted green, hidden orange, banned red) stays; only its corners follow */
+html.se-community-workshop .workshopItem .workshopItemPreviewImage:is(.accepted, .incompatible, .hidden, .banned) {
+  border-radius: var(--se-radius-md);
+}
+
+/* A game's Workshop home: sections, the item rows */
+html.se-community-workshop .section_title {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}
+
+html.se-community-workshop .workshop_item .preview_image,
+html.se-community-workshop .slideshow_item {
+  border-radius: var(--se-radius-md);
+}
+
+/* ---------- Side column ---------- */
+
+html.se-community-workshop #rightContents .panel,
+html.se-community-workshop #ig_bottom .sidebar .panel,
+html.se-community-workshop #ig_bottom .sidebar .detailPanel {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-workshop .rightSectionTopTitle,
+html.se-community-workshop .panel .title {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+}
+
+html.se-community-workshop .panel .hr,
+html.se-community-workshop .rightDetailsBlock hr {
+  border: 0;
+  background: var(--se-divider);
+}
+
+html.se-community-workshop .filterOption,
+html.se-community-workshop .browseOption {
+  border-radius: var(--se-radius-sm);
+  transition: background-color var(--se-dur);
+}
+
+html.se-community-workshop .filterOption:hover,
+html.se-community-workshop .browseOption.notSelected:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-community-workshop .browseOption.notSelected:hover a,
+html.se-community-workshop .rightDetailsBlock label:hover {
+  color: var(--se-text-strong);
+}
+
+html.se-community-workshop .filterOption.checked,
+html.se-community-workshop .browseOption.selected {
+  background: var(--se-accent-tint);
+}
+
+html.se-community-workshop .browseOption .rightbox_list_selection_background {
+  display: none;
+}
+
+/* ---------- A workshop item's page ---------- */
+
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .workshopItemTitle {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading-lg);
+}
+
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .detailsStatsContainerLeft,
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .workshopTagsTitle {
+  color: var(--se-text-faint);
+}
+
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .detailsStatsContainerRight {
+  color: var(--se-text);
+}
+
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .rightDetailsBlock,
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .game_area_purchase_game {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  text-shadow: none;
+}
+
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .game_area_purchase_game > h1 {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}
+
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .highlight_strip_item,
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .workshopItemPreviewImageEnlargeableContainer {
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+}
+
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .stats_table {
+  color: var(--se-text-muted);
+}
+
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .stats_table tr > td:first-child {
+  color: var(--se-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A collection's items */
+html.se-community-sharedfile #ig_bottom[data-se-shared="item"] .collectionChildren .workshopItemPreviewHolder {
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+}

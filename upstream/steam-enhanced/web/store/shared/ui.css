@@ -20,12 +20,13 @@
  * ========================================================================== */
 /* !important: Steam's own rules (game_mob.css, salesectionfactory.css) set background at equal or
    higher weight; the theme's shared rules (web/store/awards/results.css, web/store/charts/page.css,
-   web/store/dlc/page.css) set background, border-radius, box-shadow with !important */
+   web/store/creator/page.css) set background, border-radius, box-shadow with !important */
 html.se-store-charts:not(#se-none) .eyc4VnVmsCc-,
 html.se-store-charts:not(#se-none) .NBN-f1mBrso-,
 html.se-store-charts:not(#se-none) .RSXs4rVtOK8-,
 html.se-store-explore:not(#se-none) [data-se-explore-queue] .discovery_queue_static,
 html.se-store-explore:not(#se-none) [data-se-explore-queue] .discover_queue_empty,
+html.se-store-explore:not(#se-none) .explore_rightcol_box,
 html.se-store-explore:not(#se-none) [data-se-explore-tabs] .home_tabs_row_ctn,
 html.se-store-explore:not(#se-none) #tab_preview_container,
 html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .nL4oSzmS8Ds-,
@@ -38,11 +39,25 @@ html.se-store:not(#se-none) ._8Wp5WbqAbJA-.K2PjXmYWvSg-,
 html.se-store:not(#se-none) .-hv44tztogk-,
 html.se-store-labs:not(#se-none) .labs-content .capsule,
 html.se-store-labs:not(#se-none) .labs-content .right-column-box,
-html.se-store-dlc:not(#se-none) .curator_featured > .focus,
-html.se-store-dlc:not(#se-none) :is(#filtertags_container, #client_filter),
-html.se-store-dlc:not(#se-none) #RecommendationsRows .recommendation,
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="bar"], [data-se-wl="card"]),
-html.se-store-search:not(#se-none) :is(.searchbar, .search_results_filtered_warning, #search_resultsRows > .search_result_row, #additional_search_options > .block) {
+html.se-store-creator:not(#se-none) .curator_featured > .focus,
+html.se-store-creator:not(#se-none) #filtertags_container,
+html.se-store-creator:not(#se-none) #client_filter,
+html.se-store-creator:not(#se-none) #RecommendationsRows .recommendation,
+html.se-store-app:not(#se-none) .game_area_purchase_game,
+html.se-store-app:not(#se-none) .package_totals_area,
+html.se-store-package:not(#se-none) .game_area_purchase_game,
+html.se-store-package:not(#se-none) .package_totals_area,
+html.se-store-curators:not(#se-none) .most_recommended .steam_curator_recommendation,
+html.se-store-curators:not(#se-none) .curator_page_button,
+html.se-store-curators:not(#se-none) .not_signed_in,
+html.se-store-wishlist:not(#se-none) [data-se-wl="bar"],
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"],
+html.se-store-search:not(#se-none) .searchbar:not(#se-none),
+html.se-store-search:not(#se-none) .search_results_filtered_warning:not(#se-none),
+html.se-store-search:not(#se-none) #search_resultsRows > .search_result_row,
+html.se-store-search:not(#se-none) #additional_search_options > .block,
+html.se-store-communityrecs:not(#se-none) #ReviewControls,
+html.se-store-communityrecs:not(#se-none) .reviewed_app {
   border-radius: var(--se-radius-card) !important;
   background: var(--se-card-bg) !important;
   box-shadow: var(--se-card-edge) !important;
@@ -56,15 +71,27 @@ html.se-store-search:not(#se-none) :is(.searchbar, .search_results_filtered_warn
 /* !important: the theme's shared rules (web/store/account/page.css, web/store/agecheck/page.css,
    web/store/charts/page.css) set background, border-radius, box-shadow with !important */
 html.se-store [data-se-nav="panel"] > div,
-html.se-store :is(.O2jUvAs3OiU-, .SdFPqnbn0yI-),
+html.se-store .O2jUvAs3OiU-,
+html.se-store .SdFPqnbn0yI-,
 html.se-store [data-se-nav="sug-box"],
 html.se-store:not(#se-none) .game_hover_box,
-html.se-store:not(#se-none) :is(.store_tooltip, .community_tooltip, .oQJ4ZJN3E6g-, .b1ZLfKTPdqk-, .sT2QLMTaLYc-, .DfVfulWxy6w-),
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options_tooltip,
+html.se-store:not(#se-none) .store_tooltip,
+html.se-store:not(#se-none) .community_tooltip,
+html.se-store:not(#se-none) .oQJ4ZJN3E6g-,
+html.se-store:not(#se-none) .b1ZLfKTPdqk-,
+html.se-store:not(#se-none) .sT2QLMTaLYc-,
+html.se-store:not(#se-none) .DfVfulWxy6w-,
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options_tooltip,
 html.se-store:not(#se-none) .l39SV-qhMqE-,
+html.se-store:not(#se-none) .JFSzUCtMXFw-,
 html.se-store-wishlist:not(#se-none) [data-se-wl="menu"],
-html.se-store-search:not(#se-none) :is(#sort_by_droplist, #term_options),
-html.se-store:not(#se-none) :is(.PFP2RDjCi0w-, [data-se-hcard]),
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"] > .itad-pricing,
+html.se-store-app:not(#se-none) .es_regional--onmouse,
+html.se-store-package:not(#se-none) .es_regional--onmouse,
+html.se-store-search:not(#se-none) #sort_by_droplist,
+html.se-store-search:not(#se-none) #term_options,
+html.se-store:not(#se-none) .PFP2RDjCi0w-,
+html.se-store:not(#se-none) [data-se-hcard],
 html.se-store:not(#se-none) :is(.trailercarousel, .contenthubmaincarousel) [role="menu"],
 html.se-store-charts:not(#se-none) [role="listbox"],
 html.se-store-charts:not(#se-none) body > :has(> div > .contextMenuItem .rdtPicker) {
@@ -74,15 +101,29 @@ html.se-store-charts:not(#se-none) body > :has(> div > .contextMenuItem .rdtPick
   box-shadow: var(--se-panel-shadow) !important;
 }
 
+/* A React menu takes focus as it opens (a tile's "•••", the dropdowns): the panel is no control,
+   so no ring round it; its rows keep theirs. !important: web/shared/base.css's focus ring */
+html.se-store:not(#se-none):not(#se-none) .l39SV-qhMqE-:focus-visible,
+html.se-store:not(#se-none):not(#se-none) .JFSzUCtMXFw-:focus-visible {
+  outline: none !important;
+}
+
 /* Tooltips (v_tooltip: .store_tooltip from BindStoreTooltip, .community_tooltip by default;
    the React tooltips: newer store build .oQJ4ZJN3E6g- / .b1ZLfKTPdqk-, main store build
    .sT2QLMTaLYc- (Steam's light grey one) / .DfVfulWxy6w-): compact text on the panel,
    Steam's border, caps and shadowed text cleared. */
 /* !important: another rule in this file sets border, color, font-family, font-size, font-weight,
    line-height, padding, text-shadow, text-transform with !important */
-html.se-store:not(#se-none) :is(.store_tooltip, .community_tooltip, .oQJ4ZJN3E6g-, .b1ZLfKTPdqk-, .sT2QLMTaLYc-, .DfVfulWxy6w-),
-html.se-store:not(#se-none) .b1ZLfKTPdqk- :is(.vtRYLIn3i-k-, .QGupySGO-1A-),
-html.se-store:not(#se-none) .DfVfulWxy6w- :is(.am1KoA5n2i8-, .HVVNV2EsOwg-) {
+html.se-store:not(#se-none) .store_tooltip,
+html.se-store:not(#se-none) .community_tooltip,
+html.se-store:not(#se-none) .oQJ4ZJN3E6g-,
+html.se-store:not(#se-none) .b1ZLfKTPdqk-,
+html.se-store:not(#se-none) .sT2QLMTaLYc-,
+html.se-store:not(#se-none) .DfVfulWxy6w-,
+html.se-store:not(#se-none) .b1ZLfKTPdqk- .vtRYLIn3i-k-,
+html.se-store:not(#se-none) .b1ZLfKTPdqk- .QGupySGO-1A-,
+html.se-store:not(#se-none) .DfVfulWxy6w- .am1KoA5n2i8-,
+html.se-store:not(#se-none) .DfVfulWxy6w- .HVVNV2EsOwg- {
   max-width: 20rem;
   padding: var(--se-space-2) var(--se-space-3) !important;
   border: 0 !important;
@@ -101,28 +142,31 @@ html.se-store:not(#se-none) .DfVfulWxy6w- :is(.am1KoA5n2i8-, .HVVNV2EsOwg-) {
  * menu rows. Members move the button where their capsule's corner is.
  * ========================================================================== */
 
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options {
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options {
   top: var(--se-space-2);
   inset-inline-end: var(--se-space-2);
   padding: 0;
 }
 
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) *:hover > .ds_options,
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_hover.ds_options {
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) *:hover > .ds_options,
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_hover.ds_options {
   inset-inline-end: var(--se-space-2);
 }
 
-/* Menus: the options menu, and the newer store build's dropdown / context menus
-   (.l39SV-qhMqE-, rows ._3YQBiPw99ow-, the highlighted row .bXBe68p03Eg-). */
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options_tooltip,
+/* Menus: the options menu, the newer store build's dropdown / context menus (.l39SV-qhMqE-,
+   rows ._3YQBiPw99ow-, the highlighted row .bXBe68p03Eg-) and React's context menu (a React
+   tile's "•••": .JFSzUCtMXFw-, rows ._76JQCA2LSJ0-, the highlighted row ._1Zkw8Hwe0PE-). */
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options_tooltip,
 html.se-store:not(#se-none) .l39SV-qhMqE-,
+html.se-store:not(#se-none) .JFSzUCtMXFw-,
 html.se-store-search:not(#se-none) #sort_by_droplist {
   padding: var(--se-space-2);
   color: var(--se-text-dim);
 }
 
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options_tooltip > .option,
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options_tooltip > .option,
 html.se-store:not(#se-none) .l39SV-qhMqE- ._3YQBiPw99ow-,
+html.se-store:not(#se-none) .JFSzUCtMXFw- ._76JQCA2LSJ0-,
 html.se-store-search:not(#se-none) #sort_by_droplist a {
   display: block;
   margin: 0;
@@ -134,32 +178,73 @@ html.se-store-search:not(#se-none) #sort_by_droplist a {
   font-weight: 500;
 }
 
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options_tooltip > .option:hover,
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options_tooltip > .option:hover,
 html.se-store:not(#se-none) .l39SV-qhMqE- ._3YQBiPw99ow-:is(:hover, .bXBe68p03Eg-),
+html.se-store:not(#se-none) .JFSzUCtMXFw- ._76JQCA2LSJ0-:not(.disabled):is(:hover, ._1Zkw8Hwe0PE-),
 html.se-store-search:not(#se-none) #sort_by_droplist a:is(:hover, .active) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options_tooltip > .option:active,
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options_tooltip > .option:active,
 html.se-store:not(#se-none) .l39SV-qhMqE- ._3YQBiPw99ow-:active,
+html.se-store:not(#se-none) .JFSzUCtMXFw- ._76JQCA2LSJ0-:not(.disabled):active,
 html.se-store-search:not(#se-none) #sort_by_droplist a:active {
   transform: scale(var(--se-press-scale));
 }
 
+/*
+ * A tile's "•••" menu, React's (._653656tCiGM-) and the classic one (.ds_options_tooltip,
+ * dynamicstore.js): a glyph before each row. Its rows carry no key or mark, and the wishlist row is
+ * left out for a game you own, so they are told from the end: Preferences last, Ignore before it,
+ * the wishlist row before that.
+ */
+html.se-store:not(#se-none) .ds_options_tooltip > .option,
+html.se-store:not(#se-none) ._653656tCiGM- ._76JQCA2LSJ0- {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+}
+
+html.se-store:not(#se-none) .ds_options_tooltip > .option::before,
+html.se-store:not(#se-none) ._653656tCiGM- ._76JQCA2LSJ0-::before {
+  content: "";
+  flex: none;
+  width: var(--se-icon-glyph);
+  height: var(--se-icon-glyph);
+  background: currentColor;
+  -webkit-mask: var(--se-row-icon) center / contain no-repeat;
+  mask: var(--se-row-icon) center / contain no-repeat;
+}
+
+html.se-store:not(#se-none) .ds_options_tooltip > .option:nth-last-child(3),
+html.se-store:not(#se-none) ._653656tCiGM- ._76JQCA2LSJ0-:nth-last-child(3) { --se-row-icon: var(--se-icon-heart); }
+html.se-store:not(#se-none) .ds_options_tooltip > .option:nth-last-child(2),
+html.se-store:not(#se-none) ._653656tCiGM- ._76JQCA2LSJ0-:nth-last-child(2) { --se-row-icon: var(--se-icon-eye-off); }
+html.se-store:not(#se-none) .ds_options_tooltip > .option:last-child,
+html.se-store:not(#se-none) ._653656tCiGM- ._76JQCA2LSJ0-:last-child { --se-row-icon: var(--se-icon-settings); }
+
+/* A row Steam turns off (a React menu's .disabled) */
+html.se-store:not(#se-none) .JFSzUCtMXFw- ._76JQCA2LSJ0-.disabled {
+  color: var(--se-text-faint);
+}
+
 /* ==========================================================================
- * Text fields: pickers and search boxes, a raised rounded field with a ring. Members with an
- * icon set --se-field-pad-start to clear it.
+ * Text fields: pickers and search boxes, a raised rounded field with a ring.
  * ========================================================================== */
 /* !important: the theme's shared rules (web/store/account/page.css, web/store/cart/page.css,
    web/store/charts/page.css) set background, border, border-radius, box-shadow, padding with
    !important */
 html.se-store-charts:not(#se-none) .SteamChartsShell [role="combobox"],
 html.se-store:not(#se-none) .-hv44tztogk- .DialogInput,
-html.se-store-search:not(#se-none) #TagSuggest {
+html.se-store-search:not(#se-none) #additional_search_options .search_filter_suggest,
+html.se-store-search:not(#se-none) #additional_search_options input[type="number"] {
   box-sizing: border-box;
   height: var(--se-ctl);
-  padding: 0 var(--se-space-3) 0 var(--se-field-pad-start, var(--se-space-3)) !important;
+  padding: 0 var(--se-space-3) !important;
   border: 0 !important;
   border-radius: var(--se-radius-control) !important;
   background: var(--se-field-bg) !important;
@@ -176,15 +261,19 @@ html.se-store-search:not(#se-none) #TagSuggest {
    higher weight; the theme's shared rules (web/store/account/funds/page.css, web/store/awards/results.css,
    web/store/charts/page.css) set background, border, color, font-family, font-size, font-weight,
    letter-spacing, line-height, padding, text-shadow, text-transform with !important */
-html.se-store-explore:not(#se-none) :is(.home_ctn, .page_content, .home_page_content) > :is(h2, .home_page_content_title):not([data-se-explore-title]),
+html.se-store-explore:not(#se-none) :is(.home_ctn, .page_content, .home_page_content, .discovery_queue_apps, .rightcol, .leftcol) > h2:not(.se-none):not([data-se-explore-title]),
+html.se-store-explore:not(#se-none) :is(.home_ctn, .page_content, .home_page_content) > .home_page_content_title:not([data-se-explore-title]),
 html.se-store-front #module_discounts_and_events .txCSzBxQT1Q-,
 html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- .IdjQXo6E9yc-,
 html.se-store-rows:not(#se-none) .mzAzU7-I6qg- .bKJhafR0h9g-,
-html.se-store-rows:not(#se-none) :is([data-se-shelf-title], .title_grid .home_section_title),
+html.se-store-rows:not(#se-none) [data-se-shelf-title]:not(.se-none),
+html.se-store-rows:not(#se-none) .title_grid .home_section_title,
 html.se-store:not(#se-none) .SaleOuterContainer .SaleSectionHeader,
 html.se-store:not(#se-none) .SaleOuterContainer .social_share .mlr-XtYml6w-,
-html.se-store-charts:not(#se-none) :is(.GpbRWedhZd4-, .Kdj9Bbw3CHY-),
-html.se-store-labs:not(#se-none) .labs-content h1 {
+html.se-store-charts:not(#se-none) .GpbRWedhZd4-,
+html.se-store-charts:not(#se-none) .Kdj9Bbw3CHY-,
+html.se-store-labs:not(#se-none) .labs-content h1,
+html.se-store-package:not(#se-none) .leftcol > h2 {
   padding: 0 !important;
   border: 0 !important;
   background: none !important;
@@ -209,11 +298,19 @@ html.se-store-labs:not(#se-none) .labs-content h1 {
    !important */
 html.se-store-explore:not(#se-none) #tab_preview_container .tags a,
 html.se-store-front:not(#se-none) #tab_preview_container .tab_preview .tags > a,
-html.se-store:not(#se-none) :is(.WidgetTag, .IX0d42JL3W4- ._5F2vJItlDB0-),
+html.se-store:not(#se-none) .WidgetTag:not(.se-none),
+html.se-store:not(#se-none) .IX0d42JL3W4- ._5F2vJItlDB0-,
+html.se-store:not(#se-none) .cd1NGh6oIOo- .G2kxyJoDZqw-,
+html.se-store:not(#se-none) .GRmUHltqGK4- .HIS-lBmeobo-,
 html.se-store:not(#se-none) .game_hover_box .hover_tag_row .app_tag,
 html.se-store:not(#se-none) .se-chip-tag,
+html.se-store-app:not(#se-none) #app_reviews_hash .SnXunF8fARU-,
+html.se-store-app:not(#se-none) #app_reviews_hash .u42TE7-obXg- .kJdKC3epVXw-,
+html.se-store-app:not(#se-none) .se-ur-type,
 html.se-store-rows:not(#se-none) [data-se-tile] .deep_dive_tag,
 html.se-store-wishlist:not(#se-none) [data-se-wl="tag"],
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag],
+html.se-store-app:not(#se-none) .rightcol.game_meta_data .achievement-guide .stat-box[data-se-guide-flag],
 html.se-store-search:not(#se-none) .search_result_row .includes_games_results {
   display: inline-flex !important;
   align-items: center;
@@ -235,8 +332,16 @@ html.se-store-search:not(#se-none) .search_result_row .includes_games_results {
 html.se-store-explore:not(#se-none) #tab_preview_container .tags a:hover,
 html.se-store-front:not(#se-none) #tab_preview_container .tab_preview .tags > a:hover,
 html.se-store:not(#se-none) a:is(.WidgetTag, .IX0d42JL3W4- ._5F2vJItlDB0-):hover,
+html.se-store:not(#se-none) .cd1NGh6oIOo- .G2kxyJoDZqw-:hover,
+html.se-store:not(#se-none) .GRmUHltqGK4- .HIS-lBmeobo-:hover,
+html.se-store-app:not(#se-none) #app_reviews_hash .SnXunF8fARU-:hover,
+html.se-store-app:not(#se-none) #app_reviews_hash .u42TE7-obXg- .kJdKC3epVXw-:hover,
+html.se-store-app:not(#se-none) .se-ur-type:hover,
 html.se-store-wishlist:not(#se-none) [data-se-wl="tag"]:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -244,3 +349,160 @@ html.se-store:not(#se-none) a:is(.WidgetTag, .IX0d42JL3W4- ._5F2vJItlDB0-):activ
 html.se-store-wishlist:not(#se-none) [data-se-wl="tag"]:active {
   transform: scale(var(--se-press-scale));
 }
+
+/* ==========================================================================
+ * Review score (shared/review.js, web.parts.review): a chip with the score in its tone's colour
+ * and a muted "· 1,234 reviews". Steam's own summaries it stands for ([data-se-review]) keep
+ * only it: their title, words and count (bare text too) are hidden.
+ * ========================================================================== */
+html.se-store .se-review {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  box-sizing: border-box;
+  max-width: 100%;
+  height: var(--se-chip-h);
+  padding: var(--se-chip-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--se-dur);
+}
+
+html.se-store .se-review[data-se-tone="positive"] { color: var(--se-review-positive); }
+html.se-store .se-review[data-se-tone="mixed"] { color: var(--se-gold); }
+html.se-store .se-review[data-se-tone="negative"] { color: var(--se-danger); }
+
+html.se-store .se-review__count {
+  overflow: hidden;
+  color: var(--se-text-muted);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+html.se-store .se-review__count::before {
+  content: "·";
+  margin-inline-end: var(--se-space-2);
+}
+
+html.se-store a.se-review:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-store a.se-review:hover .se-review__count {
+  color: var(--se-text-dim); /* muted fails AA on the hover fill */
+}
+
+html.se-store:not(#se-none) [data-se-review] {
+  font-size: 0;
+}
+
+html.se-store:not(#se-none) [data-se-review] > :not(.se-review) {
+  display: none;
+}
+
+/* ==========================================================================
+ * Platform icons: Steam's SVG logos (SVGIcon_WindowsLogo, _AppleLogo, _SteamLogo: Linux / SteamOS)
+ * drawn as the theme's duotone icons, in the colour their place gives them (sale capsules' bars,
+ * the newer store build's hover card). The logo stays as the box; its own shapes are hidden.
+ * ========================================================================== */
+
+html.se-store:not(#se-none) svg.SVGIcon_WindowsLogo,
+html.se-store:not(#se-none) svg.SVGIcon_AppleLogo,
+html.se-store:not(#se-none) svg.SVGIcon_SteamLogo {
+  margin: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--se-platform-icon) center / contain no-repeat;
+  mask: var(--se-platform-icon) center / contain no-repeat;
+}
+
+html.se-store:not(#se-none) svg.SVGIcon_WindowsLogo { --se-platform-icon: var(--se-icon-windows); }
+html.se-store:not(#se-none) svg.SVGIcon_AppleLogo { --se-platform-icon: var(--se-icon-apple); }
+html.se-store:not(#se-none) svg.SVGIcon_SteamLogo { --se-platform-icon: var(--se-icon-steam); }
+
+html.se-store:not(#se-none) svg.SVGIcon_WindowsLogo rect,
+html.se-store:not(#se-none) svg.SVGIcon_AppleLogo path,
+html.se-store:not(#se-none) svg.SVGIcon_SteamLogo path {
+  visibility: hidden;
+}
+
+/*
+ * Wishlist heart: the front page hero's (.se-cinema__wish, front/hero.js: aria-pressed once
+ * wishlisted) and a wide tile's star (shared/rows.js data-se-tile-extra, Steam's own control
+ * under it, its star hidden; wishlisted, its star filled). The theme's duotone heart on a raised square, sized by
+ * --se-wish-size; hover previews what it does, the wishlist pink; wishlisted, a pink-tinted
+ * square and a solid heart.
+ */
+.se-cinema__wish,
+[data-se-tile-extra] {
+  --se-wish-heart: var(--se-icon-heart);
+  display: grid;
+  place-items: center;
+  width: var(--se-wish-size, var(--se-price-h));
+  height: var(--se-wish-size, var(--se-price-h));
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+  color: var(--se-text-dim);
+  cursor: pointer;
+  transition: transform var(--se-dur) var(--se-ease);
+}
+
+.se-cinema__wish::before,
+[data-se-tile-extra]::before {
+  content: "";
+  width: var(--se-tile-icon);
+  height: var(--se-tile-icon);
+  background: currentColor;
+  -webkit-mask: var(--se-wish-heart) center / contain no-repeat;
+  mask: var(--se-wish-heart) center / contain no-repeat;
+}
+
+.se-cinema__wish:is(:hover, :focus-visible),
+[data-se-tile-extra]:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--se-wish) 14%, var(--se-surface-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-wish) 35%, transparent);
+  color: var(--se-wish);
+}
+
+.se-cinema__wish:active,
+[data-se-tile-extra]:active {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-cinema__wish[aria-pressed="true"],
+[data-se-tile-extra]:has(polygon:not([fill="none"])) {
+  --se-wish-heart: var(--se-icon-heart-fill);
+  background: color-mix(in srgb, var(--se-wish) 18%, var(--se-surface-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-wish) 40%, transparent);
+  color: var(--se-wish);
+}
+
+/* Steam's control inside the tile's star (not its tooltip, a popover): over the whole square,
+   still what a click reaches; its blue box and star out (the heart is the square's own). Steam's
+   star is an outline (fill="none") until the game is on the wishlist: the solid heart above then.
+   The id pad outweighs Steam's own classes on it */
+html.se-store:not(#se-none) [data-se-tile-extra] > div:not([popover]) {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: inherit;
+  background: none;
+  box-shadow: none;
+}
+
+[data-se-tile-extra] svg {
+  display: none;
+}
+

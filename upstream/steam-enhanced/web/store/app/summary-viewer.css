@@ -1,6 +1,6 @@
 /*
- * Continues summary.css (in order, see web/store/loader.js): Screenshot viewer; Rail; The
- * theme's video player; Steam's store CSS styles every select and range input on the page.
+ * Continues summary.css (in order, see web/store/loader.js): the screenshot and trailer viewer,
+ * the theme's video player in it, and the strip's details row in narrow windows.
  */
 
 /* ---------- Screenshot viewer (app/viewer.js) ---------- */
@@ -9,8 +9,13 @@ html.se-viewer-open {
   overflow: hidden;
 }
 
-.se-viewer {
+/* Also the live broadcast's viewer's (app/broadcast.css) */
+.se-viewer,
+html.se-app-hero-on #broadcast[data-se-viewer] {
   --se-viewer-pad: clamp(16px, 3vw, 40px);
+}
+
+.se-viewer {
 
   position: fixed;
   inset: 0;
@@ -48,6 +53,109 @@ html.se-viewer-open {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--se-space-3);
+}
+
+/* A live broadcast's (app/broadcast.js): its LIVE badge and title in the counter's place, its
+   tools (viewers, Share, Pop out) beside the close button */
+.se-viewer__lead {
+  display: flex;
+  min-width: 0;
+}
+
+.se-viewer__tools {
+  display: flex;
+  gap: var(--se-space-2);
+  margin-inline-start: auto;
+}
+
+.se-live-head {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  min-width: 0;
+}
+
+.se-live-head__badge {
+  flex: none;
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-sm);
+  background: color-mix(in srgb, var(--se-live) 18%, transparent);
+  color: var(--se-live);
+  font-size: var(--se-fs-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.se-live-head__title {
+  overflow: hidden;
+  color: var(--se-text);
+  font-size: var(--se-fs-md);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Several broadcasts on the page: the web's dropdown of them in the title's place */
+.se-live-head__picker {
+  min-width: 0;
+  max-width: 480px;
+}
+
+/* The viewer's glass buttons with an icon and a word; the viewer count drawn alike, still */
+.se-viewer__tool {
+  --se-viewer-ico: none;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-ctl);
+  box-sizing: border-box;
+  padding: 0 var(--se-space-3);
+  border: 1px solid var(--se-glass-btn-line);
+  border-radius: var(--se-radius-control);
+  background: var(--se-glass-btn);
+  color: var(--se-text);
+  font: inherit;
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.se-viewer__tool::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--se-viewer-ico) center / contain no-repeat;
+  mask: var(--se-viewer-ico) center / contain no-repeat;
+}
+
+.se-viewer__tool[hidden] {
+  display: none;
+}
+
+button.se-viewer__tool {
+  cursor: pointer;
+  transition: background var(--se-dur);
+}
+
+button.se-viewer__tool:hover {
+  background: var(--se-glass-btn-hover);
+}
+
+.se-viewer__tool--viewers { --se-viewer-ico: var(--se-icon-group); }
+.se-viewer__tool--share { --se-viewer-ico: var(--se-icon-share); }
+.se-viewer__tool--pop-out { --se-viewer-ico: var(--se-icon-external); }
+.se-viewer__tool--chat { --se-viewer-ico: var(--se-icon-bubble); }
+
+/* A tool that's on (the chat shown) */
+button.se-viewer__tool[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--se-accent-tint);
+  color: var(--se-accent);
 }
 
 .se-viewer__count {
@@ -84,11 +192,11 @@ html.se-viewer-open {
 }
 
 .se-viewer__btn {
-  --se-viewer-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E");
+  --se-viewer-ico: var(--se-icon-chevron);
 
   display: grid;
   place-items: center;
-  width: 48px;
+  width: var(--se-ctl-lg); /* square */
   height: var(--se-ctl-lg);
   padding: 0;
   border: 1px solid var(--se-glass-btn-line);
@@ -103,6 +211,7 @@ html.se-viewer-open {
   width: 22px;
   height: 22px;
   background: var(--se-text);
+  -webkit-mask: var(--se-viewer-ico) center / contain no-repeat;
   mask: var(--se-viewer-ico) center / contain no-repeat;
 }
 
@@ -114,20 +223,21 @@ html.se-viewer-open {
   transform: scale(0.94);
 }
 
-.se-viewer__btn:focus-visible,
-.se-viewer__thumb:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: 2px;
-}
-
 .se-viewer__btn--prev { grid-column: 1; }
 .se-viewer__btn--next { grid-column: 3; }
-.se-viewer__btn--next::before { transform: scaleX(-1); }
+/* The down chevron, turned to point back or on */
+.se-viewer__btn--prev::before { rotate: 90deg; }
+.se-viewer__btn--next::before { rotate: -90deg; }
+
+/* A single shot or trailer has no arrows (their grid display would keep them otherwise) */
+.se-viewer__btn[hidden] {
+  display: none;
+}
 
 .se-viewer__btn--close {
-  --se-viewer-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  --se-viewer-ico: var(--se-icon-close-sm);
 
-  width: 40px;
+  width: var(--se-ctl); /* square */
   height: var(--se-ctl);
 }
 
@@ -138,8 +248,8 @@ html.se-viewer-open {
 
 /*
  * Rail: every shot, the current one ringed in the accent. Its scrollbar is the theme's overlay
- * thumb (core/scrollbars.css: clear track, no arrows, shown while scrolling); setting the
- * standard scrollbar-width here would switch that off for the system bar.
+ * thumb (core/scrollbars.js, shown while scrolling); a scrollbar-width other than auto here
+ * would bring back Chromium's bar (thin) or drop the thumb (none).
  */
 .se-viewer__rail {
   display: flex;
@@ -185,6 +295,8 @@ html.se-viewer-open {
   position: relative;
 }
 
+/* The dark chip (::before), the mark laid over it as a mask (::after) */
+.se-viewer__thumb[data-se-video]::before,
 .se-viewer__thumb[data-se-video]::after {
   content: "";
   position: absolute;
@@ -192,8 +304,17 @@ html.se-viewer-open {
   bottom: 6px;
   width: 16px;
   height: 16px;
-  border-radius: var(--se-radius-control);
-  background: rgb(10 12 16 / .75) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M8 6v12l10-6z' fill='white' fill-opacity='.32' stroke='white' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E") center / 10px no-repeat;
+}
+
+.se-viewer__thumb[data-se-video]::before {
+  border-radius: var(--se-radius-xs); /* a rounded square: the control radius rounds a 16px chip to a circle */
+  background: color-mix(in srgb, var(--se-bg-ink) 75%, transparent);
+}
+
+.se-viewer__thumb[data-se-video]::after {
+  background: var(--se-white);
+  -webkit-mask: var(--se-icon-play) center / 10px no-repeat;
+  mask: var(--se-icon-play) center / 10px no-repeat;
 }
 
 /* ---------- The theme's video player (app/player.js), in the viewer ---------- */
@@ -204,14 +325,51 @@ html.se-viewer-open {
   width: min(100%, (100vh - 2 * var(--se-viewer-pad) - 40px - 76px - 32px) * 16 / 9);
 }
 
+/*
+ * A column beside the video (a live broadcast's chat, app/broadcast.js), where the next arrow
+ * sits otherwise. The video takes what's left; the two keep one height and sit centred as one
+ * (both moved left by half the room the video leaves over).
+ */
+.se-viewer__stage:has(> .se-viewer__aside:not([hidden])) {
+  --se-viewer-aside: 340px;
+  --se-viewer-col: calc(100vw - 2 * var(--se-viewer-pad) - var(--se-viewer-aside) - 2 * var(--se-space-4));
+  --se-viewer-video: min(var(--se-viewer-col), (100vh - 2 * var(--se-viewer-pad) - 40px - 76px - 32px) * 16 / 9);
+}
+
+.se-viewer__aside {
+  grid-column: 3;
+  grid-row: 1;
+  width: var(--se-viewer-aside);
+  height: calc(var(--se-viewer-video) * 9 / 16);
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+}
+
+.se-viewer__aside[hidden] {
+  display: none;
+}
+
+.se-viewer__stage:has(> .se-viewer__aside:not([hidden])) > .se-viewer__player {
+  justify-self: end;
+  width: var(--se-viewer-video);
+}
+
+.se-viewer__stage:has(> .se-viewer__aside:not([hidden])) > .se-viewer__player,
+.se-viewer__stage > .se-viewer__aside {
+  translate: calc((var(--se-viewer-col) - var(--se-viewer-video)) / -2) 0;
+}
+
 .se-viewer__player[hidden] {
   display: none;
 }
 
 .se-player {
-  --se-player-bar: rgb(10 12 16 / .78);
+  --se-player-bar: color-mix(in srgb, var(--se-bg-ink) 78%, transparent);
 
   position: relative;
+  container-type: inline-size; /* the quality list's height follows the player's (below) */
   aspect-ratio: 16 / 9;
   border-radius: var(--se-radius-md);
   overflow: hidden;
@@ -272,6 +430,13 @@ html.se-viewer-open {
 .se-player:not([data-se-paused]) .se-player__btn--big {
   opacity: 0;
   pointer-events: none;
+}
+
+/* Held (a live stream Steam is still starting, app/player.js hold()): the still, the spinner and
+   the status line, nothing to press yet */
+.se-player[data-se-held] .se-player__btn--big,
+.se-player[data-se-held] .se-player__bar {
+  display: none;
 }
 
 .se-player[data-se-waiting]::after {
@@ -361,28 +526,267 @@ html.se-viewer-open {
 
 .se-player__btn--play,
 .se-player__btn--big {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15l12.5-7.5z' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-play);
 }
 
 .se-player:not([data-se-paused]) .se-player__btn--play {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='5' width='4' height='14' rx='1' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/rect%3E%3Crect x='14' y='5' width='4' height='14' rx='1' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/rect%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-pause);
 }
 
 .se-player__btn--mute {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='%23000'/%3E%3Cpath d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-sound);
 }
 
 .se-player[data-se-muted] .se-player__btn--mute {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='%23000'/%3E%3Cpath d='M16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-sound-off);
 }
 
 .se-player__btn--full {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-fullscreen);
+}
+
+/* Stats: a button lit while its panel shows */
+.se-player__btn--stats {
+  --se-ico: var(--se-icon-info);
+}
+
+.se-player__btn--stats[aria-pressed="true"] {
+  color: var(--se-accent);
+}
+
+/* The stats panel: over the video's top corner, a label and its value a row */
+.se-player__stats {
+  position: absolute;
+  top: var(--se-space-3);
+  inset-inline-end: var(--se-space-3);
+  z-index: var(--se-z-raised-2);
+  min-width: 260px;
+  padding: var(--se-space-2) var(--se-space-3) var(--se-space-3);
+  border-radius: var(--se-radius-md);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+  color: var(--se-text);
+  font-size: var(--se-fs-xs);
+}
+
+.se-player__stats[hidden] {
+  display: none;
+}
+
+.se-player__stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--se-space-2);
+  margin-bottom: var(--se-space-2);
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+}
+
+.se-player__stats-close {
+  display: grid;
+  place-items: center;
+  width: var(--se-hit);
+  height: var(--se-hit);
+  margin: calc(-1 * var(--se-space-1)) calc(-1 * var(--se-space-2)) calc(-1 * var(--se-space-1)) 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: transparent;
+  color: var(--se-text-muted);
+  cursor: pointer;
+}
+
+.se-player__stats-close::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-close-sm) center / contain no-repeat;
+  mask: var(--se-icon-close-sm) center / contain no-repeat;
+}
+
+.se-player__stats-close:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
+}
+
+.se-player__stats-close:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: 1px;
+}
+
+.se-player__stats-rows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--se-space-1) var(--se-space-4);
+  margin: 0;
+}
+
+.se-player__stats-rows dt {
+  color: var(--se-text-faint);
+}
+
+.se-player__stats-rows dd {
+  margin: 0;
+  font-family: var(--se-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* The right-click menu, at the pointer (--se-menu-x / -y, app/player.js) */
+.se-player__menu {
+  position: absolute;
+  top: var(--se-menu-y, 0);
+  left: var(--se-menu-x, 0);
+  z-index: var(--se-z-raised-2);
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: var(--se-menu-pad);
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+}
+
+.se-player__menu[hidden],
+.se-player__menu-item[hidden] {
+  display: none;
+}
+
+.se-player__menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  min-height: var(--se-menu-row-h);
+  padding: var(--se-menu-item-pad);
+  border: 0;
+  border-radius: var(--se-menu-item-radius);
+  background: transparent;
+  color: var(--se-text);
+  font: var(--se-menu-item-font);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* A ticked row (Stats shown): the check at its end */
+.se-player__menu-item:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: -2px;
+}
+
+.se-player__menu-item[aria-checked="true"]::after {
+
+  content: "";
+  width: 16px;
+  height: 16px;
+  margin-inline-start: auto;
+  background: var(--se-accent);
+  -webkit-mask: var(--se-icon-check) center / contain no-repeat;
+  mask: var(--se-icon-check) center / contain no-repeat;
+}
+
+.se-player__menu-item:hover,
+.se-player__menu-item:focus-visible {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+/* Picture-in-picture: only where the browser has it; lit while the video is out there */
+.se-player__btn--pip {
+  --se-ico: var(--se-icon-pip);
+}
+
+.se-player__btn--pip[hidden] {
+  display: none;
+}
+
+.se-player[data-se-pip] .se-player__btn--pip {
+  color: var(--se-accent);
 }
 
 .se-player[data-se-full] .se-player__btn--full {
-  --se-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'/%3E%3C/svg%3E");
+  --se-ico: var(--se-icon-fullscreen-exit);
 }
+
+/* A live stream's controls: 15 s back and ahead (the arrow and its number), Go live; volume,
+   quality and fullscreen at the end. Shown only while the stream is live (app/player.js). */
+.se-player:not([data-se-live]) .se-player__btn--back,
+.se-player:not([data-se-live]) .se-player__btn--ahead,
+.se-player:not([data-se-live]) .se-player__live {
+  display: none;
+}
+
+.se-player__btn--back,
+.se-player__btn--ahead {
+  display: inline-flex;
+  gap: var(--se-space-1);
+  width: auto;
+  padding: 0 var(--se-space-2);
+}
+
+.se-player__btn--back { --se-ico: var(--se-icon-rewind); }
+.se-player__btn--ahead { --se-ico: var(--se-icon-refresh); }
+
+.se-player__step {
+  font-size: var(--se-fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.se-player__live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-ctl);
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-white-12);
+  color: var(--se-white);
+  font: inherit;
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--se-dur);
+}
+
+.se-player__live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--se-live);
+}
+
+.se-player__live:hover {
+  background: var(--se-white-14);
+}
+
+.se-player__live:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: 1px;
+}
+
+/* At the live edge: red, nothing to go back to */
+.se-player[data-se-edge] .se-player__live {
+  background: color-mix(in srgb, var(--se-live) 22%, transparent);
+  color: var(--se-live);
+  cursor: default;
+}
+
+.se-player[data-se-live] .se-player__sound { order: 1; }
+.se-player[data-se-live] .se-player__row > .se-select { order: 2; }
+.se-player[data-se-live] .se-player__btn--stats { order: 3; }
+.se-player[data-se-live] .se-player__btn--pip { order: 4; }
+.se-player[data-se-live] .se-player__btn--full { order: 5; }
+
+
 
 /* Volume: a short slider that opens beside the speaker on hover. */
 .se-player__sound {
@@ -485,6 +889,13 @@ html.se-viewer-open {
   margin-right: var(--se-space-1);
 }
 
+/* The bar sits at the player's foot and the player clips: the list opens upward, right-aligned
+   under the button's end, no taller than the player above the bar (56.25cqi: its 16:9 height) */
+.se-player__row .se-select__list {
+  inset: auto 0 calc(100% + var(--se-space-1)) auto;
+  max-height: min(var(--se-menu-max-h), calc(56.25cqi - 96px));
+}
+
 /*
  * Steam's store CSS styles every select and range input on the page (full width, its own
  * arrow, borders). The player's controls opt out with an ID-weight :not() and the few
@@ -503,7 +914,8 @@ html.se-viewer-open {
   white-space: nowrap;
 }
 
-.se-player:not(#se-none) :is(.se-player__seek, .se-player__volume) {
+.se-player:not(#se-none) .se-player__seek,
+.se-player:not(#se-none) .se-player__volume {
   display: block;
   box-sizing: border-box;
   height: var(--se-hit) !important;
@@ -531,12 +943,4 @@ html.se-viewer-open {
 
 @media (prefers-reduced-motion: reduce) {
   .se-viewer[open] { animation: none; }
-  .se-player[data-se-waiting]::after { animation-duration: 2s; }
-}
-
-/* Narrow strip: the details row's columns stack. */
-@media (max-width: 1400px) {
-  .se-app-summary__details {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

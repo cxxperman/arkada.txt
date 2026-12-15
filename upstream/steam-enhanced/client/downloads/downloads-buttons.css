@@ -25,6 +25,19 @@
   max-height: 36px !important;
   margin: 0 !important;
   padding: 0 !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease), transform var(--se-dur) var(--se-ease);
+}
+
+/*
+ * The face, ring and type. :not(#se-none): dialogs.css's button.DialogButton:not(#se-none) (every
+ * dialog button's grey face, no ring, its own font) otherwise wins, and every tile showed as a
+ * plain button. Only these: the rules after this one (sizes, each action's face variables) stay
+ * light enough to tune the tile.
+ */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action]:not(#se-none) {
   border: 0 !important;
   border-radius: var(--se-radius-md) !important;
   background: var(--dl-btn-bg) !important;
@@ -32,14 +45,10 @@
   font: 700 var(--se-fs-base)/1 var(--se-font), sans-serif !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
-  white-space: nowrap !important;
   color: var(--se-text-strong) !important;
-  opacity: 1 !important;
-  cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, box-shadow var(--se-dur) ease-out, transform var(--se-dur) ease-out;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action]:hover {
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action]:not(#se-none):hover {
   background: var(--dl-btn-hover) !important;
 }
 
@@ -58,12 +67,16 @@
   padding: 0 var(--se-space-4) 0 var(--se-space-3) !important;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="clear"][data-se-dl-text] {
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 var(--se-space-3) !important;
+/* Clear all: a ghost link right after its section's count, red once pointed at */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="clear"][data-se-dl-text]:not(#se-none) {
+  --dl-btn-bg: transparent;
+  --dl-btn-ring: transparent;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 var(--se-space-2) !important;
   font-weight: 600 !important;
-  font-size: var(--se-fs-base) !important;
+  font-size: var(--se-fs-sm) !important;
+  color: var(--se-text-muted) !important;
 }
 
 /* Steam's nested markup inside a tile: flattened, its own icon hidden */
@@ -98,7 +111,7 @@
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action] svg.se-dl-icon .tone {
   fill: currentColor !important;
-  fill-opacity: .3 !important;
+  fill-opacity: var(--se-icon-duo) !important;
   stroke: none !important;
 }
 
@@ -118,47 +131,47 @@
   height: 16px !important;
 }
 
-/* Download: Steam's Install blue */
+/* Settings: over the art, on the stat cards' solid face (downloads.css --dl-card), so busy art never swallows it */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="settings"] {
+  --dl-btn-bg: var(--dl-card);
+  --dl-btn-hover: color-mix(in srgb, var(--se-white) 10%, var(--se-bg-ink));
+}
+
+/* Download: the Install face every Install button wears */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="download"] {
-  --dl-btn-bg: linear-gradient(90deg, #06bfff, #2d73ff);
-  --dl-btn-ring: var(--se-white-18);
-  --dl-btn-hover: linear-gradient(90deg, #3ccdff, #4a88ff);
-  box-shadow: inset 0 0 0 1px var(--dl-btn-ring), 0 6px 16px -8px rgba(45, 115, 255, .9) !important;
+  --dl-btn-bg: var(--se-install-fill);
+  --dl-btn-ring: transparent;
+  --dl-btn-hover: var(--se-install-fill-hover);
   color: var(--se-text-strong) !important;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="download"] svg.se-dl-icon .tone {
-  fill-opacity: .45 !important;
-}
-
 /* Remove: quiet until hovered, then red */
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="remove"] {
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="remove"]:not(#se-none) {
   color: var(--se-white-75) !important;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="remove"]:hover,
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="clear"]:hover {
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="remove"]:not(#se-none):hover {
   --dl-btn-hover: color-mix(in srgb, var(--se-danger) 85%, transparent);
   --dl-btn-ring: transparent;
   color: var(--se-text-strong) !important;
 }
 
-/* Play: the green call to action */
+/* Play: the face every Play button wears */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="play"] {
-  --dl-btn-bg: linear-gradient(180deg, #4fa52e, var(--se-play));
-  --dl-btn-ring: var(--se-white-14);
-  --dl-btn-hover: linear-gradient(180deg, #5cb83a, var(--se-play-hover));
-  box-shadow: inset 0 0 0 1px var(--dl-btn-ring), 0 6px 16px -8px var(--se-play-glow) !important;
+  --dl-btn-bg: var(--se-play-fill);
+  --dl-btn-ring: transparent;
+  --dl-btn-hover: var(--se-play-fill-hover);
   color: var(--se-text-strong) !important;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="play"] svg.se-dl-icon .tone {
-  fill-opacity: .9 !important;
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-action="clear"][data-se-dl-text]:not(#se-none):hover {
+  --dl-btn-hover: color-mix(in srgb, var(--se-danger) 16%, transparent);
+  color: var(--se-danger-text) !important;
 }
 
-/* Section actions sit at the title's end */
+/* Section actions sit right after the title and its count, the actions of that section */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .qq2xItSXjpCsNrcxyPJtO [data-se-dl-action] {
-  margin-left: auto !important;
+  margin-left: var(--se-space-1) !important;
 }
 
 /* The jump bar ("Completed (3) · View") at the list's foot */

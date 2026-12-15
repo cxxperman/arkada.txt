@@ -1,0 +1,58 @@
+/*
+ * The copy button (dom.copyButton(), web/shared/dom.js), as the client's (client/shared/
+ * dialog-controls.css .se-copy): a quiet icon button that ticks once copied. Holders place it and
+ * may size it (--se-copy-size, --se-copy-icon). It stands in an account page's Steam ID chip, a
+ * profile's ID and link, and the purchase strip's SteamDB IDs.
+ */
+html:not(#se-none) .se-copy {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--se-copy-size, 26px);
+  height: var(--se-copy-size, 26px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: none;
+  color: var(--se-text-faint);
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+/* The icon: copy, then a tick while [data-copied] */
+.se-copy::before {
+  content: "";
+  width: var(--se-copy-icon, 15px);
+  height: var(--se-copy-icon, 15px);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-copy) center / contain no-repeat;
+  mask: var(--se-icon-copy) center / contain no-repeat;
+}
+
+.se-copy[data-copied]::before {
+  -webkit-mask-image: var(--se-icon-check);
+  mask-image: var(--se-icon-check);
+}
+
+/* The hit area grows to --se-hit around the button; the look stays */
+.se-copy::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--se-copy-size, 26px) - var(--se-hit)) / 2);
+}
+
+html:not(#se-none) .se-copy:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
+}
+
+html:not(#se-none) .se-copy[data-copied] {
+  color: var(--se-accent);
+}

@@ -1,0 +1,61 @@
+/*
+ * The SteamDB extension's player stats in a game page's right column (.block.steamdb_stats, its
+ * card web/store/app/side.css's): .block_content_inner holds .steamdb_stats_grid (a
+ * .steamdb_stats_name label, then its .steamdb_stats_number, per row) and its logo link
+ * (a.steamdb_stats_logo, a white SVG). As the details card: labels muted in a column, values
+ * beside them, the logo quiet at the end until hovered.
+ */
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats::before {
+  content: var(--se-t-players, "Players");
+  display: block;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats .block_content_inner {
+  align-items: center;
+  gap: var(--se-space-4);
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats .steamdb_stats_grid {
+  gap: var(--se-space-1) var(--se-space-4);
+  color: var(--se-text-muted);
+  font: 600 var(--se-fs-base)/1.6 var(--se-font);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats .steamdb_stats_number {
+  color: var(--se-text);
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats .steamdb_stats_logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  opacity: .35;
+  transition: opacity var(--se-dur) var(--se-ease);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats .steamdb_stats_logo:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats .steamdb_stats_logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Package and bundle pages (/sub/<id>, /bundle/<id>) ----------
+ * SteamDB adds .block > a.action_btn ("View on SteamDB") at the top of .rightcol.game_meta_data
+ * (package/page.css styles the card and chip). Hidden when Augmented Steam's "Other sites" card
+ * already carries its own SteamDB chip; otherwise titled "Other sites" to match. */
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data > .appPage:has(a.steamdb_ico) ~ .block:has(> a.action_btn[href*="steamdb.info"]:only-child) {
+  display: none;
+}
+
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data > .block:has(> a.action_btn[href*="steamdb.info"])::before {
+  content: var(--se-t-other-sites, "Other sites");
+  display: block;
+}

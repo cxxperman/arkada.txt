@@ -7,12 +7,13 @@
  * An item: { key, title, game, icon, img, avatar, kind, excerpt, t, clan, ev | url }. kind is
  * one of KINDS' keys; t is Unix seconds; clan the posting group's account id, avatar its
  * picture for Steam's own posts (Steam's clan store, once loaded); ev is Steam's event model (native events), url
- * the post's link (official news read from the feeds).
+ * the post's link (official news read from the feeds). A kept one (your games' last posts, shown at
+ * a start until the new ones are in) has both, its ev only { appid, type, GID }, and kept: true.
  */
 ((SE) => {
   window.__seNewsFeed?.destroy?.();
   const state = (window.__seNewsFeed = {});
-  const { run } = SE;
+  const { run, t } = SE;
 
   const appStore = () => SE.global('appStore', (s) => !!s.allApps);
   const partnerEventStore = () => SE.global('partnerEventStore');
@@ -20,26 +21,28 @@
 
   function language() {
     for (const o of SE.owners()) {
-      const l = run(() => o.LocalizationManager.GetELanguageFallbackOrder()[0]);
+      // Most owners have no LocalizationManager: skipped, not thrown
+      const l = run(() => o.LocalizationManager?.GetELanguageFallbackOrder?.()[0]);
       if (typeof l === 'number') return l;
     }
     return 0;
   }
 
+  // One textarea for every title and excerpt: its value is the text with entities decoded
+  const decoder = document.createElement('textarea');
   function decode(text) {
-    const el = document.createElement('textarea');
-    el.innerHTML = text;
-    return el.value;
+    decoder.innerHTML = text;
+    return decoder.value;
   }
 
   const KINDS = {
-    events: 'Events',
-    streams: 'Live-streams',
-    updates: 'Content updates',
-    releases: 'Releases',
-    sales: 'Sales',
-    news: 'News',
-    steam: 'Steam official',
+    events: t('Events'),
+    streams: t('Live-streams'),
+    updates: t('Content updates'),
+    releases: t('Releases'),
+    sales: t('Sales'),
+    news: t('News'),
+    steam: t('Steam official'),
   };
   // Steam's event types (ev.type) by kind
   const TYPE_KIND = {
@@ -89,7 +92,7 @@
       clansAsked.add(clan);
       Promise.resolve(run(() => store.LoadClanInfoForClanAccountID(clan)))
         .then(() => !state.destroyed && notify())
-        .catch(() => {});
+        .catch(() => clansAsked.delete(clan)); // refused: the next ask tries again
     }
     return '';
   }
@@ -128,6 +131,16 @@
     return excerpt.length > 320 ? excerpt.slice(0, 320).trimEnd() + '…' : excerpt;
   }
 
+  // A post's excerpt, made once (a week of posts is listed again on every read)
+  const excerpts = new WeakMap();
+  function excerptFor(ev, lang, title, game) {
+    const kept = excerpts.get(ev);
+    if (kept?.title === title && kept.game === game) return kept.text;
+    const text = excerptOf(run(() => ev.GetSummaryWithFallback(lang, 320)), title, game);
+    if (text) excerpts.set(ev, { title, game, text });
+    return text;
+  }
+
   // One key per post, the same for its native event and its feed copy: what dedupes them, and
   // what a reader marks as read.
   const keyOf = (game, title) =>
@@ -146,26 +159,42 @@
       return null;
     });
 
+  /*
+   * When a post came out: its visibility start (when Steam showed it), else its post time. Never
+   * its start time: an event's is its date, months ahead for an announced one (Next Fest), which
+   * would date the post as new and sort it first. Never later than now.
+   */
+  const publishedAt = (ev) => {
+    const t =
+      Number(run(() => ev.GetVisibilityStartTimeAndDateUnixSeconds())) ||
+      Number(run(() => ev.GetPostTimeAndDateUnixSeconds())) ||
+      Number(run(() => ev.GetStartTimeAndDateUnixSeconds())) ||
+      0;
+    return Math.min(t, Date.now() / 1000);
+  };
+
   function eventItem(ev, lang) {
     const appid = Number(ev.appid) || 0;
-    const source = steamSource(appid, clanOf(ev));
-    const app = appid ? run(() => appStore().GetAppOverviewByAppID(appid)) : null;
+    const clan = clanOf(ev);
+    const source = steamSource(appid, clan);
+    const apps = appid ? appStore() : null; // it walks every window: once a post
+    const app = appid ? run(() => apps.GetAppOverviewByAppID(appid)) : null;
     const game = source?.name || app?.display_name || '';
     const title = String(run(() => ev.GetNameWithFallback(lang)) || '').trim();
     return {
       key: keyOf(game, title),
-      clan: Number(clanOf(ev)) || 0,
+      clan: Number(clan) || 0,
       img:
         run(() => ev.GetImageURL('capsule', lang)) ||
         run(() => ev.GetImageURL('header', lang)) ||
-        (appid ? `/assets/${appid}/header.jpg` : ''),
+        (appid ? SE.headerURLs(appid)[0] : ''),
       title,
       game,
-      icon: (app && run(() => appStore().GetIconURLForApp(app))) || '',
+      icon: (app && run(() => apps.GetIconURLForApp(app))) || '',
       kind: source ? 'steam' : eventKind(ev, title, game),
-      excerpt: excerptOf(run(() => ev.GetSummaryWithFallback(lang, 320)), title, game),
+      excerpt: excerptFor(ev, lang, title, game),
       ev,
-      t: Number(run(() => ev.GetStartTimeAndDateUnixSeconds())) || 0,
+      t: publishedAt(ev),
     };
   }
 
@@ -185,7 +214,7 @@
   function clanImage(text) {
     const m =
       /\[img(?:\s+src=["']?([^"'\]\s]+)["']?)?\]\s*([^\[\s]*)/i.exec(text || '') ||
-      /(\{STEAM_CLAN_IMAGE\}[^\s"'\[\]]+)/.exec(text || '');
+      /(\{STEAM_CLAN_IMAGE\}[^\s\x22\x27\[\]]+)/.exec(text || '');
     const raw = (m && (m[1] || m[2])) || '';
     return raw
       .replace('{STEAM_CLAN_IMAGE}', 'https://clan.akamai.steamstatic.com/images')
@@ -239,7 +268,7 @@
       event.GetNameWithFallback(lang),
       event.GetSummaryWithFallback(lang, 320),
       `https://store.steampowered.com/news/${path}/view/${event.GID}`,
-      event.GetStartTimeAndDateUnixSeconds(),
+      publishedAt(event),
       event.GetImageURL('capsule', lang) || event.GetImageURL('header', lang),
       clanOf(event) || source.clan
     ));
@@ -257,18 +286,19 @@
     );
   }
 
+  // A promise's answer, or fallback once ms pass first
+  async function within(promise, ms, fallback) {
+    let timer;
+    try {
+      return await Promise.race([promise, new Promise((resolve) => { timer = setTimeout(() => resolve(fallback), ms); })]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function loadOfficial() {
     const requests = [...STEAM_SOURCES.map(steamNativeNews), steamCollection(), steamLegacyNews()];
-    const results = await Promise.allSettled(requests.map(async (request) => {
-      let timer;
-      try {
-        return await Promise.race([request, new Promise((resolve) => {
-          timer = setTimeout(() => resolve([]), 8000);
-        })]);
-      } finally {
-        clearTimeout(timer);
-      }
-    }));
+    const results = await Promise.allSettled(requests.map((request) => within(request, 8000, [])));
     if (state.destroyed) return;
     const since = Date.now() / 1000 - STEAM_NEWS_DAYS * 86400;
     const items = new Map();
@@ -299,19 +329,70 @@
     return official.items;
   }
 
+  /*
+   * Your games' newest posts, kept in localStorage: they stand in at a start until the News Hub
+   * feed's are in (client/home/news-hub.js), or when they can't be read. Only this account's, in
+   * this language, and the week's, as the feed's.
+   */
+  const KEPT_KEY = 'se-news-kept';
+  const KEPT_MOST = 24; // the feed's first batch
+  const KEPT_SECONDS = 7 * 86400;
+  let keptText = run(() => localStorage.getItem(KEPT_KEY)) || '';
+  const keptRead = run(() => JSON.parse(keptText));
+  let kept = keptRead && Array.isArray(keptRead.items) ? keptRead : { who: '', items: [] };
+  // Whose and which language's; '' before Steam has signed in
+  const whose = (lang) => {
+    const id = run(() => SE.global('App').m_CurrentUser.strSteamID);
+    return id ? `${id}-${lang}` : '';
+  };
+
+  function keep(who, posts) {
+    const items = posts.slice(0, KEPT_MOST).map(({ key, title, game, icon, img, kind, excerpt, t, clan, ev }) => ({
+      key, title, game, icon, img, kind, excerpt, t, clan,
+      ev: { appid: Number(ev.appid), type: Number(ev.type), GID: String(ev.GID) },
+      url: `https://store.steampowered.com/news/app/${Number(ev.appid)}/view/${ev.GID}`,
+      kept: true,
+    }));
+    const text = JSON.stringify({ who, items });
+    if (text === keptText) return;
+    keptText = text;
+    kept = { who, items };
+    try {
+      localStorage.setItem(KEPT_KEY, text);
+    } catch { /* storage refused: the next start waits for the feed */ }
+  }
+
+  // The kept posts to show beside Steam's events, none once your games' own are in
+  function keptPosts(events, lang) {
+    const who = whose(lang);
+    if (!who) return [];
+    const hub = window.__seNewsHub;
+    const posts = events.filter((it) => it.kind !== 'steam' && Number(it.ev.appid));
+    // None loaded, some listed: not in yet
+    if (hub?.settled() && (posts.length || !hub.waiting(() => true))) {
+      keep(who, posts.sort((a, b) => b.t - a.t));
+      return [];
+    }
+    if (posts.length || kept.who !== who) return [];
+    const since = Date.now() / 1000 - KEPT_SECONDS;
+    return kept.items.filter((it) => it.t > since);
+  }
+
   /**
-   * Every post, newest first: Steam's What's New events, then the official posts they don't
-   * already hold. loading: Steam's events haven't come in yet.
+   * Every post, newest first: Steam's What's New events (your games' kept ones until they're in),
+   * then the official posts they don't already hold. loading: Steam's events haven't come in yet.
    */
   function items() {
     const store = eventsStore();
     const events = store ? run(() => store.GetWhatsNewEvents()) : null;
     const loading = Boolean(events && !events.bEventsLoaded && events.bInitialLoadPending);
     const lang = language();
+    const keys = new Set();
+    // Once each: Steam adds its takeover events again on every refetch
     const all = [...(events?.takeoverEvents || []), ...(events?.eventsToShow || [])]
       .map((ev) => eventItem(ev, lang))
-      .filter((it) => it.title);
-    const keys = new Set(all.map((it) => it.key));
+      .filter((it) => it.title && !keys.has(it.key) && keys.add(it.key));
+    all.push(...keptPosts(all, lang));
     for (const it of officialItems()) {
       if (!keys.has(it.key)) all.push(it);
     }
@@ -320,6 +401,33 @@
     // would be a request per game
     for (const it of all) it.avatar = it.kind === 'steam' ? avatarOf(it.clan) : '';
     return { items: all, loading };
+  }
+
+  /*
+   * Steam's show less / more for a post's game, as the News Hub feed applies it (client/home/
+   * news-hub.js): { less, more } while the game has neither, { usual } to take one back; each a
+   * function. Steam reads its lists again after a change, with no word of when they're in: the
+   * listeners are told a moment later.
+   */
+  const REREAD_MS = 2000;
+  let reread = 0;
+  function priority(it) {
+    const store = eventsStore();
+    const appid = Number(it?.ev?.appid) || 0;
+    if (!appid || typeof store?.LowerAppPriorityForApp !== 'function') return null;
+    const change = (method) => () => {
+      Promise.resolve(run(() => store[method](appid)))
+        .then(() => {
+          if (state.destroyed) return;
+          clearTimeout(reread);
+          reread = setTimeout(notify, REREAD_MS);
+        })
+        .catch(() => { /* Steam's request failed: its choice stays as it was */ });
+    };
+    const set = ['GetAppsShowingLess', 'GetAppsShowingMore'].some((list) => run(() => store[list]().includes(appid)));
+    return set
+      ? { usual: change('ResetUserAppPriorityForApp') }
+      : { less: change('LowerAppPriorityForApp'), more: change('RaiseAppPriorityForApp') };
   }
 
   const NEWS_HUB = 'https://store.steampowered.com/news/collection/library/';
@@ -353,15 +461,7 @@
     const clanID = clan ? { GetAccountID: () => clan } : undefined;
     const load = store.LoadPartnerEventGeneric;
     if (typeof load !== 'function') return null;
-    let timer;
-    try {
-      return await Promise.race([
-        load.call(store, clanID, appid, eventid, announcement, 0),
-        new Promise((resolve) => { timer = setTimeout(resolve, 3500); }),
-      ]);
-    } finally {
-      clearTimeout(timer);
-    }
+    return within(load.call(store, clanID, appid, eventid, announcement, 0), 3500, undefined);
   }
 
   let openRequest = 0;
@@ -370,7 +470,7 @@
   async function open(it) {
     const request = ++openRequest;
     if (!it) return;
-    let event = it.ev || null;
+    let event = it.kept ? null : it.ev || null; // a kept post's is looked up by its link
     if (!event && it.url) {
       try {
         event = await resolveOfficialEvent(it);
@@ -399,12 +499,10 @@
     if (it.url) openURL(it.url);
   }
 
-  /** A post opening now is dropped when its lookup returns. */
-  const cancelOpen = () => {
-    openRequest++;
-  };
-
-  /** fn runs whenever Steam's official news or a group's avatar comes in; returns the unsubscribe. */
+  /**
+   * fn runs whenever Steam's official news, a group's avatar or the News Hub feed (it calls
+   * changed()) comes in; returns the unsubscribe.
+   */
   function onChange(fn) {
     listeners.add(fn);
     return () => listeners.delete(fn);
@@ -412,10 +510,12 @@
 
   state.destroy = () => {
     state.destroyed = true;
-    cancelOpen();
+    clearTimeout(reread);
+    openRequest++; // a post opening now is dropped when its lookup returns
     listeners.clear();
     delete SE.news;
   };
 
-  SE.news = { KINDS, items, open, openHub, cancelOpen, onChange };
+  // language, publishedAt, TYPE_KIND: for a game's own posts (client/game-page/news.js)
+  SE.news = { KINDS, TYPE_KIND, items, open, openHub, onChange, changed: notify, priority, language, publishedAt };
 })(window.__se);

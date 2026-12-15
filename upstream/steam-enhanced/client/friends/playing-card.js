@@ -1,6 +1,6 @@
 /*
  * "Playing now": the game list shows who is playing a game when its friends icon is hovered.
- * The theme draws that card itself, for real, as a popup-layer panel (client/shared/popup-layer.js): in
+ * The theme draws that card itself, for real, as a popup-layer panel (client/shared/popups/popup-layer.js): in
  * the page on the Library, in a popup window above a Store or Community page's browser view,
  * which Steam's own hover (drawn in the main window) can't reach above. Steam's hover is hidden.
  * The card carries the attributes client/friends/friend-hover.css styles, the same look

@@ -9,14 +9,14 @@
 
 html.se-store-front {
   --se-tabs-spot-w: clamp(360px, 26vw, 460px);
-  --se-tabs-art-w: 152px;
   --se-tabs-price-w: 190px;
   --se-tabs-gap: 24px;
   --se-tabs-pad: 18px;
 }
 
 /* Steam's backdrop around the whole section: gone, so it sits on the page colour like every other row. */
-html.se-store-front:not(#se-none) :is(.home_tab_section, .home_tab_bg_ctn):has([data-se-tabs]) {
+html.se-store-front:not(#se-none) .home_tab_section:has([data-se-tabs]),
+html.se-store-front:not(#se-none) .home_tab_bg_ctn:has([data-se-tabs]) {
   background: none !important;
   box-shadow: none !important;
   border: 0 !important;
@@ -77,11 +77,13 @@ html.se-store-front:not(#se-none) [data-se-tabs] .home_tab_button .tab_content {
 
 html.se-store-front:not(#se-none) [data-se-tabs] .home_tab_button:is(:hover, :focus-visible) {
   color: var(--se-text) !important;
-  outline: none;
 }
 
 html.se-store-front:not(#se-none) [data-se-tabs] .home_tab_button.active {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -140,36 +142,27 @@ html.se-store-front:not(#se-none) [data-se-tabs] .top_sellers_info:hover {
   opacity: 1;
 }
 
+/* The list's links: the shared buttons with a chevron (ui-buttons.css, rows.css), as "See More" on
+   the other rows; at the row's end */
 html.se-store-front:not(#se-none) .se-tabs__more {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--se-space-2);
-  height: var(--se-ctl);
-  margin-left: auto;
-  padding: 0 var(--se-space-4);
-  border-radius: var(--se-radius-control);
-  background: var(--se-surface-2);
-  box-shadow: var(--se-edge);
-  color: var(--se-text-muted);
-  font-size: var(--se-fs-base);
-  font-weight: 600;
-  text-decoration: none;
-  transition: color var(--se-dur), background-color var(--se-dur);
+  margin-left: auto !important; /* the shared button sets margin with it */
 }
 
+/* No link for this list: hidden. !important: the shared button sets display with it */
 html.se-store-front:not(#se-none) .se-tabs__more:not([href]) {
-  display: none;
+  display: none !important;
 }
 
-html.se-store-front:not(#se-none) .se-tabs__more:is(:hover, :focus-visible) {
-  background: var(--se-selected);
-  color: var(--se-white);
-  outline: none;
+/* The strip's second link beside it, 8px apart: the menu's 24px column gap less 16px.
+   !important: the shared button sets margin with it */
+html.se-store-front:not(#se-none) .se-tabs__more + .se-tabs__more {
+  margin-left: calc(var(--se-space-2) - var(--se-space-5)) !important;
 }
 
 
-/* The link moved up beside the tabs, so Steam's strip under the list goes. */
-html.se-store-front:not(#se-none) [data-se-tabs][data-se-tabs-more] .home_tab_content :is(.see_more_link, .tab_see_more) {
+/* Its links moved up beside the tabs (both, tabs.js), so Steam's strip under the list goes. */
+html.se-store-front:not(#se-none) [data-se-tabs][data-se-tabs-more] .home_tab_content .see_more_link,
+html.se-store-front:not(#se-none) [data-se-tabs][data-se-tabs-more] .home_tab_content .tab_see_more {
   display: none !important;
 }
 
@@ -181,6 +174,9 @@ html.se-store-front:not(#se-none) [data-se-tabs][data-se-tabs-more] .home_tab_co
     grid-template-columns: minmax(0, 1fr) var(--se-tabs-spot-w);
     align-items: start;
     gap: var(--se-tabs-gap);
+    /* Steam gives the columns a min-height (825px, a store stylesheet the picker can't read): the
+       row stretched to it, the spotlight past the list's foot. The list sizes the row instead */
+    min-height: 0;
   }
 
   html.se-store-front:not(#se-none) [data-se-tabs-split] > :not([data-se-tabs-list], [data-se-tabs-spot]) {
@@ -194,7 +190,11 @@ html.se-store-front:not(#se-none) [data-se-tabs][data-se-tabs-more] .home_tab_co
     margin: 0 !important;
   }
 
-  /* The spotlight runs the list's full height; the badge and button are placed over it. */
+  /*
+   * The spotlight runs the list's full height, its foot level with the list's; the card, badge and
+   * button are placed over it (the card below), so its content adds nothing to the row the list
+   * sizes: taller content left the card below the list's foot. The screenshots give way instead.
+   */
   html.se-store-front:not(#se-none) [data-se-tabs-spot] {
     position: relative;
     align-self: stretch;
@@ -207,121 +207,45 @@ html.se-store-front:not(#se-none) [data-se-tabs][data-se-tabs-more] .home_tab_co
     padding: 0 !important;
     background: none !important;
   }
+
+  html.se-store-front:not(#se-none) [data-se-tabs-spot] > #tab_preview_container {
+    position: absolute;
+    inset: 0;
+  }
 }
 
-/* Anything else Steam keeps in the preview column would push the card below the list's top. */
-html.se-store-front:not(#se-none) [data-se-tabs-spot] > :not(#tab_preview_container) {
+/* Anything else Steam keeps in the preview column would push the card below the list's top
+   (the theme's badge and button, placed over the card, stay). */
+html.se-store-front:not(#se-none) [data-se-tabs-spot] > :not(#tab_preview_container, .se-tabs__badge, .se-tabs__foot) {
   display: none !important;
 }
 
 /* ---------- Ranked rows ---------- */
 
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_content_items {
-  display: flex;
-  flex-direction: column;
-  gap: var(--se-space-2);
-  counter-reset: se-tabs-rank;
-}
-
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item {
-  position: relative;
-  display: flex !important;
-  align-items: center;
-  gap: var(--se-space-4);
-  height: auto !important;
-  min-height: 0;
-  margin: 0 !important;
-  padding: var(--se-space-2) var(--se-space-3) var(--se-space-2) var(--se-space-2) !important;
-  border-radius: var(--se-radius-lg);
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--se-text);
-  text-decoration: none;
-  counter-increment: se-tabs-rank;
-  transition: background-color var(--se-dur);
-}
-
+/* The row and its rank: shared/item-row.css. Steam keeps .focus on the row the spotlight shows */
 html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item.focus {
-  background: var(--se-surface-2) !important;
-}
-
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item::before {
-  content: counter(se-tabs-rank);
-  flex: none;
-  width: 28px;
-  color: var(--se-text-faint);
-  font-size: var(--se-fs-xl);
-  font-weight: 700;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item.focus::before {
-  color: var(--se-text);
-}
-
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .tab_item_header {
-  flex: none;
-  float: none !important;
-  width: var(--se-tabs-art-w) !important;
-  height: auto !important;
-  aspect-ratio: 184 / 69;
-  margin: 0 !important;
-  border-radius: var(--se-radius-md);
-  overflow: hidden;
-  background: var(--se-black-30);
-}
-
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .tab_row_capsule {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover;
-  border-radius: 0;
+  background: var(--se-surface-2);
 }
 
 html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .tab_item_content {
   flex: 1 1 auto;
-  min-width: 0;
-  display: flex !important;
+  display: flex;
   align-items: center;
   gap: var(--se-space-4);
-  width: auto !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .tab_item_col:not(.tab_item_price) {
-  flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--se-space-1);
-  float: none !important;
-  width: auto !important;
-}
-
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .tab_item_title {
-  overflow: hidden;
-  color: var(--se-text) !important;
-  font-size: var(--se-fs-lg) !important;
-  font-weight: 700;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  padding: 0;
 }
 
 /* Replaced by front/tabs.js's chips and date column. */
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item[data-se-tabs-row] :is(.tab_item_tags, .tab_item_release_date),
+html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item[data-se-tabs-row] .tab_item_tags,
+html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item[data-se-tabs-row] .tab_item_release_date,
 html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .tab_item_capsule_purchase {
   display: none !important;
 }
 
-
-
 html.se-store-front:not(#se-none) .se-tabs__date {
   flex: none;
-  width: 96px;
+  width: 108px; /* "28 de mar. de 2026" */
   color: var(--se-text-muted);
   font-size: var(--se-fs-sm);
   text-align: right;
@@ -357,48 +281,21 @@ html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .tab_item_purchas
   margin: 0 !important;
 }
 
-/*
- * Wishlist / owned flag and the "•••" options button: on the art's top corners, so they
- * cover neither the rank nor the price. The art starts after the row's padding, the rank
- * column and the gap.
- */
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item {
-  --se-tabs-art-x: calc(8px + 28px + 16px);
-}
-
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .ds_flag {
-  position: absolute !important;
-  top: 13px !important;
-  right: auto !important;
-  bottom: auto !important;
-  left: calc(var(--se-tabs-art-x) + 5px) !important;
-  translate: none !important;
-  z-index: var(--se-z-raised-3);
-  max-width: calc(var(--se-tabs-art-w) - 46px);
-  height: auto !important;
-  padding: var(--se-space-1) var(--se-space-2) !important;
-  overflow: hidden;
-  line-height: 13px !important;
-  text-overflow: ellipsis;
-}
-
 html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item.ds_flagged img {
   opacity: 1 !important;
 }
 
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .ds_options,
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item:hover > .ds_options {
-  top: 11px !important;
-  right: auto !important;
-  inset-inline-end: auto !important;
-  left: calc(var(--se-tabs-art-x) + var(--se-tabs-art-w) - 35px) !important;
-  padding: 0 !important;
-  transition: opacity var(--se-dur-slow);
-}
+/* Narrow windows: the names keep their room. The spotlight slims down, the price column is as wide
+   as its price, and the date column goes: the spotlight beside the list shows the row's date */
+@media (min-width: 911px) and (max-width: 1200px) {
+  html.se-store-front {
+    --se-tabs-spot-w: 300px;
+    --se-tabs-price-w: auto;
+  }
 
-html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item .ds_options > div {
-  width: 30px;
-  height: 30px;
+  html.se-store-front:not(#se-none) .se-tabs__date {
+    display: none;
+  }
 }
 
 /* ---------- Spotlight ---------- */
@@ -407,6 +304,7 @@ html.se-store-front:not(#se-none) #tab_preview_container {
   /* The hero's height comes from the card's width (cqw), whatever the video's own size. */
   container-type: inline-size;
   position: relative;
+  top: 0; /* Steam's 46px (under its tab bar) dropped the card below the list's first row */
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -433,20 +331,24 @@ html.se-store-front:not(#se-none) #tab_preview_container .tab_preview {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-template-rows: auto auto;
-  grid-auto-rows: minmax(96px, 1fr);
+  /* The shots give way first, so the card never outgrows the list beside it */
+  grid-auto-rows: minmax(56px, 1fr);
   gap: var(--se-space-4) var(--se-space-2);
   margin: 0;
-  padding: 0 var(--se-tabs-pad) 4.75rem !important;
+  /* Room at the foot for the View button (.se-tabs__foot): its height and the card's inset, twice */
+  padding: 0 var(--se-tabs-pad) calc(var(--se-ctl) + 2 * var(--se-tabs-pad)) !important;
   overflow: hidden;
   background: none !important;
   border-radius: 0;
 }
 
-/* The focused preview fills the card (and sets its height when the list is shorter); the others fade out stacked over it. */
+/* The focused preview fills the card, shrinking to it (its screenshot rows give way); the others fade
+   out stacked over it. */
 html.se-store-front:not(#se-none) #tab_preview_container .tab_preview.focus {
   position: relative;
   inset: auto !important;
   flex: 1 1 auto;
+  min-height: 0;
 }
 
 html.se-store-front:not(#se-none) #tab_preview_container .tab_preview > * {
@@ -546,42 +448,18 @@ html.se-store-front:not(#se-none) #tab_preview_container .tab_title {
   text-overflow: ellipsis;
 }
 
-/* Review summary as a pill, with the row's release date beside it. */
+/* The review summary: only the shared review chip it holds (shared/review.js), with the row's
+   release date beside it. */
+/* !important: margin, padding, width can come inline from Steam's markup or scripts */
 html.se-store-front:not(#se-none) #tab_preview_container .tab_review_summary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--se-space-half);
+  display: flex;
   width: auto !important;
   max-width: 100%;
-  height: var(--se-ctl-sm);
-  box-sizing: border-box;
   margin: 0 !important;
-  padding: 0 var(--se-space-3) !important;
-  border-radius: var(--se-radius-control);
-  background: var(--se-pill) !important;
-  color: var(--se-text-muted);
-  font-size: var(--se-fs-sm);
+  padding: 0 !important;
+  background: none !important;
   justify-self: start;
   align-self: flex-start;
-}
-
-html.se-store-front:not(#se-none) #tab_preview_container .tab_review_summary .title {
-  display: none;
-}
-
-html.se-store-front:not(#se-none) #tab_preview_container .tab_review_summary .game_review_summary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--se-space-2);
-  font-size: var(--se-fs-sm);
-}
-
-html.se-store-front:not(#se-none) #tab_preview_container .tab_review_summary .game_review_summary::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 html.se-store-front:not(#se-none) .se-tabs__spot-date {
@@ -596,7 +474,7 @@ html.se-store-front:not(#se-none) #tab_preview_container .tab_preview_details:ha
   column-gap: var(--se-space-3);
 }
 
-html.se-store-front:not(#se-none) #tab_preview_container .tab_preview_details:has(.se-tabs__spot-date) > :not(.tab_review_summary, .se-tabs__spot-date) {
+html.se-store-front:not(#se-none) #tab_preview_container .tab_preview_details > :not(.tab_review_summary, .se-tabs__spot-date):is(.se-tabs__spot-date ~ *, :has(~ .se-tabs__spot-date)) {
   grid-column: 1 / -1;
 }
 
@@ -611,11 +489,6 @@ html.se-store-front:not(#se-none) #tab_preview_container .tab_preview .tags {
 
 html.se-store-front:not(#se-none) #tab_preview_container .tab_preview .tags:not(:has(> a)) {
   display: none;
-}
-
-html.se-store-front:not(#se-none) #tab_preview_container .tab_preview .tags > a {
-  color: var(--se-text-dim) !important;
-  transition: color var(--se-dur), background-color var(--se-dur);
 }
 
 html.se-store-front:not(#se-none) #tab_preview_container .tab_preview .tags > a:hover {
@@ -672,18 +545,19 @@ html.se-store-front:not(#se-none) .se-tabs__view {
 
 html.se-store-front:not(#se-none) .se-tabs__view:is(:hover, :focus-visible) {
   filter: brightness(1.1);
-  outline: none;
 }
 
 
 /* No row focused yet (the preview builds on first hover): hide the overlays. */
-html.se-store-front:not(#se-none) #tab_preview_container[data-se-tabs-idle] ~ :is(.se-tabs__badge, .se-tabs__foot) {
+html.se-store-front:not(#se-none) #tab_preview_container[data-se-tabs-idle] ~ .se-tabs__badge,
+html.se-store-front:not(#se-none) #tab_preview_container[data-se-tabs-idle] ~ .se-tabs__foot {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.se-store-front:not(#se-none) [data-se-tabs] :is(.tab_row_item, .home_tab_button),
-  html.se-store-front:not(#se-none) :is(.se-tabs__more, .se-tabs__view) {
+  html.se-store-front:not(#se-none) [data-se-tabs] .tab_row_item,
+  html.se-store-front:not(#se-none) [data-se-tabs] .home_tab_button,
+  html.se-store-front:not(#se-none) .se-tabs__view {
     transition: none;
   }
 }

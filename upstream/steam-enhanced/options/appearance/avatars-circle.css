@@ -1,0 +1,7 @@
+/* Theme setting (client/shared/settings/settings.js): Avatars, Circle. Every avatar: those on
+   the avatar radius and those that keep a corner of their own (--se-avatar-shape, core/tokens.css).
+   Doubled :root outranks core/tokens.css. */
+:root:root {
+  --se-avatar-radius: 50%;
+  --se-avatar-shape: 50%;
+}

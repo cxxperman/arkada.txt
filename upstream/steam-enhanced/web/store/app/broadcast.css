@@ -1,0 +1,521 @@
+/*
+ * A live broadcast in Steam's own player, where the theme's (app/broadcast.js, hls.js) can't play
+ * it (app/hero.js: the hero's LIVE chip then marks #broadcast [data-se-viewer] and opens Steam's
+ * player). Steam's own player, every function of it (the
+ * timeline back through the broadcast, ±15 s, the live edge, quality and captions, volume, fit,
+ * the viewer count, chat, share, settings, pop-out), framed as the screenshot viewer: the page
+ * dimmed behind, the header (LIVE, the title, Steam's links bar, its fold button as the ×), the
+ * video (its chat beside it once shown). Steam's side banners go. While Steam has it open
+ * (.KcqUD5hkzyk-, its fold button's open state); folded, app/summary.css hides it.
+ *
+ * Steam's markup (broadcast_embeddable chunk): #broadcast > div > .broadcast_embed_top_ctn_trgt
+ * (inline max-height) > .broadcast_brd_ctn_trgt > .bordered_title_trgt (the title bar) +
+ * .embeddable_ctn_trgt (a grid, inline max-height; .broadcast_chat_expanded with the chat shown:
+ * the banners .HEBZJhZ641A- / .UHu5FWxee0A-, the right one holding the chat, .ChatPanel, once
+ * shown; the video .SObNBjtfgbU- with .videoContainer > video + .videoControls; .viewer_bar).
+ * !important throughout: Steam's chunk, app/summary.css's bar rules and shared/layout.css's page
+ * column (#broadcast is a .page_content) set these at equal or higher weight, or inline.
+ */
+
+/* The page column holding #broadcast is its own stacking layer (z-index 0), under the store's
+   menu bar: raised over it while the viewer is open. !important: that layer's z-index is Steam's. */
+html.se-viewer-open #responsive_page_template_content:has(#broadcast[data-se-viewer]) {
+  z-index: var(--se-z-popover) !important;
+}
+
+/* The viewer: as the screenshot viewer (app/summary-viewer.css .se-viewer, its --se-viewer-pad),
+   over the whole window: the page dimmed and blurred behind, the header across the top, the video
+   as large as the window allows below it, the chat beside it once shown. */
+html.se-app-hero-on #broadcast[data-se-viewer]:has(.KcqUD5hkzyk-) {
+  /* The video's room: the window less the padding, the header and its gap; less the chat's
+     column and gap with the chat shown. The video takes the most of it at 16:9; with the chat,
+     the two move left by half what's left over, so they sit centred as one. */
+  --se-bc-h: calc(100vh - 2 * var(--se-viewer-pad) - var(--se-ctl) - var(--se-space-4));
+  --se-bc-w: calc(100vw - 2 * var(--se-viewer-pad));
+  --se-bc-video: min(var(--se-bc-w), var(--se-bc-h) * 16 / 9);
+
+  position: fixed !important;
+  inset: 0;
+  z-index: var(--se-z-popover);
+  display: block !important;
+  box-sizing: border-box;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: var(--se-viewer-pad);
+  background: color-mix(in srgb, var(--se-bg) 94%, transparent);
+  backdrop-filter: var(--se-blur-panel);
+  animation: se-viewer-in var(--se-dur-slow) var(--se-ease);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer]:has(.broadcast_chat_expanded) {
+  --se-bc-w: calc(100vw - 2 * var(--se-viewer-pad) - 340px - var(--se-space-3));
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] > div,
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_embed_top_ctn_trgt {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+}
+
+/* Steam's frame becomes one grid filling the viewer, no card of its own. Its title bar and player
+   grid give their boxes to it (display: contents): the header row is LIVE, the title, Steam's
+   links bar and the fold button as the ×; the body the video, Steam's chat in the last column
+   once shown (that column also holds the ×; the links bar spans both, kept clear of the ×, so it
+   sits beside it with the chat shown or not). */
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_brd_ctn_trgt {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: var(--se-ctl) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--se-space-4) var(--se-space-3);
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important; /* Steam's dark gradient */
+  text-align: start !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_brd_ctn_trgt:has(> .broadcast_chat_expanded) {
+  grid-template-columns: auto minmax(0, 1fr) auto 340px;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .bordered_title_trgt,
+html.se-app-hero-on #broadcast[data-se-viewer] .embeddable_ctn_trgt {
+  display: contents !important;
+}
+
+/* The header: LIVE as a red badge, the title in normal case */
+html.se-app-hero-on #broadcast[data-se-viewer] .bordered_title_trgt > :first-child {
+  grid-area: 1 / 1;
+  padding: var(--se-space-1) var(--se-space-2) !important;
+  border-radius: var(--se-radius-sm) !important;
+  background: color-mix(in srgb, var(--se-live) 18%, transparent) !important;
+  color: var(--se-live) !important;
+  font-size: var(--se-fs-xs) !important;
+  font-weight: 700 !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .bordered_title_trgt > :nth-child(2) {
+  grid-area: 1 / 2;
+  color: var(--se-text);
+  font-size: var(--se-fs-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .bordered_title_trgt > :nth-child(2)::before {
+  content: none;
+}
+
+/* The ×: the screenshot viewer's close button (its box Steam's tooltip holder, its icon Steam's
+   fold button) */
+html.se-app-hero-on #broadcast[data-se-viewer] .bordered_title_trgt > :nth-child(3) {
+  grid-area: 1 / 4;
+  justify-self: end;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .bordered_title_trgt > :nth-child(3) .tool-tip-source {
+  display: grid;
+  place-items: center;
+  width: var(--se-ctl);
+  height: var(--se-ctl);
+  box-sizing: border-box;
+  border: 1px solid var(--se-glass-btn-line);
+  border-radius: var(--se-radius-control);
+  background: var(--se-glass-btn);
+  cursor: pointer;
+  transition: background var(--se-dur);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .bordered_title_trgt > :nth-child(3) .tool-tip-source:hover {
+  background: var(--se-glass-btn-hover);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .bordered_title_trgt > :nth-child(3) .tool-tip-source > .KcqUD5hkzyk- {
+  width: 18px !important;
+  height: 18px !important;
+  padding: 0 !important;
+  border-radius: 0;
+  background: var(--se-text) !important;
+  -webkit-mask: var(--se-icon-close-sm) center / contain no-repeat;
+  mask: var(--se-icon-close-sm) center / contain no-repeat;
+}
+
+/* The video centred in its room, or with the chat beside it; Steam's banners go. */
+html.se-app-hero-on #broadcast[data-se-viewer] .HEBZJhZ641A-,
+html.se-app-hero-on #broadcast[data-se-viewer] .embeddable_ctn_trgt:not(.broadcast_chat_expanded) > .UHu5FWxee0A- {
+  display: none !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .SObNBjtfgbU- {
+  grid-area: 2 / 1 / 3 / -1 !important;
+  justify-self: center;
+  width: var(--se-bc-video) !important;
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  box-shadow: var(--se-shadow-lg);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_chat_expanded > .SObNBjtfgbU-,
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_chat_expanded > .UHu5FWxee0A- {
+  translate: calc((var(--se-bc-w) - var(--se-bc-video)) / -2) 0;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_chat_expanded > .SObNBjtfgbU- {
+  grid-area: 2 / 1 / 3 / 4 !important;
+  justify-self: end;
+}
+
+/* The chat: a card beside the video, as tall as it */
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_chat_expanded > .UHu5FWxee0A- {
+  grid-area: 2 / 4 !important;
+  display: flex !important;
+  width: auto !important;
+  height: calc(var(--se-bc-video) * 9 / 16) !important;
+  max-height: none !important;
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_chat_expanded > .UHu5FWxee0A- > div {
+  flex: 1;
+  min-height: 0;
+  height: auto !important;
+}
+
+/* ---------- Steam's controls in the theme's look ----------
+ * .videoControls > .videoControlsBottom > .videoTimelineMain (.STV_timelineContainer: the time,
+ * .DialogLabel, and .VideoTimelineSlider: .STV_timelineValue watched, .STV_timelineGhostValue,
+ * .STV_timelineNoVideo, .STV_timelineGrabber_Wrapper) + .STV_BroadcastController (.PlayControls:
+ * ±15 s .videoControlJump, .buttonPlayPause, .jumpToMarker hidden without markers; .GoLive >
+ * .videoControlGoLive[.isLiveEdge] > .jumpGoLive "Live"; .STV_BroadcastSettings: .VideoSettings,
+ * .BroadcastVolumeControl > .HighestVolume + .BroadcastVolumeSlider (_Track, _Fill, _Thumb:
+ * Steam's own look, its parts placed by its own sizes), .videoControlFitWidth >
+ * .BroadcastFullscreenToggle). Each
+ * button an SVG Steam fills itself: drawn in currentColor on the theme's glass squares. */
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlsBottom {
+  padding: var(--se-space-6) var(--se-space-4) var(--se-space-3) !important;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--se-bg-ink) 88%, transparent)) !important;
+}
+
+/* Steam's own insets (the timeline 48px down and 60px in, the buttons 64px in) go: the bar
+   runs the video's width at the panel's padding. */
+html.se-app-hero-on #broadcast[data-se-viewer] .videoTimelineMain {
+  margin: 0 0 var(--se-space-2) !important;
+}
+
+/* One row: ±15 s and play, Go live, then volume, settings and fit at the end (Steam centres
+   the play buttons between two spacers) */
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_BroadcastController {
+  display: flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  margin: 0 !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_BroadcastController > .LeftSpacer {
+  display: none !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_BroadcastController > .videoControlsButtons {
+  display: flex !important;
+  flex: none !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  width: auto !important;
+  margin: 0 !important;
+}
+
+/* Volume, settings and fit at the end, spaced apart so the volume slider never runs into fit */
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_BroadcastController > .STV_BroadcastSettings {
+  display: flex !important;
+  flex: none !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  width: auto !important;
+  margin-inline-start: auto !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .BroadcastVolumeControl {
+  order: -1;
+}
+
+/* The timeline: a thin track, what's watched in the accent, the grabber a small disc */
+html.se-app-hero-on #broadcast[data-se-viewer] .VideoTimelineSlider {
+  height: 4px !important;
+  border-radius: 2px;
+  background: var(--se-white-14) !important;
+  box-shadow: none !important; /* Steam's black glow under the track */
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineValue,
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineGhostValue,
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineNoVideo {
+  height: 100% !important;
+  border-radius: inherit;
+  background-image: none !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineValue {
+  background-color: var(--se-accent) !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineGhostValue {
+  background-color: var(--se-white-14) !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineNoVideo {
+  background-color: transparent !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineGrabber svg {
+  display: none;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineGrabber {
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50%;
+  background: var(--se-white) !important;
+  box-shadow: var(--se-shadow-sm);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .STV_timelineContainer .DialogLabel {
+  color: var(--se-text-dim) !important;
+  font-size: var(--se-fs-xs) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The buttons: glass squares, Steam's icons in the text colour */
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlButton {
+  display: inline-grid !important;
+  place-items: center;
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  border-radius: var(--se-radius-control);
+  background: var(--se-glass-btn) !important;
+  color: var(--se-text) !important;
+  transition: background var(--se-dur);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlButton:hover {
+  background: var(--se-glass-btn-hover) !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlButton svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Their filled shapes (paths) in the text colour; the ±15 icons' boxes (polylines, shown and
+   hidden by their own opacity) stay Steam's outlines. */
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlButton svg path {
+  fill: currentColor !important;
+}
+
+/* ±15 s: the arrow and its number side by side (Steam lays the number over a bigger icon) */
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlJump {
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--se-space-1);
+  width: auto !important;
+  padding: 0 var(--se-space-2) !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .jumpAheadValue {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  color: currentColor !important;
+  font-size: var(--se-fs-xs) !important;
+  font-weight: 700;
+}
+
+/* Go live: a red dot and Steam's word, the button red at the live edge (behind it, a click
+   returns there) */
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlGoLive {
+  display: inline-flex !important;
+  gap: var(--se-space-2);
+  width: auto !important;
+  padding: 0 var(--se-space-3) !important;
+  color: var(--se-text) !important;
+  font-size: var(--se-fs-sm) !important;
+  font-weight: 600;
+  text-transform: none;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlGoLive::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--se-live);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlGoLive.isLiveEdge {
+  background: color-mix(in srgb, var(--se-live) 22%, transparent) !important;
+  color: var(--se-live) !important;
+}
+
+/* Its word in the button (Steam places it beside, in its own blue); its icon goes */
+html.se-app-hero-on #broadcast[data-se-viewer] .jumpGoLive {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  margin: 0 !important;
+  color: inherit !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .videoControlGoLive svg {
+  display: none !important;
+}
+
+/* Steam's links bar in the header row, before the × (the panel grid above): the viewer count,
+   then Share, Pop out, Chat and settings as the screenshot viewer's buttons, its own words and icons. */
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_bar {
+  grid-area: 1 / 3 / 2 / 5 !important;
+  justify-self: end;
+  display: flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-ctl) !important;
+  margin: 0 calc(var(--se-ctl) + var(--se-space-3)) 0 0 !important;
+  padding: 0 !important;
+  background: none !important; /* Steam's dark gradient bar */
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_count {
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-ctl);
+  padding: 0 var(--se-space-3) !important;
+  box-sizing: border-box;
+  border: 1px solid var(--se-glass-btn-line);
+  border-radius: var(--se-radius-control);
+  background: var(--se-glass-btn);
+  color: var(--se-text) !important;
+  font-size: var(--se-fs-sm) !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_count::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-group) center / contain no-repeat;
+  mask: var(--se-icon-group) center / contain no-repeat;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_count svg,
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links svg {
+  display: none !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links {
+  display: flex !important;
+  gap: var(--se-space-2);
+  margin: 0 !important;
+  padding: 0 !important; /* Steam's 5px */
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links > div {
+  display: flex !important; /* Steam's chunk hides Show Chat and Share in a narrow window */
+  height: var(--se-ctl);
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  border: 1px solid var(--se-glass-btn-line);
+  border-radius: var(--se-radius-control);
+  background: var(--se-glass-btn) !important;
+  color: var(--se-text);
+  transition: background var(--se-dur);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links > div:hover {
+  background: var(--se-glass-btn-hover) !important;
+}
+
+/* Each link fills its button (the click lands anywhere on it): an icon, then a word */
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links a {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: var(--se-space-2);
+  min-width: var(--se-ctl);
+  height: 100%;
+  margin: 0 !important;
+  padding: 0 var(--se-space-3) !important;
+  box-sizing: border-box;
+  color: inherit !important;
+  font-size: 0 !important; /* Steam's words, the theme's shorter ones after */
+  text-decoration: none !important;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links a::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--se-link-icon) center / contain no-repeat;
+  mask: var(--se-link-icon) center / contain no-repeat;
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links a::after {
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+}
+
+/* Share, Pop out, Chat, settings */
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links > .ZfSk6AxA-Tw-:not(:has(> .SVGIcon_ChatBubble)) {
+  order: 1;
+  --se-link-icon: var(--se-icon-share);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links > .ZfSk6AxA-Tw-:not(:has(> .SVGIcon_ChatBubble)) a::after {
+  content: var(--se-t-share, "Share");
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links > .tool-tip-source:has(> .HbhpxnAX2Kk-) {
+  order: 2;
+  --se-link-icon: var(--se-icon-external);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links .HbhpxnAX2Kk-::after {
+  content: var(--se-t-pop-out, "Pop out");
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links > .ZfSk6AxA-Tw-:has(> .SVGIcon_ChatBubble) {
+  order: 3;
+  --se-link-icon: var(--se-icon-bubble);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links > .ZfSk6AxA-Tw-:has(> .SVGIcon_ChatBubble) a::after {
+  content: var(--se-t-chat, "Chat");
+}
+
+/* Chat shown: its button on */
+html.se-app-hero-on #broadcast[data-se-viewer] .broadcast_chat_expanded .viewer_links > .ZfSk6AxA-Tw-:has(> .SVGIcon_ChatBubble) {
+  background: var(--se-accent-tint) !important;
+  color: var(--se-accent);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links > .tool-tip-source:has(> .Yb1KTWt-6pE-) {
+  order: 4;
+  --se-link-icon: var(--se-icon-settings);
+}
+
+html.se-app-hero-on #broadcast[data-se-viewer] .viewer_links .Yb1KTWt-6pE- {
+  padding: 0 !important;
+}

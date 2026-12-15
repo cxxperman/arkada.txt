@@ -1,0 +1,5 @@
+/* Theme setting (client/shared/settings/settings.js): Keyboard shortcuts, Off. The theme's shortcuts stop
+   (client/header/header-shortcuts.js), so menus no longer show them beside their rows. */
+.se-menu-keys {
+  display: none;
+}

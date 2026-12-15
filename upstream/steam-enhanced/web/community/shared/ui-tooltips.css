@@ -77,9 +77,10 @@ html.se-community-ui div.hover:has(.hover_box)::after {
 }
 
 /* Anything in the popup beside the card and its wrappers is Steam's decoration (a backing box
-   the card's size, set a few pixels higher, showed at its top corners) */
+   the card's size, set a few pixels higher, showed at its top corners): each box beside the card
+   or a wrapper of it, which hides all inside it */
 /* !important: display can come inline from Steam's markup or scripts */
-html.se-community-ui div.hover:has(.hover_box) :not(.hover_box, .hover_box *, :has(.hover_box)) {
+html.se-community-ui div.hover :not(.hover_box, .hover_box *, :has(.hover_box)):is(.hover_box ~ *, :has(~ .hover_box), :has(.hover_box) ~ *, :has(~ * .hover_box)) {
   display: none !important;
 }
 
@@ -101,7 +102,8 @@ html.se-community-ui .hover_box {
   }
 }
 
-html.se-community-ui .hover_box :is(.content, .contentNoTopPadding) {
+html.se-community-ui .hover_box .content,
+html.se-community-ui .hover_box .contentNoTopPadding {
   padding: var(--se-space-4);
 }
 
@@ -109,13 +111,16 @@ html.se-community-ui .hover_box .contentNoTopPadding {
   padding-top: 0;
 }
 
-html.se-community-ui .hover_box :is(h4, .hoverWorkshopItemTitle) {
+html.se-community-ui .hover_box h4:not(.se-none),
+html.se-community-ui .hover_box .hoverWorkshopItemTitle {
   margin: 0 0 var(--se-space-2);
   color: var(--se-white);
   font: var(--se-type-body-lg);
 }
 
-html.se-community-ui .hover_box :is(p, .hover_body_block, .hoverWorkshopItemDesc) {
+html.se-community-ui .hover_box p:not(.se-none),
+html.se-community-ui .hover_box .hover_body_block,
+html.se-community-ui .hover_box .hoverWorkshopItemDesc {
   margin: 0;
   color: var(--se-text-muted);
   font: var(--se-type-small);
@@ -134,20 +139,23 @@ html.se-community-ui .hover_box .friends_favorited_text {
   font: var(--se-type-small);
 }
 
-html.se-community-ui .hover_box :is(.friend_favorited_blocks_row, .hover_friend_block_row) {
+html.se-community-ui .hover_box .friend_favorited_blocks_row,
+html.se-community-ui .hover_box .hover_friend_block_row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--se-space-2);
 }
 
-html.se-community-ui .hover_box :is(.friend_favorited_block_container, .hover_friend_block_container) {
+html.se-community-ui .hover_box .friend_favorited_block_container,
+html.se-community-ui .hover_box .hover_friend_block_container {
   float: none;
   width: var(--se-tile);
   height: var(--se-tile);
   margin: 0;
 }
 
-html.se-community-ui .hover_box :is(.friend_favorited_block, .hover_friend_block) {
+html.se-community-ui .hover_box .friend_favorited_block,
+html.se-community-ui .hover_box .hover_friend_block {
   height: 100%;
 }
 

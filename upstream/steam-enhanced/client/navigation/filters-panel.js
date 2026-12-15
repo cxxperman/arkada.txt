@@ -3,12 +3,12 @@
  * library, under the page's browser view, where it can't be seen; so the Filters button there
  * opens Steam's filter component (the one inside its panel, given the same props: the library's
  * filter and its change handler) rendered by the theme in a popup-layer panel
- * (client/shared/popup-layer.js), under the title-bar search like the library's. Filters set here apply
+ * (client/shared/popups/popup-layer.js), under the title-bar search like the library's. Filters set here apply
  * to the library as if set in Steam's own panel. Both panels get a Clear button in their header.
  * client/navigation/filters-panel.css styles both.
  */
 ((SE) => {
-  const { C } = SE;
+  const { C, t } = SE;
   SE.filtersPanel?.destroy?.();
 
   const layer = SE.layer;
@@ -63,14 +63,14 @@
       button = doc.createElement('button');
       button.type = 'button';
       button.className = 'se-filters-clear';
-      button.append(doc.createTextNode('Clear'), Object.assign(doc.createElement('span'), { className: 'se-filters-clear-count' }));
+      button.append(doc.createTextNode(t('Clear')), Object.assign(doc.createElement('span'), { className: 'se-filters-clear-count' }));
       button.addEventListener('click', onClear);
       header.append(button);
     }
     clears.set(button, { pane: paneEl, props });
     const count = activeCount(props.appFilter);
     const text = String(count);
-    const label = `Clear ${count} ${count === 1 ? 'filter' : 'filters'}`;
+    const label = t.n(count, 'Clear {n} filter', 'Clear {n} filters');
     const countEl = button.lastElementChild;
     if (countEl.textContent !== text) countEl.textContent = text;
     if (button.hidden !== !count) button.hidden = !count;
@@ -185,7 +185,7 @@
       }
       return unrender;
     });
-    // A panel whose window never came (client/shared/popup-layer.js gives up on it) falls back.
+    // A panel whose window never came (client/shared/popups/popup-layer.js gives up on it) falls back.
     giveUp = setTimeout(() => {
       giveUp = 0;
       if (panel === watched && (watched.released || !pane)) {

@@ -1,0 +1,191 @@
+/*
+ * Game page › the news carousel on top of the feed (client/game-page/news.js): a heading row (News,
+ * View all news, the arrows) over four or six cards to a view, each its picture (the
+ * newest tagged Latest), its kind and date and its title. The feed's own copies are hidden. Home's
+ * What's New draws the same cards and arrows (client/home/stage/stage-panels.css fits them there).
+ */
+
+/* Steam's posts in the carousel, and a day that held only news */
+[data-se-sec="activity"] [data-se-in-news]:not(#se-none),
+[data-se-sec="activity"] [data-se-news-day]:not(#se-none) {
+  display: none !important; /* !important: the feed's entries and days set their display !important */
+}
+
+.se-news {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2); /* and the 9 px the 32 px row keeps under its label: the side cards' 16, near enough */
+  min-width: 0;
+}
+
+.se-news-head {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  /* The heading on the side cards' line (My review's): the row is the arrows' 32 px, the label
+     centred in it, so it rises by half of what the arrows add */
+  margin-top: calc((var(--se-label-lh) - 32px) / 2);
+}
+
+/* The heading as the side cards' (overview.css SectionHeader) */
+.se-news-label {
+  margin-right: auto;
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-text-dim);
+}
+
+.se-news-page {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  color: var(--se-text);
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease), opacity var(--se-dur) var(--se-ease);
+}
+
+.se-news-page::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+}
+
+.se-news-page[data-dir="-1"]::before {
+  transform: rotate(90deg);
+}
+
+.se-news-page[data-dir="1"]::before {
+  transform: rotate(-90deg);
+}
+
+/* The arrows a pair, closer to each other than to View all news */
+.se-news-page + .se-news-page {
+  margin-left: calc(var(--se-space-1) - var(--se-space-3));
+}
+
+.se-news-page:hover:not([disabled]) {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.se-news-page[disabled] {
+  opacity: .4;
+  cursor: default;
+}
+
+/* Four cards to a view (more on a wide page, below), paged by the arrows (no bar: --se-bar) */
+.se-news-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 3 * var(--se-space-5)) / 4);
+  gap: var(--se-space-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  --se-bar: none;
+}
+
+/* A wide game page: six to a view (a page's width: news-cards.js). Home's What's New sets
+   its own (stage-panels.css) */
+._27RcNu8aXKBpYkHcNNrt-X > .se-news {
+  container-type: inline-size;
+}
+
+@container (min-width: 1800px) {
+  ._27RcNu8aXKBpYkHcNNrt-X > .se-news .se-news-track {
+    grid-auto-columns: calc((100% - 5 * var(--se-space-5)) / 6);
+  }
+}
+
+.se-news-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.se-news-art {
+  position: relative;
+  /* A block: the 16:9 box holds even with no picture in it (a span's aspect-ratio does nothing) */
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--se-radius-lg);
+  background: var(--se-surface-2);
+}
+
+.se-news-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--se-dur) var(--se-ease);
+}
+
+/* A text-only post: the game's hero art, a step darker, so it reads as the game's rather than the
+   post's own picture */
+.se-news-img-game {
+  filter: brightness(.7) saturate(.85);
+}
+
+.se-news-card:hover .se-news-img {
+  transform: scale(1.03);
+}
+
+/* The newest post's tag: Home's What's New tag (client/home/whats-new.css) */
+.se-news-tag {
+  position: absolute;
+  top: var(--se-space-2);
+  left: var(--se-space-2);
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-sm);
+  background: var(--se-chip-hover);
+  font: var(--se-label-font);
+  line-height: 28px;
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--se-eyebrow-color);
+}
+
+.se-news-kind {
+  margin-top: var(--se-space-1);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-accent);
+}
+
+.se-news-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 700 var(--se-fs-md)/1.35 var(--se-font);
+  color: var(--se-text);
+}
+
+.se-news-card:hover .se-news-title {
+  color: var(--se-text-strong);
+}

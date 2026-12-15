@@ -16,6 +16,7 @@
   const web = window.__seWeb;
 
   web.define(async (dom) => {
+    const { t } = dom;
     const [{ mountTable }] = await Promise.all([Promise.resolve(web.parts.table), dom.ready()]);
     const table = document.querySelector('#main_content table.account_table');
     const body = table?.tBodies[0];
@@ -35,11 +36,11 @@
         const item = [...row.cells].find((cell) => !cell.matches('.license_date_col, .license_acquisition_col'));
         if (item) mark(item, 'data-se-licenses-item');
       },
-      placeholder: 'Search this page',
-      searchLabel: 'Search licenses on this page',
-      typesLabel: 'Acquisition method',
-      emptyText: 'No licenses on this page match.',
-      countText: (total) => `${total} on this page`,
+      placeholder: t('Search this page'),
+      searchLabel: t('Search licenses on this page'),
+      typesLabel: t('Acquisition method'),
+      emptyText: t('No licenses on this page match.'),
+      countText: (total) => t.n(total, '{n} on this page', '{n} on this page'),
     });
 
     // The paginator: Steam's text stays; its arrow images give way to the theme's chevrons

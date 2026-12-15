@@ -14,6 +14,7 @@
 (() => {
   'use strict';
   const web = window.__seWeb;
+  const { t } = web.dom;
 
   const ROLE = 'data-se-wl';
   const ASSETS = 'https://shared.fastly.steamstatic.com/store_item_assets/';
@@ -34,16 +35,19 @@
   const price = (app) => app.best_purchase_option ?? null;
   const cents = (app) => (app.is_free ? 0 : num(price(app)?.final_price_in_cents));
   const discount = (app) => num(price(app)?.discount_pct);
-  const comingSoon = (app) => Boolean(app.release?.is_coming_soon ?? app.is_coming_soon);
+  const { comingSoon } = web.parts.wishlistData; // data.js, listed before
   const released = (app) => num(app.release?.steam_release_date);
   const review = (app) => app.reviews?.summary_filtered ?? null;
 
-  /** "Under $15.00" → 1500 (cents); the datalist's labels are in the store's currency. */
+  /**
+   * "Under $15.00" → 1500 (cents). A two-digit tail is the decimals; any other separator groups
+   * thousands ("Rp 150.000", "150.000₫") or ends whole euros ("15,--€"). A game's own price is no
+   * scale: Steam writes "19,99€" beside a label's "15,--€".
+   */
   const limitCents = (label) => {
-    const digits = (label ?? '').replace(/[^\d.,]/g, '');
+    const digits = Number(String(label ?? '').replace(/\D/g, ''));
     if (!digits) return Infinity;
-    const normal = /,\d{2}$/.test(digits) ? digits.replace(/\./g, '').replace(',', '.') : digits.replace(/,/g, '');
-    return Math.round(parseFloat(normal) * 100);
+    return /[.,]\d{2}\D*$/.test(label) ? digits : digits * 100;
   };
 
   /** What Steam's controls ask for, read from its inputs. */
@@ -96,7 +100,9 @@
     [/price/, (a, b) => cents(a) - cents(b)],
     [/discount/, (a, b) => discount(b) - discount(a)],
     [/added/, (a, b) => num(b.date_added) - num(a.date_added)],
-    [/release/, (a, b) => (released(b) || Infinity) - (released(a) || Infinity)],
+    // Newest first, a game without a date last, as Steam's list has it (Infinity put those first, and
+    // two of them compared as NaN)
+    [/release/, (a, b) => (released(b) || 0) - (released(a) || 0)],
     [/review/, (a, b) => num(review(b)?.review_score) - num(review(a)?.review_score) || num(review(b)?.percent_positive) - num(review(a)?.percent_positive)],
   ];
   const byRank = (a, b) => a.rank - b.rank;
@@ -109,7 +115,7 @@
   /** The shared price chip's markup (shared/ui-price.css): badge, then was over now. */
   const priceChip = (dom, app) => {
     const option = price(app);
-    if (app.is_free) return dom.el('div', { [ROLE]: 'own-price', 'data-se-price': true }, [dom.el('div', { 'data-se-price-now': true, text: 'Free' })]);
+    if (app.is_free) return dom.el('div', { [ROLE]: 'own-price', 'data-se-price': true }, [dom.el('div', { 'data-se-price-now': true, text: t('Free') })]);
     if (!option?.formatted_final_price) return null;
     const pct = discount(app);
     return dom.el('div', { [ROLE]: 'own-price', 'data-se-price': true }, [
@@ -131,7 +137,7 @@
     const facts = [];
     const summary = review(app);
     if (summary?.review_score_label && num(summary.review_count)) facts.push(['review', summary.review_score_label, lean(num(summary.review_score))]);
-    if (comingSoon(app)) facts.push(['date', app.release?.custom_release_date_message || 'Coming soon']);
+    if (comingSoon(app)) facts.push(['date', app.release?.custom_release_date_message || t('Coming soon')]);
     else if (released(app)) facts.push(['date', String(new Date(released(app) * 1000).getFullYear())]);
     return facts;
   };
@@ -153,25 +159,25 @@
         img.src = fallback;
       }
     }, { once: true });
-    const rank = own ? dom.el('span', { [ROLE]: 'own-grid-rank', text: `#${app.rank}`, title: 'Your rank' }) : null;
-    const buyLabel = own ? 'Add to Cart' : 'Purchase as a Gift';
+    const rank = own ? dom.el('span', { [ROLE]: 'own-grid-rank', text: `#${app.rank}`, title: t('Your rank') }) : null;
+    const name = app.name ?? '';
     // The card holds the hover shadow; its contents sit in a wrapper that skips rendering
     // off-screen (content-visibility on the card itself would clip the shadow).
     return dom.el('article', { [ROLE]: 'own-grid-card', 'data-se-wl-app': String(app.appid) }, [dom.el('div', { [ROLE]: 'own-grid-inner' }, [
       dom.el('a', { [ROLE]: 'own-grid-art', href, tabIndex: -1, 'aria-hidden': 'true' }, [img, rank]),
       dom.el('div', { [ROLE]: 'own-grid-body' }, [
-        dom.el('a', { [ROLE]: 'own-grid-title', href, text: app.name || `App ${app.appid}`, title: app.name || '' }),
+        dom.el('a', { [ROLE]: 'own-grid-title', href, text: app.name || t('App {appid}', { appid: app.appid }), title: app.name || '' }),
         dom.el('div', { [ROLE]: 'own-grid-facts' }, factLine(app).map(([kind, text, leaning]) => dom.el('span', { [ROLE]: 'own-grid-fact', 'data-se-wl-fact': kind, 'data-se-wl-review': leaning, text }))),
         dom.el('div', { [ROLE]: 'own-grid-tags' }, app.tagNames.slice(0, CARD_TAGS).map((tag) => dom.el('span', { [ROLE]: 'own-grid-tag', class: 'se-chip-tag', text: tag }))),
         dom.el('div', { [ROLE]: 'own-grid-buy' }, [
           priceChip(dom, app),
-          comingSoon(app) && !price(app) ? dom.el('span', { [ROLE]: 'own-grid-soon', text: 'Coming soon' }) : null,
+          comingSoon(app) && !price(app) ? dom.el('span', { [ROLE]: 'own-grid-soon', text: t('Coming soon') }) : null,
           dom.el('a', {
             [ROLE]: 'own-grid-cart',
             'data-se-wl-gift': own ? null : true,
             href: `${href}#game_area_purchase`,
-            title: `${buyLabel} on the store page`,
-            'aria-label': `${buyLabel}: ${app.name ?? ''}`,
+            title: own ? t('Add to Cart on the store page') : t('Purchase as a Gift on the store page'),
+            'aria-label': own ? t('Add to Cart: {name}', { name }) : t('Purchase as a Gift: {name}', { name }),
           }),
         ]),
       ]),
@@ -183,8 +189,8 @@
    * its Sort menu's text). Returns { node, setApps(apps, own), render(), count() }.
    */
   const create = (dom, getState) => {
-    const grid = dom.el('div', { [ROLE]: 'own-grid', role: 'list', 'aria-label': 'Wishlist' });
-    const empty = dom.el('p', { [ROLE]: 'own-grid-empty', text: 'Nothing on your wishlist matches these filters.', hidden: true });
+    const grid = dom.el('div', { [ROLE]: 'own-grid', role: 'list', 'aria-label': t('Wishlist') });
+    const empty = dom.el('p', { [ROLE]: 'own-grid-empty', text: t('Nothing on your wishlist matches these filters.'), hidden: true });
     const node = dom.el('div', { [ROLE]: 'own-grid-wrap', hidden: true }, [grid, empty]);
     let apps = [];
     const cards = new Map();
@@ -219,7 +225,7 @@
       apps = data;
       cards.clear();
       grid.replaceChildren();
-      empty.textContent = own ? 'Nothing on your wishlist matches these filters.' : 'Nothing on this wishlist matches these filters.';
+      empty.textContent = own ? t('Nothing on your wishlist matches these filters.') : t('Nothing on this wishlist matches these filters.');
       idleCancel(idle);
       buildAhead();
     };

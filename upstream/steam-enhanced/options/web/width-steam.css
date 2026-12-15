@@ -1,0 +1,9 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Page width, Steam. Store and Community pages
+ * keep Steam's 1200 px column instead of the theme's wider 1760 px default. The doubled class
+ * outranks web/store/shared/layout.css and web/community/shared/ui.css, which load after.
+ */
+:root.se-store.se-store,
+:root.se-community-ui.se-community-ui {
+  --se-page-max: 1200px;
+}

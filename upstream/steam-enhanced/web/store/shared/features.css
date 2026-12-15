@@ -1,0 +1,172 @@
+/*
+ * Feature rows (a.game_area_details_specs_ctn: Single-player, Online PvP, Steam Cloud, Family
+ * Sharing…) and the notices under them (.DRM_notice, .VR_warning, .anticheat_nonkernel_notice),
+ * shared by a game page's Features card (app/side-features.css) and a package or bundle page's
+ * right column (package/page.css). Each feature's icon is told by Steam's file name
+ * (ico_cloud.png…; the same in every store language; unknown ones get the sparkle). Warnings
+ * (third-party DRM, kernel anti-cheat, accounts, EULAs, VR) wear the gold notice surface;
+ * non-kernel anti-cheat (VAC…) sits on a quiet band.
+ *
+ * Classes are Steam's (SteamTracking: store.steampowered.com/public/css/v6/game.css).
+ */
+
+html.se-store-app #category_block a.game_area_details_specs_ctn,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.game_area_details_specs_ctn {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--se-text);
+  font-size: var(--se-fs-base);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color var(--se-dur);
+}
+
+html.se-store-app #category_block a.game_area_details_specs_ctn:hover,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.game_area_details_specs_ctn:hover {
+  color: var(--se-accent-hover);
+}
+
+html.se-store-app #category_block a.game_area_details_specs_ctn .icon,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.game_area_details_specs_ctn .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  background: var(--se-text-dim);
+  -webkit-mask: var(--se-ico) center / contain no-repeat;
+  mask: var(--se-ico) center / contain no-repeat;
+}
+
+html.se-store-app #category_block a.game_area_details_specs_ctn .icon img,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.game_area_details_specs_ctn .icon img {
+  display: none;
+}
+
+/* Steam's label is a tinted, blue box of its own: the row's text instead. */
+html.se-store-app #category_block a.game_area_details_specs_ctn .label,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.game_area_details_specs_ctn .label {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  line-height: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The icon per feature: later lines win, so the most specific names come last. The default sits
+   here too, at a lower weight: in the row rule above, its #id outranks every line below. */
+a.game_area_details_specs_ctn { --se-ico: var(--se-icon-sparkle); }
+a.game_area_details_specs_ctn:has(img[src*="ico_lan" i]) { --se-ico: var(--se-icon-lan); }
+a.game_area_details_specs_ctn:has(img[src*="caption" i]),
+a.game_area_details_specs_ctn:has(img[src*="commentary" i]),
+a.game_area_details_specs_ctn:has(img[src*="subtitle" i]) { --se-ico: var(--se-icon-captions); }
+a.game_area_details_specs_ctn:has(img[src*="ico_cart" i]),
+a.game_area_details_specs_ctn:has(img[src*="purchase" i]) { --se-ico: var(--se-icon-cart); }
+a.game_area_details_specs_ctn:has(img[src*="ico_vac" i]),
+a.game_area_details_specs_ctn:has(img[src*="cheat" i]) { --se-ico: var(--se-icon-shield); }
+a.game_area_details_specs_ctn:has(img[src*="ico_hdr" i]) { --se-ico: var(--se-icon-sun); }
+a.game_area_details_specs_ctn:has(img[src*="workshop" i]),
+a.game_area_details_specs_ctn:has(img[src*="editor" i]),
+a.game_area_details_specs_ctn:has(img[src*="ico_mod" i]) { --se-ico: var(--se-icon-workshop); }
+a.game_area_details_specs_ctn:has(img[src*="ico_vr" i]) { --se-ico: var(--se-icon-vr); }
+a.game_area_details_specs_ctn:has(img[src*="controller" i]),
+a.game_area_details_specs_ctn:has(img[src*="gamepad" i]) { --se-ico: var(--se-icon-gamepad); }
+a.game_area_details_specs_ctn:has(img[src*="family" i]) { --se-ico: var(--se-icon-family); }
+a.game_area_details_specs_ctn:has(img[src*="remote" i]) { --se-ico: var(--se-icon-remote-play); }
+a.game_area_details_specs_ctn:has(img[src*="ico_stat" i]) { --se-ico: var(--se-icon-chart); }
+a.game_area_details_specs_ctn:has(img[src*="cloud" i]) { --se-ico: var(--se-icon-cloud); }
+a.game_area_details_specs_ctn:has(img[src*="card" i]) { --se-ico: var(--se-icon-cards); }
+a.game_area_details_specs_ctn:has(img[src*="leaderboard" i]) { --se-ico: var(--se-icon-podium); }
+a.game_area_details_specs_ctn:has(img[src*="achievement" i]) { --se-ico: var(--se-icon-trophy); }
+a.game_area_details_specs_ctn:has(img[src*="shared" i]),
+a.game_area_details_specs_ctn:has(img[src*="split" i]) { --se-ico: var(--se-icon-split-screen); }
+a.game_area_details_specs_ctn:has(img[src*="multi" i]) { --se-ico: var(--se-icon-friends); }
+a.game_area_details_specs_ctn:has(img[src*="single" i]) { --se-ico: var(--se-icon-user); }
+a.game_area_details_specs_ctn:has(img[src*="coop" i]),
+a.game_area_details_specs_ctn:has(img[src*="co_op" i]) { --se-ico: var(--se-icon-coop); }
+a.game_area_details_specs_ctn:has(img[src*="pvp" i]),
+a.game_area_details_specs_ctn:has(img[src*="versus" i]) { --se-ico: var(--se-icon-versus); }
+
+/* ---------- Notices: DRM, anti-cheat, accounts, EULAs, VR ---------- */
+
+html.se-store-app #category_block .DRM_notice,
+html.se-store-app #category_block .VR_warning,
+html.se-store-app #category_block .anticheat_nonkernel_notice,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .DRM_notice,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .VR_warning,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .anticheat_nonkernel_notice {
+  margin: 0;
+  padding: var(--se-space-2) var(--se-space-3);
+  border-radius: var(--se-radius-md);
+  background: var(--se-gold-surface);
+  color: var(--se-text);
+  font-size: var(--se-fs-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+html.se-store-app #category_block .anticheat_nonkernel_notice,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .anticheat_nonkernel_notice {
+  background: var(--se-pill);
+  color: var(--se-text-muted);
+  font-weight: 600;
+}
+
+html.se-store-app #category_block .DRM_notice .anticheat_section,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .DRM_notice .anticheat_section {
+  color: var(--se-gold-text);
+  font-weight: 600;
+}
+
+html.se-store-app #category_block .anticheat_section + .anticheat_section,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .anticheat_section + .anticheat_section {
+  margin-top: var(--se-space-2);
+}
+
+html.se-store-app #category_block .anticheat_name,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .anticheat_name {
+  margin-top: var(--se-space-half);
+  color: var(--se-text);
+  font-weight: 600;
+}
+
+html.se-store-app #category_block .anticheat_section + .anticheat_section > div:not(.anticheat_name):last-child,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .anticheat_section + .anticheat_section > div:not(.anticheat_name):last-child {
+  margin-top: var(--se-space-half);
+  color: var(--se-text);
+  font-weight: 400;
+}
+
+html.se-store-app #category_block .anticheat_uninstalls,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .anticheat_uninstalls {
+  color: var(--se-text-muted);
+  font-weight: 400;
+}
+
+html.se-store-app #category_block .DRM_notice a,
+html.se-store-app #category_block .VR_warning a,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .DRM_notice a,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .VR_warning a {
+  color: var(--se-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html.se-store-app #category_block .anticheat_nonkernel_notice a,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .anticheat_nonkernel_notice a {
+  color: var(--se-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

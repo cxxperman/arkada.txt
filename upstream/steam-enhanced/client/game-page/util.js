@@ -1,6 +1,6 @@
 /*
  * Game Details page: helpers every part shares (owned nodes, formatters, popup placement,
- * Steam client lookup) and the frame pass that runs every step (index.js).
+ * Steam client lookup) and the frame pass that runs every step (main.js).
  */
 ((SE) => {
   const ns = (window.__seGamePageParts = { live: {} });
@@ -40,6 +40,20 @@
   const DAY = { year: 'numeric', month: 'short', day: 'numeric' };
   const when = (rt) => formatTime(rt, { ...DAY, hour: 'numeric', minute: 'numeric' });
   const day = (rt) => formatTime(rt, DAY);
+
+  // "3 clips"; "2 clips, 1 card and 4 screenshots"
+  const listed = (parts) =>
+    parts.length < 2 ? parts[0] || '' : SE.t('{list} and {last}', { list: parts.slice(0, -1).join(', '), last: parts.at(-1) });
+
+  // A 64-bit Steam ID less its account ID
+  const STEAM_ID_BASE = 76561197960265728n;
+
+  // The game the Library shows, from Steam's route (/library/app/<appid>); 0 on any other page
+  const routeApp = () => {
+    const path = SE.run(() => SE.mainWindow().m_history.location.pathname) || '';
+    const match = /^\/library\/app\/(\d+)/.exec(path);
+    return match ? Number(match[1]) : 0;
+  };
 
   function sharedParent(a, b, stop) {
     while (a.parentElement && a.parentElement !== stop && !a.parentElement.contains(b)) {
@@ -89,7 +103,7 @@
     SE.global('SteamClient', (sc) => typeof sc?.Apps?.GetMyAchievementsForApp === 'function');
 
   /*
-   * One pass of every step per frame. Parts ask for one with schedule(); index.js sets what a
+   * One pass of every step per frame. Parts ask for one with schedule(); main.js sets what a
    * pass runs (setPass) and cancels a pending one when it runs a pass itself (cancelPass).
    */
   let frame = 0;
@@ -112,9 +126,41 @@
   // its drawn width forced one per new image on every page pass). One not loaded yet: `unknown`.
   const isWide = (img, min, unknown = false) => (img.complete && img.naturalWidth ? img.naturalWidth >= min : unknown);
 
+  // What a section's card adds over and under its content (Section style: Cards,
+  // options/library/sections-cards.css: 16 px each)
+  const cardPad = () => (SE.settings?.get('section-style') === 'cards' ? 32 : 0);
+
+  // Appearance › Window backdrop (backdrop.js), which glass effects off leaves out
+  const backdropIs = (value) => SE.settings?.get('backdrop') === value && SE.settings.get('glass') !== 'off';
+  const backdropOn = () => backdropIs('art');
+  // Acrylic, once the companion plugin has blurred this window (client/shared/window-blur.js)
+  const backdropClear = () => backdropIs('clear') && document.documentElement.getAttribute('data-se-blur') === 'main';
+
+  // A game's hero copies, then its cover's for a game without one (as its page has it,
+  // game-hero.js): the art the backdrop and Game colours read
+  const heroArt = (appid) => {
+    const store = SE.appStore();
+    const app = SE.run(() => store.GetAppOverviewByAppID(appid));
+    return [...SE.heroURLs(appid).slice(0, 4), ...SE.coverURLs(app, store).slice(0, 3)];
+  };
+
+  // A menu its owner opens, and a press while it's open closes (the menu leaves its owner's
+  // presses to it): live[key] holds it, items() gives its rows (none: nothing opens)
+  const toggleMenu = (key, owner, items) => {
+    const { live } = ns;
+    if (live[key] && !live[key].released) {
+      live[key].release();
+      live[key] = undefined;
+      return;
+    }
+    const rows = items();
+    if (!rows.length || !SE.layer?.menu || !ns.placeBy) return;
+    live[key] = SE.layer.menu(rows, ns.placeBy(owner), { owner }) || undefined;
+  };
+
   Object.assign(ns, {
-    isWide,
-    cancelPass, day, drop, formatTime, own, ownClasses, parseCount, placePopup, schedule, setPass,
-    sharedParent, srcOf, steamClient, when,
+    isWide, cardPad, backdropClear, backdropOn, toggleMenu, heroArt,
+    cancelPass, day, drop, formatTime, listed, own, ownClasses, parseCount, placePopup, routeApp, schedule,
+    setPass, sharedParent, srcOf, STEAM_ID_BASE, steamClient, when,
   });
 })(window.__se);

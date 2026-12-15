@@ -8,13 +8,6 @@
   const KNOWN_MODULE_IDS = [63696, 7470, 47438];
   const DEPENDENCY = /\b\w+\((\d+)\)/g;
 
-  const load = (req, id) => {
-    try {
-      return req(id);
-    } catch {
-      return null;
-    }
-  };
   const exportsOf = (mod) => [mod, mod?.default].filter(Boolean);
   const isTooltipSource = (src) => src.includes('tool-tip-source') && src.includes('toolTipContent');
   const complete = (found) => !!(found.React && found.DOM && found.Tooltip);
@@ -40,14 +33,14 @@
       if (!found) {
         perBundle.set(req, (found = {}));
         for (const known of KNOWN_MODULE_IDS) {
-          if (req.m?.[known]) inspect(found, load(req, known));
+          if (req.m?.[known]) inspect(found, SE.run(req, known));
         }
         if (complete(found)) return found;
       }
       if (!isTooltipSource(src)) return null;
-      inspect(found, load(req, id));
+      inspect(found, SE.run(req, id));
       for (const dep of new Set(Array.from(src.matchAll(DEPENDENCY), (match) => match[1]))) {
-        if (req.m?.[dep]) inspect(found, load(req, dep));
+        if (req.m?.[dep]) inspect(found, SE.run(req, dep));
       }
       return complete(found) ? found : null;
     });
@@ -56,7 +49,7 @@
   const findLibraryDivider = () =>
     SE.findModule('native-tooltips:library-divider', (src, id, req) => {
       if (!src.includes('LibraryWindowDivider')) return null;
-      return exportsOf(load(req, id)).find(exp => typeof exp.LibraryWindowDivider === 'string')?.LibraryWindowDivider;
+      return exportsOf(SE.run(req, id)).find(exp => typeof exp.LibraryWindowDivider === 'string')?.LibraryWindowDivider;
     });
 
   let cachedApi = null;
@@ -64,11 +57,8 @@
     if (cachedApi) return cachedApi;
     const found = findComponents();
     if (!found) return null;
-    const { React, DOM, Tooltip } = found;
     cachedApi = {
-      React,
-      DOM,
-      Tooltip,
+      ...found, // React, DOM, Tooltip
       get libraryDivider() {
         return findLibraryDivider() || undefined;
       },

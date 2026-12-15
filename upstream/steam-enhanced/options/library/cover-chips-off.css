@@ -1,0 +1,13 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Status chips, Off. Covers carry no marks at all: the
+ * theme's chips are gone (client/library/cover-state.js) and so are Steam's own cover buttons,
+ * at rest and on hover: Play / Install (LibraryItemActionButton ._3AjoLnMNKxYmNTGTJCLfgs) and the
+ * install mark of Recent Games and Play Next (UninstalledIcon ._8YrRmy_c6O0FCxFT8gjqo). A game
+ * still plays or installs from its page, its menu or a double-click.
+ * !important and the two :not(#…): beat home-shelves.css's and library-covers.css's own
+ * (display: flex !important, :not(#se-none)).
+ */
+.WYgDg9NyCcMIVuMyZ_NBC ._3AjoLnMNKxYmNTGTJCLfgs:not(#se-none):not(#se-quiet),
+.WYgDg9NyCcMIVuMyZ_NBC ._8YrRmy_c6O0FCxFT8gjqo:not(#se-none):not(#se-quiet) {
+  display: none !important;
+}

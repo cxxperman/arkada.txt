@@ -1,0 +1,200 @@
+/*
+ * Augmented Steam in a game or package page's right column (its cards are web/store/app/side.css
+ * and web/store/package/page.css):
+ *
+ *   - Current Players (.block_content_inner.as_players, three .as_stat: the number, its label a
+ *     <span> drawn above by column-reverse): each number over its label, start-aligned, as
+ *     three columns.
+ *   - Its links (.appPage > a.es_app_btn, wrapped there on package pages by
+ *     compat/augmented-steam/app.js; Steam's .btnv6_blue_hoverfade.btn_medium > span >
+ *     i.ico16 + words) as a card of chips, as Steam's links card (a.linkbar), each keeping its
+ *     site's icon.
+ *   - How Long to Beat (.block.es_hltb under its .block.heading, one card of the two: side.css):
+ *     each time a label (b) and its hours (span) in two columns, More Information a quiet link.
+ *   - WSGF Widescreen Certifications (.block.es_wsgf under its .block.heading, one card of the
+ *     two: side.css): its badges a row of four, Rating details a quiet link as HLTB's.
+ *   - Its User Score and OpenCritic rows: side.css's review scores.
+ *
+ * Its styles are Svelte-scoped (a class of weight more); the column prefix outweighs them.
+ */
+
+/* ---------- Current Players ---------- */
+
+html.se-store-app .page_content > .rightcol.game_meta_data .as_players {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--se-space-4);
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data .as_players .as_stat {
+  align-items: flex-start;
+  gap: var(--se-space-1);
+  min-width: 0;
+  color: var(--se-text-strong);
+  font: 700 var(--se-fs-xl)/1.2 var(--se-font);
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data .as_players .as_stat > span {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+/* ---------- Links: a card of chips ---------- */
+
+html:is(.se-store-app, .se-store-package) .page_content > .rightcol.game_meta_data > .appPage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+}
+
+html:is(.se-store-app, .se-store-package) .page_content > .rightcol.game_meta_data > .appPage::before {
+  content: var(--se-t-other-sites, "Other sites");
+  flex: 0 0 100%; /* a line of its own over the chips */
+}
+
+/* !important: Steam's .btnv6_blue_hoverfade sets its colour !important (buttons.css), the
+   extension's .es_app_btn its display !important (Svelte-scoped). */
+html:is(.se-store-app, .se-store-package) .page_content > .rightcol.game_meta_data > .appPage a.es_app_btn {
+  display: inline-flex !important;
+  align-items: center;
+  height: var(--se-chip-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim) !important;
+  font: var(--se-chip-font);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html:is(.se-store-app, .se-store-package) .page_content > .rightcol.game_meta_data > .appPage a.es_app_btn:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white) !important;
+}
+
+html:is(.se-store-app, .se-store-package) .page_content > .rightcol.game_meta_data > .appPage a.es_app_btn > span {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  padding: var(--se-chip-pad);
+  background: none;
+  font: inherit;
+  line-height: inherit;
+}
+
+/* !important: the extension's own margin on the icon is. */
+html:is(.se-store-app, .se-store-package) .page_content > .rightcol.game_meta_data > .appPage a.es_app_btn .ico16 {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0 !important;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* IsThereAnyDeal's and SteamDB's icons swap to a black copy on hover, made for Steam's light
+   hover fill: turned white again on the theme's dark one. */
+html:is(.se-store-app, .se-store-package) .page_content > .rightcol.game_meta_data > .appPage a.es_app_btn:is(.itad_ico, .steamdb_ico):hover .ico16 {
+  filter: invert(1);
+}
+
+/* ---------- How Long to Beat ---------- */
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb .block_content,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb .block_content_inner,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf .block_content,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf .block_content_inner {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb .details_block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--se-space-2) var(--se-space-4);
+  margin: 0;
+  padding: 0;
+  font: var(--se-type-small);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb .details_block > b {
+  color: var(--se-text-muted);
+  font-weight: 400;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb .details_block > span {
+  color: var(--se-text);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb br,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf br {
+  display: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb a.linkbar,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf a.linkbar {
+  display: inline-flex;
+  width: auto;
+  margin: var(--se-space-3) 0 0;
+  padding: 0;
+  background: none;
+  color: var(--se-accent);
+  font: var(--se-type-small);
+  text-decoration: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb a.linkbar:is(:hover, :focus-visible),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf a.linkbar:is(:hover, :focus-visible) {
+  text-decoration: underline; /* the client's text-link hover (client/game-page/achievements.css .se-ach-view) */
+  text-underline-offset: 3px;
+}
+
+/* ---------- WSGF Widescreen Certifications ----------
+ * Its badges (an img each: Widescreen, Multi-Monitor, Ultra-Widescreen, 4K; a medal's tier in its
+ * art) four to a row at the column's width, in place of its 120px centred wrap; its link's
+ * external mark (a gif after it) the theme's glyph. */
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf .details_block {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--se-space-3);
+  margin: 0;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf .details_block img {
+  display: block;
+  width: 100%;
+  max-width: 88px;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  object-fit: contain;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf a.es_external_icon {
+  align-items: center;
+  gap: var(--se-space-1);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf a.es_external_icon::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-external) center / contain no-repeat;
+  mask: var(--se-icon-external) center / contain no-repeat;
+}

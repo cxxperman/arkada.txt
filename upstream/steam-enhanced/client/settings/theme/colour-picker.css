@@ -1,0 +1,89 @@
+/*
+ * Custom colours' picker (colour-picker.js), continuing theme-settings.css: the square, the hue
+ * and opacity sliders. Placed by .se-placed (client/shared/popups/picker.css); the colours shown
+ * come in as --se-cp-*. The sliders' black, white and spectrum are the drawing itself, not tokens.
+ */
+.se-ts-cp {
+  gap: var(--se-space-2);
+  width: 248px;
+  padding: var(--se-space-3);
+  border-radius: var(--se-radius-menu);
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-pop);
+  animation: se-menu-in var(--se-dur) var(--se-ease);
+}
+
+.se-ts-cp-square {
+  position: relative;
+  flex: none;
+  height: 150px;
+  border-radius: var(--se-radius-sm);
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, transparent),
+    var(--se-cp-hue);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.se-ts-cp-square > span {
+  position: absolute;
+  left: var(--se-cp-x);
+  top: var(--se-cp-y);
+  width: 16px;
+  height: 16px;
+  margin: calc(-1 * var(--se-space-2));
+  border-radius: 50%;
+  background: var(--se-cp-solid);
+  box-shadow: inset 0 0 0 2px var(--se-white), 0 0 0 1px var(--se-black-50);
+  pointer-events: none;
+}
+
+/* The hit target is the whole input, the bar its track */
+.se-ts-cp-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 100%;
+  height: var(--se-hit);
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.se-ts-cp-slider::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--se-cp-track);
+}
+
+.se-ts-cp-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: calc(-1 * var(--se-space-half));
+  border: 2px solid var(--se-white);
+  border-radius: 50%;
+  background: var(--se-cp-thumb);
+  box-shadow: 0 0 0 1px var(--se-black-50);
+}
+
+.se-ts-cp-hue {
+  --se-cp-track: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  --se-cp-thumb: var(--se-cp-hue);
+}
+
+/* Over a checkerboard, as see-through colours are shown */
+.se-ts-cp-alpha {
+  --se-cp-track:
+    linear-gradient(to right, transparent, var(--se-cp-solid)),
+    repeating-conic-gradient(#555 0 25%, #888 0 50%) 0 0 / 8px 8px;
+  --se-cp-thumb: var(--se-cp-solid);
+}
+
+/* Its own ring: core/motion.css draws none on an input */
+.se-ts-cp-slider:focus-visible {
+  outline: var(--se-focus-outline);
+  border-radius: var(--se-radius-xs);
+}

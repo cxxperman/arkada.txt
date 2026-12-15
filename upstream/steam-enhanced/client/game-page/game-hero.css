@@ -1,0 +1,34 @@
+/*
+ * Game page: the cover in a missing hero's place (game-hero.js). TopCapsule
+ * ._2gZXhRmKUk68pA28-5ZmGQ .NZMJ6g2iVnFsOOp-lDmIP, as tall as with art (layout.css), an ultrawide
+ * window's cap included. !important: Steam's height and 320 px cap (sp.css), as there.
+ */
+._2gZXhRmKUk68pA28-5ZmGQ .NZMJ6g2iVnFsOOp-lDmIP.NZMJ6g2iVnFsOOp-lDmIP[data-se-cover-hero] {
+  --header-height: calc(min(100cqw * 620 / 1920, 60vh) + var(--se-gp-hero-fit, 0px)) !important;
+  height: var(--header-height) !important;
+  max-height: none !important;
+}
+
+.se-gp-hero {
+  position: absolute;
+  inset: 0;
+  z-index: var(--se-z-under); /* under the name: the banner is a stacking context (preserve-3d) */
+  overflow: hidden;
+  pointer-events: none;
+  /* The art's own fade into the page (layout.css) */
+  -webkit-mask: linear-gradient(#000 34%, rgb(0 0 0 / .86) 46%, rgb(0 0 0 / .66) 57%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .13) 84%, rgb(0 0 0 / .05) 91%, rgb(0 0 0 / .01) 96%, transparent);
+  mask: linear-gradient(#000 34%, rgb(0 0 0 / .86) 46%, rgb(0 0 0 / .66) 57%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .13) 84%, rgb(0 0 0 / .05) 91%, rgb(0 0 0 / .01) 96%, transparent);
+  animation: se-fade-in var(--se-dur-long) var(--se-ease-standard) both;
+}
+
+/* Blurred: a 600 px wide cover over the whole page. Dimmed, so the game's name reads on light art */
+.se-gp-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: var(--se-blur-glow) brightness(.65);
+  transform: scale(1.08); /* pushes the blur's soft edge out of view */
+}

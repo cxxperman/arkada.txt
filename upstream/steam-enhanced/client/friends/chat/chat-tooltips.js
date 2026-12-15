@@ -1,13 +1,17 @@
 /*
  * Replace native browser title attributes in Friends & Chat windows with Steam React tooltips.
+ * A row's title is moved aside as it appears; its tooltip mounts on the first hover (a React root
+ * per titled row of the Friends list cost ~60 ms in one pass at startup).
  */
 ((SE) => {
   window.__seChatTooltips?.destroy();
 
   const mounts = new Map();
   const savedTitles = new WeakMap();
+  const labels = new WeakMap();
   /* Every target lives in Friends & Chat; outside it no mutation (or title change) matters */
   const SCOPE = '.friendsui-container, .friendlist, .multiChatDialog';
+  const MARK = 'data-se-native-tip';
   let gate;
   let observer;
   let sweep;
@@ -19,7 +23,6 @@
     entry.root.unmount();
     entry.host.remove();
     node.style.position = entry.oldPosition;
-    node.removeAttribute('data-se-native-tip');
     mounts.delete(node);
   };
 
@@ -30,60 +33,61 @@
     }
   };
 
+  const render = (native, entry, label) => {
+    if (entry.label === label) return;
+    entry.label = label;
+    entry.root.render(
+      native.React.createElement(native.Tooltip, {
+        toolTipContent: label,
+        bTopmost: true,
+        nDelayShowMS: 200,
+        direction: 'bottom',
+        bPortalToBody: true,
+        children: native.React.createElement('span', { className: 'se-chat-tooltip-hitbox' }),
+      })
+    );
+  };
+
+  // The title moved aside and the node marked; a mounted tooltip follows a changed label
   const update = () => {
     prune();
 
     const nodes = document.querySelectorAll(TARGET_SELECTOR);
     if (!nodes.length) return;
-
-    const native = window.__seNativeTooltips?.resolve();
-    if (!native) return;
-    const { React, DOM, Tooltip } = native;
-
-    // Reads first, for every node (a read after the last node's host went in forced a style
-    // pass per node: half a second over a long friends list), then the writes.
-    const work = [];
+    let native;
     for (const node of nodes) {
-      if (
-        node.closest('.GamepadMode') ||
-        node.matches('input, textarea, select, option, svg, [title=""]')
-      ) {
-        continue;
-      }
+      if (node.closest('.GamepadMode') || node.matches('input, textarea, select, option, svg, [title=""]')) continue;
       const rawTitle = node.getAttribute('title');
+      if (rawTitle) {
+        savedTitles.set(node, rawTitle);
+        node.removeAttribute('title');
+      }
       const label = node.getAttribute('data-se-chat-tip') || rawTitle || savedTitles.get(node);
       if (!label) continue;
-      const fresh = !mounts.has(node);
-      work.push({ node, rawTitle, label, isStatic: fresh && getComputedStyle(node).position === 'static' });
+      labels.set(node, label);
+      if (!node.hasAttribute(MARK)) node.setAttribute(MARK, '');
+      const entry = mounts.get(node);
+      if (entry && entry.label !== label && (native ??= window.__seNativeTooltips?.resolve())) render(native, entry, label);
     }
+  };
 
-    for (const { node, rawTitle, label, isStatic } of work) {
-      if (rawTitle) savedTitles.set(node, rawTitle);
-      let entry = mounts.get(node);
-      if (!entry) {
-        const host = document.createElement('span');
-        host.className = 'se-chat-tooltip-host';
-        const oldPosition = node.style.position;
-        if (isStatic) node.style.position = 'relative';
-        node.appendChild(host);
-        entry = { host, root: DOM.createRoot(host), label: null, oldPosition };
-        node.setAttribute('data-se-native-tip', '');
-        mounts.set(node, entry);
-      }
-
-      if (rawTitle) node.removeAttribute('title');
-      if (entry.label === label) continue;
-      entry.label = label;
-      entry.root.render(
-        React.createElement(Tooltip, {
-          toolTipContent: label,
-          bTopmost: true,
-          nDelayShowMS: 200,
-          direction: 'bottom',
-          bPortalToBody: true,
-          children: React.createElement('span', { className: 'se-chat-tooltip-hitbox' }),
-        })
-      );
+  // First hover: the tooltips of the node under the pointer and its titled ancestors mount
+  const onOver = (event) => {
+    let node = event.target.closest?.(`[${MARK}]`);
+    if (!node) return;
+    const native = window.__seNativeTooltips?.resolve();
+    if (!native) return;
+    for (; node; node = node.parentElement?.closest(`[${MARK}]`)) {
+      const label = labels.get(node);
+      if (!label || mounts.has(node) || !node.isConnected) continue;
+      const host = document.createElement('span');
+      host.className = 'se-chat-tooltip-host';
+      const oldPosition = node.style.position;
+      if (getComputedStyle(node).position === 'static') node.style.position = 'relative';
+      node.appendChild(host);
+      const entry = { host, root: native.DOM.createRoot(host), label: null, oldPosition };
+      mounts.set(node, entry);
+      render(native, entry, label);
     }
   };
 
@@ -101,6 +105,7 @@
     // Removed chat rows don't always pass through the scoped watcher; a 5 s sweep drops stale
     // tooltips, only while any are mounted.
     sweep ||= SE.poll(prune, 5000, { active: () => mounts.size > 0 });
+    document.addEventListener('pointerover', onOver, true);
     update();
   };
 
@@ -109,11 +114,13 @@
       gate?.disconnect();
       observer?.disconnect();
       sweep?.disconnect();
-      for (const [node, entry] of mounts) {
-        release(node, entry);
-        if (savedTitles.has(node) && !node.hasAttribute('title')) {
-          node.setAttribute('title', savedTitles.get(node));
-        }
+      document.removeEventListener('pointerover', onOver, true);
+      for (const [node, entry] of mounts) release(node, entry);
+      // Every node this window marked gets its title back
+      for (const node of document.querySelectorAll(`[${MARK}]`)) {
+        if (!labels.has(node)) continue;
+        node.removeAttribute(MARK);
+        if (savedTitles.has(node) && !node.hasAttribute('title')) node.setAttribute('title', savedTitles.get(node));
       }
       removeEventListener('DOMContentLoaded', start);
       delete window.__seChatTooltips;

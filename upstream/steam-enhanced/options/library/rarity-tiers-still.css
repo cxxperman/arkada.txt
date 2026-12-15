@@ -1,0 +1,16 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Rarity tiers, Still. The tiers keep their
+ * colours, glow and initials; what twinkles round achievements holds still, as under reduced motion:
+ * the tiers' sparkles (client/shared/achievement-tiers.css, the achievements banner's too), a toast's
+ * (client/toasts/card.css) and a finished game's trophy's stars (client/game-page/play-bar.css), which
+ * go, its glow staying.
+ */
+.se-ach-spark,
+.se-tst-spark {
+  animation: none;
+  opacity: .8;
+}
+
+.se-ach-shine i {
+  animation: none;
+}

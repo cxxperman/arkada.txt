@@ -11,15 +11,46 @@
  *   dot; an On / Off pair shows as a switch, a few short values as a segmented control; a found setting is scrolled to and
  *   flashed.
  * - A theme setting changed this session: a bar offering to reload Steam.
+ * - Steam Enhanced's own row and the overview's Customize open the theme's settings window
+ *   (client/settings/theme/): its settings aren't Millennium's.
  *
  * Millennium's editor stays the source of truth: the strip and the search call the props of its
  * own dropdowns, so values are always written by Millennium. If those props can't be found, its
  * tab menu stays visible instead. Paired with `client/settings/library-manager/library-manager.css`.
+ *
+ * Parts (window.__seLibraryManagerParts): library-manager-data.js, listed before this file,
+ * reads Millennium's drawer and its data (context, items, plugin settings, dropdown props).
  */
 ((SE) => {
   window.__seLibraryManager?.destroy();
 
   const { esc, C } = SE;
+
+  // library-manager-data.js, listed before this file. Missing: leave Millennium's drawer as it is.
+  const lm = window.__seLibraryManagerParts;
+  if (!lm) return;
+  const {
+    PLUGIN,
+    THEME,
+    sidebar,
+    outsideDrawer,
+    context,
+    nameOf,
+    conditionsOf,
+    plugins,
+    themes,
+    isSelf,
+    fromMain,
+    openThemeSettings,
+    hasThemeSettings,
+    hasSettings,
+    learn,
+    stateOf,
+    labelOf,
+    dropdownOf,
+    TAB_MENU,
+    controlFor,
+  } = lm;
 
   // The head's two buttons draw the shared Millennium and window-close icons in CSS.
   // Duotone, the theme's icon style: outlines over a soft fill, both in the text colour (no colour
@@ -41,12 +72,6 @@
     ),
   };
 
-  // Millennium's DesktopSideBarFocusedItemType enum.
-  const PLUGIN = 0;
-  const THEME = 1;
-
-  // This script only runs while Steam Enhanced is the theme in use, so it is the active one.
-  const SELF = 'Steam Enhanced';
   const MAX_RESULTS = 8;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -59,184 +84,25 @@
     return el;
   };
   const { setText } = SE;
-  const toggleAttr = (el, name, on) => {
-    if (el.hasAttribute(name) !== on) el.toggleAttribute(name, on);
-  };
+  const toggleAttr = (el, name, on) => SE.attr(el, name, on ? '' : null);
 
-  /* ---------- Millennium's drawer and its data ---------- */
-
-  let known = null;
-  const sidebar = () =>
-    known?.isConnected ? known : (known = document.querySelector('.MillenniumDesktopSidebar'));
-
-  // Only the drawer and the <style> Millennium rewrites beside it matter; until the drawer
-  // exists, every mutation might be the one that mounts it.
-  const outsideDrawer = (node) => {
-    if (!known?.isConnected) return false;
-    const el = node.nodeType === 1 ? node : node.parentElement;
-    const host = known.parentElement;
-    return !el || !(known.contains(el) || el === host || el.parentElement === host);
-  };
-
-  function context(bar) {
-    for (let f = SE.liveFiber(bar); f; f = f.return) {
-      const v = f.memoizedProps?.value;
-      if (v && typeof v.setFocusedItem === 'function' && 'plugins' in v && 'themes' in v) return v;
-    }
-    return null;
-  }
-
-  const nameOf = (item) => item?.data?.common_name || item?.data?.name || item?.native || '';
-  const conditionsOf = (theme) => theme?.data?.Conditions || null;
-  const configurable = (theme) => Boolean(conditionsOf(theme) || theme?.data?.RootColors);
-  const plugins = (v) => (v.plugins || []).filter((p) => p && p.data?.name !== 'core');
-  const themes = (v) => (v.themes || []).filter(Boolean);
-  const isSelf = (theme) => theme?.data?.name === SELF;
-
-  // Plugin editability, from Millennium's registry of settings panels or, failing that, the
-  // disabledReason flags on its own list (0 = editable, 1 = no settings, 2 = disabled).
-  const editable = new Map();
-  const PANELS = 'MILLENNIUM_SIDEBAR_NAVIGATION_PANELS';
-  let panelsFound = null;
-  let panelsRetry = 0;
-
-  // A miss is remembered for 5 s: paint asks per plugin on every change in the drawer.
-  function panels() {
-    if (panelsFound || performance.now() < panelsRetry) return panelsFound;
-    const isPanels = (p) => Boolean(p) && typeof p === 'object';
-    panelsFound = SE.global(PANELS, isPanels);
-    for (const w of panelsFound ? [] : SE.run(() => window.__seMillenniumWindow?.windows?.()) || []) {
-      const p = SE.run(() => w[PANELS]);
-      if (isPanels(p)) {
-        panelsFound = p;
-        break;
-      }
-    }
-    panelsRetry = performance.now() + 5000;
-    return panelsFound;
-  }
-
-  function hasSettings(plugin) {
-    const p = panels();
-    if (p) return Boolean(p[plugin?.data?.name]);
-    return editable.get(plugin?.data?.name) !== false;
-  }
-
-  function learn(bar) {
-    const seen = [];
-    const v = context(bar);
-    for (const b of bar.querySelectorAll('.MillenniumDesktopSidebar_Content .MillenniumDesktopSidebar_LibraryItemButton')) {
-      const p = SE.fromProps(b, 40, (q) => (q.plugin && 'disabledReason' in q ? q : null));
-      if (p?.plugin?.data?.name) {
-        seen.push([p.plugin.data.name, p.disabledReason]);
-        continue;
-      }
-      const label = (b.textContent || '').replace(/\s+/g, ' ').trim();
-      const plugin = (v?.plugins || []).find((x) => x?.data?.common_name === label || x?.data?.name === label);
-      const off = b.disabled || b.classList.contains('Disabled') || b.getAttribute('aria-disabled') === 'true';
-      if (plugin) seen.push([plugin.data.name, off ? (plugin.enabled ? 1 : 2) : 0]);
-    }
-    if (seen.some(([, r]) => r === 0)) {
-      for (const [name, r] of seen) editable.set(name, r !== 1);
-    }
-  }
-
-  // Millennium toggles the drawer by rewriting a sibling <style> block.
-  function stateOf(bar) {
-    for (const style of bar.parentElement?.querySelectorAll(':scope > style') || []) {
-      const t = style.textContent;
-      const at = t.search(/\.MillenniumDesktopSidebar\s*\{/);
-      if (at < 0) continue;
-      const rule = t.slice(at, t.indexOf('}', at));
-      const shown = !/display:\s*none/.test(rule);
-      return { shown, open: shown && /translateX\(0(px)?\)/.test(rule) };
-    }
-    return { shown: false, open: false };
-  }
-
-  // A rendered DialogDropDown, read through Steam's props (rgOptions, selectedOption, onChange).
-  // selectedOption's shape differs between callers (an option's data, the option itself, or a
-  // label), so the selection is matched every way and, failing that, by the label on screen.
-  const labelOf = (option) => String(option?.label ?? option?.data ?? '');
-
-  // Steam's dropdown component behind a DialogDropDown: the one whose state holds the label shown.
-  function dropdownInstance(el) {
-    for (let f = SE.fiber(el), depth = 0; f && depth < 12; f = f.return, depth++) {
-      const s = f.stateNode;
-      if (typeof s?.OnValueSelected === 'function' && typeof s.setState === 'function') return s;
-    }
-    return null;
-  }
-
-  function dropdownOf(el) {
-    const dd = el
-      ? SE.fromProps(el, 12, (q) => (Array.isArray(q.rgOptions) && typeof q.onChange === 'function' ? q : null))
-      : null;
-    if (!dd) return null;
-    // The label on screen first (what Steam drew), then the props.
-    const shown = el.textContent.trim();
-    const sel = dd.selectedOption;
-    let index = dd.rgOptions.findIndex((o) => labelOf(o) === shown);
-    if (index < 0) {
-      index = dd.rgOptions.findIndex(
-        (o) => o === sel || o?.data === sel || (sel != null && typeof sel === 'object' && o?.data === sel.data)
-      );
-    }
-    return {
-      options: dd.rgOptions,
-      index,
-      selected: dd.rgOptions[index] || null,
-      // Always sent: the menu's own selection is stale (it keeps its first option), so comparing
-      // against it would block a return to the first tab. Recorded on Steam's dropdown too, as a
-      // pick from its menu would be: Millennium's onChange alone saves the value but leaves the
-      // label (Millennium's strDefaultLabel, never redrawn), and every read here is of that label.
-      choose(option) {
-        if (!option) return;
-        SE.run(() => {
-          const instance = dropdownInstance(el);
-          instance?.setState({ value: option });
-          dd.onChange(option, instance || undefined);
-        });
-      },
-    };
-  }
-
-  const TAB_MENU = '.MillenniumDesktopSidebar_EditorHeader .DialogDropDown';
-
-  // A setting with a few short values shows them as a segmented control, and an On / Off pair as
-  // a switch (the dropdown stays, hidden, as the one Millennium writes through); longer lists
-  // keep the dropdown.
-  const SEG_MAX = 3;
-  const SEG_MAX_CHARS = 24;
-  const ON = /^(on|yes)$/i;
-  const OFF = /^(off|no)$/i;
-  function controlFor(options) {
-    if (options.length === 2) {
-      const on = options.findIndex((o) => ON.test(labelOf(o)));
-      const off = options.findIndex((o) => OFF.test(labelOf(o)));
-      if (on >= 0 && off >= 0) return { kind: 'switch', on, off };
-    }
-    const fits =
-      options.length > 1 &&
-      options.length <= SEG_MAX &&
-      options.reduce((n, o) => n + labelOf(o).length, 0) <= SEG_MAX_CHARS;
-    return fits ? { kind: 'seg' } : null;
-  }
 
   /* ---------- Small view helpers ---------- */
 
   // state: a plugin's 'on' / 'off', drawn as a presence dot on the tile's corner.
-  const tile = (item, kind, { cls = '', state = '' } = {}) =>
+  const tile = (kind, { cls = '', state = '' } = {}) =>
     `<span class="se-lmx-tile${cls}"${state ? ` data-state="${state}"` : ''}>${kind === 'theme' ? ICON.theme : ICON.plugin}</span>`;
 
-  const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
   function themeSummary(theme) {
     const conds = Object.values(conditionsOf(theme) || {});
     const tabs = new Set(conds.map((c) => c?.tab).filter(Boolean)).size;
     return [
-      conds.length && plural(conds.length, 'option') + (tabs > 1 ? ` in ${tabs} tabs` : ''),
-      theme?.data?.RootColors && 'colors',
+      conds.length &&
+        (tabs > 1
+          ? SE.t.n(conds.length, '{n} option in {tabs} tabs', '{n} options in {tabs} tabs', { tabs })
+          : SE.t.n(conds.length, '{n} option', '{n} options')),
+      theme?.data?.RootColors && SE.t('colors'),
     ]
       .filter(Boolean)
       .join(' · ');
@@ -282,57 +148,53 @@
     v.setFocusedItem(item, type);
   }
 
+  // SE.reloadUI asks first during a voice call (header-shortcuts.js, main window); Steam's own
+  // reload from any window that has it otherwise
   function reloadSteam() {
-    for (const o of [window, ...SE.owners()]) {
-      try {
-        if (o.SteamClient?.Browser?.RestartJSContext) {
-          o.SteamClient.Browser.RestartJSContext();
-          return;
-        }
-      } catch {}
-    }
+    if (SE.reloadUI) SE.reloadUI();
+    else SE.steamCall('Browser', 'RestartJSContext');
   }
 
   function build(bar) {
     const head = make(
       'header',
       'se-lmx-head',
-      '<div class="se-lmx-titles"><b>Library Manager</b><span></span></div>' +
-        `<button type="button" class="se-lmx-ib" data-act="settings" aria-label="Millennium settings" title="Millennium settings"></button>` +
-        `<button type="button" class="se-lmx-ib" data-act="close" aria-label="Close" title="Close (Esc)"></button>`
+      `<div class="se-lmx-titles"><b>${esc(SE.t('Library Manager'))}</b><span></span></div>` +
+        `<button type="button" class="se-lmx-ib" data-act="settings" aria-label="${esc(SE.t('Millennium settings'))}" title="${esc(SE.t('Millennium settings'))}"></button>` +
+        `<button type="button" class="se-lmx-ib" data-act="close" aria-label="${esc(SE.t('Close'))}" title="${esc(SE.t('Close (Esc)'))}"></button>`
     );
 
     const list = make(
       'nav',
       'se-lmx-list',
-      `<button type="button" class="se-lmx-item" data-overview><span class="se-lmx-tile">${ICON.overview}</span><span class="se-lmx-text"><span class="se-lmx-name">Overview</span></span></button>` +
-        '<div class="se-seg" role="group" aria-label="Show">' +
+      `<button type="button" class="se-lmx-item" data-overview><span class="se-lmx-tile">${ICON.overview}</span><span class="se-lmx-text"><span class="se-lmx-name">${esc(SE.t('Overview'))}</span></span></button>` +
+        `<div class="se-seg" role="group" aria-label="${esc(SE.t('Show'))}">` +
         ['all', 'theme', 'plugin']
-          .map((s) => `<button type="button" data-scope="${s}">${s === 'all' ? 'All' : s === 'theme' ? 'Themes' : 'Plugins'}</button>`)
+          .map((s) => `<button type="button" data-scope="${s}">${esc(s === 'all' ? SE.t('All') : s === 'theme' ? SE.t('Themes') : SE.t('Plugins'))}</button>`)
           .join('') +
         '</div><div class="se-lmx-items"></div>'
     );
-    list.setAttribute('aria-label', 'Plugins and themes');
+    list.setAttribute('aria-label', SE.t('Plugins and themes'));
 
     const ph = make(
       'div',
       'se-lmx-ph',
       '<span class="se-lmx-ph-tile"></span><div class="se-lmx-ph-text"><b></b><span class="se-lmx-chips"></span></div>' +
-        `<div class="se-lmx-find"><label class="se-lmx-field"><span class="se-search-icon" aria-hidden="true"></span><input type="search" placeholder="Find a setting" aria-label="Find a setting" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="se-lmx-results"></label>` +
-        '<div class="se-lmx-results" id="se-lmx-results" role="listbox" aria-label="Settings" hidden></div></div>'
+        `<div class="se-lmx-find"><label class="se-lmx-field"><span class="se-search-icon" aria-hidden="true"></span><input type="search" placeholder="${esc(SE.t('Find a setting'))}" aria-label="${esc(SE.t('Find a setting'))}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="se-lmx-results"></label>` +
+        `<div class="se-lmx-results" id="se-lmx-results" role="listbox" aria-label="${esc(SE.t('Settings'))}" hidden></div></div>`
     );
 
     const tabs = make('div', 'se-lmx-tabs');
     tabs.setAttribute('role', 'tablist');
-    tabs.setAttribute('aria-label', 'Setting groups');
+    tabs.setAttribute('aria-label', SE.t('Setting groups'));
 
     const overview = make('section', 'se-lmx-overview');
-    overview.setAttribute('aria-label', 'Overview');
+    overview.setAttribute('aria-label', SE.t('Overview'));
 
     const notice = make(
       'div',
       'se-lmx-bar',
-      `${ICON.info}<span></span><button type="button" data-act="later">Later</button><button type="button" data-act="reload" data-primary>Reload Steam</button>`
+      `${ICON.info}<span></span><button type="button" data-act="later">${esc(SE.t('Later'))}</button><button type="button" data-act="reload" data-primary>${esc(SE.t('Reload Steam'))}</button>`
     );
     notice.setAttribute('role', 'status');
     notice.hidden = true;
@@ -343,8 +205,8 @@
       const v = context(bar);
       if (!act || !v) return;
       v.closeMenu?.();
-      if (act === 'settings' && !window.__seMillenniumWindow?.openDirect?.()) {
-        window.__seMillenniumWindow?.showError?.();
+      if (act === 'settings' && !fromMain('__seMillenniumWindow')?.openDirect?.()) {
+        fromMain('__seMillenniumWindow')?.showError?.();
       }
     });
 
@@ -364,7 +226,9 @@
         return;
       }
       const isTheme = b.dataset.kind === 'theme';
-      focusItem(bar, (isTheme ? themes(v) : plugins(v))[Number(b.dataset.i)], isTheme ? THEME : PLUGIN);
+      const item = (isTheme ? themes(v) : plugins(v))[Number(b.dataset.i)];
+      if (isTheme && isSelf(item)) openThemeSettings();
+      else focusItem(bar, item, isTheme ? THEME : PLUGIN);
     });
     list.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -430,9 +294,7 @@
 
     overview.addEventListener('click', (e) => {
       if (!e.target.closest('[data-act="customize"]')) return;
-      const v = context(bar);
-      const self = v && themes(v).find(isSelf);
-      if (self) focusItem(bar, self, THEME);
+      openThemeSettings();
     });
 
     notice.addEventListener('click', (e) => {
@@ -444,7 +306,7 @@
       }
     });
 
-    return { head, list, ph, tabs, overview, notice };
+    return { head, list, ph, tabs, overview, notice, find, results };
   }
 
   /* ---------- Find a setting ---------- */
@@ -466,8 +328,7 @@
     if (!parts) return;
     const v = context(bar);
     const theme = v?.focusedItemType === THEME ? v.focusedItem : null;
-    const input = parts.ph.querySelector('.se-lmx-find input');
-    const results = parts.ph.querySelector('.se-lmx-results');
+    const { find: input, results } = parts;
     const hits = findOpen ? searchConditions(theme) : [];
 
     const sig = hits.map((h) => h.name).join('|') + `#${findActive}`;
@@ -482,11 +343,10 @@
         .join('');
     }
     const empty = findOpen && !hits.length;
-    if (empty && !results.querySelector('.se-lmx-note')) results.innerHTML = '<span class="se-lmx-note">No setting matches.</span>';
+    if (empty && !results.querySelector('.se-lmx-note')) results.innerHTML = `<span class="se-lmx-note">${esc(SE.t('No setting matches.'))}</span>`;
     results.hidden = !findOpen;
     input.setAttribute('aria-expanded', String(findOpen && hits.length > 0));
-    if (findOpen && hits.length) input.setAttribute('aria-activedescendant', `se-lmx-r${findActive}`);
-    else input.removeAttribute('aria-activedescendant');
+    SE.attr(input, 'aria-activedescendant', findOpen && hits.length ? `se-lmx-r${findActive}` : null);
   }
 
   function pick(bar, name) {
@@ -502,21 +362,18 @@
     reveal = name;
     findOpen = false;
     paintFind(bar);
-    parts.ph.querySelector('.se-lmx-find input').blur();
+    parts.find.blur();
     paint(bar);
   }
 
   /* ---------- Paint ---------- */
 
-  function paintHead(v) {
-    const T = themes(v);
-    const P = plugins(v);
-    setText(parts.head.querySelector('.se-lmx-titles span'), [plural(T.length, 'theme'), plural(P.length, 'plugin')].join(' · '));
+  // T, P: the themes and plugins, read once a paint
+  function paintHead(T, P) {
+    setText(parts.head.querySelector('.se-lmx-titles span'), [SE.t.n(T.length, '{n} theme', '{n} themes'), SE.t.n(P.length, '{n} plugin', '{n} plugins')].join(' · '));
   }
 
-  function paintList(v, focused) {
-    const T = themes(v);
-    const P = plugins(v);
+  function paintList(T, P, focused) {
     const sig = [
       T.map(nameOf).join(','),
       P.map((p) => `${nameOf(p)}:${p.enabled ? 1 : 0}:${hasSettings(p) ? 1 : 0}`).join(','),
@@ -529,28 +386,27 @@
 
     const home = list.querySelector('[data-overview]');
     toggleAttr(home, 'data-on', !focused);
-    if (focused) home.removeAttribute('aria-current');
-    else home.setAttribute('aria-current', 'page');
+    SE.attr(home, 'aria-current', focused ? null : 'page');
 
     for (const b of list.querySelectorAll('[data-scope]')) {
       const on = b.dataset.scope === scope;
       toggleAttr(b, 'data-on', on);
-      b.setAttribute('aria-pressed', String(on));
+      SE.mark(b, 'aria-pressed', String(on));
     }
 
     const row = (item, i, kind) => {
       const off = kind === 'plugin' && !item.enabled;
-      const has = kind === 'plugin' ? !off && hasSettings(item) : configurable(item);
+      const has = kind === 'plugin' ? !off && hasSettings(item) : hasThemeSettings(item);
       // A plugin's state is read, not set here: a word in its details and a presence dot on its
       // tile, never a control-like chip.
       const meta =
         kind === 'theme'
-          ? [isSelf(item) && 'Active', has ? themeSummary(item) : 'No settings'].filter(Boolean).join(' · ')
-          : [off ? 'Off' : 'On', has ? 'Plugin settings' : 'No settings'].join(' · ');
+          ? [isSelf(item) && SE.t('Active'), isSelf(item) ? SE.t('Theme settings') : has ? themeSummary(item) : SE.t('No settings')].filter(Boolean).join(' · ')
+          : [off ? SE.t('Off') : SE.t('On'), has ? SE.t('Plugin settings') : SE.t('No settings')].join(' · ');
       const on = Boolean(focused && nameOf(item) === focused);
       return (
         `<button type="button" class="se-lmx-item" data-kind="${kind}" data-i="${i}"${on ? ' data-on aria-current="true"' : ''}${off ? ' data-off' : ''}${has ? '' : ' disabled'}>` +
-        tile(item, kind, { state: kind === 'plugin' ? (off ? 'off' : 'on') : '' }) +
+        tile(kind, { state: kind === 'plugin' ? (off ? 'off' : 'on') : '' }) +
         `<span class="se-lmx-text"><span class="se-lmx-name">${esc(nameOf(item))}</span><span class="se-lmx-meta">${esc(meta)}</span></span>` +
         `${has ? `<span class="se-lmx-go">${ICON.chevron}</span>` : ''}</button>`
       );
@@ -559,31 +415,30 @@
     const t = scope === 'plugin' ? [] : T.map((x, i) => [x, i]);
     const p = scope === 'theme' ? [] : P.map((x, i) => [x, i]);
     list.querySelector('.se-lmx-items').innerHTML =
-      (t.length ? '<span class="se-lmx-label">Themes</span>' + t.map(([x, i]) => row(x, i, 'theme')).join('') : '') +
-      (p.length ? '<span class="se-lmx-label">Plugins</span>' + p.map(([x, i]) => row(x, i, 'plugin')).join('') : '') +
-      (!t.length && !p.length ? `<span class="se-lmx-note">No ${scope === 'theme' ? 'themes' : 'plugins'} installed.</span>` : '');
+      (t.length ? `<span class="se-lmx-label">${esc(SE.t('Themes'))}</span>` + t.map(([x, i]) => row(x, i, 'theme')).join('') : '') +
+      (p.length ? `<span class="se-lmx-label">${esc(SE.t('Plugins'))}</span>` + p.map(([x, i]) => row(x, i, 'plugin')).join('') : '') +
+      (!t.length && !p.length ? `<span class="se-lmx-note">${esc(scope === 'theme' ? SE.t('No themes installed.') : SE.t('No plugins installed.'))}</span>` : '');
   }
 
-  function paintOverview(v) {
-    const self = themes(v).find(isSelf);
-    const P = plugins(v);
+  function paintOverview(T, P) {
+    const self = T.find(isSelf);
     const on = P.filter((p) => p.enabled).length;
-    const withSettings = P.filter((p) => p.enabled && hasSettings(p)).length + themes(v).filter(configurable).length;
+    const withSettings = P.filter((p) => p.enabled && hasSettings(p)).length + T.filter(hasThemeSettings).length;
     const sig = [self && nameOf(self), self?.data?.version, on, P.length, withSettings].join('|');
     if (parts.overview.dataset.sig === sig) return;
     parts.overview.dataset.sig = sig;
 
-    const by = [self?.data?.version && `v${self.data.version}`, self?.data?.author && `by ${self.data.author}`, themeSummary(self)]
+    const by = [self?.data?.version && `v${self.data.version}`, self?.data?.author && SE.t('by {name}', { name: self.data.author })]
       .filter(Boolean)
       .join(' · ');
     const stat = (n, label) => `<div class="se-lmx-stat"><b>${n}</b><span>${label}</span></div>`;
     parts.overview.innerHTML =
-      '<span class="se-lmx-label">Overview</span>' +
+      `<span class="se-lmx-label">${esc(SE.t('Overview'))}</span>` +
       (self
-        ? `<article class="se-lmx-hero">${tile(self, 'theme', { cls: ' se-lmx-tile-lg' })}<div class="se-lmx-hero-text"><span class="se-lmx-kicker">Active theme</span><b>${esc(nameOf(self))}</b><span>${esc(by)}</span></div>` +
-          '<button type="button" class="se-lmx-btn" data-primary data-act="customize">Customize</button></article>'
+        ? `<article class="se-lmx-hero">${tile('theme', { cls: ' se-lmx-tile-lg' })}<div class="se-lmx-hero-text"><span class="se-lmx-kicker">${esc(SE.t('Active theme'))}</span><b>${esc(nameOf(self))}</b><span>${esc(by)}</span></div>` +
+          `<button type="button" class="se-lmx-btn" data-primary data-act="customize">${esc(SE.t('Customize'))}</button></article>`
         : '') +
-      `<div class="se-lmx-stats">${stat(on, 'Plugins on')}${stat(P.length - on, 'Plugins off')}${stat(withSettings, 'With settings')}</div>` ;
+      `<div class="se-lmx-stats">${stat(on, esc(SE.t('Plugins on')))}${stat(P.length - on, esc(SE.t('Plugins off')))}${stat(withSettings, esc(SE.t('With settings')))}</div>` ;
   }
 
   function paintItem(v, bar) {
@@ -593,15 +448,14 @@
     const ph = parts.ph;
     if (ph.dataset.key !== key) {
       ph.dataset.key = key;
-      ph.querySelector('.se-lmx-ph-tile').innerHTML = item ? tile(item, kind) : '';
+      ph.querySelector('.se-lmx-ph-tile').innerHTML = item ? tile(kind) : '';
       setText(ph.querySelector('b'), nameOf(item));
-      const chips = [kind === 'theme' ? 'Theme' : 'Plugin', item?.data?.version && `v${item.data.version}`, item?.data?.author && `by ${item.data.author}`];
+      const chips = [kind === 'theme' ? SE.t('Theme') : SE.t('Plugin'), item?.data?.version && `v${item.data.version}`, item?.data?.author && SE.t('by {name}', { name: item.data.author })];
       ph.querySelector('.se-lmx-chips').innerHTML = chips
         .filter(Boolean)
         .map((c, i) => `<span class="se-lmx-chip"${i ? '' : ' data-kind'}>${esc(c)}</span>`)
         .join('');
-      const input = ph.querySelector('.se-lmx-find input');
-      input.value = '';
+      parts.find.value = '';
       findQuery = '';
       findOpen = false;
       reveal = '';
@@ -733,14 +587,13 @@
       dropdown.after(el);
     }
     if (control.kind === 'switch') {
-      const on = String(menu.index === control.on);
-      if (el.getAttribute('aria-checked') !== on) el.setAttribute('aria-checked', on);
+      SE.mark(el, 'aria-checked', String(menu.index === control.on));
       return;
     }
     for (const b of el.children) {
       const on = Number(b.dataset.opt) === menu.index;
       toggleAttr(b, 'data-on', on);
-      if (b.getAttribute('aria-pressed') !== String(on)) b.setAttribute('aria-pressed', String(on));
+      SE.mark(b, 'aria-pressed', String(on));
     }
   }
 
@@ -772,7 +625,7 @@
     if (n < dismissedAt) dismissedAt = n; // a setting moved back: the next change shows again
     const show = open && n > dismissedAt;
     if (parts.notice.hidden === show) parts.notice.hidden = !show;
-    if (show) setText(parts.notice.querySelector('span'), `${plural(n, 'setting')} changed · some apply after Steam reloads`);
+    if (show) setText(parts.notice.querySelector('span'), SE.t.n(n, '{n} setting changed · some apply after Steam reloads', '{n} settings changed · some apply after Steam reloads'));
   }
 
   function place(bar) {
@@ -798,19 +651,25 @@
 
     const focused = v.focusedItem ? nameOf(v.focusedItem) : '';
     if (!v.focusedItem) learn(bar);
-    paintHead(v);
-    paintList(v, focused);
+    const T = themes(v);
+    const P = plugins(v);
+    paintHead(T, P);
+    paintList(T, P, focused);
     if (v.focusedItem) {
       paintItem(v, bar);
       paintTabs(v, bar);
       paintRows(v, bar);
     } else {
-      paintOverview(v);
+      paintOverview(T, P);
       toggleAttr(bar, 'data-se-lmx-tabs', false);
     }
     const st = stateOf(bar);
     // Opened from Millennium's own buttons in the settings window: that window would cover it.
-    if (st.open && !bar.hasAttribute('data-se-open')) SE.run(() => window.__seMillenniumWindow?.yieldToManager?.());
+    // SE.global, not fromMain: in the Library Manager's own window it finds none, and both stay open
+    if (st.open && !bar.hasAttribute('data-se-open')) {
+      SE.run(() => SE.global('__seMillenniumWindow')?.yieldToManager?.());
+      SE.run(() => SE.global('__seLibraryManagerWindow')?.placePage?.()); // Page: where Steam's page sits
+    }
     paintNotice(st.open);
     toggleAttr(bar, 'data-se-shown', st.shown);
     toggleAttr(bar, 'data-se-open', st.open);
@@ -839,9 +698,8 @@
       // Ctrl+F: Find a setting, while a theme with settings is open.
       if (!parts.ph.hasAttribute('data-find') || !drawer.hasAttribute('data-focused-item-type')) return;
       e.preventDefault();
-      const input = parts.ph.querySelector('.se-lmx-find input');
-      input.focus();
-      input.select();
+      parts.find.focus();
+      parts.find.select();
     }
   }
 

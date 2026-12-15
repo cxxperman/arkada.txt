@@ -1,13 +1,13 @@
 /*
  * Tips for the title bar, rail, sidebar and dock buttons: the theme's own tip, drawn for real
- * as a popup-layer panel (client/shared/popup-layer.js): in the page, or in a popup window above a Store
+ * as a popup-layer panel (client/shared/popups/popup-layer.js): in the page, or in a popup window above a Store
  * or Community page (the dock's tips open over it). One listener for the whole window; a button
  * opts in by being a theme button or carrying [data-se-tip] (its text), [data-se-tip-dir] its
  * side. Steam's own tips on the buttons the theme labels are muted. The tip wears the skin
  * client/dialogs/dialogs.css gives Steam's tooltips (.se-tip), so every tip looks the same.
  */
 ((SE) => {
-  const { C, railMode } = SE;
+  const { C, railMode, t } = SE;
   window.__seHeaderTooltips?.destroy();
   const layer = SE.layer;
 
@@ -37,7 +37,7 @@
     return pageIcons.has(icon) && !isRail;
   };
 
-  const RAIL_LABELS = { profile: 'Profile', community: 'Community' };
+  const RAIL_LABELS = { profile: t('Profile'), community: t('Community') };
 
   const labelFor = (node) =>
     node.getAttribute('data-se-tip') ||
@@ -46,10 +46,10 @@
 
   // Native header buttons whose built-in bottom tooltips are replaced with right-aligned rail tooltips.
   const NATIVE_TIPS = [
-    [`.${C.FocusNavigationRoot_TitleBarControls} .${C.GamepadUIToggle}`, 'Big Picture Mode'],
+    [`.${C.FocusNavigationRoot_TitleBarControls} .${C.GamepadUIToggle}`, t('Big Picture Mode')],
     [
       `.${C.FocusNavigationRoot_TitleBarControls} .${C.AnnouncementsButton}:not(.se-header-action):not(.se-native-header-button)`,
-      'Announcements',
+      t('Announcements'),
     ],
   ];
 
@@ -89,7 +89,7 @@
     }
     const bell = document.querySelector(`.${C.FocusNavigationRoot_TitleBarControls} .${C.NotificationsButton}`);
     // The bell opens on click (client/header/menu/hover.js): hovering it shows its tip
-    if (bell) SE.attr(bell, 'data-se-tip', 'Notifications');
+    if (bell) SE.attr(bell, 'data-se-tip', t('Notifications'));
   }
 
   const CANDIDATES = '.se-menu-icon, .se-header-action, .se-sidebar-tip, [data-se-tip]';
@@ -204,7 +204,10 @@
     // Core already batches non-sync watchers into one frame; the throttle keeps hover-driven
     // class churn from re-reading the title bar more than ten times a second.
     observer = SE.watch(update, {
-      attributes: ['aria-label', 'class', 'data-se-icon', 'data-se-tip'],
+      // aria-expanded: a menu opened by resting on its button (no press to hide the tip)
+      attributes: ['aria-expanded', 'aria-label', 'class', 'data-se-icon', 'data-se-tip'],
+      // Its buttons' changes: the title bar and the rail (inside it), the list's header
+      changesIn: `.${C.TopBar}, .${C.GameListHomeAndSearch_Container}`,
       throttle: 100,
     });
     schedule();

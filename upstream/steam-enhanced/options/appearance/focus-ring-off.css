@@ -1,0 +1,7 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Focus ring, Off. Drops the theme's keyboard
+ * focus outline across client and web. Doubled :root outranks core/tokens.css.
+ */
+:root:root {
+  --se-focus-outline: none;
+}

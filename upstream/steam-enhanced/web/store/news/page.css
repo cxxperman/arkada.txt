@@ -1,0 +1,982 @@
+/*
+ * Steam News Hub (/news/...): events_hub's navy page, its gradient side panel and its grey
+ * radial tiles, as a page of the theme:
+ *
+ *   [ Steam News Hub [Your News][Upcoming 0] | [Featured]... | [News Curators]...  ( search ) [ Options ] ]
+ *   YESTERDAY ─────────────────────────────────────────────── (sticky day heading)
+ *   [ art | game · In Library                                                               ]
+ *   [     | Title / NEWS · Yesterday / summary                     votes, comments, more    ]
+ *   From Curators You Follow (a row of the same cards)
+ *
+ * Steam's side panel is a card above the feed, one row: the title, the link groups as tabs (their
+ * names for screen readers only; their one-word subtitles, the collapse arrow, the panel's faint
+ * Steam logo and its Valve footer left out), search and Options. A React page whose CSS module (chunk~106d72159f.css) wasn't on
+ * SteamTracking when this was written: its hashes come from the element picker. A store update
+ * that renames them leaves that part in Steam's look. The carousel's scroll bar is the sale
+ * pages' (shared/sale/sale-controls.css); the search field is the shared one (news/page.js tags
+ * it). Rules use html.se-store-news:not(#se-none) for ID-level weight over Steam's.
+ *
+ * Continued in collections.css: a collection's heading, its Coming soon row,
+ * the empty feed.
+ */
+
+/* ---------- Page ---------- */
+
+/* Steam's navy grid, column and day bands (rgb(15, 25, 36), the older days rgb(12, 20, 29)) give
+   way to the page's ground */
+html.se-store-news:not(#se-none) body.v6 {
+  background: var(--se-bg);
+  color: var(--se-text-dim);
+}
+
+html.se-store-news:not(#se-none) .QiZCPwhEAvE-,
+html.se-store-news:not(#se-none) .yDJ1-6CIoOA-,
+html.se-store-news:not(#se-none) .xE9Dp6pmE08- {
+  background: none;
+}
+
+/* The bar over the feed, one column as wide as every store page (shared/layout.css
+   --se-page-width), the bar as wide as the feed's cards (its rows pad them by 24px). A flex column,
+   not Steam's grid of the panel beside a 1200px feed: a sticky grid item can't leave its own grid
+   row, a flex item rides the whole page. */
+html.se-store-news:not(#se-none) .QiZCPwhEAvE- {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Its full height, not Steam's flex: 1 1 0% (as a column item, with its overflow: hidden, it
+   would shrink to the window and clip the feed) */
+html.se-store-news:not(#se-none) .QiZCPwhEAvE- .yDJ1-6CIoOA- {
+  flex: none;
+  flex-direction: column; /* a collection's heading (below) over the feed, not beside it */
+  width: var(--se-page-width);
+  overflow: clip; /* Steam's hidden makes it a scroll box: the day headings stuck inside it, not the window */
+}
+
+/* The feed's 1200px caps: the hub's column, its cards, day headings and carousels */
+html.se-store-news:not(#se-none) .hqPTI05KkUw-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ-,
+html.se-store-news:not(#se-none) .MaaVjvZivZw- .AWm6RNWZdM4-,
+html.se-store-news:not(#se-none) .TE8-IBbD3VQ- ._0az7EQ9Oqik-,
+html.se-store-news:not(#se-none) ._8cquMQJOr-c- {
+  max-width: none;
+}
+
+/* Never shifted. !important: Steam's script moves the feed down inline (translateY(101px), to
+   clear the web's header, which the client doesn't show), and slides it as the panel collapses */
+html.se-store-news:not(#se-none) .hqPTI05KkUw- {
+  transform: none !important;
+}
+
+/* ---------- Top bar ---------- */
+
+/* The panel held at the top as the page scrolls, as the side panel was; the day headings stick
+   under it (news/page.js measures it). It stays the feed's width and see-through: its own width
+   and margins don't take (Steam's script styles it inline), so the card is its inner box.
+   !important: Steam's script sets its sticky top inline (103px, under the web's header). */
+html.se-store-news:not(#se-none) ._1-sUXu7fTvU- {
+  position: sticky;
+  top: var(--se-space-3) !important;
+  flex: none;
+  width: var(--se-page-width);
+  height: auto;
+  margin: var(--se-space-5) 0 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* The card, in line with the feed's cards (its rows pad them by 24px) */
+html.se-store-news:not(#se-none) ._1JOM9TMmvIE- {
+  flex: 1 1 auto;
+  width: auto;
+  margin-inline: var(--se-space-5);
+  padding: var(--se-space-4) var(--se-space-5);
+  overflow: visible; /* the search suggestions hang out of it */
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+/* Steam's collapse arrow (a side panel's only) and its Valve footer. The arrow's box holds the
+   Options and Filters view's ✕ instead while that view is open: that one stays. */
+html.se-store-news:not(#se-none) ._1JOM9TMmvIE- .WvKwdkLJAUg-:has(.SVGIcon_DoubleArrow),
+html.se-store-news:not(#se-none) ._1JOM9TMmvIE- .PsNUSZrnhwo- {
+  display: none;
+}
+
+/* The ✕ back to the news, in the card's top corner, level with the store preferences button
+   (both at the top of the card's padding; the button is --se-btn-h tall, the ✕ --se-hit) */
+html.se-store-news:not(#se-none) ._1JOM9TMmvIE- .WvKwdkLJAUg- {
+  top: calc(var(--se-space-4) + (var(--se-btn-h) - var(--se-hit)) / 2);
+  inset-inline-end: var(--se-space-4);
+  z-index: var(--se-z-raised);
+}
+
+html.se-store-news:not(#se-none) ._1JOM9TMmvIE- .WvKwdkLJAUg- .dHSWxCRbYYc- {
+  box-sizing: border-box;
+  width: var(--se-hit);
+  height: var(--se-hit);
+  padding: var(--se-space-2);
+  border-radius: var(--se-radius-control);
+  color: var(--se-text-muted);
+  transition: background-color var(--se-dur) var(--se-ease-standard), color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) ._1JOM9TMmvIE- .WvKwdkLJAUg- .dHSWxCRbYYc-:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
+}
+
+html.se-store-news:not(#se-none) ._1JOM9TMmvIE- .WvKwdkLJAUg- svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+/* One row: the title, the tab groups, then search and Options at the end (Steam's order puts
+   search between the groups); it wraps on a narrow window */
+html.se-store-news:not(#se-none) .CcXjKFWLiuk- {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--se-space-3) var(--se-space-4);
+  height: auto;
+}
+
+html.se-store-news:not(#se-none) .CcXjKFWLiuk- .FR7ZKI-8vps- {
+  order: 1;
+}
+
+html.se-store-news:not(#se-none) .CcXjKFWLiuk- .LJ2a4Je-OMo- {
+  order: 2;
+  margin-inline-start: auto;
+}
+
+html.se-store-news:not(#se-none) .CcXjKFWLiuk- .R57iwKqlC-4- {
+  order: 3;
+}
+
+html.se-store-news:not(#se-none) .dMXRMeBnIbQ- {
+  flex: none;
+  margin-inline-end: var(--se-space-2);
+  color: var(--se-text-strong);
+  font: 800 var(--se-fs-3xl)/1.2 var(--se-font);
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+
+/* "Steam<br>News Hub" on one line: the break as a space */
+html.se-store-news:not(#se-none) .dMXRMeBnIbQ- br {
+  content: "";
+}
+
+html.se-store-news:not(#se-none) .dMXRMeBnIbQ- br::after {
+  content: " ";
+}
+
+/* Steam's faint logo behind the panel's top: 400px, it hangs far out of a bar that can't clip
+   (the suggestions below must show) */
+html.se-store-news:not(#se-none) ._1JOM9TMmvIE- ._4MJDHlbGuWs- {
+  display: none;
+}
+
+/* Search: the shared field, its "Search" label kept for screen readers only */
+html.se-store-news:not(#se-none) .LJ2a4Je-OMo- {
+  position: relative;
+  width: 280px;
+  margin-block: 0;
+  margin-inline-end: 0;
+}
+
+/* The suggestions (.JjeIVeB00KI-) as a panel under the field, as wide as it, over the page
+   (Steam's sit in the panel's flow, which stretched the whole bar) */
+html.se-store-news:not(#se-none) .LJ2a4Je-OMo- .JjeIVeB00KI- {
+  position: absolute;
+  top: calc(100% + var(--se-space-1));
+  inset-inline: 0;
+  z-index: var(--se-z-dropdown);
+  width: auto;
+  max-height: 70vh;
+  margin: 0;
+  overflow: auto;
+  border-radius: var(--se-radius-menu);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+}
+
+/* While it loads: the theme's spinner (core/spinner.css) centred in the panel with room round it
+   (Steam's throbber box sat at its start and ran past its foot) */
+html.se-store-news:not(#se-none) .JjeIVeB00KI- .SteamLogoThrobber {
+  width: var(--se-hit);
+  height: var(--se-hit);
+  margin: var(--se-space-3) auto;
+  padding: 0;
+  overflow: hidden; /* Steam's hidden 92px picture inside would make the list scroll */
+}
+
+/* "No Matches Found": the empty state, quiet with room round it (Steam's 2px strip) */
+html.se-store-news:not(#se-none) .JjeIVeB00KI- .jciUsTxtI2I- {
+  padding: var(--se-space-4) var(--se-space-3);
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+  text-align: center;
+}
+
+/* Every picture rounded (a game's wide cover, a curator's avatar) */
+html.se-store-news:not(#se-none) .JjeIVeB00KI- img {
+  border-radius: var(--se-radius-sm);
+}
+
+/* A game's header, which news/page.js swaps in, cropped to Steam's capsule box (the header is a
+   little taller for its width) */
+html.se-store-news:not(#se-none) .JjeIVeB00KI- img[src*="/apps/"] {
+  object-fit: cover;
+}
+
+/* Its "Games" heading: a small caps label (Steam's grey strip) */
+html.se-store-news:not(#se-none) .JjeIVeB00KI- .KIFc7JoTW0c- {
+  padding: var(--se-space-3) var(--se-space-3) var(--se-space-1);
+  background: none;
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-align: start;
+  text-transform: uppercase;
+}
+
+html.se-store-news:not(#se-none) .LJ2a4Je-OMo- .DialogInputLabelGroup,
+html.se-store-news:not(#se-none) .LJ2a4Je-OMo- ._DialogLayout {
+  margin: 0;
+}
+
+html.se-store-news:not(#se-none) .LJ2a4Je-OMo- .DialogLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+html.se-store-news:not(#se-none) .R57iwKqlC-4- {
+  margin: 0;
+  padding: 0;
+}
+
+/* The groups: tabs with a divider between groups; their names ("Your News & Events" ...) kept
+   for screen readers only, as the row has no room for them */
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--se-space-2) var(--se-space-3);
+  margin: 0;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- > .t-DkBN8lilM- + .DE-3biPKNTM- ~ .DE-3biPKNTM-,
+html.se-store-news:not(#se-none) .FR7ZKI-8vps-.gGUEn3t3t40- {
+  padding-inline-start: var(--se-space-3);
+  border-inline-start: 1px solid var(--se-divider);
+}
+
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- .t-DkBN8lilM- {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- .DE-3biPKNTM- {
+  flex-direction: row;
+  gap: var(--se-space-1);
+}
+
+html.se-store-news:not(#se-none) .DE-3biPKNTM- > a {
+  border-radius: var(--se-radius-control);
+}
+
+html.se-store-news:not(#se-none) .DE-3biPKNTM- > a:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: 0;
+}
+
+/* A tab: no gradient, no 4px bar at its end; the chosen one on the accent */
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- ._0sA1Zp8H8XE- {
+  align-items: center;
+  height: var(--se-ctl);
+  margin: 0;
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: none;
+  transition: background-color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- ._0sA1Zp8H8XE-:hover {
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  background: var(--se-hover);
+}
+
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- ._0sA1Zp8H8XE-.-lh-rCi0CMA- {
+  padding-inline-end: var(--se-space-3);
+  border: 0;
+  background: var(--se-accent-surface);
+  box-shadow: var(--se-edge-accent);
+}
+
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- ._0sA1Zp8H8XE- ._9SxOFYZ-a9I- {
+  color: var(--se-text);
+  font: var(--se-type-control);
+  white-space: nowrap;
+}
+
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- ._0sA1Zp8H8XE-.-lh-rCi0CMA- ._9SxOFYZ-a9I- {
+  color: var(--se-accent);
+}
+
+/* "Personalized", "From Top sources": the side panel's second lines, too much for a tab */
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- ._0sA1Zp8H8XE- .LURVMdGd1ko- {
+  display: none;
+}
+
+/* Upcoming events' count */
+html.se-store-news:not(#se-none) .FR7ZKI-8vps- ._0sA1Zp8H8XE- .rtSzZU-QRcY- {
+  margin-inline-start: var(--se-space-2);
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-control-inner);
+  background: var(--se-pill);
+  color: var(--se-text-muted);
+  font: var(--se-type-badge);
+}
+
+/* "Options and Filters": the shared secondary button */
+html.se-store-news:not(#se-none) .aNHqqAqPfAg- {
+  justify-content: center;
+  gap: var(--se-btn-gap);
+  height: var(--se-btn-h);
+  margin: 0;
+  padding: var(--se-btn-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-btn-font);
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  transition: background-color var(--se-dur) var(--se-ease-standard), color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .aNHqqAqPfAg-:hover {
+  background: var(--se-btn-bg-hover);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color-hover);
+}
+
+html.se-store-news:not(#se-none) .aNHqqAqPfAg- svg,
+html.se-store-news:not(#se-none) .aNHqqAqPfAg-:hover svg {
+  margin: 0;
+  fill: currentColor;
+  color: currentColor;
+}
+
+/* ---------- Options and Filters ---------- */
+
+/* The bar's second view (?optionpane=event_filter): its title and line beside the store
+   preferences button, the three groups of choices side by side underneath, each group's choices
+   in columns; short enough to stay a bar (Steam's: one long column, 725px tall). Room at its
+   end for the ✕. */
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title action" "line action" "groups groups";
+  align-items: center;
+  gap: 0 var(--se-space-5);
+  padding-inline-end: calc(var(--se-hit) + var(--se-space-3)); /* the ✕'s room */
+  letter-spacing: normal; /* Steam's panel spaces its words .1em */
+}
+
+/* A choice's wrappers: no grey box of Steam's behind the row (.CJP1VU5BCsw- wraps "Recently
+   Played" alone, grey and indented 14px under Library: in columns it reads as a stray box) */
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .CJP1VU5BCsw-,
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .BTbgNF3Ls1o- > .tool-tip-source,
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .S1RrUvN-5Ow- {
+  margin: 0;
+  padding: 0;
+  border-radius: var(--se-radius-control);
+  background: none;
+  box-shadow: none;
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- ._9G7NHoSd69Q- {
+  grid-area: title;
+  margin: 0;
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .z7aV1pd6aPU- {
+  grid-area: line;
+  margin: var(--se-space-1) 0 0;
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- ._6M3zetsKboA- {
+  grid-area: action;
+  align-self: start;
+  margin: 0;
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- ._6M3zetsKboA- a {
+  text-decoration: none;
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .UpJim05UMg4- {
+  grid-area: groups;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-4) var(--se-space-7);
+  margin: var(--se-space-4) 0 0;
+  padding: 0;
+}
+
+/* A group: its choices in two rows, as many columns as that takes (equal thirds left a 7-choice
+   group a third row and the others a gap), its label over them, out of the grid so it doesn't
+   widen the first column */
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .BTbgNF3Ls1o- {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, max-content);
+  align-content: start;
+  gap: var(--se-space-1) var(--se-space-2);
+  margin: 0;
+  padding: calc(var(--se-label-lh) + var(--se-space-2)) 0 0;
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .AiM8sHhrdtk- {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* A choice: a row lit on hover, the shared checkbox (shared/ui-buttons.css) before its words */
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .DialogCheckbox_Container {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  min-height: var(--se-hit);
+  margin: 0;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-control);
+  background: none;
+  color: var(--se-text-dim);
+  font: var(--se-type-body);
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease-standard), color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .DialogCheckbox_Container:hover {
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  background: var(--se-hover);
+  color: var(--se-text);
+}
+
+/* Steam names some sources in lower case ("wishlist", "following") beside "Recently Played":
+   each choice starts with a capital. ::first-letter takes only a block: the span, the label's
+   one child, made one (neither the label nor the span as Steam has them took it) */
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .DialogToggle_Label > span {
+  display: block;
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .DialogToggle_Label > span::first-letter {
+  text-transform: uppercase;
+}
+
+html.se-store-news:not(#se-none) .FjJKgh0dFDI- .DialogToggle_Label {
+  margin: 0;
+  padding: 0;
+  float: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+/* ---------- Day headings ---------- */
+
+/* Sticky over the cards, under the top bar: a ground of their own (Steam's inherits the band's
+   navy), cut to the cards' and the bar's width (the row's 24px padding each side would show it
+   as a band wider than both) */
+html.se-store-news:not(#se-none) .gPGNIeRVWCQ-.MaaVjvZivZw- {
+  top: calc(var(--se-news-bar, 0px) + var(--se-space-3));
+  background: var(--se-bg);
+  clip-path: inset(0 var(--se-space-5));
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+html.se-store-news:not(#se-none) .MaaVjvZivZw- .AWm6RNWZdM4- {
+  align-items: center;
+  color: var(--se-text-strong);
+  font: var(--se-type-heading);
+  letter-spacing: normal;
+}
+
+html.se-store-news:not(#se-none) .MaaVjvZivZw- .Vi2EIPmgpxw- {
+  margin: 0 0 0 var(--se-space-4);
+  border-top-color: var(--se-divider);
+}
+
+/* ---------- Event cards ---------- */
+
+/* The card is the event's whole box, its link and the votes row under it (Steam's tile is the
+   link alone, the row below it on the page) */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- {
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  transition: background-color var(--se-dur) var(--se-ease-standard), box-shadow var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ-:hover {
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge-lift), var(--se-shadow-md);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .bOEXfqM27eQ-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .bOEXfqM27eQ-:hover {
+  border-radius: var(--se-card-radius);
+  background: none;
+  box-shadow: none;
+}
+
+/* A not-yet-loaded row (an empty box holding its place) shows nothing */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ-:has(> .D2jHVCUP6G0-:empty) {
+  background: none;
+  box-shadow: none;
+}
+
+/* Steam's gold-lit kind: the card warmed by the gold */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ-.LnEJdWlC4Ss- {
+  background: color-mix(in srgb, var(--se-gold) 8%, var(--se-card-bg));
+  box-shadow: inset 0 0 0 1px var(--se-gold-surface);
+}
+
+/* The art: rounded inside the card, on the media ground while it loads */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .lSYF-snjG-M- {
+  padding-block: var(--se-space-4);
+  padding-inline: var(--se-space-4) 0;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .iogiG-p5PHg-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .q8QvDCYSn5E-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .E-S8WDov49g- {
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- ._1ZYmIx0m7bo-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .fzWS9zjHBQA- {
+  background-color: var(--se-surface-2);
+}
+
+/* A logo-only picture (a curator's) keeps the card showing round it */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- ._1ZYmIx0m7bo-.yI-XQCfZhjU-.zEB6Vo-lSoU- {
+  background-color: transparent;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .slvPA8f0gLM- .VideoHintText {
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-control-inner);
+  background: var(--se-glass);
+  color: var(--se-text);
+  font: var(--se-type-caption);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .OHAAoz1G1I4- {
+  padding: var(--se-space-4) var(--se-space-5);
+  color: var(--se-text-dim);
+}
+
+/* The game: its icon and name, a quiet chip on hover (Steam's bright blue) */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .hG0eaq6y-C8- {
+  color: var(--se-text-dim);
+  font: 600 var(--se-fs-md)/1.3 var(--se-font);
+}
+
+html.se-store-news:not(#se-none) .Zlty4OIYdk8- {
+  border-radius: var(--se-radius-control);
+  transition: background-color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .Zlty4OIYdk8- .go8QhZVoiDg- {
+  border-radius: var(--se-radius-xs);
+}
+
+html.se-store-news:not(#se-none) .Zlty4OIYdk8- .C2L2kTp8KYY- {
+  color: var(--se-text-dim);
+}
+
+html.se-store-news:not(#se-none) .Zlty4OIYdk8-.cJRhUD4vyks-:hover {
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  border-radius: var(--se-radius-control);
+  background: var(--se-hover);
+}
+
+html.se-store-news:not(#se-none) .Zlty4OIYdk8-.cJRhUD4vyks-:hover .C2L2kTp8KYY- {
+  color: var(--se-text-strong);
+}
+
+/* "In Library", "On Wishlist" */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .Posg84PD4bE- .k2N88JaY6V0- {
+  margin: 0;
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-control-inner);
+  background: var(--se-chip-bg);
+  color: var(--se-text-muted);
+  font: var(--se-type-caption);
+  white-space: nowrap;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .bOEXfqM27eQ- .SlFMYJwWSU4- {
+  margin: var(--se-space-1) 0;
+  color: var(--se-text-strong);
+  font: var(--se-type-heading);
+  letter-spacing: -.01em;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ-.k1akHy9HHzA- .bOEXfqM27eQ- .SlFMYJwWSU4- {
+  font: 600 var(--se-fs-xl)/1.3 var(--se-font);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .bOEXfqM27eQ- ._9lDmRzgjqs4- {
+  color: var(--se-text-dim);
+  font: var(--se-type-body-lg);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .bOEXfqM27eQ- .O79JneSzM9g- {
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+}
+
+/* The kind and when: small caps labels; updates in the accent, events in green */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .IF22HifrVkU- {
+  align-items: center;
+  gap: var(--se-space-2);
+  margin: var(--se-space-1) 0 var(--se-space-2);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .ohvlfUuwWIg-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .xsBu3BpyRkM- {
+  margin: 0;
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .ohvlfUuwWIg-.KdEmVjNtWfQ-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .ohvlfUuwWIg-.k1akHy9HHzA- {
+  color: var(--se-accent);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .ohvlfUuwWIg-._5zGVMek4WGM-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .ohvlfUuwWIg-.icDmaRX1BV0-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .ohvlfUuwWIg-.optYdsri3U8- {
+  color: var(--se-running);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .ohvlfUuwWIg-.NG3wNiIIJXs- {
+  color: var(--se-gold-text);
+}
+
+/* "Live now · Ends in 4 weeks" */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .oKFVegN0DBM- {
+  gap: var(--se-space-2);
+  padding: 0;
+  background: none;
+  color: var(--se-running);
+  font: var(--se-type-caption);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .b6-KxfcdLaA- {
+  margin: 0;
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-control-inner);
+  background: var(--se-running);
+  color: var(--se-bg-ink);
+  font: var(--se-type-badge);
+}
+
+/* Votes, comments, more: the card's last row */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .KQCQvl8Sul0- {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--se-space-4) var(--se-space-3);
+  height: auto;
+  font: var(--se-type-small);
+  text-transform: none;
+}
+
+/* In a feed card it sits in the text column's bottom corner, level with the art's foot, not in a
+   band of its own under it (the summary stops at 700px, well short of it). A carousel tile is
+   too narrow, and a not-yet-loaded row keeps its height: their rows stay in flow. */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ-:not(._6IHSOcZWQTI-, :has(> .D2jHVCUP6G0-)) > .KQCQvl8Sul0- {
+  position: absolute;
+  inset-inline-end: var(--se-space-4);
+  bottom: var(--se-space-3);
+  width: auto;
+  padding: 0;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ- {
+  gap: var(--se-space-1);
+  min-height: var(--se-hit);
+  padding-inline: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-control);
+  color: var(--se-text-faint);
+  transition: background-color var(--se-dur) var(--se-ease-standard), color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ-:hover {
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  background: var(--se-hover);
+  color: var(--se-text);
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ- span {
+  color: inherit;
+}
+
+/* The theme's duotone icons in place of Steam's: drawn before the count, Steam's SVG hidden */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ- ._2aS2MHSUX-U- {
+  gap: var(--se-space-1);
+  color: inherit;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ- .bzgJpyO0RQM-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ- .Ilo9d6Bcf60-,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ-.ozmBXi7xV-Y- svg {
+  display: none;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ-:has(> .bzgJpyO0RQM-)::before,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ- ._2aS2MHSUX-U-::before,
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ-.ozmBXi7xV-Y-::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-thumb) center / contain no-repeat;
+  mask: var(--se-icon-thumb) center / contain no-repeat;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ- ._2aS2MHSUX-U-::before {
+  -webkit-mask-image: var(--se-icon-bubble);
+  mask-image: var(--se-icon-bubble);
+}
+
+/* More (Steam's dots in a grey square): the dots alone, a square hit target */
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ-.ozmBXi7xV-Y- {
+  justify-content: center;
+  min-width: var(--se-hit);
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .CakmFSjnZaQ-.ozmBXi7xV-Y-::before {
+  -webkit-mask-image: var(--se-icon-more);
+  mask-image: var(--se-icon-more);
+}
+
+/* ---------- From Curators You Follow ---------- */
+
+/* Open on the page: its tiles are the cards (Steam's grey gradient box and see-through tiles) */
+html.se-store-news:not(#se-none) .TE8-IBbD3VQ- ._0az7EQ9Oqik- {
+  padding: var(--se-space-3) 0 0;
+  background: none;
+}
+
+/* The tiles a gap apart (Steam's slides touch) */
+html.se-store-news:not(#se-none) .EventTileCarouselCtn .carousel__inner-slide {
+  box-sizing: border-box;
+  padding-inline: var(--se-space-2);
+}
+
+/* A tile: its art the card's width (Steam's stops at 365px, centred), the words straight under
+   it (Steam centres them in the room left) */
+html.se-store-news:not(#se-none) ._6IHSOcZWQTI-.JTFHmASEfjQ- .bOEXfqM27eQ- {
+  padding-top: var(--se-space-4);
+}
+
+html.se-store-news:not(#se-none) ._6IHSOcZWQTI-.JTFHmASEfjQ- .o-fQFsyOEMY- .lSYF-snjG-M- {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 var(--se-space-4);
+}
+
+html.se-store-news:not(#se-none) ._6IHSOcZWQTI-.JTFHmASEfjQ- .lSYF-snjG-M- .iogiG-p5PHg-,
+html.se-store-news:not(#se-none) ._6IHSOcZWQTI-.JTFHmASEfjQ- .lSYF-snjG-M- .q8QvDCYSn5E- {
+  width: 100%;
+}
+
+html.se-store-news:not(#se-none) ._6IHSOcZWQTI-.JTFHmASEfjQ- .o-fQFsyOEMY- .OHAAoz1G1I4- {
+  justify-content: flex-start;
+  padding: 0 var(--se-space-4);
+}
+
+html.se-store-news:not(#se-none) ._6IHSOcZWQTI-.JTFHmASEfjQ- .OHAAoz1G1I4- .ym2tgXthxzw- {
+  justify-content: flex-start;
+  height: auto;
+}
+
+html.se-store-news:not(#se-none) .czO-Paq-O-0- .gycNuT5NcpQ- {
+  margin: 0 0 0 var(--se-space-3); /* the row's gap under it: collections.css */
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+/* ---------- Curators to follow ---------- */
+
+html.se-store-news:not(#se-none) .SWQ4gmR-Kcs- {
+  padding: 0 var(--se-space-5) var(--se-space-5);
+  border: 0;
+  background: none;
+}
+
+html.se-store-news:not(#se-none) .izaCQUJJRYU- {
+  max-width: none;
+  margin: 0;
+  padding: var(--se-space-5);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-news:not(#se-none) .podvtky5AYo- {
+  margin: 0 var(--se-space-7) var(--se-space-3) var(--se-space-1);
+  color: var(--se-text);
+  font: var(--se-type-body-lg);
+}
+
+html.se-store-news:not(#se-none) .rMEgGPCw-uA- {
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+}
+
+html.se-store-news:not(#se-none) ._4wBEEK8xCqw-,
+html.se-store-news:not(#se-none) .Auch081N4Vk- {
+  margin: 0;
+}
+
+html.se-store-news:not(#se-none) .dOIuQRkhLak- {
+  top: var(--se-space-5);
+  margin-inline-end: var(--se-space-5);
+}
+
+html.se-store-news:not(#se-none) .dOIuQRkhLak- svg {
+  fill: var(--se-text-faint);
+}
+
+html.se-store-news:not(#se-none) .dOIuQRkhLak-:hover svg {
+  fill: var(--se-text);
+}
+
+html.se-store-news:not(#se-none) ._3IhI4vEjnlA- .iT-bz3pMJXU- {
+  border-radius: var(--se-radius-md);
+}
+
+/* Follow, here and over a curator's row in a collection: the shared secondary button (Steam's
+   blue, partnereventshared.css .yYL-OrX9PtQ-); followed, on the accent with its tick (Steam's
+   green) */
+html.se-store-news:not(#se-none) .FollowButton {
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--se-space-1);
+  height: var(--se-ctl-sm);
+  padding: 0 var(--se-space-3);
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-type-label);
+  transition: background-color var(--se-dur) var(--se-ease-standard), color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .FollowButton:hover {
+  background: var(--se-btn-bg-hover);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color-hover);
+}
+
+html.se-store-news:not(#se-none) .FollowButton.Followed {
+  background: var(--se-accent-tint);
+  box-shadow: var(--se-edge-accent);
+  color: var(--se-accent);
+}
+
+html.se-store-news:not(#se-none) .FollowButton svg {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+html.se-store-news:not(#se-none) .FollowButton svg path,
+html.se-store-news:not(#se-none) .FollowButton svg polyline {
+  stroke: currentColor;
+}
+
+html.se-store-news:not(#se-none) .FollowButton .EWCiFLRR-T8- {
+  font: inherit;
+}
+
+html.se-store-news:not(#se-none) .Auch081N4Vk- {
+  border-radius: var(--se-radius-control);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+  color: var(--se-text);
+  font: var(--se-type-control);
+  transition: background-color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .Auch081N4Vk-:hover {
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  background: var(--se-hover);
+  box-shadow: var(--se-edge-lift);
+  color: var(--se-text-strong);
+}

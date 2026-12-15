@@ -1,0 +1,232 @@
+/*
+ * Continues layout.css, listed right after it: the play panel, its button, stats and the controls
+ * on its right.
+ */
+/* Play panel. Sticky copy at the top when scrolling: solid, full width */
+._39RheXihcN6H2k2muQTjkI ._3fLo166MlaNqP8r8tTyRz {
+  background: var(--se-sidebar) !important;
+  box-shadow: var(--se-shadow-card) !important;
+}
+
+._3Yf8b2v5oOD8Wqsxu04ar ._9EHg918wH6CQCQlD5PWOO {
+  /* Row */
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+/* The main button (Play, Install, Stop…): its look is play-button.css's */
+._1FnJ6dPuknQFQ2RTpKTI16 {
+  /* PlayButtonContainer */
+  border-radius: var(--se-radius-lg) !important;
+}
+
+/*
+ * The launch-target arrow beside Play (streaming, launch options) is hidden: one
+ * clean button. Launch options stay under Manage (the gear).
+ */
+._1FnJ6dPuknQFQ2RTpKTI16 ._2q-gZ3XJzlvSGHSF-GvSmi {
+  /* StreamingSelector */
+  display: none !important;
+}
+
+._1FnJ6dPuknQFQ2RTpKTI16._1hhB2Wf7iExA15zh_lDQ_y {
+  /* ShowingStreaming: no room kept for it */
+  min-width: 0 !important;
+}
+
+/* Stats: one tile each */
+._1YbtIWcfkQJOysLXQbwzRf {
+  /* StatusAndStats */
+  flex: 1 1 auto !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: var(--se-space-1);
+  min-width: 0;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* Cloud status, download progress…: one more tile in the row, not a row of its own */
+._1YbtIWcfkQJOysLXQbwzRf ._1dg8hJMsAYISbeQUxcCJcv {
+  /* DetailsSection */
+  height: auto !important;
+  flex: none;
+  padding: var(--se-space-2) var(--se-space-3) !important;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+}
+
+._1YbtIWcfkQJOysLXQbwzRf ._1dg8hJMsAYISbeQUxcCJcv:empty {
+  display: none;
+}
+
+/*
+ * Cloud status is five tiles stacked in one cell, one per sync state; Steam shows the
+ * current one and gives the others height 0, which tile padding would undo.
+ */
+._1nxYsdQLxAV_i8JIm-f64w:not(._2sKVnd_AUg44QSdoAp8Lne) {
+  /* SuperimposedGridItems, not Visible */
+  display: none !important;
+}
+
+._1YbtIWcfkQJOysLXQbwzRf .zjtAIAWI6HE0oCtJzw6Qt {
+  /* StatusNameContainer */
+  gap: var(--se-space-1);
+  align-items: center !important;
+  height: auto !important;
+}
+
+._2cRYms-zZc4misk9tj3bt8 {
+  /* PlayBarCloudStatusContainer */
+  align-self: center;
+}
+
+/*
+ * Player Count plugin: its tile matches the others, without the people icon. The
+ * plugin forces the icon's display inline, so it is collapsed to nothing instead.
+ */
+[data-player-count-icon],
+#playercount-badge svg {
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#playercount-badge {
+  position: relative;
+}
+
+._1YbtIWcfkQJOysLXQbwzRf ._1mDAVT4sTzFRwJtlKCw2Ws {
+  /* GameStatsSection: Steam makes it full width */
+  width: auto !important;
+  flex: 0 1 auto;
+  gap: var(--se-space-1);
+  align-items: center;
+}
+
+._1kiZKVbDe-9Ikootk57kpA {
+  /* GameStat */
+  margin: 0 !important;
+  padding: var(--se-space-2) var(--se-space-3) !important;
+  border-radius: var(--se-radius-md) !important;
+  background: var(--se-surface-2) !important;
+}
+
+._39RheXihcN6H2k2muQTjkI ._1kiZKVbDe-9Ikootk57kpA ._1tIg-QIrwMNtCm7NcYADyi,
+._39RheXihcN6H2k2muQTjkI ._1kiZKVbDe-9Ikootk57kpA ._3bkqc-SsCg0b3FTEuewlK8 {
+  /* GameStatIcon(Forced), sticky bar */
+  display: none !important;
+}
+
+._1kiZKVbDe-9Ikootk57kpA ._3m_zjRTQBqcfzCjXLXUHcR {
+  /* GameStatRight */
+  padding: 0 !important;
+  gap: var(--se-space-half);
+}
+
+._1kiZKVbDe-9Ikootk57kpA ._34lrt5-Fc3usZU6trA1P0- {
+  /* PlayBarLabel: the section-label style a size down, to fit the bar */
+  white-space: nowrap;
+  text-transform: uppercase;
+  font: 700 var(--se-fs-2xs)/14px var(--se-font) !important;
+  letter-spacing: var(--se-label-spacing) !important;
+  color: var(--se-label-color) !important;
+}
+
+._1kiZKVbDe-9Ikootk57kpA ._2TYVGoD27ZMfjRirKQNLfk {
+  /* PlayBarDetailLabel */
+  font-size: var(--se-fs-md) !important;
+  font-weight: 600 !important;
+  color: var(--se-text) !important;
+}
+
+/* Right-side play bar controls */
+._3Yf8b2v5oOD8Wqsxu04ar ._1EAxK56o5a9Nieu5HYkJ4k {
+  /* RightControls */
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: var(--se-space-3);
+  margin-inline-start: auto;
+}
+
+.lO1IF132jJ1gc9yz2HYvV {
+  /* AppButtonsContainer: the faceless buttons side by side, their 40 px boxes the spacing */
+  display: flex !important;
+  align-items: center;
+  gap: 0 !important;
+  padding-left: var(--se-space-2);
+  border-left: 1px solid var(--se-hairline);
+}
+
+/* Favorite first, Manage second, then everything else */
+.lO1IF132jJ1gc9yz2HYvV > * {
+  order: 3;
+  align-self: center;
+  margin: 0 !important;
+}
+
+.lO1IF132jJ1gc9yz2HYvV > ._21hXW2oDD7zvNsoOaW7Yob,
+.lO1IF132jJ1gc9yz2HYvV > :has(._21hXW2oDD7zvNsoOaW7Yob) {
+  order: 1;
+}
+
+.lO1IF132jJ1gc9yz2HYvV > ._3oddBTkj_FjknCgBnPqcmQ {
+  /* MenuButtonContainer (Manage) */
+  order: 2;
+  display: flex !important;
+  width: auto !important;
+  padding: 0 !important;
+}
+
+.lO1IF132jJ1gc9yz2HYvV ._3qDWQGB0rtwM3qpXTb11Q-,
+.lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob {
+  /* MenuButton, FavoriteButton: no face until hovered, so the main button is the bar's one tinted face */
+  box-sizing: border-box !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: var(--se-space-3) !important;
+  margin: 0 !important;
+  /* Steam adds 10px after each MenuButton */
+  border: 0 !important;
+  border-radius: var(--se-radius-md) !important;
+  background: none !important;
+  color: var(--se-text-muted) !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.lO1IF132jJ1gc9yz2HYvV ._3qDWQGB0rtwM3qpXTb11Q-:hover,
+.lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob:hover {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong) !important;
+}
+
+.lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob._2WaHZuAetbqENmqDthu3nl {
+  /* Favorited: the heart alone in the accent */
+  color: var(--se-accent) !important;
+}
+
+.lO1IF132jJ1gc9yz2HYvV ._3qDWQGB0rtwM3qpXTb11Q- svg,
+.lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob svg {
+  width: 18px !important;
+  height: 18px !important;
+  max-width: 18px;
+  max-height: 18px;
+  flex: none;
+}

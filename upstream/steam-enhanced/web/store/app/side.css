@@ -1,0 +1,344 @@
+/*
+ * Game page: the right column's own Steam blocks (.rightcol.game_meta_data) as cards, in their
+ * own markup and natural order (no copies, no CSS reordering). Includes: "Is this game relevant to
+ * you?" (its .block.heading over .recommendation_reasons, one card of the two), Features
+ * (#category_block, under its .responsive_block_header, which Steam shows only on phones),
+ * Languages (#languageTable as a grid), the details (#genresAndManufacturer: labels muted in a
+ * column, values quiet links), the links under them (a.linkbar) as a card of chips, Steam Deck
+ * compatibility, the age rating, Steam Achievements and Points Shop items (React blocks, named by
+ * their data-featuretarget and their shape, never their hashed classes; the older
+ * #achievement_block markup too), Embed and Report as the summary's buttons
+ * (summary-actions.css). Plugin blocks (Achievement Guide, Augmented Steam's Current Players and
+ * links, SteamDB's player stats) are cards here too; their insides are compat/<plugin>/app.css.
+ * Augmented Steam's How Long to Beat and WSGF certifications are a card each of their heading
+ * and block, as Steam's "Is this game relevant to you?".
+ * Split by section: this base (the cards, their headings, the details, links, Deck, achievements and
+ * Points Shop), side-reasons.css, side-features.css, side-languages.css and side-scores.css.
+ * Selectors start at .page_content > .rightcol.game_meta_data: Steam's column rules
+ * (.rightcol.game_meta_data .block.…, game.css) weigh as much as a shorter prefix.
+ */
+
+/* ---------- Cards ---------- */
+
+/* A React block is a card only once it holds something (a picture, an icon or a link): Steam
+   mounts some with an empty wrapper inside for a game that has none (no achievements, no rating),
+   which :not(:empty) took for content and drew as an empty card */
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #category_block,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block:has(> #languageTable),
+html.se-store-app .page_content > .rightcol.game_meta_data > #appDetailsUnderlinedLinks .details_block,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="deck-verified-results"]:has(img, svg, a),
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"]:has(img, svg, a, p),
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="achievements"]:has(img, svg, a),
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="points-shop-items"]:has(img, svg, a),
+html.se-store-app .page_content > .rightcol.game_meta_data > #achievement_block,
+html.se-store-app .page_content > .rightcol.game_meta_data .achievement-guide,
+html.se-store-app .page_content > .rightcol.game_meta_data > .appPage,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats,
+html.se-store-app .page_content > .rightcol.game_meta_data > #apppage_metacritic_block,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block:has(> #game_area_opencritic),
+html.se-store-app .page_content > .rightcol.game_meta_data > #awardsTable {
+  box-sizing: border-box;
+  margin: 0 0 var(--se-space-4);
+  padding: var(--se-space-5) var(--se-card-pad);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text);
+}
+
+/* A card in two of Steam's blocks: its heading the top, the block under it the rest; each draws
+   its sides of the card's edge. */
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .recommendation_reasons),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .recommendation_noinfo),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .block > .as_players),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .es_hltb),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .es_wsgf),
+html.se-store-app .page_content > .rightcol.game_meta_data > .responsive_block_header:has(+ #category_block) {
+  display: block;
+  margin: 0;
+  padding: var(--se-space-5) var(--se-card-pad) var(--se-space-3);
+  border-radius: var(--se-card-radius) var(--se-card-radius) 0 0;
+  background: var(--se-card-bg);
+  box-shadow: inset 1px 0 0 var(--se-card-line), inset -1px 0 0 var(--se-card-line), inset 0 1px 0 var(--se-hairline);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.recommendation_reasons,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.recommendation_noinfo,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block:has(> .as_players),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_hltb,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.es_wsgf,
+html.se-store-app .page_content > .rightcol.game_meta_data > .responsive_block_header + #category_block {
+  margin: 0 0 var(--se-space-4);
+  padding: 0 var(--se-card-pad) var(--se-space-5);
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: inset 1px 0 0 var(--se-card-line), inset -1px 0 0 var(--se-card-line), inset 0 -1px 0 var(--se-card-line);
+}
+
+/* The age rating's own box inside its card (Steam's dark gradient, blur and padding): the card's
+   ground. A game with descriptors and no rating board ("Content: Includes Interactive Elements")
+   has text only, its p lines: the first Steam's note colour (muted), the rest the text. */
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"] .block {
+  margin: 0;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"] p {
+  margin: 0;
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-md);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"] p:first-child {
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+}
+
+/* Steam's own title for it. !important: Steam shows it on phones only, or hides it inline. */
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"] .ratings_title {
+  display: block !important;
+}
+
+/* Steam's block around the details and links: no box of its own, its two parts are the cards. */
+html.se-store-app .page_content > .rightcol.game_meta_data > #appDetailsUnderlinedLinks,
+html.se-store-app .page_content > .rightcol.game_meta_data > #appDetailsUnderlinedLinks .block_content,
+html.se-store-app .page_content > .rightcol.game_meta_data > #appDetailsUnderlinedLinks .block_content_inner {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Headings: the cards' (summary-details.css's), Steam's capitals and letter spacing gone. The
+   details, the links, the review scores and the plugins' cards have none: the theme's word before
+   each (below, side-scores.css, compat/<plugin>/app.css). */
+html.se-store-app .page_content > .rightcol.game_meta_data > #appDetailsUnderlinedLinks .details_block::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > .appPage::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > #apppage_metacritic_block::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block:has(> #game_area_opencritic)::before,
+html.se-store-app .page_content > .rightcol.game_meta_data .achievement-guide::before,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"] .ratings_title,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .recommendation_reasons),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .recommendation_noinfo),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .block > .as_players),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .es_hltb),
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.heading:has(+ .es_wsgf),
+html.se-store-app .page_content > .rightcol.game_meta_data > .responsive_block_header:has(+ #category_block),
+html.se-store-app .page_content > .rightcol.game_meta_data > #awardsTable > .block_title,
+html.se-store-app .page_content > .rightcol.game_meta_data #LanguagesHeader,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="deck-verified-results"] [id],
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="achievements"] .noOpinionatedGlobalStyles a > div > span:first-child,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="points-shop-items"] .noOpinionatedGlobalStyles a > div > span:first-child,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"] .block > div > div:first-child:not(:has(*)),
+html.se-store-app .page_content > .rightcol.game_meta_data > #achievement_block > .block_title {
+  color: var(--se-white);
+  font: 800 var(--se-fs-xl) / 1 var(--se-font);
+  letter-spacing: -.01em;
+  text-transform: none;
+  text-box: trim-both cap alphabetic; /* none of the face's space over its capitals: the card's padding is the space */
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #appDetailsUnderlinedLinks .details_block::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > .appPage::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.steamdb_stats::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > #apppage_metacritic_block::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block:has(> #game_area_opencritic)::before,
+html.se-store-app .page_content > .rightcol.game_meta_data .achievement-guide::before,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"] .ratings_title,
+html.se-store-app .page_content > .rightcol.game_meta_data #LanguagesHeader,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="deck-verified-results"] [id],
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="achievements"] .noOpinionatedGlobalStyles a > div > span:first-child,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="points-shop-items"] .noOpinionatedGlobalStyles a > div > span:first-child,
+html.se-store-app .page_content > .rightcol.game_meta_data > #achievement_block > .block_title,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="game-rating-block"] .block > div > div:first-child:not(:has(*)),
+html.se-store-app .page_content > .rightcol.game_meta_data > #awardsTable > .block_title {
+  margin: 0 0 var(--se-space-3);
+  padding: 0;
+}
+
+/* ---------- Details: Title, Genre, Developer, Publisher, Release Date ---------- */
+
+html.se-store-app #genresAndManufacturer::before {
+  content: var(--se-t-details, "Details");
+  display: block;
+}
+
+html.se-store-app #genresAndManufacturer {
+  font-size: var(--se-fs-base);
+  line-height: 1.9;
+}
+
+html.se-store-app #genresAndManufacturer b {
+  display: inline-block;
+  min-width: 112px; /* the longest label's room ("Release Date:"), so the values line up */
+  color: var(--se-text-muted);
+  font-weight: 600;
+}
+
+html.se-store-app #genresAndManufacturer a {
+  color: var(--se-text);
+  font-weight: 600;
+}
+
+/* ---------- Links: a card of chips ---------- */
+
+html.se-store-app #appDetailsUnderlinedLinks .details_block:not(#genresAndManufacturer) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+}
+
+html.se-store-app #appDetailsUnderlinedLinks .details_block:not(#genresAndManufacturer)::before {
+  content: var(--se-t-links, "Links");
+  flex: 0 0 100%; /* a line of its own over the chips */
+}
+
+/* No display set: Steam hides its SteamDB links (.linkbar_steamdb) through it. */
+html.se-store-app #appDetailsUnderlinedLinks a.linkbar {
+  height: var(--se-chip-h);
+  margin: 0;
+  padding: var(--se-chip-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim);
+  font: var(--se-chip-font);
+  line-height: var(--se-chip-h);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app #appDetailsUnderlinedLinks a.linkbar:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+  text-decoration: none;
+}
+
+html.se-store-app #appDetailsUnderlinedLinks a.linkbar svg {
+  width: 14px;
+  height: 14px;
+  max-width: none; /* store_game_shared.css clamps .linkbar > svg to 12px with 4px end padding and white fill */
+  max-height: none;
+  margin-inline-end: var(--se-space-half);
+  padding: 0;
+  vertical-align: -3px;
+  fill: currentColor;
+}
+
+/* store_game_shared.css sets inline-block + vertical-align: text-top, pushing the chip's 28px line box down */
+html.se-store-app #appDetailsUnderlinedLinks a.linkbar .social_account {
+  vertical-align: top;
+}
+
+/* Steam's external-link arrow (a bitmap): the chip says it's a link. */
+html.se-store-app #appDetailsUnderlinedLinks a.linkbar img {
+  display: none;
+}
+
+/* ---------- Steam Deck compatibility ---------- */
+
+/* Steam's box inside the block (its own 12px above and below): the card's padding is the space. */
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="deck-verified-results"] > * > * {
+  padding: 0;
+}
+
+/* The verdict row: a quiet band, the verdict at its start and Learn more at its end. */
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="deck-verified-results"] [id] + div {
+  padding: var(--se-space-3) var(--se-space-4);
+  border-radius: var(--se-radius-md);
+  background: var(--se-pill);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="deck-verified-results"] a.Focusable {
+  display: inline-flex;
+  align-items: center;
+  height: var(--se-btn-h);
+  padding: var(--se-btn-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-btn-font);
+  text-decoration: none;
+  transition: background var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="deck-verified-results"] a.Focusable:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+/* ---------- Achievements and Points Shop items (one React block shape) ---------- */
+
+/* Steam's box around the tiles (its own padding and ground): the card is the box. */
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="achievements"] .noOpinionatedGlobalStyles > div,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="points-shop-items"] .noOpinionatedGlobalStyles > div {
+  padding: 0;
+  background: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="achievements"] .noOpinionatedGlobalStyles > div > a,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="points-shop-items"] .noOpinionatedGlobalStyles > div > a {
+  margin: 0;
+  color: var(--se-text-dim);
+  text-decoration: none;
+}
+
+/* The tiles rounded; the last, "View all", a chip-coloured tile. */
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="achievements"] a > div > div > div,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="points-shop-items"] a > div > div > div {
+  overflow: hidden;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-chip-bg);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="achievements"] a > div > div span,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="points-shop-items"] a > div > div span {
+  color: inherit;
+  font: var(--se-chip-font);
+  transition: color var(--se-dur);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="achievements"] a:hover > div > div span,
+html.se-store-app .page_content > .rightcol.game_meta_data [data-featuretarget="points-shop-items"] a:hover > div > div span {
+  color: var(--se-white);
+}
+
+/* The older markup: #achievement_block, its pictures in a row and View all a chip-coloured tile. */
+html.se-store-app .page_content > .rightcol.game_meta_data > #achievement_block > div:not(.block_title) {
+  gap: var(--se-space-2);
+  padding: 0;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #achievement_block a {
+  overflow: hidden;
+  border-radius: var(--se-radius-sm);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #achievement_block a.communitylink_achivement_plusmore {
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim);
+  font: var(--se-chip-font);
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #achievement_block a.communitylink_achivement_plusmore:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}
+
+/* ---------- Embed and Report: hidden ---------- */
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #shareEmbedRow {
+  display: none !important;
+}

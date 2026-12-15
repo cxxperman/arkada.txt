@@ -8,7 +8,13 @@
  *   - a category's header: rows with a glyph and a hint (New, Manage), Remove in red last;
  *   - a group chat (the list, a chat's tab): its avatar, name and members, a bar (Open tinted,
  *     Favorite, Leave in red), then rows (Close tab, Group profile, Play together, a game group's
- *     game rows; the game's own label goes).
+ *     game rows; the game's own label goes);
+ *   - a chat's + (the message box): Upload an image, Upload last screenshot, Share your trade
+ *     offer URL, as rows with a glyph and a hint;
+ *   - a chat message (right-click): Copy, Select message, React (its submenu), Report, and
+ *     Delete in red last where you may;
+ *   - a voice channel (its chevron): Invite, Play together, Save, Rename, and Remove in red,
+ *     the last three where you may.
  *
  * Steam's rows stay Steam's, told apart by their React key, never their words. Patched and laid
  * out by the game menu's code (client/library/game-menu.js: ns.libraryMenus); in its own popup
@@ -21,7 +27,7 @@
   const ns = window.__seSteamMenuParts;
   const room = ns?.popMenuRoom;
   if (!ns?.libraryMenus || !room) return;
-  const { run, attr } = SE;
+  const { run, attr, t } = SE;
   const { add, layoutRows, own, divider, keep, source } = ns.libraryMenus;
 
   // Steam's row keys (its game section, category and group chat menus) -> kind
@@ -31,34 +37,50 @@
     creategroup: 'newcategory', managegroup: 'editcategory', removegroup: 'removecategory',
     opentab: 'openchat', closetab: 'closetab', viewprofile: 'groupprofile',
     findgamestoplay: 'playtogether', leavechatroom: 'leavechat', quickaccess: 'favorite',
+    upload: 'uploadimage', lastscreenshot: 'lastshot', tradeoffer: 'tradeurl',
+    copy: 'copymsg', select: 'selectmsg', react: 'react', report: 'reportmsg', delete: 'deletemsg',
+    invitefriend: 'invitevoice', findgamestoplayinchannel: 'playtogether', savechannel: 'savechannel',
+    renameroom: 'renamechannel', removeroom: 'removechannel',
   };
 
   // The hint lines of rows (a bar button shows none)
   const HINTS = {
-    launch: 'Play it now',
-    join: 'Join their game',
-    get: 'Find it in your library',
-    watch: 'Watch their stream',
-    info: 'Server and session details',
-    store: 'Price and reviews',
-    hub: 'Guides, art and discussions',
-    newcategory: 'A new group for your friends',
-    editcategory: 'Its name and members',
-    removecategory: 'Your friends stay friends',
-    closetab: 'Close this chat',
-    groupprofile: 'Its page on Steam Community',
-    playtogether: 'Games you all own',
+    launch: t('Play it now'),
+    join: t('Join their game'),
+    get: t('Find it in your library'),
+    watch: t('Watch their stream'),
+    info: t('Server and session details'),
+    store: t('Price and reviews'),
+    hub: t('Guides, art and discussions'),
+    newcategory: t('A new group for your friends'),
+    editcategory: t('Its name and members'),
+    removecategory: t('Your friends stay friends'),
+    closetab: t('Close this chat'),
+    groupprofile: t('Its page on Steam Community'),
+    playtogether: t('Games you all own'),
     // The bar's, as rows when the bar is too short to draw (game-menu.js MIN_BAR)
-    openchat: 'In its own window',
-    favorite: 'Pin it to the top of your list',
-    unfavorite: 'Unpin it from the top',
-    leavechat: 'You can rejoin by invite',
+    openchat: t('In its own window'),
+    favorite: t('Pin it to the top of your list'),
+    unfavorite: t('Unpin it from the top'),
+    leavechat: t('You can rejoin by invite'),
+    uploadimage: t('From your computer'),
+    lastshot: t('The last one you took'),
+    tradeurl: t('Adds it to your message'),
+    copymsg: t('The message, or what you selected'),
+    selectmsg: t('To copy part of it'),
+    react: t('Answer with an emoji'),
+    reportmsg: t("To Steam's moderators"),
+    deletemsg: t('For everyone in the chat'),
+    invitevoice: t('Ask a friend into this channel'),
+    savechannel: t('Keep it after everyone leaves'),
+    renamechannel: t('Give it a new name'),
+    removechannel: t('For everyone in the group'),
   };
 
   // The bar's words, by kind
   const WORDS = {
-    launch: 'Play', join: 'Join', get: 'View', watch: 'Watch', info: 'Info', store: 'Store', hub: 'Hub',
-    openchat: 'Open', favorite: 'Favorite', unfavorite: 'Unfavorite', leavechat: 'Leave',
+    launch: t('Play'), join: t('Join'), get: t('View'), watch: t('Watch'), info: t('Info'), store: t('Store'), hub: t('Hub'),
+    openchat: t('Open'), favorite: t('Favorite'), unfavorite: t('Unfavorite'), leavechat: t('Leave'),
   };
 
   // The main button's tint (game-menu.css [data-se-gm-action]; Open's in group-menus.css)
@@ -83,6 +105,24 @@
   const propsOf = new WeakMap();
 
   /*
+   * The hints, with a disabled row's own reason in place of its usual line (Find Games to Play
+   * Together: "You need 2-8 people…"; Steam's copy hidden, group-menus.css). Given to the layout
+   * so each pass writes one hint: set after it, the two flipped on every pass and the menu's
+   * observer laid it out again for good, hanging the client.
+   */
+  function hintsFor(panel) {
+    let hints = HINTS;
+    for (const reason of panel.querySelectorAll(`.${SE.C.DisabledDescriptor}`)) {
+      const row = reason.closest('.contextMenuItem');
+      const text = reason.textContent.trim();
+      if (!row || !text) continue;
+      if (hints === HINTS) hints = { ...HINTS };
+      hints[kindOf(row)] = text;
+    }
+    return hints;
+  }
+
+  /*
    * One menu's layout: the bar and rows (spec: bar kinds, danger kinds, hidden kinds), the main
    * button's tint, the bar's divider only when rows follow it, the theme's header (head, built
    * once), and, in its own window, the room for its shadow and the window settled
@@ -91,7 +131,7 @@
     const laid = layoutRows(panel, {
       kindOf,
       bar: spec.bar,
-      hints: HINTS,
+      hints: hintsFor(panel),
       danger: spec.danger,
       skip: [...spec.hidden, 'gametitle'],
       word: (kind) => WORDS[kind],
@@ -139,7 +179,7 @@
   // Under the banner: the game's name, and how many friends play it
   function gameHead(doc, props) {
     const game = run(dockGame, props.appid);
-    const name = game?.name || run(() => window.appStore.GetAppOverviewByAppID(props.appid).display_name) || '';
+    const name = game?.name || SE.gameName(props.appid);
     const count = game?.friends.length || 0;
     const head = doc.createElement('div');
     head.setAttribute('data-se-grm-head', 'game');
@@ -195,6 +235,33 @@
     head.append(avatar, lines);
     return head;
   }
+
+  /* ---------- A chat message ---------- */
+
+  add({
+    name: 'friend-message',
+    // Steam's message menu: { elMessage, msg, chatView, fnCloseContextMenu }
+    test: (props) => 'elMessage' in props && 'msg' in props && 'chatView' in props,
+    layout: (panel, instance) => lay(panel, instance, { bar: [], danger: ['deletemsg'], hidden: [], guess: GUESS.category }),
+  });
+
+  /* ---------- A voice channel ---------- */
+
+  add({
+    name: 'friend-voice',
+    // Steam's voice channel menu (its chevron, in a group's channels): { group, roomID, ... }
+    test: (props) => 'roomID' in props && typeof props.group?.GetChatRoom === 'function',
+    layout: (panel, instance) => lay(panel, instance, { bar: [], danger: ['removechannel'], hidden: [], guess: GUESS.category }),
+  });
+
+  /* ---------- A chat's + ---------- */
+
+  add({
+    name: 'friend-embed',
+    // Steam's message box menu: { refFileInput, chatView, fnInsertText }
+    test: (props) => typeof props.fnInsertText === 'function' && 'chatView' in props,
+    layout: (panel, instance) => lay(panel, instance, { bar: [], danger: [], hidden: [], guess: GUESS.category }),
+  });
 
   add({
     name: 'friend-chat',

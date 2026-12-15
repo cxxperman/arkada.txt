@@ -39,15 +39,12 @@
    */
   padding: var(--se-space-5) var(--se-space-5) clamp(14px, 1cqw, 24px);
   color: var(--se-text);
-  font-family: var(--se-font);
 }
 
 /* The art: the whole first view, running on behind the tray, fading into the page */
 .se-hs-art {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
+  inset: 0 0 auto;
   height: var(--se-hs-vh, 100%);
   overflow: hidden;
   z-index: var(--se-z-under);
@@ -59,7 +56,10 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity var(--se-dur-ambient) ease;
+  transform-origin: center top; /* grown at rest (below) */
+  transition:
+    opacity var(--se-dur-ambient) var(--se-ease-standard),
+    transform var(--se-dur-ambient) var(--se-ease-standard);
 }
 
 .se-hs-layer[data-on] {
@@ -85,10 +85,11 @@
  * The art, centred and a little wider than the view when the stage is tall, so it reaches down
  * toward the game's block instead of ending high: as wide as the stage's full height needs
  * at Steam's hero shape (3840 × 1240, about 3.1 : 1), never under the view's width, never over
- * 140 % of it (a fifth cropped each side at most)
+ * 140 % of it (a fifth cropped each side at most), or 190 % with no panels under it (stage.js);
+ * 240 % in a portrait window (below)
  */
 .se-hs-hero {
-  --se-hs-hero-w: clamp(100%, var(--se-hs-h, 0px) * 3.1, 140%);
+  --se-hs-hero-w: clamp(100%, var(--se-hs-h, 0px) * 3.1, var(--se-hs-hero-max, 140%));
   position: absolute;
   top: 0;
   left: calc((100% - var(--se-hs-hero-w)) / 2);
@@ -101,12 +102,46 @@
   mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
 }
 
-/* A slow push-in on the art that is showing; held while the stage is out of sight */
-.se-hs-layer[data-on] .se-hs-hero {
-  animation: se-hs-push 26s ease-in-out infinite alternate;
+/*
+ * A slow push-in on the art that is showing; held while the stage is out of sight. The art fading
+ * out (data-se-hs-out, stage.js select) keeps its push rather than snapping back as it goes; let
+ * go once it has faded.
+ */
+.se-hs-layer[data-on] .se-hs-hero,
+.se-hs-layer[data-se-hs-out] .se-hs-hero {
+  animation: se-hs-push 26s var(--se-ease-inout) infinite alternate;
 }
 
-.se-hs-stage[data-se-hs-idle] .se-hs-hero {
+/* With no switch to carry it into, it holds where it got to */
+.se-hs-stage:not([data-se-hs-cycling]) .se-hs-layer[data-se-hs-out]:not([data-on]) .se-hs-hero {
+  animation-play-state: paused;
+}
+
+/*
+ * While games switch: one even push (linear: no easing in or settling) over each game's turn,
+ * in time with its thumbnail's bar (both --se-hs-cycle, stage.js), and on through the art's fade
+ * into the next game (--se-dur-ambient, .se-hs-layer's), so it is still moving as it goes. A game
+ * held past its turn drifts back out and in again.
+ */
+.se-hs-stage[data-se-hs-cycling] .se-hs-layer[data-on] .se-hs-hero,
+.se-hs-stage[data-se-hs-cycling] .se-hs-layer[data-se-hs-out] .se-hs-hero {
+  animation-duration: calc(var(--se-hs-cycle) + var(--se-dur-ambient));
+  animation-timing-function: linear;
+}
+
+/*
+ * Holds the game (the pointer doesn't: pressing the showing game's thumbnail pauses, stage.js):
+ * the keyboard's focus in the stage, so Enter on Play never launches the next game, and the stage
+ * out of sight. Its bar stops; the art keeps moving.
+ */
+.se-hs-stage[data-se-hs-cycling]:has(:focus-visible) .se-hs-prog::before,
+.se-hs-stage[data-se-hs-idle] .se-hs-prog::before,
+.se-hs-prog[data-se-hs-wait]::before {
+  animation-play-state: paused;
+}
+
+.se-hs-stage[data-se-hs-idle] .se-hs-hero,
+.se-hs-stage[data-se-hs-idle] .se-ach-shine i {
   animation-play-state: paused;
 }
 
@@ -117,21 +152,23 @@
 }
 
 /*
- * The grade: a warm light in the corner, the left side darkened for text content, a vignette,
- * and the foot fading into the page's ground
+ * The grade: a warm light in the corner, the lower left darkened round the game's block (its corner
+ * the stage's, --se-hs-h, not the art's, which runs on behind the board), a light vignette, and the
+ * foot fading into the page's ground. The upper left stays clear: only the
+ * text needs the dark, and the logo, higher on a short stage (the 640 px)
  */
 .se-hs-grade {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 50% 45% at 88% 6%, rgba(255, 196, 150, .16), transparent 70%), linear-gradient(90deg, var(--se-black-70) 0%, var(--se-black-30) 38%, transparent 62%), radial-gradient(ellipse 85% 75% at 50% 40%, transparent 45%, var(--se-black-50) 100%), linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, transparent 14%, transparent 46%, rgba(10, 12, 16, .78) 84%, var(--se-bg) 100%);
+  background: radial-gradient(ellipse 50% 45% at 88% 6%, rgba(255, 196, 150, .16), transparent 70%), radial-gradient(ellipse 60% max(var(--se-hs-pool, var(--se-hs-h, 100%) * .8), 640px) at 0 var(--se-hs-h, 100%), var(--se-black-70) 0%, var(--se-black-50) 45%, transparent 100%), radial-gradient(ellipse 85% 75% at 50% 40%, transparent 55%, var(--se-black-30) 100%), linear-gradient(180deg, rgba(0, 0, 0, .35) 0%, transparent 14%, transparent 46%, color-mix(in srgb, var(--se-bg-ink) 78%, transparent) 84%, var(--se-bg) 100%);
 }
 
-/* Toward the tray the art settles into the page's ground, so the shelves read cleanly over it */
+/* Toward the board the art settles into the page's ground: the panels sit open on it, no card */
 .se-hs-grade::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(14, 16, 21, 0) calc(var(--se-hs-h, 60%) - 260px), rgba(14, 16, 21, .62) calc(var(--se-hs-h, 60%) - 40px), rgba(14, 16, 21, .9) calc(var(--se-hs-h, 60%) + 90px), var(--se-bg) 100%);
+  background: linear-gradient(180deg, transparent calc(var(--se-hs-h, 60%) - 260px), color-mix(in srgb, var(--se-bg) 72%, transparent) calc(var(--se-hs-h, 60%) - 40px), color-mix(in srgb, var(--se-bg) 95%, transparent) calc(var(--se-hs-h, 60%) + 50px), var(--se-bg) 100%);
 }
 
 /* Film grain, still (an animated one costs a repaint of the whole view every frame) */
@@ -167,6 +204,12 @@
    * what's under it, and the logo fits inside that
    */
   align-self: stretch;
+  /*
+   * Above the dark pool behind what's under it (.se-hs-side::before runs up past its top):
+   * .se-hs-side is positioned, so unraised the pool painted over the logo's foot
+   */
+  position: relative;
+  z-index: var(--se-z-raised);
   contain: inline-size;
   display: flex;
   align-items: flex-end;
@@ -229,7 +272,7 @@
   inset: -130px -140px -70px -110px;
   z-index: var(--se-z-under);
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(8, 10, 14, .8) 0%, rgba(8, 10, 14, .74) 55%, rgba(8, 10, 14, .42) 80%, rgba(8, 10, 14, 0) 100%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--se-bg-ink) 80%, transparent) 0%, color-mix(in srgb, var(--se-bg-ink) 74%, transparent) 55%, color-mix(in srgb, var(--se-bg-ink) 42%, transparent) 80%, transparent 100%);
 }
 
 .se-hs-desc,
@@ -244,10 +287,6 @@
   line-height: 1.5;
   color: var(--se-text);
   text-shadow: 0 1px 3px var(--se-black-90), 0 1px 14px var(--se-black-70);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .se-hs-desc[hidden],
@@ -274,8 +313,8 @@
 
 /*
  * Reviews and players: no pills, the same small caps as the developer line and the stats'
- * labels, a hairline before each; the number bold in its status colour (reviews by how
- * good, players in the running green with a live dot)
+ * labels, a hairline before each; all in its status colour, the number bolder (reviews by
+ * how good, players in the running green)
  */
 .se-hs-chip {
   --chip: var(--se-online);
@@ -287,27 +326,18 @@
   font: 700 clamp(11px, calc(.62 * var(--se-hs-u)), 14px)/1.3 var(--se-font);
   letter-spacing: var(--se-label-spacing);
   text-transform: uppercase;
-  color: var(--se-hs-on-art);
+  color: color-mix(in srgb, var(--chip) 70%, var(--se-text-strong));
   white-space: nowrap;
   text-shadow: 0 1px 3px var(--se-black-90), 0 1px 10px var(--se-black-70);
 }
 
 .se-hs-chip b {
   font-weight: 800;
-  color: color-mix(in srgb, var(--chip) 70%, var(--se-text-strong));
 }
 
 .se-hs-chip[data-reviews="mixed"] { --chip: var(--se-warning); }
 .se-hs-chip[data-reviews="bad"] { --chip: var(--se-danger); }
 .se-hs-chip[data-live] { --chip: var(--se-running); }
-
-.se-hs-chip[data-live] i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--chip);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--chip) 80%, transparent);
-}
 
 /* No developer line before it: the first one needs no hairline */
 .se-hs-top .se-hs-by[hidden] + .se-hs-chips > .se-hs-chip:first-child {
@@ -327,10 +357,10 @@
 /* Who made it · the year it came out, over the description */
 .se-hs-by {
   margin-bottom: calc(-1 * clamp(6px, calc(.5 * var(--se-hs-u)), 14px));
-  font: 700 clamp(11px, calc(.62 * var(--se-hs-u)), 14px)/1.3 var(--se-font);
+  font: 800 clamp(11px, calc(.62 * var(--se-hs-u)), 14px)/1.3 var(--se-font);
   letter-spacing: var(--se-label-spacing);
   text-transform: uppercase;
-  color: var(--se-hs-on-art);
+  color: var(--se-text-strong);
   text-shadow: 0 1px 3px var(--se-black-90), 0 1px 10px var(--se-black-70);
 }
 
@@ -363,14 +393,13 @@
 }
 
 /*
- * The stats: each a small-caps label (as the developer line over them) over its value, a
- * hairline between them; achievements with a slim bar under the count, gold when complete
+ * The stats, as the game page's play bar (client/game-page/play-bar.css): an icon, then a
+ * small-caps label over its value; a finished game's trophy gold, its stars twinkling
  */
 .se-hs-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  row-gap: var(--se-space-4);
+  gap: var(--se-space-4) clamp(24px, calc(1.8 * var(--se-hs-u)), 44px);
   min-width: 0;
 }
 
@@ -379,26 +408,36 @@
 }
 
 .se-hs-stat {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(6px, calc(.4 * var(--se-hs-u)), 9px);
-  padding: 0 clamp(20px, calc(1.6 * var(--se-hs-u)), 36px);
-  border-left: 1px solid var(--se-white-14);
+  --se-hs-stat-icon: clamp(22px, calc(1.5 * var(--se-hs-u)), 34px);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: var(--se-space-half) clamp(10px, calc(.75 * var(--se-hs-u)), 16px);
 }
 
-.se-hs-stat:first-child {
-  padding-left: 0;
-  border-left: 0;
+.se-hs-stat::before {
+  content: "";
+  grid-row: 1 / span 2;
+  width: var(--se-hs-stat-icon);
+  height: var(--se-hs-stat-icon);
+  background: var(--se-hs-on-art);
+  -webkit-mask: var(--se-icon-hourglass) center / contain no-repeat;
+  mask: var(--se-icon-hourglass) center / contain no-repeat;
 }
 
-.se-hs-stat:last-child {
-  padding-right: 0;
+.se-hs-stat[data-stat="last"]::before {
+  -webkit-mask-image: var(--se-icon-clock);
+  mask-image: var(--se-icon-clock);
+}
+
+.se-hs-stat[data-stat="ach"]::before {
+  -webkit-mask-image: var(--se-icon-trophy);
+  mask-image: var(--se-icon-trophy);
 }
 
 .se-hs-stat em {
-  font: 700 clamp(10.5px, calc(.58 * var(--se-hs-u)), 13px)/1 var(--se-font);
-  font-style: normal;
+  font: 700 clamp(11px, calc(.62 * var(--se-hs-u)), 14px)/1.3 var(--se-font);
   letter-spacing: var(--se-label-spacing);
   text-transform: uppercase;
   color: var(--se-hs-on-art);
@@ -407,56 +446,35 @@
 }
 
 .se-hs-stat b {
-  font: 800 clamp(20px, calc(1.3 * var(--se-hs-u)), 30px)/1 var(--se-font);
+  font: 700 clamp(14px, calc(1.05 * var(--se-hs-u)), 24px)/1.3 var(--se-font);
   color: var(--se-text-strong);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 18px var(--se-black-60);
+  text-shadow: 0 1px 3px var(--se-black-90), 0 2px 18px var(--se-black-60);
 }
 
-.se-hs-stat small {
-  font-size: .6em;
-  font-weight: 600;
-  color: var(--se-hs-on-art);
-}
-
-.se-hs-stat[data-perfect] b {
-  color: var(--se-gold-text);
-}
-
-.se-hs-achbar {
-  display: block;
-  width: 100%;
-  min-width: clamp(70px, calc(4.5 * var(--se-hs-u)), 120px);
-  height: 3px;
-  overflow: hidden;
-  border-radius: var(--se-radius-pill);
-  background: var(--se-white-18);
-}
-
-.se-hs-achbar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--se-accent);
-}
-
-.se-hs-stat[data-perfect] .se-hs-achbar > span {
+.se-hs-stat[data-perfect]::before {
   background: var(--se-gold);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--se-gold) 60%, transparent);
 }
 
-/* The buttons: PLAY as on the game page, Game page as glass */
+/* The play bar's glow and stars (play-bar.css .se-ach-shine), over the trophy at its size here */
+.se-hs-stat .se-ach-shine {
+  top: calc(50% - var(--se-hs-stat-icon) / 2);
+  left: 0;
+  width: var(--se-hs-stat-icon);
+  height: var(--se-hs-stat-icon);
+}
+
+/* The button: PLAY (or INSTALL) as on the game page */
 .se-hs-actions {
   display: flex;
   gap: clamp(12px, calc(.75 * var(--se-hs-u)), 18px);
 }
 
 .se-hs-actions button {
-  height: clamp(46px, calc(3.1 * var(--se-hs-u)), 72px);
+  height: clamp(52px, calc(3.2 * var(--se-hs-u)), 68px);
   border: 0;
   border-radius: clamp(var(--se-radius-md), calc(.67 * var(--se-hs-u)), 16px);
-  font-family: var(--se-font);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -469,34 +487,44 @@
   outline-offset: var(--se-focus-offset);
 }
 
+/*
+ * The game page's main button (client/game-page/play-button.css: its faces and progress, .se-pb-*):
+ * the word large, over the game's state. Its sizes are the page's in proportion, grown with the
+ * stage: at its smallest the page's own (196 × 52, a 32 px icon, 18 and 12 px words).
+ */
 .se-hs-play {
-  /* One width for PLAY and INSTALL, so the stats beside it never shift between games */
-  justify-content: center;
-  width: clamp(220px, calc(14 * var(--se-hs-u)), 340px);
-  padding: 0 var(--se-space-4);
-  background: var(--se-play-fill);
-  box-shadow: inset 0 1px 0 var(--se-white-25), 0 14px 34px -12px var(--se-play-glow);
+  /* One width for every state, so the stats beside it never shift between games */
+  width: clamp(196px, calc(12 * var(--se-hs-u)), 256px);
+  padding: 0 var(--se-space-4) 0 var(--se-space-3);
+  justify-content: flex-start;
+  background: var(--se-pb-paint);
+  box-shadow: none;
   color: var(--se-text-strong);
-  font-size: clamp(16px, calc(1.08 * var(--se-hs-u)), 26px);
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  text-align: start;
+  transition: transform var(--se-dur-fast) var(--se-ease-standard);
 }
 
-.se-hs-play:hover {
-  filter: brightness(1.08);
+.se-hs-play:not([data-se-pb-still]):active {
+  transform: scale(.98);
 }
 
-/* INSTALL: PLAY's recipe in the accent, as on the game page (--se-install-fill) */
-.se-hs-play[data-kind="install"] {
-  background: var(--se-install-fill);
-  box-shadow: inset 0 1px 0 var(--se-white-25), 0 14px 34px -12px var(--se-install-glow);
-  color: var(--se-text-strong);
+/* Nothing to press (launching, closing): the value muted (play-button.css) */
+.se-hs-play[data-se-pb-still] {
+  cursor: default;
 }
 
-.se-hs-play svg {
-  width: clamp(15px, calc(1 * var(--se-hs-u)), 24px);
-  height: clamp(15px, calc(1 * var(--se-hs-u)), 24px);
+.se-hs-play .se-pb-icon {
+  flex: none;
+  width: clamp(32px, calc(1.97 * var(--se-hs-u)), 42px);
+  height: clamp(32px, calc(1.97 * var(--se-hs-u)), 42px);
+}
+
+.se-hs-play .se-pb-label {
+  font-size: clamp(18px, calc(1.1 * var(--se-hs-u)), 23px);
+}
+
+.se-hs-play .se-pb-value {
+  font-size: clamp(12px, calc(.74 * var(--se-hs-u)), 15px);
 }
 
 /*
@@ -534,11 +562,43 @@
 @container se-hs-stage (width < 860px) {
   .se-hs-body { grid-column: 1 / -1; }
   .se-hs-strip {
-    --se-hs-room: 100cqw;
+    --se-hs-room: calc(100cqw - 2 * var(--se-space-5));
     grid-column: 1 / -1;
     grid-row: 3;
     justify-content: flex-start;
     margin-top: var(--se-space-4);
+  }
+}
+
+/*
+ * A portrait window: the stage is far taller than its width asks for. The art is drawn larger (its
+ * sides cropped) to reach down to the game's block, the block and the strip are sized up, and the
+ * strip takes its own row until there's room beside the block. By the window, not the container.
+ * The board takes more rows there too
+ * (panels-news.js, panels-favorites.js).
+ */
+@media (orientation: portrait) {
+  .se-hs-stage {
+    --se-hs-u: min(1.5cqw, 1.8cqh);
+  }
+  .se-hs-hero {
+    --se-hs-hero-w: clamp(100%, var(--se-hs-h, 0px) * 3.1, 240%);
+  }
+  .se-hs-grade {
+    --se-hs-pool: min(var(--se-hs-h, 100%) * .8, 900px); /* round the block, not up over the art */
+  }
+  @container se-hs-stage (width < 1600px) {
+    .se-hs-body {
+      grid-column: 1 / -1;
+      max-width: clamp(520px, 60cqw, 900px); /* Play and its stats on one line */
+    }
+    .se-hs-strip {
+      --se-hs-room: calc(100cqw - 2 * var(--se-space-5));
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-content: flex-start;
+      margin-top: var(--se-space-5);
+    }
   }
 }
 
@@ -557,7 +617,6 @@
   border-radius: clamp(var(--se-radius-sm), calc(.5 * var(--se-hs-u)), var(--se-radius-md));
   background: none;
   text-align: start;
-  font-family: var(--se-font);
   cursor: pointer;
 }
 
@@ -588,7 +647,33 @@
 .se-hs-thumb[data-on] .se-hs-pic {
   opacity: 1;
   transform: translateY(-3px);
-  box-shadow: 0 0 0 clamp(2px, calc(.12 * var(--se-hs-u)), 3px) var(--se-text-strong), 0 18px 32px -14px var(--se-black-90);
+  box-shadow: 0 0 0 clamp(2px, calc(.12 * var(--se-hs-u)), 3px) var(--se-accent), 0 18px 32px -14px var(--se-black-90);
+}
+
+/* Switching paused (stage.js: the showing game's thumbnail pressed): a pause mark on it in
+   place of the timer under it */
+.se-hs-stage[data-se-hs-paused]:not([data-nav="dots"]) .se-hs-thumb[data-on] .se-hs-pic::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--se-space-2) var(--se-space-2) auto;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--se-radius-sm);
+  background: color-mix(in srgb, var(--se-bg-ink) 70%, transparent);
+}
+
+/* The duotone pause glyph, large enough for its soft fill to show under the outline */
+.se-hs-stage[data-se-hs-paused]:not([data-nav="dots"]) .se-hs-thumb[data-on] .se-hs-pic::before {
+  content: "";
+  position: absolute;
+  z-index: var(--se-z-raised);
+  right: calc(var(--se-space-2) + 5px);
+  bottom: calc(var(--se-space-2) + 5px);
+  width: 18px;
+  height: 18px;
+  background: var(--se-white);
+  -webkit-mask: var(--se-icon-pause) center / contain no-repeat;
+  mask: var(--se-icon-pause) center / contain no-repeat;
 }
 
 .se-hs-prog {
@@ -620,6 +705,12 @@
    */
   transform: translateX(-100%);
   animation: se-hs-fill var(--se-hs-cycle, 9s) linear forwards;
+}
+
+/* With no strip to show it in, the bar still keeps the turn's time, unseen (stage.js placeBar) */
+.se-hs-prog[data-se-hs-clock] {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 @keyframes se-hs-fill {
@@ -684,7 +775,8 @@
 }
 
 /* Background art (stage-settings.js): the push-in is Slow zoom's alone */
-.se-hs-stage:not([data-motion="zoom"]) .se-hs-layer[data-on] .se-hs-hero {
+.se-hs-stage:not([data-motion="zoom"]) .se-hs-layer[data-on] .se-hs-hero,
+.se-hs-stage:not([data-motion="zoom"]) .se-hs-layer[data-se-hs-out] .se-hs-hero {
   animation: none;
 }
 
@@ -722,9 +814,15 @@
   object-fit: contain;
   object-position: center top;
   opacity: 0;
-  transition: opacity var(--se-dur-ambient) ease;
+  transition: opacity var(--se-dur-ambient) var(--se-ease-standard);
   -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
   mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+}
+
+/* One screenshot into the next: a lighter, quicker fade than one game into the next (the layer's,
+   above), so a game's change reads as the bigger step */
+.se-hs-shot {
+  transition-duration: var(--se-dur-crossfade);
 }
 
 .se-hs-shot[data-on],
@@ -735,7 +833,7 @@
 /* Each screenshot drifts in a little while it shows, from its top edge, so all of it stays in view */
 .se-hs-shot[data-on] {
   transform-origin: center top;
-  animation: se-hs-shot 8s ease-out both;
+  animation: se-hs-shot var(--se-hs-shot-s, 8s) var(--se-ease) both;
 }
 
 @keyframes se-hs-shot {
@@ -748,28 +846,109 @@
 }
 
 .se-hs-hero {
-  transition: opacity var(--se-dur-ambient) ease;
+  transition: opacity var(--se-dur-ambient) var(--se-ease-standard);
 }
 
 .se-hs-layer[data-media] .se-hs-hero {
   opacity: 0;
 }
 
+/*
+ * At rest (stage-rest.js): the game's facts, buttons, thumbnails and the grade fade, the logo goes
+ * down to the corner (--se-hs-rest-y) over a small dark patch of its own
+ */
+.se-hs-side,
+.se-hs-strip,
+.se-hs-grade,
+.se-hs-art::after,
+.se-hs-board {
+  transition: opacity var(--se-dur-ambient) var(--se-ease-standard);
+}
+
+/*
+ * Game colours (stage-colour.js): each colour eases from one game's to the next with the art,
+ * registered so it interpolates; the stage and the board point the palette's tokens at them.
+ * [data-se-tinted]: from the stage's second colours on, its first set at once. The board takes
+ * each set at once: eased, every frame restyled all its panels (inherited tokens), each switch.
+ */
+@property --se-hs-tint-color-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --se-hs-tint-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --se-hs-tint-sidebar { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --se-hs-tint-surface { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --se-hs-tint-surface-2 { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --se-hs-tint-hover { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --se-hs-tint-selected { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --se-hs-tint-field { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
+.se-hs-stage[data-se-tinted] {
+  transition-property: opacity, --se-hs-tint-color-accent, --se-hs-tint-bg, --se-hs-tint-sidebar, --se-hs-tint-surface,
+    --se-hs-tint-surface-2, --se-hs-tint-hover, --se-hs-tint-selected, --se-hs-tint-field;
+  transition-duration: var(--se-dur-ambient);
+  transition-timing-function: var(--se-ease-standard);
+}
+
+.se-hs-title {
+  transition: transform var(--se-dur-ambient) var(--se-ease-standard);
+}
+
+.se-hs-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 50% at 0 100%, var(--se-black-60), transparent);
+  opacity: 0;
+}
+
+.se-hs-stage[data-se-hs-rest] .se-hs-side,
+.se-hs-stage[data-se-hs-rest] .se-hs-strip,
+.se-hs-stage[data-se-hs-rest] .se-hs-grade,
+.se-hs-board[data-se-hs-rest] {
+  opacity: 0;
+}
+
+.se-hs-stage[data-se-hs-rest] .se-hs-art::after {
+  opacity: 1;
+}
+
+/* Faded, not gone: nothing of it pressed or pointed at */
+.se-hs-board[data-se-hs-rest] {
+  pointer-events: none;
+}
+
+/* The art takes the room the panels leave (--se-hs-rest-scale); a screenshot or trailer stays whole */
+.se-hs-stage[data-se-hs-rest] .se-hs-layer:not([data-media]) {
+  transform: scale(var(--se-hs-rest-scale, 1));
+}
+
+.se-hs-stage[data-se-hs-rest] .se-hs-title {
+  transform: translateY(var(--se-hs-rest-y, 0));
+}
+
+.se-hs-stage[data-se-hs-rest],
+.se-hs-stage[data-se-hs-rest] button {
+  cursor: none;
+}
+
 /* Reduced motion: the stage holds still */
 @media (prefers-reduced-motion: reduce) {
   .se-hs-layer,
-  .se-hs-pic {
-    transition: none;
-  }
-  .se-hs-layer[data-on] .se-hs-hero,
-  .se-hs-shot[data-on] {
-    animation: none;
-  }
+  .se-hs-pic,
+  .se-hs-side,
+  .se-hs-strip,
+  .se-hs-grade,
+  .se-hs-art::after,
+  .se-hs-board,
+  .se-hs-title,
   .se-hs-hero,
   .se-hs-layer::before,
   .se-hs-shot,
   .se-hs-video {
     transition: none;
+  }
+  .se-hs-layer[data-on] .se-hs-hero,
+  .se-hs-layer[data-se-hs-out] .se-hs-hero,
+  .se-hs-shot[data-on] {
+    animation: none;
   }
   .se-hs-prog {
     display: none;

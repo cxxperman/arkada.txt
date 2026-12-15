@@ -26,7 +26,10 @@ html.se-help body.v6 {
   color: var(--se-text-dim) !important;
 }
 
-html.se-help :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content, .page_body_ctn) {
+html.se-help .responsive_page_frame,
+html.se-help .responsive_page_content,
+html.se-help .responsive_page_template_content,
+html.se-help .page_body_ctn {
   background: none !important;
 }
 
@@ -102,9 +105,9 @@ html.se-help a.help_wizard_button {
   margin: var(--se-space-2) 0 0 !important;
   padding: var(--se-space-2) var(--se-space-7) var(--se-space-2) var(--se-space-2) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-card);
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-card-edge);
   color: var(--se-text) !important;
   font: var(--se-type-body-lg) !important;
   text-decoration: none !important;
@@ -114,6 +117,9 @@ html.se-help a.help_wizard_button {
 html.se-help a.help_wizard_button:not(.disabled):not(.nohover):hover,
 html.se-help a.help_wizard_button.opened {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   box-shadow: var(--se-edge-soft);
 }
 
@@ -152,8 +158,9 @@ html.se-help a.help_wizard_arrow_right::after {
   height: 16px;
   margin-top: calc(-1 * var(--se-space-2));
   background: var(--se-text-faint);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  rotate: -90deg; /* the down chevron, pointing on */
   transition: background-color var(--se-dur), translate var(--se-dur-slow) var(--se-ease);
 }
 
@@ -208,39 +215,39 @@ html.se-help a.help_wizard_button_large > [data-se-help-chip]::before {
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="game"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.32' stroke='none' d='M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.5 2.5 0 0 1-4.3 1.2L15 15H9l-2 2.2A2.5 2.5 0 0 1 2.7 16l-.6-3A5 5 0 0 1 7 7z'/%3E%3Cpath d='M7 7h10a5 5 0 0 1 4.9 6l-.6 3a2.5 2.5 0 0 1-4.3 1.2L15 15H9l-2 2.2A2.5 2.5 0 0 1 2.7 16l-.6-3A5 5 0 0 1 7 7zM7.5 10v4M5.5 12h4M15.5 11h.01M17.5 13h.01'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-gamepad);
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="cart"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23000' fill-opacity='.32' stroke='none' d='M6 6h15l-1.6 8.2a2 2 0 0 1-2 1.6H8.7a2 2 0 0 1-2-1.7z'/%3E%3Cpath d='M3 3h2.5l2.2 11.1a2 2 0 0 0 2 1.7h7.7a2 2 0 0 0 2-1.6L21 6H6M9.5 20h.01M17.5 20h.01'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-cart);
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="account"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle fill='%23000' fill-opacity='.32' stroke='none' cx='12' cy='8' r='4'/%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-user);
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="gift"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect fill='%23000' fill-opacity='.32' stroke='none' x='4' y='10' width='16' height='10' rx='1.5'/%3E%3Cpath d='M4 10h16v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20zM3 7h18v3H3zM12 7v14.5M12 7S10.5 3 8 3.5 7 7 12 7zM12 7s1.5-4 4-3.5S17 7 12 7z'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-gift);
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="hardware"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect fill='%23000' fill-opacity='.32' stroke='none' x='2' y='7' width='20' height='10' rx='5'/%3E%3Crect x='2' y='7' width='20' height='10' rx='5'/%3E%3Crect x='8' y='9' width='8' height='6' rx='1'/%3E%3Cpath d='M5 11v2M4 12h2M18.5 11h.01M18.5 13h.01'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-deck);
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="community"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle fill='%23000' fill-opacity='.32' stroke='none' cx='9' cy='8' r='3.5'/%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .7 3.5 2.6 3.5 5.2'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-friends);
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="key"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle fill='%23000' fill-opacity='.32' stroke='none' cx='8' cy='15' r='4.5'/%3E%3Ccircle cx='8' cy='15' r='4.5'/%3E%3Cpath d='M11.3 11.7L20 3M16.5 6.5l2.5 2.5M14.5 8.5l2 2'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-key);
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="client"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect fill='%23000' fill-opacity='.32' stroke='none' x='3' y='4' width='18' height='5'/%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 9h18M6.5 6.5h.01M9.5 6.5h.01'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-os);
 }
 
 html.se-help a.help_wizard_button_large[data-se-help-icon="help"] {
-  --se-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle fill='%23000' fill-opacity='.32' stroke='none' cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2.2-2.3 3.5M12 17h.01'/%3E%3C/svg%3E");
+  --se-help-icon: var(--se-icon-help);
 }
 
 /* ---------- Home: two across ---------- */
@@ -293,9 +300,9 @@ html.se-help .help_app_header {
   margin: var(--se-space-4) 0 var(--se-space-3) !important;
   padding: var(--se-space-5) var(--se-space-5) !important;
   overflow: visible !important;
-  border-radius: var(--se-radius-card);
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-card-edge);
 }
 
 html.se-help .help_app_header > div:first-child {
@@ -396,7 +403,8 @@ html.se-help .help_purchase_detail_box {
   font: var(--se-type-body) !important;
 }
 
-html.se-help .help_purchase_detail_box :is(.help_header_left, .help_header_right) {
+html.se-help .help_purchase_detail_box .help_header_left,
+html.se-help .help_purchase_detail_box .help_header_right {
   width: auto !important;
   float: none !important;
   margin: 0 !important;
@@ -430,9 +438,9 @@ html.se-help .help_header_link a {
   height: 32px;
   padding: 0 var(--se-space-4);
   border-radius: var(--se-radius-control);
-  background: var(--se-surface-2);
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
   font: var(--se-type-label) !important;
   text-decoration: none !important;
   white-space: nowrap;
@@ -440,8 +448,8 @@ html.se-help .help_header_link a {
 }
 
 html.se-help .help_header_link a:hover {
-  background: var(--se-hover);
-  color: var(--se-white) !important;
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover) !important;
 }
 
 @media (max-width: 900px) {
@@ -460,17 +468,17 @@ html.se-help .help_site_button {
   height: var(--se-ctl);
   padding: 0 var(--se-space-4) !important;
   border-radius: var(--se-radius-control);
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
-  color: var(--se-text) !important;
-  font: var(--se-type-control) !important;
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
+  font: var(--se-btn-font) !important;
   text-decoration: none !important;
   transition: background-color var(--se-dur);
 }
 
 html.se-help .help_site_button:hover {
-  background: var(--se-hover) !important;
-  color: var(--se-white) !important;
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
 }
 
 html.se-help #error_contents {
@@ -481,9 +489,9 @@ html.se-help .error_bg {
   max-width: none !important;
   margin-top: var(--se-space-4) !important;
   padding: var(--se-space-5) var(--se-space-6) !important;
-  border-radius: var(--se-radius-card);
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-card-edge);
 }
 
 html.se-help #error_description {

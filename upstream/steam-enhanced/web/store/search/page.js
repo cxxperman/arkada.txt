@@ -2,9 +2,9 @@
  * Search (/search/):
  *  - The term field takes the shared search field look (web/shared/search-field.css).
  *  - Tags each result's price (.discount_block) for the shared price chip ([data-se-price]).
- *  - Writes each review summary's words ("Very Positive") inside it, from the first line of
- *    the tooltip Steam keeps on it (data-tooltip-html), so the row says it without hovering.
- *    The words are ours ([data-se-own]); Steam's span and its tooltip stay.
+ *  - Puts the shared review chip (shared/review.js) in each review summary: its words ("Very
+ *    Positive") from the first line of the tooltip Steam keeps on it (data-tooltip-html), its
+ *    count from the rest, so the row says it without hovering. Steam's span and tooltip stay.
  * Results arrive in pages as you scroll (Steam's infinite scroll appends rows), so this reruns
  * on every change, writing only on change. destroy() untags and removes what it added.
  */
@@ -17,7 +17,6 @@
   const RESULTS = '#search_results';
   const PRICE = '.search_result_row .discount_block:not(.empty)';
   const REVIEW = '.search_result_row .search_review_summary[data-tooltip-html]';
-  const WORDS = 'se-search-review';
 
   /** "Very Positive<br>95% of the 1,234 user reviews…" → "Very Positive". */
   const wordsOf = (summary) => {
@@ -27,6 +26,7 @@
 
   web.define(async (dom) => {
     const $ = dom.scope();
+    const review = web.parts.review;
     await dom.ready();
 
     const priced = new Set();
@@ -45,12 +45,14 @@
 
       for (const summary of rows.querySelectorAll(REVIEW)) {
         const html = summary.getAttribute('data-tooltip-html');
-        if (read.get(summary) === html && summary.querySelector(`:scope > .${WORDS}`)) continue;
+        const own = summary.querySelector(':scope > .se-review');
+        if (read.get(summary) === html && own) continue;
         read.set(summary, html);
-        const text = wordsOf(summary);
-        const words = summary.querySelector(`:scope > .${WORDS}`);
-        if (words) dom.setText(words, text);
-        else if (text) summary.append(dom.el('span', { class: WORDS, text }));
+        const label = wordsOf(summary);
+        const next = label && review.chip({ tone: review.toneOf(summary), label, count: review.countInTip(html) });
+        if (own && next) own.replaceWith(next);
+        else if (next) summary.append(next);
+        else own?.remove();
       }
     };
 
@@ -61,7 +63,7 @@
     tag();
     $.observe(tag, { filter: (record) => Boolean(record.target.closest?.(RESULTS)) });
     $.add(() => {
-      for (const words of document.querySelectorAll(`.${WORDS}`)) words.remove();
+      for (const chip of document.querySelectorAll('.search_review_summary > .se-review')) chip.remove();
       for (const price of priced) dom.untagPrice(price);
       priced.clear();
     });

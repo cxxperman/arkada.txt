@@ -1,373 +1,404 @@
 /*
- * Game page "About this game" (app/about.js), under the summary strip: the heading, then the
- * whole description in one column, unclipped. Steam's media block hosts it; Steam's player
- * column stays rendered off the layout, for the fullscreen view the trailer tiles open
- * (app/trailers.js). Tokens: core/tokens.css.
+ * Game page: the left column's reading sections as cards (Steam's, game.css): each collapsible
+ * section (.game_page_autocollapse_ctn: the developer's description, About This Game, Mature
+ * Content Description, System Requirements; Steam's game.js wraps each and adds its READ MORE
+ * fade), the press quotes (#game_area_reviews), Early Access (#earlyAccessHeader, its discussions
+ * banner), the Steam Deck Top Played banner and What Your Curators Say
+ * (.steam_curators_block), the legal lines muted under them. Headings in the cards' style, the
+ * description's pictures rounded, READ MORE a quiet button over a fade to the card's own colour.
+ * System requirements: app/about.js draws Minimum against Recommended as one table.
+ * !important: Steam's h2 rules on the page (a gradient rule under each, capitals) and its fade.
  */
 
-/* ---------- Grid ----------
- * app/summary.css already places the media block after the buttons (order 1) and hides
- * Steam's glance column. The block and its #game_highlights wrapper carry Steam's fixed
- * 940px; both take the page width, and the player column's parent becomes two columns.
- */
-html.se-app-about-on .page_top_area > .game_media_and_summary_ctn:has([data-se-about]) {
-  box-sizing: border-box;
-  width: var(--se-page-width) !important;
-  max-width: 100%;
-  margin-inline: auto !important;
-}
-
-/* Steam paints the media block as a panel (.block) with a glow (.game_background_glow) behind
-   the player and About; the section sits on the page like the strip above it. */
-html.se-app-about-on .page_top_area > .game_media_and_summary_ctn:has([data-se-about]),
-html.se-app-about-on .game_media_and_summary_ctn:has([data-se-about]) .game_background_glow,
-html.se-app-about-on [data-se-about] {
-  background: none !important;
-  box-shadow: none !important;
-  border: 0 !important;
-}
-
-html.se-app-about-on .game_media_and_summary_ctn:has([data-se-about]) .game_background_glow {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-html.se-app-about-on [data-se-about] {
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn:not(:has(#game_area_legal)),
+html.se-store-app .game_description_column > #game_area_reviews,
+html.se-store-app .game_description_column > .steam_curators_block,
+html.se-store-app .game_description_column > #earlyAccessHeader {
   position: relative;
-  box-sizing: border-box;
-  display: block !important;
-  width: 100% !important;
-  max-width: none !important;
-  margin: var(--se-space-2) 0 0 !important;
-  padding: 0 !important;
-  float: none !important;
+  margin: 0 0 var(--se-space-4) !important;
+  padding: var(--se-space-5) var(--se-card-pad) !important;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-card-edge);
 }
 
-/*
- * Steam's player: off the layout but still rendered. Its fullscreen view is the player raised
- * into the top layer, which escapes this clip and size; display: none would stop it showing.
- * It keeps a real width, since Steam sizes the video from its container.
- */
-html.se-app-about-on [data-se-about] > .leftcol {
-  position: absolute !important;
-  top: 0;
-  left: 0;
-  width: 960px !important;
-  max-width: none !important;
-  margin: 0 !important;
-  float: none !important;
-  clip-path: inset(50%);
-  opacity: 0;
-  pointer-events: none;
+/* The section's own space above it inside its card (Steam's 30px above the requirements and the
+   reviews, the description's own top space): the card's padding is the only space over its heading. */
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn > .game_page_autocollapse,
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn > .game_page_autocollapse > :first-child,
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn .game_area_description,
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn #game_area_reviews {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
 }
 
-/* The column above is pointer-events: none, which its descendants inherit, so Steam's overlay
-   (raised into the top layer, but still in that subtree) would let every click fall through
-   to the page. It takes them back while open. */
-html.se-app-about-on [data-se-about] > .leftcol [popover]:popover-open {
-  pointer-events: auto;
-}
-
-/* ---------- Steam's player: the trailer only, as a theme card ----------
- * The React carousel (.gamehighlight_desktopcarousel) is two wrapper divs around: the player
- * (the one element with [popover], also Steam's "Trailers & Screenshots" overlay), two hidden
- * panels, and the thumbnail strip. Only the player stays; the summary strip above already
- * shows the screenshots. Its class names are hashed per build, so it is found by structure.
- * The popover overlay renders in the top layer, so the card's clipping never cuts it.
- */
-html.se-app-about-on [data-se-about] .gamehighlight_desktopcarousel > div > div > :not([popover]) {
-  display: none !important;
-}
-
-/* The player's own prev / next arrows step through every slide, screenshots included, which
-   the trailer list can't follow; the list is the way between trailers. They are the slide
-   track's children that hold nothing but an icon (the track is the parent of the slides,
-   which wrap [data-trailer-player]). */
-html.se-app-about-on [data-se-about] .gamehighlight_desktopcarousel [popover] div:has(> div > [data-trailer-player]) > div:has(> svg:only-child) {
-  display: none !important;
-}
-
-html.se-app-about-on [data-se-about] .gamehighlight_desktopcarousel {
-  position: relative;
-  border-radius: var(--se-radius-lg);
-  overflow: hidden;
-  background: var(--se-media-bg);
-  box-shadow: var(--se-shadow-lg);
-}
-
-/* Hairline ring above the video, like the theme's other art cards. */
-html.se-app-about-on [data-se-about] .gamehighlight_desktopcarousel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: var(--se-z-raised);
-  border-radius: inherit;
-  box-shadow: var(--se-edge);
-  pointer-events: none;
-}
-
-html.se-app-about-on [data-se-about] .gamehighlight_desktopcarousel video {
-  display: block;
-  background: var(--se-media-bg);
-}
-
-html.se-app-about-on [data-se-about] :is(.highlight_ctn, .highlight_overflow, .gamehighlight_desktopcarousel) {
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: none !important;
-}
-
-/* Steam's player controls and menus take the theme's look from shared/sale/sale.css, which
-   styles the same player on sale pages. */
-
-/* Clearing divs and anything else Steam leaves in the block take no room. */
-html.se-app-about-on [data-se-about] > :not(.leftcol, .se-app-about) {
-  display: none !important;
-}
-
-/* Steam's own About section further down: its content is shown here. */
-html.se-app-about-on [data-se-about-source] {
-  display: none !important;
-}
-
-/* ---------- Headings ----------
- * Steam styles every h2 in its content blocks (size, weight, case, floats, borders) with
- * rules that outrank a single class, so these are scoped to the grid and marked important.
- */
-html.se-app-about-on [data-se-about] .se-app-about__title {
-  float: none !important;
-  width: auto !important;
-  margin: 0 !important;
+/* Headings: the cards'. */
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn h2,
+html.se-store-app .game_description_column > #game_area_reviews h2,
+html.se-store-app .game_description_column > .steam_curators_block h2,
+html.se-store-app .game_description_column > #earlyAccessHeader h2 {
+  margin: 0 0 var(--se-space-4) !important;
   padding: 0 !important;
   border: 0 !important;
   background: none !important;
   color: var(--se-white) !important;
-  font-family: inherit !important;
-  /* The summary strip's heading (app/summary.css .se-app-summary__heading): Overview,
-     Screenshots, Trailers. */
-  font-size: var(--se-fs-xl) !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.01em !important;
-  line-height: 1.25 !important;
-  text-align: left !important;
+  font: 800 var(--se-fs-xl) / 1.2 var(--se-font) !important;
+  letter-spacing: -.01em !important;
   text-transform: none !important;
 }
 
-/* ---------- About row ----------
- * The whole description in balanced columns: app/about.js picks the fewest columns that keep
- * the row within --se-about-row, at no narrower than --se-about-column-min. No clip, no
- * inner scroll.
- */
-
-.se-app-about {
-  /* Row height for the columns (app/about.js): 42% of the window, about 545px full screen at
-     4K / 150%, never under 380px or over 560px. */
-  --se-about-row: clamp(380px, 42vh, 560px);
-
-  display: flex;
-  flex-direction: column;
-  gap: var(--se-space-4);
-  min-width: 0;
-  color: var(--se-text-muted);
-}
-
-.se-app-about__body {
-  --se-about-column-min: 300px;
-
-  width: 100%;
-  min-width: 0;
-  column-gap: var(--se-space-7);
-  column-fill: balance;
-  column-rule: 1px solid var(--se-divider);
-}
-
-/* Keep headings with their text, figures whole, and no single lines stranded. */
-.se-app-about__body :is(h1, h2, h3, h4, .bb_tag) {
-  break-after: avoid;
-}
-
-.se-app-about__body :is(img, video, li, .bb_img_ctn) {
-  break-inside: avoid;
-}
-
-.se-app-about__body :is(p, .bb_paragraph) {
-  orphans: 2;
-  widows: 2;
-}
-
-/* The first heading in a column sits flush with the column top. */
-.se-app-about__body .game_area_description > :first-child {
-  margin-top: 0 !important;
-}
-
-/* Steam's description markup (bbcode output), in theme type, on the page itself. Steam gives
-   the block its own panel and, on some games, a height cap; neither applies here. */
-.se-app-about__body :is(.game_area_description, .game_page_autocollapse, #aboutThisGame) {
-  max-height: none !important;
-  overflow: visible !important;
-  background: none !important;
-  box-shadow: none !important;
-  border: 0 !important;
-}
-
-.se-app-about__body .game_area_description {
-  margin: 0 !important;
-  padding: 0 !important;
-  color: var(--se-text-muted);
-  font-size: var(--se-fs-md);
-  line-height: 1.75;
-}
-
-.se-app-about__body :is(h1, h2, h3, h4, .bb_tag) {
-  float: none !important;
+/* A heading the developer wrote into the description (an h2.bb_tag): a smaller one. */
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn .game_area_description h2.bb_tag {
   margin: var(--se-space-5) 0 var(--se-space-2) !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: none !important;
-  color: var(--se-gold) !important;
-  font-size: var(--se-fs-xs) !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: var(--se-fs-lg) !important;
 }
 
-.se-app-about__body :is(p, .bb_paragraph) {
-  margin: 0 0 var(--se-space-3);
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn .game_area_description {
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-md);
+  line-height: 1.6;
 }
 
-.se-app-about__body :is(ul, ol) {
-  margin: 0 0 var(--se-space-3);
-  padding-left: var(--se-space-5);
-}
-
-.se-app-about__body li::marker {
-  color: var(--se-accent);
-}
-
-/* Media never overflows its column (Steam sizes some with inline widths); banner art fills
-   it (app/about.js marks it [data-se-wide] once its size is known). */
-.se-app-about__body :is(img, video) {
-  display: block;
-  max-width: 100% !important;
-  height: auto !important;
-  margin: var(--se-space-2) 0 var(--se-space-4);
+html.se-store-app .game_description_column .game_area_description .bb_img {
   border-radius: var(--se-radius-md);
 }
 
-.se-app-about__body :is(img, video)[data-se-wide] {
-  width: 100% !important;
-}
-
-/* Tall art (app/about.js [data-se-tall]): whole, at most the row's height, centred. */
-.se-app-about__body :is(img, video)[data-se-tall] {
-  width: auto !important;
-  max-height: var(--se-about-row);
-  margin-inline: auto;
-  object-fit: contain;
-}
-
-.se-app-about__body .bb_img_ctn:has(> [data-se-tall]) {
-  width: fit-content;
-  margin-inline: auto;
-}
-
-/* ---------- Steam's image controls ----------
- * Animated images sit in .bb_img_ctn with .bb_img_icons over the top-right corner: play /
- * pause (.bb_img_play_pause, .playing / .paused) and expand (.bb_img_expand). The box takes
- * the image's width (the whole column for banner art), and the controls become the theme's
- * glass buttons with their own glyphs; Steam's icons inside are hidden.
- */
-.se-app-about__body .bb_img_ctn {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin: var(--se-space-2) 0 var(--se-space-4);
-  break-inside: avoid;
-}
-
-.se-app-about__body .bb_img_ctn:has(> [data-se-wide]) {
+/* A picture made for the whole column (app/about.js): the card's width. Steam's inline-block stays,
+   a block would leave an empty line at the <br> after it. */
+html.se-store-app .game_description_column .game_area_description [data-se-banner],
+html.se-store-app .game_description_column .game_area_description [data-se-banner] .bb_img {
   width: 100%;
 }
 
-.se-app-about__body .bb_img_ctn > :is(img, video) {
-  margin: 0;
+/* READ MORE: a quiet button over a fade to the card's colour. */
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn > .game_page_autocollapse_fade,
+html.se-store-app #awardsTable .game_page_autocollapse_ctn > .game_page_autocollapse_fade {
+  position: absolute !important; /* !important: Steam's own band under the section */
+  inset: auto 0 0 !important;
+  display: flex !important;
+  align-items: flex-end;
+  justify-content: center;
+  width: auto !important;
+  height: 120px !important;
+  margin: 0 !important;
+  padding: 0 0 var(--se-space-5) !important;
+  border: 0 !important;
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
+  background: linear-gradient(transparent, var(--se-card-bg) 65%) !important;
 }
 
-.se-app-about__body .bb_img_icons {
-  top: 10px;
-  inset-inline-end: 10px;
-  gap: var(--se-space-2);
-  z-index: var(--se-z-raised);
-}
-
-.se-app-about__body :is(.bb_img_play_pause, .bb_img_expand) {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: var(--se-radius-control);
-  background: var(--se-glass-btn);
-  box-shadow: inset 0 0 0 1px var(--se-glass-btn-line), var(--se-glass-btn-shadow);
-  backdrop-filter: var(--se-blur-chip);
-  color: var(--se-text);
-  font-size: 0;
-  cursor: pointer;
-  transition: opacity var(--se-dur), background var(--se-dur);
-}
-
-.se-app-about__body :is(.bb_img_play_pause, .bb_img_expand):hover {
-  background: var(--se-glass-btn-hover);
-}
-
-.se-app-about__body :is(.bb_img_play_pause, .bb_img_expand) > * {
+/* Open: no fade (Steam marks the section .expanded). */
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn:not(.collapsed) > .game_page_autocollapse_fade,
+html.se-store-app #awardsTable .game_page_autocollapse_ctn:not(.collapsed) > .game_page_autocollapse_fade {
   display: none !important;
 }
 
-.se-app-about__body :is(.bb_img_play_pause, .bb_img_expand)::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  background: currentColor;
-  -webkit-mask: var(--se-glyph) center / contain no-repeat;
-  mask: var(--se-glyph) center / contain no-repeat;
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn .game_page_autocollapse_readmore,
+html.se-store-app #awardsTable .game_page_autocollapse_ctn .game_page_autocollapse_readmore {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: var(--se-btn-h) !important;
+  margin: 0 !important;
+  padding: var(--se-btn-pad) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
+  font: var(--se-btn-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  cursor: pointer;
+  transition: background var(--se-dur), color var(--se-dur);
 }
 
-/* Playing: pause bars. Paused: a play triangle (Steam keeps the paused button showing). */
-.se-app-about__body .bb_img_play_pause {
-  --se-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='5' width='4' height='14' rx='1.2' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/rect%3E%3Crect x='14' y='5' width='4' height='14' rx='1.2' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/rect%3E%3C/svg%3E");
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn .game_page_autocollapse_readmore:hover,
+html.se-store-app #awardsTable .game_page_autocollapse_ctn .game_page_autocollapse_readmore:hover {
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
 }
 
-.se-app-about__body .bb_img_play_pause.paused {
-  --se-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z' fill='%23000' fill-opacity='.32' stroke='%23000' stroke-width='1.75' stroke-linejoin='round' stroke-linecap='round'%3E%3C/path%3E%3C/svg%3E");
+/* The press quotes: each quote white, its score and outlet muted under it. */
+html.se-store-app .game_description_column #game_area_reviews {
+  font-size: var(--se-fs-base);
 }
 
-/* Expand: arrows out to the corners. */
-.se-app-about__body .bb_img_expand {
-  --se-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E");
+html.se-store-app .game_description_column #game_area_reviews i,
+html.se-store-app .game_description_column #game_area_reviews blockquote {
+  color: var(--se-text) !important;
+  font-size: var(--se-fs-lg) !important;
 }
 
-.se-app-about__body :is(.bb_img_play_pause, .bb_img_expand):focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: 2px;
+html.se-store-app .game_description_column #game_area_reviews p {
+  margin-bottom: var(--se-space-4);
+  color: var(--se-text-muted);
 }
 
-.se-app-about__body .game_area_description > :first-child:is(img, video),
-.se-app-about__body .game_area_description > :first-child :is(img, video):first-child {
-  margin-top: 0;
+/* Legal: small and muted, under the cards, no card of its own. */
+html.se-store-app .game_description_column #game_area_legal {
+  margin: 0 !important;
+  padding: 0 var(--se-card-pad);
+  color: var(--se-text-faint) !important;
+  font-size: var(--se-fs-xs) !important;
+  line-height: 1.5;
 }
 
-.se-app-about__body a {
+/* ---------- System requirements ---------- */
+
+/* The OS tabs (Windows, macOS, Linux): the theme's segment look. */
+html.se-store-app .game_description_column .sysreq_tabs {
+  display: flex;
+  gap: var(--se-space-1);
+  margin: 0 0 var(--se-space-4) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+html.se-store-app .game_description_column .sysreq_tab {
+  height: 28px;
+  margin: 0 !important;
+  padding: 0 var(--se-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-control) !important;
+  background: none !important;
+  color: var(--se-text-dim) !important;
+  font: var(--se-btn-font) !important;
+  font-size: var(--se-fs-sm) !important;
+  line-height: 28px !important;
+  cursor: pointer;
+}
+
+html.se-store-app .game_description_column .sysreq_tab:hover {
+  background: var(--se-btn-bg) !important;
+  color: var(--se-text) !important;
+}
+
+html.se-store-app .game_description_column .sysreq_tab.active {
+  background: var(--se-accent-tint) !important;
+  box-shadow: inset 0 0 0 1px var(--se-accent-line);
+  color: var(--se-accent) !important;
+}
+
+/* Steam's two lists, which the table stands for (app/about.js). */
+html.se-store-app .game_description_column [data-se-sysreq] > .game_area_sys_req_leftCol,
+html.se-store-app .game_description_column [data-se-sysreq] > .game_area_sys_req_rightCol,
+html.se-store-app .game_description_column [data-se-sysreq] > .game_area_sys_req_full {
+  display: none !important;
+}
+
+.se-sysreq {
+  display: grid;
+  grid-template-columns: max-content repeat(var(--se-sysreq-cols, 2), minmax(0, 1fr));
+  gap: var(--se-space-2) var(--se-space-5);
+  color: var(--se-text);
+  font-size: var(--se-fs-base);
+  line-height: 1.45;
+}
+
+.se-sysreq__head {
+  color: var(--se-text-muted);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+}
+
+.se-sysreq__head[data-se-rec] {
   color: var(--se-accent);
 }
 
-/* Measures --se-about-row in pixels for app/about.js; takes no room. */
-.se-app-about__probe {
-  position: absolute;
-  width: 0;
-  height: var(--se-about-row);
-  visibility: hidden;
-  pointer-events: none;
+.se-sysreq__label {
+  color: var(--se-text-muted);
+}
+
+.se-sysreq__none {
+  color: var(--se-text-faint);
+}
+
+/* A line with no label ("Requires a 64-bit processor…"): across the row, quiet. */
+.se-sysreq__note {
+  grid-column: 1 / -1;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+}
+
+/* Each row under a hairline, the head's too. */
+.se-sysreq > * {
+  padding-top: var(--se-space-2);
+  border-top: 1px solid var(--se-hairline);
+}
+
+.se-sysreq > .se-sysreq__head,
+.se-sysreq > .se-sysreq__corner {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* What Curators Say: the heading with View all (a shared button, ui-buttons.css) at its end on one
+   line, the message under them as the card's own text, not Steam's darker inner box. */
+html.se-store-app .game_description_column > .steam_curators_block .block_header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--se-space-3);
+}
+
+/* !important: Steam's float (game.css) and the heading's margin above */
+html.se-store-app .game_description_column > .steam_curators_block .block_header h2 {
+  flex: 1;
+  order: -1;
+  margin: 0 !important;
+}
+
+html.se-store-app .game_description_column > .steam_curators_block .block_header .right {
+  float: none !important;
+}
+
+/* !important: Steam's box (game.css) sets background, padding, margin */
+html.se-store-app .game_description_column > .steam_curators_block .no_curators_followed {
+  flex-basis: 100%;
+  margin: var(--se-space-3) 0 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-md);
+}
+
+/* Early Access: a card like the sections. Steam's blue band and border go; the heading in the
+   cards' style, the subtitle the card's text, its Note: in the warning colour, What the developers
+   have to say an eyebrow over their notes (upright, not Steam's italics), Read more the sections'
+   quiet button (Steam's jQuery hides it once opened: no !important on its display). */
+html.se-store-app .game_description_column > #earlyAccessHeader {
+  border: 0;
+}
+
+html.se-store-app #earlyAccessHeader .heading {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-md);
+}
+
+html.se-store-app #earlyAccessHeader .inset {
+  text-shadow: none;
+}
+
+html.se-store-app #earlyAccessHeader .heading p.subtitle {
+  margin: 0 0 var(--se-space-2);
+  color: var(--se-text);
+  font: 400 var(--se-fs-lg) / 1.4 var(--se-font);
+}
+
+html.se-store-app #earlyAccessHeader .heading p span {
+  color: var(--se-warning);
+}
+
+html.se-store-app #earlyAccessHeader .devnotes {
+  margin-top: var(--se-space-5);
+  padding: var(--se-space-5) 0 0;
+  border-top: 1px solid var(--se-hairline);
+}
+
+html.se-store-app #earlyAccessHeader .devnotes > .devs_say {
+  margin: 0 0 var(--se-space-3);
+  color: var(--se-eyebrow-color);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+}
+
+html.se-store-app #earlyAccessHeader .devnotes > div:not(.devs_say),
+html.se-store-app #earlyAccessHeader .devnotes > div:not(.devs_say) strong {
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-md);
+  font-style: normal;
+  line-height: 1.6;
+}
+
+html.se-store-app #earlyAccessHeader .devnotes h3 {
+  margin-top: var(--se-space-3);
+  color: var(--se-white);
+  font-size: var(--se-fs-md);
+  font-weight: 600;
+}
+
+html.se-store-app #earlyAccessHeader .devnotes .morebutton {
+  inset-inline-end: 0;
+  bottom: 0;
+  display: inline-flex;
+  height: var(--se-btn-h);
+  align-items: center;
+  padding: var(--se-btn-pad);
+  border-radius: var(--se-radius-control);
+  /* the button's face over the card's colour: the notes under it don't show through */
+  background: linear-gradient(var(--se-btn-bg), var(--se-btn-bg)), var(--se-card-bg);
+  box-shadow: 0 0 0 var(--se-space-4) var(--se-card-bg), var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-btn-font);
+  text-transform: none;
+  text-decoration: none;
+}
+
+html.se-store-app #earlyAccessHeader .devnotes .morebutton:hover {
+  background: linear-gradient(var(--se-btn-bg-hover), var(--se-btn-bg-hover)), var(--se-card-bg);
+  color: var(--se-btn-color-hover);
+}
+
+/* Early Access's discussions banner: a card row, Steam's grey gradient and its icon gone, the
+   words dim, See all discussions the shared button (shared/ui-buttons.css). */
+html.se-store-app .game_description_column > .early_access_banner {
+  align-items: center;
+  gap: var(--se-space-4);
+  min-height: 0;
+  margin: 0 0 var(--se-space-4);
+  padding: var(--se-space-4) var(--se-card-pad);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-app .game_description_column > .early_access_banner > .img {
+  display: none;
+}
+
+html.se-store-app .game_description_column > .early_access_banner > p {
+  flex: 1;
+  margin: 0;
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-md);
+}
+
+html.se-store-app .game_description_column > .early_access_banner > a {
+  margin-inline-start: auto;
+}
+
+/* Steam Deck Top Played (React, named by its feature target and shape): its line over the banner
+   an eyebrow, the banner Steam's own art in a card's corners and edge, not its blue frame. */
+html.se-store-app [data-featuretarget="deck-topplayed-banner"] div:has(+ a) {
+  margin: 0 0 var(--se-space-2);
+  padding: 0;
+  color: var(--se-eyebrow-color);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+}
+
+html.se-store-app [data-featuretarget="deck-topplayed-banner"] a {
+  overflow: hidden;
+  margin-bottom: var(--se-space-4);
+  border: 0;
+  border-radius: var(--se-card-radius);
+  box-shadow: var(--se-card-edge);
+  text-decoration: none;
+}
+
+html.se-store-app [data-featuretarget="deck-topplayed-banner"] a > div > div:first-child {
+  color: var(--se-white);
+  font-weight: 700;
+}
+
+/* A section Steam left empty (its collapsible box holds nothing): no empty card. */
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn:has(> .game_page_autocollapse:empty) {
+  display: none !important;
 }

@@ -1,35 +1,27 @@
 /*
- * The Home stage's own settings: what it features, which details it shows and how it moves
- * between games, and the menu that edits them (the sliders button in the stage's corner,
- * a settings menu, client/shared/menu.js).
- * Kept in localStorage (se-home-stage-settings); a change applies at once, no reload.
- *   source      recent | favorites (A–Z) | collection (+ collection id) | added (newest first)
+ * The Home stage's own settings (what it features, which details it shows, how it moves between
+ * games), read from the theme's settings (SE.settings: the settings window's Home tab, the only
+ * place that edits them; a change applies at once, no reload), and the Panels menu: the board's
+ * panels on, off and in order (the board's + button, board.js; a settings menu, client/shared/popups/menu.js).
+ *   source      recent | favorites (A–Z) | collection (+ collection id) | added (newest first) |
+ *               random (the library's, others each time you come back to Home)
  *   count       games featured: 4, 6, 8 or 10
  *   details     logo, by, reviews, live, desc, hours, ach, last: shown or not
  *   nav         thumbs | dots | none          cycle   off | slow | normal | fast
  *   motion      zoom | parallax | shots | trailer | still (the background art: stage-art.js)
  * The stage reads them through stageSettings(), stageApps(), cycleSeconds() and
- * applyStageLook(); stage-settings.css holds the button and the menu's Home rows.
+ * applyStageLook(); stage-settings.css holds the menu's rows. Choices kept before (localStorage
+ * se-home-stage-settings) move into SE.settings once.
  */
 ((SE) => {
   const ns = window.__seHomeStageParts;
   if (!ns) return;
-  const { collectionApps, collectionStore, libraryGames, schedule, sorted, userCollections } = ns;
+  const { collectionApps, collectionStore, schedule, sorted, userCollections } = ns;
   const { live } = ns;
 
-  const { run } = SE;
+  const { run, t } = SE;
 
-  const KEY = 'se-home-stage-settings';
-  const DETAILS = [
-    ['logo', 'Logo'],
-    ['by', 'Developer · year'],
-    ['reviews', 'Reviews'],
-    ['live', 'Playing now'],
-    ['desc', 'Description'],
-    ['hours', 'Hours played'],
-    ['ach', 'Achievements'],
-    ['last', 'Last played'],
-  ];
+  const DETAIL_KEYS = ['logo', 'by', 'reviews', 'live', 'desc', 'hours', 'ach', 'last'];
   const DEFAULTS = {
     source: 'recent',
     collection: '',
@@ -39,55 +31,63 @@
     motion: 'zoom',
     details: { logo: true, by: true, reviews: true, live: true, desc: true, hours: true, ach: true, last: true },
   };
+  // The values each field takes
   const OPTIONS = {
-    source: [['recent', 'Recently played'], ['favorites', 'Favorites'], ['collection', 'A collection'], ['added', 'Recently added']],
-    count: [[4, '4'], [6, '6'], [8, '8'], [10, '10']],
-    nav: [['thumbs', 'Thumbnails'], ['dots', 'Dots'], ['none', 'Hidden']],
-    // The words are the seconds on each game (CYCLE_SECONDS)
-    cycle: [['off', 'Off'], ['slow', '15 s'], ['normal', '9 s'], ['fast', '5 s']],
-    motion: [['zoom', 'Slow zoom'], ['parallax', 'Parallax'], ['shots', 'Screenshots'], ['trailer', 'Trailer'], ['still', 'Still']],
+    source: ['recent', 'favorites', 'collection', 'added', 'random'],
+    count: [4, 6, 8, 10],
+    nav: ['thumbs', 'dots', 'none'],
+    cycle: ['off', 'slow', 'normal', 'fast'],
+    motion: ['zoom', 'parallax', 'shots', 'trailer', 'trailer-full', 'still'],
   };
-  const CYCLE_SECONDS = { off: 0, slow: 15, normal: 9, fast: 5 };
+  // Multiples of a screenshot's 5 s (stage-art.js SHOT_IN_TURN), but Fast: one screenshot, one look
+  const CYCLE_SECONDS = { off: 0, slow: 20, normal: 10, fast: 6 };
 
   /* ---------- The settings ---------- */
+
+  // Each field's setting (SE.settings keys); details is the multi setting stage-details
+  const SETTING = {
+    source: 'stage-source',
+    collection: 'stage-collection',
+    count: 'stage-count',
+    nav: 'stage-nav',
+    cycle: 'stage-cycle',
+    motion: 'stage-motion',
+  };
+  const setting = (key) => SE.settings?.get(key);
 
   let current = null;
 
   function stageSettings() {
     if (current) return current;
-    let saved = null;
-    try {
-      saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    } catch {
-      saved = null;
-    }
     const s = { ...DEFAULTS, details: { ...DEFAULTS.details } };
-    if (saved && typeof saved === 'object') {
-      for (const k of Object.keys(OPTIONS)) {
-        if (OPTIONS[k].some(([id]) => id === saved[k])) s[k] = saved[k];
-      }
-      // "Not played yet" was a source before "Recently added" took its place
-      if (saved.source === 'backlog') s.source = 'added';
-      if (typeof saved.collection === 'string') s.collection = saved.collection;
-      for (const [k] of DETAILS) {
-        if (typeof saved.details?.[k] === 'boolean') s.details[k] = saved.details[k];
-      }
+    for (const [field, key] of Object.entries(SETTING)) {
+      const value = setting(key);
+      if (field === 'count') s.count = Number(value) || DEFAULTS.count;
+      else if (typeof value === 'string' && (field === 'collection' || OPTIONS[field].includes(value))) s[field] = value;
     }
+    const shown = setting('stage-details');
+    if (Array.isArray(shown)) for (const k of DETAIL_KEYS) s.details[k] = shown.includes(k);
     current = s;
-    return s;
+    return current;
   }
 
-  function save(next) {
-    current = next;
-    try {
-      if (next) localStorage.setItem(KEY, JSON.stringify(next));
-      else localStorage.removeItem(KEY);
-    } catch {
-      // storage refused: the change still holds for this session
-    }
+  /*
+   * A change to the stage's settings or the Home switch, from the settings window or the
+   * title bar: the stage follows at once (the cycle and the strip's timer now, the games
+   * and details on the next pass).
+   */
+  let seen = '';
+  const settingsSig = () =>
+    // 'motion': the theme's Animations setting, which holds the stage's push-in still (SE.still)
+    JSON.stringify(['home', 'game-colour', 'stage-rest', 'panel-style', 'cover-chips', 'motion', ...Object.values(SETTING), 'stage-details'].map(setting));
+  function onSettings() {
+    const sig = settingsSig();
+    if (sig === seen) return;
+    seen = sig;
+    current = null;
     appsCache.sig = '';
+    if (stageSettings().source !== 'random') randomIds = []; // chosen again: other games
     applyStageLook();
-    // The cycle and the strip's timer follow at once; the games and details on the next pass
     if (live.stage && live.apps.length) {
       ns.select(live.selected);
       ns.restartCycle();
@@ -95,10 +95,30 @@
     schedule();
   }
 
-  const change = (patch) => {
-    const s = stageSettings();
-    save({ ...s, ...patch, details: { ...s.details, ...patch.details } });
-  };
+  // Choices kept before the settings window: moved into SE.settings once, then dropped
+  const OLD_KEY = 'se-home-stage-settings';
+  function migrate() {
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+    } catch {
+      saved = null;
+    }
+    if (!saved || typeof saved !== 'object' || !SE.settings) return;
+    const s = { ...DEFAULTS, details: { ...DEFAULTS.details } };
+    for (const k of Object.keys(OPTIONS)) {
+      if (OPTIONS[k].includes(saved[k])) s[k] = saved[k];
+    }
+    // "Not played yet" was a source before "Recently added" took its place
+    if (saved.source === 'backlog') s.source = 'added';
+    if (typeof saved.collection === 'string') s.collection = saved.collection;
+    for (const k of DETAIL_KEYS) {
+      if (typeof saved.details?.[k] === 'boolean') s.details[k] = saved.details[k];
+    }
+    for (const [field, key] of Object.entries(SETTING)) SE.settings.set(key, String(s[field]));
+    SE.settings.set('stage-details', DETAIL_KEYS.filter((k) => s.details[k]));
+    run(() => localStorage.removeItem(OLD_KEY));
+  }
 
   const cycleSeconds = () => CYCLE_SECONDS[stageSettings().cycle];
 
@@ -116,11 +136,52 @@
 
   /* ---------- The games it features ---------- */
 
-  const playable = (a) =>
-    a &&
-    (a.app_type === 1 || a.app_type === 1073741824) &&
-    a.visible_in_game_list !== false &&
-    !(run(() => collectionStore().BIsHidden(a.appid)) || false);
+  // A filter for games the library lists: the collection store looked up once per filter,
+  // not once per game (a pass over the whole library asked it thousands of times)
+  const playableGames = () => {
+    const store = collectionStore();
+    return (a) => SE.isLibraryGame(a, store);
+  };
+
+  // Random: kept while Home is the page, or the stage would change under you; a game gone since
+  // (removed, hidden) gives its place to another
+  const RANDOM_MOST = OPTIONS.count.at(-1);
+  let randomIds = [];
+  function randomApps(n) {
+    if (collectionApps('favorite') === null) return []; // Steam's collections not in: hidden games can't be told yet
+    const playable = playableGames();
+    const list = randomIds.map(ns.appById).filter(playable);
+    if (list.length < RANDOM_MOST) {
+      const pool = ns.libraryGames().filter((app) => playable(app) && !list.includes(app));
+      while (list.length < RANDOM_MOST && pool.length) list.push(...pool.splice(Math.floor(Math.random() * pool.length), 1));
+      randomIds = list.map((app) => app.appid);
+    }
+    return list.slice(0, n);
+  }
+
+  /*
+   * Others drawn as Home is left, not as it's come back to: a Home still mounted under a Store or
+   * Community page takes them there, out of sight. A news post over Home is still Home. Other
+   * random parts (the Random games panel) hear it too: ns.onHomeLeft(fn) → its removal.
+   */
+  const HOME = /^\/library(\/home)?\/?$/;
+  const isHome = () => HOME.test(run(() => SE.mainWindow().m_history.location.pathname) || '');
+  let wasHome = isHome();
+  const homeLeft = new Set();
+  const onHomeLeft = (fn) => {
+    homeLeft.add(fn);
+    return () => homeLeft.delete(fn);
+  };
+  const offRoute = run(() => SE.mainWindow().m_history.listen(() => {
+    const left = wasHome && !isHome();
+    wasHome = isHome();
+    if (!left) return;
+    for (const fn of homeLeft) run(fn);
+    if (stageSettings().source !== 'random') return;
+    randomIds = [];
+    appsCache.sig = '';
+    schedule();
+  }));
 
   const appsCache = { at: 0, sig: '', list: [] };
 
@@ -131,93 +192,32 @@
     if (sig === appsCache.sig && Date.now() - appsCache.at < 5000) return appsCache.list;
     let list = [];
     if (s.source === 'added') {
-      list = libraryGames()
-        .filter((a) => playable(a) && a.rt_purchased_time > 0)
-        .sort((a, b) => b.rt_purchased_time - a.rt_purchased_time)
-        .slice(0, s.count);
+      list = ns.addedApps(s.count);
+    } else if (s.source === 'random') {
+      list = randomApps(s.count);
     } else if (s.source === 'favorites') {
-      list = sorted((collectionApps('favorite') || []).filter(playable), 'az').slice(0, s.count);
+      list = sorted((collectionApps('favorite') || []).filter(playableGames()), 'az').slice(0, s.count);
     } else if (s.source === 'collection') {
-      list = sorted((collectionApps(s.collection) || []).filter(playable), 'recent').slice(0, s.count);
+      list = sorted((collectionApps(s.collection) || []).filter(playableGames()), 'recent').slice(0, s.count);
     }
     if (!list.length) list = ns.recentApps(s.count);
     Object.assign(appsCache, { at: Date.now(), sig, list });
     return list;
   }
 
-  /* ---------- The menu (client/shared/menu.js) ---------- */
-
-  const { menuGroup, menuOption, menuRadio, menuSegButtons, menuSegment, menuToggle } = ns;
-
-  const SOURCE_ICONS = { recent: 'restore', favorites: 'heart', collection: 'folder', added: 'calendar' };
-  const MOTION_ICONS = { zoom: 'art-zoom', parallax: 'art-parallax', shots: 'photo', trailer: 'art-trailer', still: 'pause' };
-  // Each background's line under its name
-  const MOTION_LINES = {
-    zoom: 'A slow push-in on the art',
-    parallax: 'Moves a little with your pointer',
-    shots: 'The game’s screenshots, one after another',
-    trailer: 'Its short silent trailer, on repeat',
-    still: 'The art, held still',
-  };
-  const collectionName = (id) => {
-    const c = userCollections().find((x) => String(x.id) === id);
-    return c ? c.displayName || c.strName || 'A collection' : '';
-  };
-
-  // Each source's line: what it picks (the collection's name for "A collection")
-  function sourceLine(id, s) {
-    if (id === 'collection') return collectionName(s.collection) || 'Pick one below';
-    return { recent: 'Last played first', favorites: 'Your favorites, A–Z', added: 'Newest in your library' }[id];
-  }
-
-  // Beside the title: which Home shows (home-mode.js keeps it), Steam putting Steam's own back at once
-  const HOME_MODES = [['theme', 'Steam Enhanced'], ['steam', 'Steam']];
-  const menuHead = () => ns.menuSegButtons('home', 'Home', HOME_MODES, ns.homeMode());
-
-  function paintMenu() {
-    const s = stageSettings();
-    const seg = (key, label) => menuSegment(key, label, OPTIONS[key], s[key]);
-    const collections =
-      s.source === 'collection'
-        ? `<div class="se-hs-mn-colls" role="radiogroup" aria-label="Collection">${
-            userCollections()
-              .map((c) => {
-                const n = run(() => c.visibleApps.length) || 0;
-                return menuRadio('se-hs-coll', String(c.id), c.displayName || c.strName || c.id, s.collection === String(c.id), n.toLocaleString());
-              })
-              .join('') || '<span class="se-hs-empty">No collections yet</span>'
-          }</div>`
-        : '';
-    return (
-      panelRows() +
-      menuGroup('Games', menuSegButtons('count', 'How many games', OPTIONS.count, s.count)) +
-      `<div role="radiogroup" aria-label="Games">${OPTIONS.source
-        .map(([id, text]) => menuOption('source', id, text, sourceLine(id, s), SOURCE_ICONS[id], s.source === id))
-        .join('')}</div>` +
-      collections +
-      menuGroup('Details') +
-      `<div class="se-hs-mn-pair">${DETAILS.map(([k, text]) => menuToggle(k, text, s.details[k])).join('')}</div>` +
-      menuGroup('Switching games') +
-      seg('nav', 'Game picker') +
-      seg('cycle', 'Auto-switch') +
-      menuGroup('Background art') +
-      `<div role="radiogroup" aria-label="Background art">${OPTIONS.motion
-        .map(([id, text]) => menuOption('motion', id, text, MOTION_LINES[id], MOTION_ICONS[id], s.motion === id))
-        .join('')}</div>`
-    );
-  }
+  /* ---------- The Panels menu (client/shared/popups/menu.js) ---------- */
 
   /*
    * The board's panels (board.js), in the order the board shows them: each row a grip, its name
    * over what it shows, the square mark lit while it's on Home. Turning one on adds it in its
-   * place; off takes it away. Dragging a row (dragPanels), or Alt + Up / Down on it, changes the
+   * place; off takes it away. A collection's panel is listed while it's on; Collections, in the
+   * footer, picks which are. Dragging a row (dragPanels), or Alt + Up / Down on it, changes the
    * order, and the board's with it.
    */
   function panelRows() {
     const layout = ns.boardLayout();
     const on = new Set(layout.panels.map((p) => p.type));
     return (
-      menuGroup('Panels') +
       '<div class="se-hs-mn-panels">' +
       layout.order
         .map((type) => {
@@ -324,69 +324,82 @@
     placePanel(row.dataset.panel, placeOf(row.dataset.panel) + (e.key === 'ArrowUp' ? -1 : 1));
   }
 
+  // Your collections, each ticked while its panel is on the board
+  function openCollections() {
+    const button = panelsButton;
+    const { side, height } = SE.settingsMenu;
+    const from = { side: side(), height: height() };
+    const { typeOf, idOf } = ns.collectionPanel;
+    const chosen = () => ns.boardLayout().panels.filter((p) => idOf(p.type));
+    ns.closeMenu();
+    SE.picker.open(button, {
+      ...from,
+      title: t('Collections'),
+      placeholder: t('Find a collection'),
+      empty: t('No collections yet'),
+      items: (q) => [{
+        label: '',
+        rows: userCollections()
+          .map((c) => ({
+            id: String(c.id),
+            name: c.displayName || String(c.id),
+            sub: (run(() => c.visibleApps.length) || 0).toLocaleString(),
+          }))
+          .filter(({ name }) => name.toLowerCase().includes(q)),
+      }],
+      checked: (id) => chosen().some((p) => p.type === typeOf(id)),
+      count: () => (chosen().length ? t('{n} on Home', { n: chosen().length }) : t('None')),
+      onToggle: (id, on) => ns.setPanelOn(typeOf(id), on),
+      back: (at) => openPanelsMenu(button, at),
+    });
+  }
+
   function onMenuClick(e) {
     // The click that ends a drag only drops the row
     if (dragged) {
       dragged = false;
       return;
     }
+    if (e.target.closest('[data-act="collections"]')) {
+      openCollections();
+      return;
+    }
     const panel = e.target.closest('[data-panel]');
-    if (panel) {
-      ns.setPanelOn(panel.dataset.panel, !panel.hasAttribute('data-on'));
-      ns.repaintMenu();
-      return;
-    }
-    const chip = e.target.closest('[data-toggle]');
-    if (chip) {
-      const k = chip.dataset.toggle;
-      change({ details: { [k]: !stageSettings().details[k] } });
-      ns.repaintMenu();
-      return;
-    }
-    const b = e.target.closest('[data-set]');
-    if (!b) return;
-    const key = b.dataset.set;
-    if (key === 'home') {
-      if (b.dataset.val === 'steam') {
-        ns.closeMenu();
-        ns.setHomeMode('steam');
-      }
-      return;
-    }
-    const value = OPTIONS[key]?.find(([id]) => String(id) === b.dataset.val)?.[0];
-    if (value === undefined) return;
-    const patch = { [key]: value };
-    // Choosing "A collection" with none picked yet starts on the first one
-    const first = userCollections()[0];
-    if (value === 'collection' && !stageSettings().collection && first) patch.collection = String(first.id);
-    change(patch);
+    if (!panel) return;
+    ns.setPanelOn(panel.dataset.panel, !panel.hasAttribute('data-on'));
     ns.repaintMenu();
   }
 
-  function onMenuChange(e) {
-    if (e.target.name !== 'se-hs-coll') return;
-    change({ collection: e.target.value });
-    // The row's line names the collection (no repaint: the list keeps its scroll)
-    const menu = e.target.closest('.se-mn');
-    const sub = menu?.querySelector('[data-val="collection"] .se-mn-sub');
-    if (sub) sub.textContent = collectionName(e.target.value);
-  }
+  const COLLECTIONS_ROW =
+    '<button type="button" class="se-mn-row" data-act="collections">' +
+    '<span class="se-mn-icon" style="--se-mn-icon: var(--se-icon-folder-plus)"></span>' +
+    '<span class="se-mn-name">' + SE.esc(t('Collections')) + '</span><span class="se-mn-chev"></span></button>';
 
-  function openStageMenu(button) {
+  let panelsButton = null;
+  function openPanelsMenu(button, side = null) {
+    panelsButton = button;
     ns.openMenu(button, {
-      label: 'Home stage settings',
-      title: 'Home stage',
-      head: menuHead,
-      paint: paintMenu,
+      side,
+      foot: COLLECTIONS_ROW,
+      label: t('Home panels'),
+      title: t('Panels'),
+      paint: panelRows,
       onClick: onMenuClick,
-      onChange: onMenuChange,
       onKeyDown: onPanelKey,
       onMouseDown: dragPanels,
-      onReset: () => save(null),
     });
   }
 
+  migrate();
+  seen = settingsSig();
+  const offSettings = SE.settings?.on(onSettings);
+  const stopStageSettings = () => {
+    offSettings?.();
+    if (typeof offRoute === 'function') offRoute();
+    homeLeft.clear();
+  };
+
   Object.assign(ns, {
-    applyStageLook, cycleSeconds, openStageMenu, playable, stageApps, stageSettings,
+    applyStageLook, cycleSeconds, onHomeLeft, openPanelsMenu, stageApps, stageSettings, stopStageSettings,
   });
 })(window.__se);

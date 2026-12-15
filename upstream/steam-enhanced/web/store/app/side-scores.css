@@ -1,0 +1,122 @@
+/*
+ * Continues web/store/app/side.css: the review scores and Awards.
+ */
+
+/*
+ * Review scores: Metacritic's and its users' (Steam's #apppage_metacritic_block; Augmented Steam
+ * adds #game_area_userscore in it) and OpenCritic's (Augmented Steam's block of its own): a row
+ * each, the score a tile in its own colour (Steam's .score.high / .medium / .low, OpenCritic's
+ * tier), its name and Read reviews link beside it. The logos go: the name says it.
+ * OpenCritic's card right under Metacritic's joins it, under its heading.
+ */
+html.se-store-app .page_content > .rightcol.game_meta_data > #apppage_metacritic_block::before,
+html.se-store-app .page_content > .rightcol.game_meta_data > .block:has(> #game_area_opencritic)::before {
+  content: var(--se-t-review-scores, "Review scores");
+  display: block;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #apppage_metacritic_block:has(+ .block > #game_area_opencritic) {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-radius: var(--se-card-radius) var(--se-card-radius) 0 0;
+  box-shadow: inset 1px 0 0 var(--se-card-line), inset -1px 0 0 var(--se-card-line), inset 0 1px 0 var(--se-hairline);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #apppage_metacritic_block + .block:has(> #game_area_opencritic) {
+  padding-top: var(--se-space-3);
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
+  box-shadow: inset 1px 0 0 var(--se-card-line), inset -1px 0 0 var(--se-card-line), inset 0 -1px 0 var(--se-card-line);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #apppage_metacritic_block + .block:has(> #game_area_opencritic)::before {
+  display: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_metascore,
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_userscore,
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_opencritic {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  float: none;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_metascore + #game_area_userscore {
+  margin-top: var(--se-space-3);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_metascore > .score,
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_userscore > .score,
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_opencritic > .score {
+  display: grid;
+  place-items: center;
+  flex: none;
+  float: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--se-radius-md);
+  font: 800 var(--se-fs-xl) / 1 var(--se-font);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_metascore > .logo,
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_userscore > .logo,
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_opencritic > .logo {
+  display: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_metascore > .wordmark,
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_userscore > .wordmark,
+html.se-store-app .page_content > .rightcol.game_meta_data #game_area_opencritic > .wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+  float: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data .wordmark > .metacritic {
+  height: auto;
+  margin: 0;
+  color: var(--se-text-strong);
+  font: 700 var(--se-fs-lg) / 1.2 var(--se-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data .wordmark > #game_area_metalink {
+  margin: 0;
+  padding: 0;
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data .wordmark > #game_area_metalink a {
+  color: var(--se-accent);
+  text-decoration: none;
+}
+
+/* Steam's external-link arrow after the words */
+html.se-store-app .page_content > .rightcol.game_meta_data .wordmark > #game_area_metalink img {
+  display: none;
+}
+
+/* Awards: the developer's text and pictures in the card, its READ MORE as About's (about.css) */
+html.se-store-app .page_content > .rightcol.game_meta_data > #awardsTable > .block_content {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #awardsTable .bb_img {
+  max-width: 100%;
+  border-radius: var(--se-radius-md);
+}

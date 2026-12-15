@@ -1,0 +1,8 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Game title (Web pages), Logo and name. A
+ * Store game page's hero shows the game's logo over its set name at half size:
+ * web/store/app/hero.js reads this and draws it (app/hero.css).
+ */
+.se-app-hero {
+  --se-title-logo: both;
+}

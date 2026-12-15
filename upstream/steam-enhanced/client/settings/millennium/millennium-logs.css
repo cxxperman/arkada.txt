@@ -22,7 +22,6 @@
   flex-direction: column;
   gap: var(--se-space-3);
   margin-top: var(--se-space-4);
-  font-family: var(--se-font);
 }
 
 /* Sources */
@@ -36,10 +35,6 @@
   background: var(--se-field);
   box-shadow: var(--se-edge);
   scrollbar-width: none;
-}
-
-.se-logv-tabs::-webkit-scrollbar {
-  display: none;
 }
 
 .se-logv-tabs button {
@@ -180,7 +175,7 @@
 
 .se-logv-time,
 .se-logv-where {
-  font-family: var(--se-font-mono);
+  font-family: var(--se-font-mono) !important; /* !important: the theme's face on every element (core/font.css) */
   font-size: .9em;
   color: var(--se-text-muted);
   white-space: nowrap;
@@ -199,7 +194,6 @@
   border-radius: var(--se-radius-xs);
   background: var(--se-hairline);
   font: 700 var(--se-fs-2xs) / 1 var(--se-font);
-  font-style: normal;
   letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--se-text-dim);

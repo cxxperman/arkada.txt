@@ -1,0 +1,236 @@
+/*
+ * Easy SteamGrid (github.com/luthor112/steam-easygrid, Millennium plugin): its "SGDB" buttons, on
+ * Home and a collection's page (their menus: easy-steamgrid.js). On Home the plugin puts it first
+ * in Steam's Add shelf row (AddShowcaseRow, .easygrid-button around a DialogButton) and
+ * pins it there with an inline style: absolute, at the row's left edge. The theme makes that row
+ * a few tool buttons in What's New's header (client/library/library-home.css, Shelf tools), where
+ * the pinned button lay over Add shelf. Here it takes its place in the row instead, before Add
+ * shelf, as one of the tools: 32 px, the tools' surface and words.
+ */
+
+/* !important: the plugin's inline style (position, left, top, transform, z-index) */
+._3SkuN_ykQuWGF94fclHdhJ > .easygrid-button {
+  /* AddShowcaseRow */
+  position: static !important;
+  flex: none;
+  transform: none !important;
+}
+
+/* :not(#se-none) and !important: client/dialogs/dialogs.css's every-dialog-button rule
+   (button.DialogButton:not(#se-none), its height, colour and font), Steam's DialogButton rules
+   and the plugin's inline width and padding */
+._3SkuN_ykQuWGF94fclHdhJ > .easygrid-button > .DialogButton:not(#se-none) {
+  display: inline-flex !important;
+  align-items: center;
+  box-sizing: border-box;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 var(--se-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-sm) !important;
+  background: var(--se-surface-2) !important;
+  box-shadow: none !important;
+  color: var(--se-text-muted) !important;
+  font: 600 var(--se-fs-sm)/1 var(--se-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+._3SkuN_ykQuWGF94fclHdhJ > .easygrid-button > .DialogButton:not(#se-none):hover {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text) !important;
+}
+
+/*
+ * A collection's page: the plugin's button among Steam's options (CollectionOptions, the sort
+ * picker's row in the header: client/library/collections/collections.css), set as the sort
+ * picker (.se-pick-btn, picker.css) at the header's chip height. Its own wrapper sits in the
+ * row as one of them. :not(#se-none) and !important as above.
+ */
+[data-se-cpage="collection"] .BpxCzVzPf5Y8EFlz5bZrP > .easygrid-button {
+  /* CollectionOptions */
+  display: flex;
+  flex: none;
+}
+
+[data-se-cpage="collection"] .BpxCzVzPf5Y8EFlz5bZrP > .easygrid-button > .DialogButton:not(#se-none) {
+  display: inline-flex !important;
+  align-items: center;
+  box-sizing: border-box;
+  width: auto !important;
+  min-width: 0 !important;
+  height: var(--se-cb-chip-h) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 var(--se-space-2) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-sm) !important;
+  background: var(--se-surface-2) !important;
+  box-shadow: none !important;
+  color: var(--se-text) !important;
+  font: 600 var(--se-fs-base)/1 var(--se-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[data-se-cpage="collection"] .BpxCzVzPf5Y8EFlz5bZrP > .easygrid-button > .DialogButton:not(#se-none):hover {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+/*
+ * The picker window (a game header's double click): Steam's paged dialog with the plugin's pages,
+ * marked [data-se-easygrid] by easy-steamgrid.js. Its page: a quiet info line ("App ID … (found
+ * 107)"), the row of buttons (theme buttons, their own widths), the search filters as a grid of
+ * fields wide enough for their dropdowns, and the images as rounded tiles that light on hover and
+ * focus, the plugin's status (DOWNLOADING, DONE, FAILED) a glass label over the chosen one.
+ * The plugin lays the page out with inline styles: !important where these meet them.
+ */
+[data-se-easygrid] .DialogContent_InnerWidth > .Panel {
+  gap: var(--se-space-3);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+}
+
+/* The plugin's <br>s between the info line, the buttons and the filters: spaced instead */
+[data-se-easygrid] .DialogContent_InnerWidth > .Panel br {
+  display: none;
+}
+
+[data-se-easygrid] .Panel:has(> .DialogButton) {
+  gap: var(--se-space-2) !important;
+  margin: var(--se-space-3) 0;
+  padding: 0 !important;
+}
+
+[data-se-easygrid] .Panel > .DialogButton:not(#se-none) {
+  width: auto !important;
+}
+
+/* The SGDB ID field: its input filled the plugin's 150 px box, no wider */
+[data-se-easygrid] .DialogInput_Wrapper > .DialogInput:not(#se-none) {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* The filters: cells wide enough for a label beside its dropdown, each its own tile. Steam's
+   Settings join a page's fields into cards (client/settings/dialog/layout.css: [data-se-c], a
+   card's first and last rows rounded, a gap before each card), which in this grid's cells gave
+   stray corners, rules and a shifted first cell. Two ids: over those rules' one. */
+[data-se-easygrid] div:has(> div > .Field) {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+  align-items: start;
+  gap: var(--se-space-2) !important;
+}
+
+.PagedSettingsDialog[data-se-easygrid] .PagedSettingsDialog_PageContent [data-se-c]:not(#se-none):not(#se-p2) {
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: var(--se-space-1) var(--se-space-1) var(--se-space-1) var(--se-space-3) !important;
+  border-radius: var(--se-radius-md) !important;
+  background: var(--se-surface-2) !important;
+  box-shadow: var(--se-edge) !important;
+}
+
+[data-se-easygrid] div:has(> div > .Field) .FieldRightColumn {
+  flex: none;
+  width: 128px;
+}
+
+/* A compact filter: its name and control at the toolbar's size */
+.PagedSettingsDialog[data-se-easygrid] div:has(> div > .Field) .FieldLabel:not(#se-none):not(#se-p2) {
+  font: 600 var(--se-fs-sm)/1.2 var(--se-font) !important;
+}
+
+/* !important and two ids: the Settings controls' sizes (client/settings/dialog/controls.css) */
+.PagedSettingsDialog[data-se-easygrid] div:has(> div > .Field) .DialogDropDown:not(#se-none):not(#se-p2),
+.PagedSettingsDialog[data-se-easygrid] div:has(> div > .Field) .DialogInput:not(#se-none):not(#se-p2) {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 28px !important;
+  min-height: 0 !important;
+  padding: 0 var(--se-space-2) !important;
+  background: var(--se-field) !important;
+  box-shadow: var(--se-edge) !important;
+  font: 500 var(--se-fs-sm) var(--se-font) !important;
+}
+
+/* A dropdown's value at the control's size (the Settings dropdowns set it on the value itself) */
+.PagedSettingsDialog[data-se-easygrid] div:has(> div > .Field) .DialogDropDown_CurrentDisplay:not(#se-none) {
+  font: 500 var(--se-fs-sm) var(--se-font) !important;
+}
+
+[data-se-easygrid] div:has(> div > .Field) .DialogInput_Wrapper {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* The images: columns that fill the page's width (the plugin sizes each tile from the window's
+   width, which left a gap at the rows' end), each tile its art's own height */
+[data-se-easygrid] .Panel:has(> div > .easygrid-status) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-items: start;
+  gap: var(--se-space-3) !important;
+  padding: var(--se-space-1) 0 0 !important;
+}
+
+[data-se-easygrid] div:has(> .easygrid-status) {
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+[data-se-easygrid] div:has(> .easygrid-status) > .Panel {
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+  cursor: pointer;
+}
+
+/* Lit on hover and when chosen (focused): the plugin's blue ring, on the tile's own edge over the
+   image (an outline: drawn over it and never clipped by the tile's corners) */
+[data-se-easygrid] div:has(> .easygrid-status) > .Panel:hover,
+[data-se-easygrid] div:has(> .easygrid-status) > .Panel:focus {
+  outline: var(--se-focus-outline);
+  outline-offset: -2px;
+}
+
+/* The plugin's own focus look on the image (a 3 px ring and a zoom, inline) goes: the tile has
+   its ring, and the zoomed image's ring was clipped unevenly by the tile's corners */
+[data-se-easygrid] .Panel > img[data-imageindex],
+[data-se-easygrid] .Panel > video[title] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+[data-se-easygrid] .easygrid-status {
+  width: auto !important;
+  max-width: calc(100% - 2 * var(--se-space-3));
+  padding: var(--se-space-2) var(--se-space-3) !important;
+  border-radius: var(--se-radius-md) !important;
+  background: var(--se-card-glass) !important;
+  box-shadow: var(--se-edge);
+  font: 700 var(--se-fs-sm)/1.3 var(--se-font);
+  letter-spacing: .04em;
+}
+
+/* The dialog box Steam wraps the picker in (a popped-out confirm dialog: its 24 px padding on the
+   dialog's surface) framed the sidebar and page in a lighter band: they fill the window instead,
+   as Steam's Settings window's do. :not(#se-none): over client/dialogs/dialogs.css's dialog surface. */
+.ModalPosition_Content > .DialogContent:has(.PagedSettingsDialog[data-se-easygrid]):not(#se-none) {
+  padding: 0;
+  background: none;
+}

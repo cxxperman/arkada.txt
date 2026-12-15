@@ -9,6 +9,17 @@ html.se-community-profile .responsive_status_info {
   margin: 0 !important;
 }
 
+/* VAC and game bans (profilev2.css .profile_ban_status, Steam's red and 32px margin) */
+html.se-community-profile .profile_ban_status {
+  margin: 0 !important;
+  color: var(--se-danger) !important;
+  font: var(--se-type-body) !important;
+}
+
+html.se-community-profile .profile_ban_status .profile_ban_info {
+  color: var(--se-text-muted) !important;
+}
+
 html.se-community-profile .profile_in_game {
   --se-status: var(--se-status-offline);
   position: relative;
@@ -45,7 +56,11 @@ html.se-community-profile .profile_in_game_joingame {
 }
 
 /* Preview cards: the count link as the card's header, with a chevron */
-html.se-community-profile :is(.profile_item_links, .profile_badges, .profile_awards, .profile_group_links, .profile_friend_links) {
+html.se-community-profile .profile_item_links,
+html.se-community-profile .profile_badges,
+html.se-community-profile .profile_awards,
+html.se-community-profile .profile_group_links,
+html.se-community-profile .profile_friend_links {
   padding: var(--se-space-2) !important;
 }
 
@@ -67,6 +82,9 @@ html.se-community-profile .profile_count_link a {
 
 html.se-community-profile .profile_count_link a:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-community-profile .profile_count_link a::after {
@@ -75,13 +93,15 @@ html.se-community-profile .profile_count_link a::after {
   width: 14px;
   height: 14px;
   background: var(--se-text-faint);
-  -webkit-mask: var(--se-chevron-mask) center / contain no-repeat;
-  transition: background-color var(--se-dur), transform var(--se-dur) var(--se-ease);
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  rotate: -90deg; /* the down chevron, pointing on */
+  transition: background-color var(--se-dur), translate var(--se-dur) var(--se-ease);
 }
 
 html.se-community-profile .profile_count_link a:hover::after {
   background: var(--se-text);
-  transform: translateX(2px);
+  translate: 2px 0;
 }
 
 html.se-community-profile .count_link_label {
@@ -142,6 +162,9 @@ html.se-community-profile .profile_badges_badge {
 
 html.se-community-profile .profile_badges_badge:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   transform: translateY(-1px);
 }
 
@@ -209,8 +232,12 @@ html.se-community-profile .profile_group_membercount {
   align-self: start;
 }
 
+/* !important: the group rule above (web/community/profile/side.css) sets background with it */
 html.se-community-profile .profile_group:hover {
-  background: var(--se-hover);
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Steam positions the avatar absolutely and pads the text past it: both back in the grid */
@@ -240,7 +267,8 @@ html.se-community-profile .profile_group .profile_group_avatar {
   box-shadow: none !important;
 }
 
-html.se-community-profile .profile_group .profile_group_avatar :is(a, img) {
+html.se-community-profile .profile_group .profile_group_avatar a,
+html.se-community-profile .profile_group .profile_group_avatar img {
   display: block;
   width: 100% !important;
   height: 100% !important;
@@ -325,10 +353,14 @@ html.se-community-profile .profile_topfriends .friendPlayerLevel {
   flex: none;
   float: none !important;
   margin: 0 0 0 auto !important;
+  /* The number centred in the badge, as the mini profile does: a 32px line sat low inside the ring */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 html.se-community-profile .profile_topfriends .friendPlayerLevelNum {
-  font: 700 var(--se-fs-xs)/32px var(--se-font) !important;
+  font: 700 var(--se-fs-xs)/1 var(--se-font) !important;
 }
 
 /* ---------- Comments ----------
@@ -386,8 +418,8 @@ html.se-community-profile .profile_comment_area .commentthread_entry_submitlink 
   box-shadow: inset 1px -1px 0 var(--se-hairline), inset -1px 0 0 var(--se-hairline);
 }
 
-html.se-community-profile .profile_comment_area .commentthread_entry:focus-within :is(.commentthread_textarea, .commentthread_entry_submitlink) {
-  box-shadow: none !important;
+html.se-community-profile .profile_comment_area .commentthread_entry:focus-within .commentthread_textarea,
+html.se-community-profile .profile_comment_area .commentthread_entry:focus-within .commentthread_entry_submitlink {
   outline: var(--se-focus-outline) !important;
   outline-offset: var(--se-focus-offset) !important;
 }
@@ -528,7 +560,8 @@ html.se-community-profile .profile_private_info {
   }
 
   html.se-community-profile .se-profile-recent,
-  html.se-community-profile :is(.profile_customization, .profile_comment_area) {
+  html.se-community-profile .profile_customization,
+  html.se-community-profile .profile_comment_area {
     margin: var(--se-space-3) !important;
   }
 

@@ -34,6 +34,7 @@
    * whichever comes first, and until then only the title and that class are watched.
    */
   const html = document.documentElement;
+  const { t } = SE;
   const isPluginWindow = () => document.title === 'SteamGridDB' || html.classList.contains('steamgriddb');
 
   const ROOT = '.sgdbApiKeySetup';
@@ -43,9 +44,9 @@
 
   // The theme's wording for the plugin's (matched loosely, so a reworded plugin keeps its own)
   const LABELS = [
-    [/get your key/i, 'Get your key'],
-    [/paste it/i, 'Paste it'],
-    [/save it/i, 'Save it'],
+    [/get your key/i, t('Get your key')],
+    [/paste it/i, t('Paste it')],
+    [/save it/i, t('Save it')],
   ];
 
   const relabel = (node, text) => SE.attr(node, 'data-se-text', text);
@@ -83,9 +84,9 @@
   }
 
   function pasteChip(input) {
-    const wrap = input.closest(`.${SE.C.className_className3}`);
+    const wrap = input.closest('.DialogInput_Wrapper');
     if (!wrap || wrap.querySelector(':scope > .se-sgdb-paste')) return;
-    const chip = SE.el('button', 'se-sgdb-paste', 'Paste');
+    const chip = SE.el('button', 'se-sgdb-paste', t('Paste'));
     chip.type = 'button';
     /*
      * The chip sits inside the field's <label> and Steam's focusable panel: its presses stop here,
@@ -108,7 +109,7 @@
   function validMark(field) {
     const row = field.querySelector('.FieldLabelRow');
     if (!row || row.querySelector(':scope > .se-sgdb-ok')) return;
-    row.append(SE.el('span', 'se-sgdb-ok', 'Looks like a valid key'));
+    row.append(SE.el('span', 'se-sgdb-ok', t('Looks like a valid key')));
   }
 
   // ---------- The artwork browser ----------
@@ -119,16 +120,15 @@
   // Tabs: which one ([data-se-sgdb-tab], from the id's ending), its group and the group's ends
   function tagTabs(page) {
     const tabs = [...page.querySelectorAll('.TabRow .Tab')];
-    const key = (tab) => /(grid_p|grid_l|hero|logo|icon|manage|collections)$/.exec(tab.id)?.[1] ?? null;
+    const keys = tabs.map((tab) => /(grid_p|grid_l|hero|logo|icon|manage|collections)$/.exec(tab.id)?.[1] ?? null);
+    const groups = keys.map((k) => (k ? (ART.has(k) ? 'art' : 'tools') : null));
     tabs.forEach((tab, i) => {
-      const k = key(tab);
-      const group = k ? (ART.has(k) ? 'art' : 'tools') : null;
-      SE.attr(tab, 'data-se-sgdb-tab', k);
+      const group = groups[i];
+      SE.attr(tab, 'data-se-sgdb-tab', keys[i]);
       SE.attr(tab, 'data-se-sgdb-group', group);
-      const groupOf = (t) => (t ? (ART.has(key(t)) ? 'art' : key(t) ? 'tools' : null) : null);
       const edges = [];
-      if (groupOf(tabs[i - 1]) !== group) edges.push('start');
-      if (groupOf(tabs[i + 1]) !== group) edges.push('end');
+      if (groups[i - 1] !== group) edges.push('start');
+      if (groups[i + 1] !== group) edges.push('end');
       SE.attr(tab, 'data-se-sgdb-edge', group ? edges.join(' ') : null);
     });
   }
@@ -145,7 +145,7 @@
       else toolbar.prepend(count);
     }
     const n = page.querySelectorAll('#images-container > .asset-box-wrap').length;
-    SE.setText(count, n ? `${n} ${n === 1 ? 'result' : 'results'}` : '');
+    SE.setText(count, n ? t.n(n, '{n} result', '{n} results') : '');
   }
 
   // Small and large grid icons at the size slider's ends
@@ -163,10 +163,10 @@
   // Manage's action buttons carry no names; their order is fixed by the plugin:
   // [add to collection, only once the artwork is ours] clear, browse, [invisible, not on icons]
   const ACTIONS = {
-    add: 'Add to collection',
-    clear: 'Clear custom artwork',
-    browse: 'Browse local files',
-    blank: 'Use invisible artwork',
+    add: t('Add to collection'),
+    clear: t('Clear custom artwork'),
+    browse: t('Browse local files'),
+    blank: t('Use invisible artwork'),
   };
 
   function tagActions(page) {
@@ -187,20 +187,40 @@
 
   // Manage fits the window: the stylesheet lays it out from the height left below the tabs.
   const FIT_GAP = 24;
-  const fitWatched = new WeakSet();
+  let fitBox = null;
+  let fitScroller = null;
+  let fitObserver = null;
 
+  /*
+   * Measured from a ResizeObserver only, never in an observer pass: the scroller, and what sits
+   * above the box (its earlier siblings, and its ancestors' up to the scroller), as their sizes
+   * move its top. A new box or scroller rebinds; observe() measures once on its own.
+   */
   function fitManage(page) {
     const box = page.querySelector('#local-images-container');
     const scroller = box?.closest('.TabContentsScroll');
+    if (box === fitBox && scroller === fitScroller) return;
+    fitObserver?.disconnect();
+    fitObserver = null;
+    fitBox = fitScroller = null;
     if (!scroller) return;
-    if (!fitWatched.has(scroller)) {
-      fitWatched.add(scroller);
-      new ResizeObserver(() => fitManage(page)).observe(scroller);
+    fitBox = box;
+    fitScroller = scroller;
+    fitObserver = new ResizeObserver(measureFit);
+    fitObserver.observe(scroller);
+    for (let node = box; node && node !== scroller; node = node.parentElement) {
+      for (let prev = node.previousElementSibling; prev; prev = prev.previousElementSibling) fitObserver.observe(prev);
     }
+  }
+
+  function measureFit() {
+    const box = fitBox;
+    const scroller = fitScroller;
+    if (!box?.isConnected || !scroller?.isConnected) return;
     const top = box.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
     const fit = `${Math.max(0, Math.floor(scroller.clientHeight - top - FIT_GAP))}px`;
-    if (box.style.getPropertyValue('--se-sgdb-fit') !== fit) box.style.setProperty('--se-sgdb-fit', fit);
-    if (!box.hasAttribute('data-se-sgdb-fit')) SE.attr(box, 'data-se-sgdb-fit', '');
+    SE.cssVar(box, '--se-sgdb-fit', fit);
+    SE.mark(box, 'data-se-sgdb-fit');
   }
 
   function decorateBrowser(page) {
@@ -211,29 +231,22 @@
     fitManage(page);
   }
 
-  function update() {
-    try {
-      run();
-    } catch (err) {
-      console.error('[Steam Enhanced] SteamGridDB', err);
-    }
-  }
+  const attempt = SE.attempt('SteamGridDB');
+  const update = () => attempt(run);
 
   function run() {
     const page = document.querySelector(PAGE);
-    if (page) {
+    const root = document.querySelector(ROOT);
+    if (page || root) {
       declareLayer();
       adoptTheme();
-      decorateBrowser(page);
     }
-    const root = document.querySelector(ROOT);
+    if (page) decorateBrowser(page);
     if (!root) return;
-    declareLayer();
-    adoptTheme();
     if (adopted.length) markReady(root);
 
-    relabel(root.querySelector('.DialogHeader'), 'Connect SteamGridDB');
-    relabel(root.querySelector('.DialogBodyText'), 'Add your personal API key to browse and apply custom artwork.');
+    relabel(root.querySelector('.DialogHeader'), t('Connect SteamGridDB'));
+    relabel(root.querySelector('.DialogBodyText'), t('Add your personal API key to browse and apply custom artwork.'));
 
     const fields = [...root.querySelectorAll('.DialogControlsSection > .Field')];
     const input = root.querySelector('input.DialogInput');
@@ -253,15 +266,18 @@
     });
 
     const [get, enterKey, save] = fields;
-    if (get) relabelButton(get.querySelector('.DialogButton'), 'Open SteamGridDB');
-    if (save) relabelButton(save.querySelector('.DialogButton'), 'Save key');
+    if (get) relabelButton(get.querySelector('.DialogButton'), t('Open SteamGridDB'));
+    if (save) relabelButton(save.querySelector('.DialogButton'), t('Save key'));
     if (enterKey) {
       validMark(enterKey);
       // The storage note becomes the card's footer
       SE.attr(enterKey.querySelector(':scope > .FieldLeftColumn > .FieldDescription, .FieldDescription'), 'data-se-sgdb-note', '');
     }
     if (input) {
-      if (!input.placeholder) input.placeholder = 'Personal API key';
+      if (!input.placeholder) {
+        input.placeholder = t('Personal API key');
+        placeheld.add(input);
+      }
       pasteChip(input);
     }
   }
@@ -303,6 +319,7 @@
       }),
     )
       .then((sheets) => {
+        if (destroyed) return; // the theme left while its sheets loaded
         adopted = sheets;
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, ...sheets];
         markReady(document.querySelector(ROOT));
@@ -323,7 +340,7 @@
   function markReady(root) {
     if (!root || root.hasAttribute('data-se-sgdb-ready') || pending.has(root)) return;
     pending.add(root);
-    requestAnimationFrame(() => requestAnimationFrame(() => SE.attr(root, 'data-se-sgdb-ready', '')));
+    requestAnimationFrame(() => requestAnimationFrame(() => destroyed || SE.attr(root, 'data-se-sgdb-ready', '')));
   }
 
   const onInput = (e) => {
@@ -354,13 +371,30 @@
     waiting.observe(html, { attributes: true, attributeFilter: ['class'] });
   }
 
+  let destroyed = false;
+  const placeheld = new Set(); // inputs given the theme's placeholder
+  const MARKS = ['data-se-text', 'data-se-sgdb-btn', 'data-se-sgdb-tab', 'data-se-sgdb-group', 'data-se-sgdb-edge',
+    'data-se-sgdb-size', 'data-se-sgdb-action', 'data-se-sgdb-fit', 'data-se-sgdb-key', 'data-se-sgdb-step',
+    'data-se-sgdb-state', 'data-se-sgdb-note', 'data-se-sgdb-ready'];
   window[KEY] = {
     destroy() {
+      destroyed = true;
       waiting?.disconnect();
       watcher?.disconnect();
+      fitObserver?.disconnect();
       document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => !adopted.includes(sheet));
       document.removeEventListener('input', onInput, true);
       document.querySelectorAll('.se-sgdb-paste, .se-sgdb-ok, .se-sgdb-label, .se-sgdb-count, .se-sgdb-size, #se-sgdb-layers').forEach((n) => n.remove());
+      // The plugin's window is the theme's alone here (isPluginWindow): its marks swept whole
+      for (const button of document.querySelectorAll('[data-se-sgdb-action]')) {
+        button.removeAttribute('title');
+        button.removeAttribute('aria-label');
+      }
+      for (const input of placeheld) input.placeholder = '';
+      placeheld.clear();
+      document.querySelectorAll('[data-se-sgdb-fit]').forEach((box) => box.style.removeProperty('--se-sgdb-fit'));
+      for (const name of MARKS) document.querySelectorAll(`[${name}]`).forEach((node) => node.removeAttribute(name));
+      delete window[KEY];
     },
   };
 })(window.__se);

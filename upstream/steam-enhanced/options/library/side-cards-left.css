@@ -1,0 +1,76 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Side cards, Left. Under the band only, the side
+ * cards (client/game-page/layout.css) swap sides with the feed: they take the cover's column, as
+ * wide as it, and the feed the rest. The band above keeps its places. One card a row (layout.js marks each data-se-solo: two don't fit).
+ * Same weight as the rules it turns, after them; the narrow page's carry one more mark than
+ * layout-narrow.css's. Container ._27RcNu8aXKBpYkHcNNrt-X.
+ */
+:where(._27RcNu8aXKBpYkHcNNrt-X > *, ._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > *, ._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > ._37mmOlZM_8n5yJAG5CHiW7 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > :is(._2aor4XVOYzN1PBSREk0UbO, ._1sZgBDTw5NH-yuVDZK1SUU) > *) {
+  /* The feed and the rest under the band */
+  grid-column: 2 / -1;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="friends"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="review"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="controller"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="mastersubincluded"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="dlc"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="additionalcontent"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="cards"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="screenshots"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"] {
+  grid-column: 1;
+  /* Clear of the divider beside the feed, now on their right (Cards: sections-cards.css's own
+     padding outweighs this) */
+  padding-right: var(--se-space-5);
+  padding-left: 0;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="friends"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="review"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="controller"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="mastersubincluded"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="dlc"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="additionalcontent"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="cards"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="screenshots"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"]::after {
+  /* The divider between the cards and the feed */
+  right: 0;
+  left: auto;
+}
+
+/*
+ * No cover drawn, or the theme's own alone (layout-missing.css): its column would follow the band's
+ * height, a cover's width too thin for the cards; it takes the side's width instead (an own cover
+ * fills it at 2:3)
+ */
+._27RcNu8aXKBpYkHcNNrt-X[data-se-no-cover],
+._27RcNu8aXKBpYkHcNNrt-X[data-se-own-cover] {
+  --se-gp-cover: var(--se-gp-side);
+}
+
+/* Nothing beside the cover (layout-missing.css): Steam's note takes the row's rest */
+._27RcNu8aXKBpYkHcNNrt-X[data-se-bare="alone"]:not([data-se-no-cover]) [data-se-sec="notice"] {
+  grid-column: 2 / -1;
+}
+
+/*
+ * A narrow page: the achievements lead the side cards on the left too, their divider on the right
+ * (Cards: sections-cards.css's padding outweighs this). The cover's column as wide as the side
+ * cards' on the right (layout-narrow.css), the cover keeping its 2:3. !important: layout-narrow.css's place
+ */
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow] {
+  --se-gp-cover: clamp(260px, 26%, 340px);
+}
+
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow] [data-se-sec="achievements"]:not(#se-none) {
+  grid-column: 1 !important;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow] [data-se-sec="achievements"]:not(#se-none) {
+  padding-right: var(--se-space-5);
+  padding-left: 0;
+}

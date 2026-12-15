@@ -1,0 +1,184 @@
+/*
+ * The changelog dialog (client/dialogs/changelog.js), in Steam's dialog frame
+ * (ModalPosition_Content, rounded by dialogs-rebuilt.css): a head tinted in the accent with the
+ * mark, What's new as the eyebrow, the version and its date; the entry's summary and its changes
+ * under their area labels, scrolling when long; Full changelog and Got it (the one primary
+ * action) at its foot.
+ */
+.se-chlog {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100vw - 2 * var(--se-space-7)));
+  max-height: min(640px, calc(100vh - 2 * var(--se-space-7)));
+  background: var(--se-surface);
+  color: var(--se-text);
+  font: var(--se-type-body);
+}
+
+.se-chlog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  padding: var(--se-space-5) var(--se-space-5) var(--se-space-4);
+  background: linear-gradient(180deg, var(--se-accent-surface), var(--se-surface));
+}
+
+/* The mark on its own, as Theme settings' header draws it: the theme's small mark with its cards
+   (written by dev/brand.py; the title bar's lockup, client/navigation/nav-rail.css, has none at
+   its size) as a mask in the strong tone, as tall as the titles beside it */
+.se-chlog-mark {
+  --se-brand-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2266 66 380 380%22%3E%3Cdefs%3E%3Cmask id=%22h%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22302%22 cy=%22212%22 r=%2233%22 fill=%22%23000%22/%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(247.00 157.00) scale(1.10)%22/%3E%3Ccircle cx=%22218%22 cy=%22304%22 r=%2234.3%22 fill=%22%23000%22/%3E%3Cpath d=%22M 218 304 L 106 257%22 stroke=%22%23000%22 stroke-width=%2260.3%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M 218 304 L 106 257%22 stroke=%22%23fff%22 stroke-width=%2235%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%22218%22 cy=%22304%22 r=%2218.5%22 fill=%22%23fff%22/%3E%3C/mask%3E%3Cmask id=%22p%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Cg transform=%22translate(255 252) scale(1.15) translate(-229 -250)%22%3E%3Cpath d=%22M 189.2 282.4 L 262.1 178.4 A 52 52 0 1 1 335.6 251.9 L 241.6 330.8 A 36 36 0 1 1 189.2 282.4 Z%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%2227.54%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M 218 304 L 106 257%22 stroke=%22%23000%22 stroke-width=%2262.54%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(247.00 157.00) scale(1.10)%22/%3E%3C/g%3E%3C/mask%3E%3Cmask id=%22f%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Crect x=%22176%22 y=%22120%22 width=%22160%22 height=%22232%22 rx=%2224%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%2234%22/%3E%3C/mask%3E%3C/defs%3E%3Cg transform=%22translate(6 2)%22%3E%3Cg mask=%22url(%23p)%22%3E%3Cg mask=%22url(%23f)%22%3E%3Cg transform=%22rotate(-11 166 236)%22%3E%3Crect x=%22112%22 y=%22156%22 width=%22108%22 height=%22160%22 rx=%2220%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2216%22/%3E%3Crect x=%22126%22 y=%22170%22 width=%2280%22 height=%2278%22 rx=%2210%22 fill=%22%23000%22 fill-opacity=%220.4%22/%3E%3Crect x=%22126%22 y=%22262%22 width=%2254%22 height=%229%22 rx=%224.5%22 fill=%22%23000%22 fill-opacity=%220.6%22/%3E%3C/g%3E%3Cg transform=%22rotate(11 346 236)%22%3E%3Crect x=%22292%22 y=%22156%22 width=%22108%22 height=%22160%22 rx=%2220%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2216%22/%3E%3Crect x=%22306%22 y=%22170%22 width=%2280%22 height=%2278%22 rx=%2210%22 fill=%22%23000%22 fill-opacity=%220.4%22/%3E%3Crect x=%22306%22 y=%22262%22 width=%2254%22 height=%229%22 rx=%224.5%22 fill=%22%23000%22 fill-opacity=%220.6%22/%3E%3C/g%3E%3C/g%3E%3Crect x=%22176%22 y=%22120%22 width=%22160%22 height=%22232%22 rx=%2224%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2216%22/%3E%3Crect x=%22192%22 y=%22136%22 width=%22128%22 height=%22118%22 rx=%2212%22 fill=%22%23000%22 fill-opacity=%220.5%22/%3E%3Crect x=%22192%22 y=%22268%22 width=%2292%22 height=%2212%22 rx=%226%22 fill=%22%23000%22 fill-opacity=%220.7%22/%3E%3Crect x=%22192%22 y=%22290%22 width=%2260%22 height=%228%22 rx=%224%22 fill=%22%23000%22 fill-opacity=%220.4%22/%3E%3Crect x=%22192%22 y=%22312%22 width=%2258%22 height=%2224%22 rx=%2212%22 fill=%22%23000%22 fill-opacity=%220.9%22/%3E%3Ccircle cx=%22290%22 cy=%22324%22 r=%228%22 fill=%22%23000%22 fill-opacity=%22.45%22/%3E%3Ccircle cx=%22312%22 cy=%22324%22 r=%228%22 fill=%22%23000%22 fill-opacity=%22.45%22/%3E%3Crect x=%22150%22 y=%22370%22 width=%22212%22 height=%2210%22 rx=%225%22 fill=%22%23000%22 fill-opacity=%220.35%22/%3E%3C/g%3E%3Cg transform=%22translate(255 252) scale(1.15) translate(-229 -250)%22%3E%3Cg mask=%22url(%23h)%22%3E%3Cpath d=%22M 189.2 282.4 L 262.1 178.4 A 52 52 0 1 1 335.6 251.9 L 241.6 330.8 A 36 36 0 1 1 189.2 282.4 Z%22 fill=%22%23000%22/%3E%3Cpath d=%22M 218 304 L 106 257%22 stroke=%22%23000%22 stroke-width=%2235%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(257.00 167.00) scale(0.90)%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  background: var(--se-text-strong);
+  -webkit-mask: var(--se-brand-icon) center / contain no-repeat;
+}
+
+/* Its spark in gold, over the mask (--se-brand-spark: the spark alone, in the mark's view; dev/brand.py) */
+.se-chlog-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--se-gold);
+  -webkit-mask: var(--se-brand-spark) center / contain no-repeat;
+}
+
+
+.se-chlog-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.se-chlog-eyebrow {
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+  color: var(--se-eyebrow-color);
+}
+
+.se-chlog-title {
+  margin: var(--se-space-half) 0 0;
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+.se-chlog-steam {
+  color: var(--se-text-muted);
+  font-weight: 500;
+}
+
+.se-chlog-date {
+  flex: none;
+  align-self: flex-start;
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+.se-chlog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--se-space-5) var(--se-space-4);
+}
+
+.se-chlog-summary {
+  margin: 0;
+  color: var(--se-text-dim);
+  font: var(--se-type-body-lg);
+}
+
+.se-chlog-group {
+  margin-top: var(--se-space-4);
+}
+
+.se-chlog-label {
+  margin: 0 0 var(--se-space-2);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-label-color);
+}
+
+.se-chlog-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each change behind a small accent dot; its area in bold, as the changelog writes it */
+.se-chlog-list li {
+  position: relative;
+  padding-inline-start: var(--se-space-4);
+}
+
+.se-chlog-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: var(--se-space-1);
+  top: .6em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--se-accent);
+}
+
+.se-chlog-list b {
+  color: var(--se-text-strong);
+  font-weight: 700;
+}
+
+.se-chlog-list code {
+  font: var(--se-fs-sm) var(--se-font-mono) !important; /* !important: the theme's face on every element (core/font.css) */
+  color: var(--se-text-dim);
+}
+
+.se-chlog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--se-space-3);
+  padding: var(--se-space-3) var(--se-space-5);
+  box-shadow: var(--se-rule-top);
+}
+
+.se-chlog-full,
+.se-chlog-ok {
+  height: var(--se-btn-h);
+  padding: var(--se-btn-pad);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  font: var(--se-btn-font);
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+/* A quiet link-like button: the full changelog opens in the browser */
+.se-chlog-full {
+  background: var(--se-btn-ghost-bg);
+  color: var(--se-accent);
+}
+
+.se-chlog-full:hover {
+  background: var(--se-btn-ghost-bg-hover);
+  color: var(--se-accent-hover);
+}
+
+.se-chlog-ok {
+  min-width: 96px;
+  background: var(--se-btn-primary-bg);
+  color: var(--se-btn-primary-color);
+}
+
+.se-chlog-ok:hover {
+  background: var(--se-btn-primary-bg-hover);
+}
+
+.se-chlog-full:active,
+.se-chlog-ok:active {
+  transform: scale(var(--se-press-scale));
+}

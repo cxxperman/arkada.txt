@@ -1,23 +1,34 @@
 /* Continues downloads.css (in order, see client/loader.js): A row's actions; Reordering. */
 
-/* The queue: a panel under the transfer, as tall as its rows; it scrolls inside once it
-   reaches the page's foot */
+/* The queue: a panel under the transfer, down to the window's foot (its bottom corners square
+   on the edge); it scrolls inside */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1l0LmmqDUXH19SjfELddn7 {
   grid-column: 1;
   grid-row: 3;
-  align-self: start;
+  align-self: stretch;
   position: relative;
   z-index: var(--se-z-raised);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   min-height: 0;
-  max-height: calc(100% - 20px - var(--dl-pad));
-  margin: var(--se-space-4) 0 var(--dl-pad);
-  border-radius: var(--se-radius-lg);
+  margin: var(--se-space-4) 0 0;
+  border-radius: var(--se-radius-lg) var(--se-radius-lg) 0 0;
   background: var(--dl-glass);
   box-shadow: var(--dl-ring);
   overflow: hidden;
+}
+
+/*
+ * ItemListScrollWrapper, between the panel and its scroller: a column passing the panel's height
+ * on. As Steam's block (overflow hidden, sp.css) the scroller grew to its rows and was cut off,
+ * nothing left to scroll.
+ */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1l0LmmqDUXH19SjfELddn7 > .Z6wLCsR5it0hjFblgrb6 {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 /* ItemLists: the panel's scroller */
@@ -31,12 +42,8 @@
   scrollbar-width: none;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa::-webkit-scrollbar {
-  display: none;
-}
-
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3Mbhnlk1Go2j8yCdjthzc7 {
-  margin-top: var(--se-space-5) !important;
+  margin-top: var(--se-space-6) !important; /* a group's title well clear of the rows above */
   padding-bottom: 0 !important;
 }
 
@@ -46,7 +53,7 @@
 
 /* No rows at all: a quiet note under the section titles */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa:not(:has(._1VNuYHM6BPBOJspC6zPf5r))::after {
-  content: 'Nothing queued';
+  content: var(--se-t-nothing-queued, 'Nothing queued');
   display: block;
   margin: var(--se-space-1) var(--se-space-1) 0;
   padding: var(--se-space-4) var(--se-space-3);
@@ -57,7 +64,8 @@
   text-align: center;
 }
 
-/* Section titles: the name, a count pill, and Steam's actions (Clear all, …) as ghost pills */
+/* Section titles: the name and its count as Home's panel headings ("WHAT'S NEW · 134", stage-tray.css
+   .se-hs-nh), then Steam's actions (Clear all, …) as ghost pills */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .qq2xItSXjpCsNrcxyPJtO {
   display: flex;
   align-items: center;
@@ -65,10 +73,11 @@
   height: 32px;
   margin: 0 0 var(--se-space-2) !important;
   padding: 0 var(--se-space-half) !important;
-  font: 700 var(--se-fs-lg)/1.2 var(--se-font), sans-serif !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-  color: var(--se-text-strong) !important;
+  font: var(--se-label-font) !important;
+  letter-spacing: var(--se-label-spacing) !important;
+  text-transform: uppercase !important;
+  white-space: nowrap;
+  color: var(--se-text-dim) !important;
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .qq2xItSXjpCsNrcxyPJtO .TK9wvF55dyA6RcOclozC8,
@@ -83,17 +92,18 @@
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .qq2xItSXjpCsNrcxyPJtO ._1CGnw50aAma6AYKF51Qzsm[data-se-count]::after {
-  /* The count: a quiet figure beside the title, same size, lighter */
-  content: attr(data-se-count);
-  margin-left: var(--se-space-half);
-  font: 600 var(--se-fs-lg)/1.2 var(--se-font), sans-serif;
+  /* The count after the title, "· 8", in its style, as Home's panel headings show theirs */
+  content: "· " attr(data-se-count);
+  margin-left: var(--se-space-1);
+  font: var(--se-label-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-  color: var(--se-white-40);
+  letter-spacing: var(--se-label-spacing);
+  color: var(--se-text-dim);
 }
 
+/* Steam's rule after the title: gone, so the section's actions follow its count */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .qq2xItSXjpCsNrcxyPJtO ._1CTr1yKRkOXnJ4gSS1-1A3 {
-  visibility: hidden;
+  display: none !important;
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .qq2xItSXjpCsNrcxyPJtO .qrwf3iWWPa-yXVD0zOlHM {
@@ -131,20 +141,24 @@
   display: none !important;
 }
 
-/* A row: a card with the game's art, its name and sizes, and its state at the end */
+/* A row: the game's art, its name and sizes, and its state at the end; no card until pointed at */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._1VNuYHM6BPBOJspC6zPf5r {
-  --dl-row-art-w: 132px;
+  --dl-row-art-w: 184px;
   --dl-row-pad: 12px;
+  /* The progress bar: from under the name to just short of the row's buttons (a percentage's
+     room after it). Percent widths: of the row, where the bar and the label use them */
+  --dl-bar-x: calc(var(--dl-row-pad) + var(--dl-row-art-w) + 16px);
+  --dl-bar-w: calc(100% - var(--dl-bar-x) - var(--dl-actions-w, 0px) - 72px);
   position: relative;
   height: auto !important;
-  min-height: 86px;
+  min-height: 110px; /* the art (86px) and the row's padding */
   margin: 0 !important;
   padding: var(--dl-row-pad) calc(16px + var(--dl-actions-w, 0px)) var(--dl-row-pad) var(--dl-row-pad) !important;
   box-sizing: border-box;
   border-radius: var(--se-radius-lg) !important;
-  background: var(--se-white-04) !important;
-  box-shadow: var(--se-edge) !important;
-  transition: background-color var(--se-dur) ease-out;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._1VNuYHM6BPBOJspC6zPf5r:is(:hover, ._3-SbBb63lDnu6LzKV-q3Cg),
@@ -160,7 +174,7 @@
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ {
   flex: none;
   width: var(--dl-row-art-w) !important;
-  height: 62px !important;
+  height: calc(var(--dl-row-art-w) * 215 / 460) !important; /* a header's shape */
   border-radius: var(--se-radius-md) !important;
   overflow: hidden;
   background: var(--se-surface-2);
@@ -168,7 +182,9 @@
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ > *,
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ :is(div:has(> img), img) {
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ .WYgDg9NyCcMIVuMyZ_NBC,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ div:has(> img),
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._2pjdgFqp04LlhgtFS0rQn_ img:not(se-none) {
   width: 100% !important;
   height: 100% !important;
   max-width: none !important;
@@ -205,10 +221,26 @@
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._1Er4SotWhGIid50maW3Lfv {
   grid-column: 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+/* The row's state word ("Next", row-text.js) as a chip after the name, in the accent */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .se-dl-next {
+  flex: none;
+  padding: var(--se-space-half) var(--se-space-2);
+  border-radius: var(--se-radius-sm);
+  background: color-mix(in srgb, var(--se-accent) 16%, transparent);
+  font: 700 var(--se-fs-2xs)/1.3 var(--se-font), sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--se-accent);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._1Er4SotWhGIid50maW3Lfv ._35eOQ6EeVHNV5HGBrJ1-Vu {
   display: block !important;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -233,17 +265,83 @@
   overflow: hidden;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .Bku7JSkuQ7NyWi6M4w1sl > * {
-  margin: 0 !important;
-  font: 500 var(--se-fs-base)/1.3 var(--se-font), sans-serif !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-  color: var(--se-white-70) !important;
+/*
+ * The rows' small text, one quiet style everywhere (sizes, percentage, state, times), written
+ * short by client/downloads/page/row-text.js; the numbers brighter than their units. Steam's
+ * own lines stay as its source, out of sight (data-se-dl-said).
+ */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa [data-se-dl-said] {
+  display: none !important;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .Bku7JSkuQ7NyWi6M4w1sl ._1dHjjSl-57o1KQsQ1m1HSA {
-  color: var(--se-white-70) !important;
-  font-weight: 500;
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .Bku7JSkuQ7NyWi6M4w1sl > * {
+  margin: 0 !important;
+  font: 500 var(--se-fs-sm)/1.35 var(--se-font), sans-serif !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--se-text-faint) !important;
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .se-dl-meta,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .se-dl-pct,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .se-dl-when,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .se-dl-queued {
+  font-variant-numeric: tabular-nums;
+  color: var(--se-text-faint);
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .se-dl-num {
+  font-weight: 600;
+  color: var(--se-text);
+}
+
+/* Patch notes: a small link chip in the accent, the theme's duotone news glyph in Steam's icon's place */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .Bku7JSkuQ7NyWi6M4w1sl > ._3kXEpnxa2qb5znYMSbKT0p {
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--se-space-1);
+  padding: var(--se-space-half) var(--se-space-2) var(--se-space-half) var(--se-space-1);
+  border-radius: var(--se-radius-sm);
+  background: color-mix(in srgb, var(--se-accent) 14%, transparent);
+  font: 600 var(--se-fs-sm)/1.3 var(--se-font), sans-serif !important;
+  text-decoration: none;
+  color: var(--se-accent) !important;
+  transition: background-color var(--se-dur) var(--se-ease);
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .Bku7JSkuQ7NyWi6M4w1sl > ._3kXEpnxa2qb5znYMSbKT0p:hover {
+  background: color-mix(in srgb, var(--se-accent) 26%, transparent);
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3kXEpnxa2qb5znYMSbKT0p > svg {
+  display: none !important;
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3kXEpnxa2qb5znYMSbKT0p::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-news) center / contain no-repeat;
+  mask: var(--se-icon-news) center / contain no-repeat;
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3kXEpnxa2qb5znYMSbKT0p ._1nCT-M7nZcoNzedbVzbXha {
+  font: inherit !important;
+  color: inherit !important;
+}
+
+/* Nothing downloaded yet (row-text.js): no empty track and "0%" */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa [data-se-dl-zero] ._1_uxK_0wz2NWDqpHB-os-Z {
+  display: none !important;
+}
+
+/* A scheduled update's time under the name, with the row's other facts (its column at the end goes) */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3Mbhnlk1Go2j8yCdjthzc7:not(.Zh51LA1WZNKTkf1qlZabn) ._2xy0gY9dA8OoNNR7_Z2y2x > ._1SyggnJY6qbRSmbZpkK3-H:has(> .se-dl-when) {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: start;
+  text-align: left;
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .Bku7JSkuQ7NyWi6M4w1sl ._22mb5kcx6UUTgRNUjEp1yv {
@@ -260,10 +358,10 @@
   overflow: visible !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
-  font: 600 var(--se-fs-base)/1.45 var(--se-font), sans-serif !important;
+  font: 500 var(--se-fs-sm)/1.45 var(--se-font), sans-serif !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
-  color: var(--se-white-75) !important;
+  color: var(--se-text-faint) !important;
   text-align: right;
   white-space: nowrap;
 }
@@ -276,20 +374,6 @@
   overflow: visible !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3Mbhnlk1Go2j8yCdjthzc7:not(.Zh51LA1WZNKTkf1qlZabn) ._1SyggnJY6qbRSmbZpkK3-H ._2ns4wnmgr4XBzARpwn2NZ1 > span:only-child {
-  color: var(--se-running) !important;
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3Mbhnlk1Go2j8yCdjthzc7:not(.Zh51LA1WZNKTkf1qlZabn) ._1SyggnJY6qbRSmbZpkK3-H > div:not([class]) {
-  font-weight: 700;
-  color: var(--se-text-strong) !important;
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._3Mbhnlk1Go2j8yCdjthzc7:not(.Zh51LA1WZNKTkf1qlZabn) ._1SyggnJY6qbRSmbZpkK3-H > div:not([class]) ~ div:not([class]) {
-  font-weight: 500;
-  color: var(--se-white-65) !important;
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1SyggnJY6qbRSmbZpkK3-H ._1ia3Wetvb6Jx1P6qi8vFJh {
@@ -310,7 +394,7 @@
   font-weight: 500 !important;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .Zh51LA1WZNKTkf1qlZabn ._1SyggnJY6qbRSmbZpkK3-H > div:not([class])::before {
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa .Zh51LA1WZNKTkf1qlZabn ._1SyggnJY6qbRSmbZpkK3-H > .se-dl-when::before {
   content: "";
   display: inline-block;
   width: 8px;
@@ -322,19 +406,27 @@
 }
 
 /* A partly downloaded one: a thin bar across the row's foot */
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._1_uxK_0wz2NWDqpHB-os-Z .FuJLsEk_Umr68UjGanMno {
-  color: var(--se-text-muted) !important;
-}
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._1_uxK_0wz2NWDqpHB-os-Z ._1vMU1vG5ZtLihr3mfXUymR {
   position: absolute;
-  left: calc(var(--dl-row-pad) + var(--dl-row-art-w) + 16px) !important;
-  right: 16px !important;
+  left: var(--dl-bar-x) !important;
+  right: auto !important;
+  width: var(--dl-bar-w) !important;
   bottom: 12px;
-  width: auto !important;
   margin: 0 !important;
   height: 4px !important;
   background: var(--se-white-10) !important;
+}
+
+/* Its percentage (row-text.js's) right after the bar's end, level with it */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa ._1_uxK_0wz2NWDqpHB-os-Z .se-dl-pct {
+  position: absolute;
+  left: calc(var(--dl-bar-x) + var(--dl-bar-w) + 12px);
+  bottom: 7px; /* its line's middle on the bar's (12px up, 4px tall) */
+  /* !important: the status column's `font: inherit` on all it holds (above) */
+  font: 600 var(--se-fs-md)/1 var(--se-font) !important;
+  font-variant-numeric: tabular-nums !important; /* the shorthand above resets it */
+  color: var(--se-text);
 }
 
 /*
@@ -368,21 +460,16 @@
 }
 
 /*
- * Reordering (client/downloads/page/drag.js): a grip at each Up Next card's start. The dragged
- * card lifts and follows the pointer, the others slide aside, a line marks where it lands, and
- * the transfer at the top lights up when it would start now.
+ * Reordering (client/downloads/page/drag.js): the whole card drags, around Up Next or into it from Scheduled and
+ * Unscheduled. It lifts and follows the pointer, the others slide aside, a line marks where it
+ * lands, and the transfer at the top lights up when it would start now. The grip shows only to the keyboard (↑ ↓ move the row).
  */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa [data-se-dl-sortable] {
-  padding-left: calc(var(--dl-row-pad) + 26px) !important;
   cursor: grab;
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa [data-se-dl-sortable] [data-se-dl-bar] {
   cursor: default;
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._1ugNiylO2vKXhirsGocAxa [data-se-dl-sortable] ._1vMU1vG5ZtLihr3mfXUymR {
-  left: calc(var(--dl-row-pad) + 26px + var(--dl-row-art-w) + 16px) !important;
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dl-grip {
@@ -400,9 +487,18 @@
   border-radius: var(--se-radius-sm);
   background: none;
   color: var(--se-white-32);
+  opacity: 0;
   cursor: grab;
   touch-action: none;
-  transition: color var(--se-dur) ease-out, background-color var(--se-dur) ease-out;
+  transition: color var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease), opacity var(--se-dur) var(--se-ease);
+}
+
+/* Over the art's edge, on a face of its own, while a keyboard is on it */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dl-grip:focus-visible {
+  z-index: var(--se-z-raised);
+  opacity: 1;
+  color: var(--se-accent);
+  background: color-mix(in srgb, var(--se-accent) 14%, var(--se-surface));
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dl-grip svg {
@@ -411,25 +507,21 @@
   fill: currentColor;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dl-grip:hover,
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dl-grip:focus-visible,
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-dragging] .se-dl-grip {
-  color: var(--se-accent);
-  background: color-mix(in srgb, var(--se-accent) 14%, transparent);
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dl-grip:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: var(--se-focus-offset);
-}
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-sorting] {
   user-select: none;
   cursor: grabbing;
 }
 
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-sorting] ._3Mbhnlk1Go2j8yCdjthzc7,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-sorting] .qq2xItSXjpCsNrcxyPJtO,
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-sorting] ._21P7c4MWmsU2QSZeL-uyZo:not([data-se-dl-ghost]) {
   transition: transform var(--se-dur-mid) var(--se-ease);
+}
+
+/* Up Next with no rows: its note gives way to the slot */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-sorting] ._1zv2D9H37p5yuOJNsCemS3 {
+  visibility: hidden;
 }
 
 /* The slot the card will land in: an empty, accent-edged card */
@@ -454,7 +546,7 @@
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) [data-se-dl-ghost] ._1VNuYHM6BPBOJspC6zPf5r {
-  background: rgba(36, 42, 51, .97) !important;
+  background: color-mix(in srgb, var(--se-surface-2) 97%, transparent) !important;
   box-shadow: inset 0 0 0 1px var(--se-white-12), 0 24px 48px -12px var(--se-black-90) !important;
   scale: 1.02;
   animation: se-dl-lift var(--se-dur) var(--se-ease);
@@ -485,7 +577,7 @@
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh[data-drop]::after {
-  content: 'Drop to download now';
+  content: var(--se-t-drop-to-download-now, 'Drop to download now');
   position: absolute;
   top: 6px;
   right: 0;

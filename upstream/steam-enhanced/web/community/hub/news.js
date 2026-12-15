@@ -95,7 +95,7 @@
       parts.cover = dom.el('div', { class: 'se-hub-reader__cover', hidden: true });
       parts.date = dom.el('p', { class: 'se-hub-reader__date' });
       parts.title = dom.el('h2', { class: 'se-hub-reader__title', id: 'se-hub-reader-title' });
-      parts.open = dom.el('button', { class: 'se-hub-reader__open', type: 'button', text: 'Open on Steam' });
+      parts.open = dom.el('button', { class: 'se-hub-reader__open', type: 'button', text: dom.t('Open on Steam') });
       parts.body = dom.el('div', { class: 'se-hub-reader__body' });
       parts.panel = dom.el('article', { class: 'se-hub-reader__panel', 'aria-labelledby': 'se-hub-reader-title' }, [
         parts.cover,

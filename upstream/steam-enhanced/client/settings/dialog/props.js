@@ -109,6 +109,8 @@
       markers.find(([, sel]) => content.querySelector(sel))?.[0] ||
       PROPS_NAMES[norm(active ? pageNameOf(active) : '')]?.[1] ||
       null;
+    // A shortcut's page, for game-properties-install.css (a mark: a :has() there costs every insertion)
+    setAttr(body, 'data-se-shortcut', body.querySelector(`.${C.ShortcutRow}`) ? '' : null);
     const header = content.querySelector('.DialogHeader');
     let sub = null;
     const fields = [...content.querySelectorAll(`${FIELD}`)].filter((f) => !f.parentElement.closest(FIELD));
@@ -124,7 +126,7 @@
     if (key === 'dlc' && details?.vecDLC) {
       const n = details.vecDLC.length;
       const on = details.vecDLC.filter((d) => d.bEnabled).length;
-      sub = `${on} of ${n} DLC installed`;
+      sub = SE.t('{on} of {total} DLC installed', { on, total: n });
     }
     if (key === 'dlc') {
       const grid = content.querySelector(P.dlcGrid);
@@ -132,7 +134,7 @@
       if (grid) dlcSizes(grid);
     }
     if (key === 'controller') noColon(content.querySelectorAll(`.${DLC.inputHead}`));
-    if (key === 'custom') sub = 'Artwork for this game in your library';
+    if (key === 'custom') sub = SE.t('Artwork for this game in your library');
     if (key === 'workshop') {
       propsWorkshopPage(content);
       noColon(content.querySelectorAll(`${P.wsTop} label`));
@@ -163,11 +165,13 @@
       [...el.children].every((c) => /^(SPAN|A|B|I|BR)$/.test(c.tagName) && !c.children.length) &&
       text(el).length > 0;
 
+    // The first shown block: checkVisibility() (a box at all) needs styles, not the layout
+    // getClientRects() forced in this observer pass; checked last, on candidates only
     const firstBlock = [...body.querySelectorAll(`${PROPS_BLOCK}, div`)].find(
       (el) =>
-        el.getClientRects().length &&
         !el.parentElement.closest(PROPS_BLOCK) &&
-        (el.matches(PROPS_BLOCK) || isText(el))
+        (el.matches(PROPS_BLOCK) || isText(el)) &&
+        el.checkVisibility()
     );
     const isSub = (el) => el.matches('.SettingsDialogBodyText, [data-se-ptext]') || (!el.matches(PROPS_BLOCK) && isText(el));
     const subs = [];

@@ -1,0 +1,69 @@
+/*
+ * Steam & Game Stats (/stats/ and its pages): Steam's tables and charts, the theme's look: the
+ * theme's page colour, the blocks as cards with label headers, the charts on the theme's surface,
+ * current players in the theme's in-game colour.
+ *
+ * Classes are Steam's (SteamTracking: store.steampowered.com/public/css/styles_stats.css).
+ * Rules use html.se-store-stats:not(#se-none) for ID-level weight over Steam's sheets.
+ */
+
+html.se-store-stats:not(#se-none) body {
+  background: var(--se-bg);
+}
+
+html.se-store-stats:not(#se-none) .block_header {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-store-stats:not(#se-none) .block_header .header_inline {
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+}
+
+html.se-store-stats:not(#se-none) .block_content {
+  overflow: hidden;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-stats:not(#se-none) .block_content.block_content_inner.dark,
+html.se-store-stats:not(#se-none) .chartdiv {
+  background-color: transparent;
+}
+
+html.se-store-stats:not(#se-none) .statsTopHi,
+html.se-store-stats:not(#se-none) #detailStats td b,
+html.se-store-stats:not(#se-none) .block_content a.linkbar:hover {
+  color: var(--se-accent);
+}
+
+html.se-store-stats:not(#se-none) .statsTopSmall,
+html.se-store-stats:not(#se-none) .supportDetail,
+html.se-store-stats:not(#se-none) .currentServers,
+html.se-store-stats:not(#se-none) .averageMinutes,
+html.se-store-stats:not(#se-none) .flot-tick-label,
+html.se-store-stats:not(#se-none) .legendLabel,
+html.se-store-stats:not(#se-none) .users_count_table {
+  color: var(--se-text-muted);
+}
+
+html.se-store-stats:not(#se-none) .currentPlayers {
+  color: var(--se-running);
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-store-stats:not(#se-none) .gameLink,
+html.se-store-stats:not(#se-none) a.gameLink {
+  color: var(--se-text);
+}
+
+html.se-store-stats:not(#se-none) .gameLink:hover {
+  color: var(--se-accent);
+}
+
+html.se-store-stats:not(#se-none) .hrnormal,
+html.se-store-stats:not(#se-none) tr.bottom td {
+  border-color: var(--se-divider);
+}

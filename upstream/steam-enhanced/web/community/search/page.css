@@ -1,0 +1,139 @@
+/*
+ * Community search (/search/users/, /search/groups/ and /search/): Steam's layout, the theme's
+ * look.
+ *
+ *   - The search box is the shared search field (search/page.js tags it).
+ *   - Results: the list a card, each match a row lit on hover with the shared avatar ring
+ *     (shared/ui.css .playerAvatar), its name in the title type, the matched words in the
+ *     accent; a game hub result's counts as plain figures (Steam's bitmaps out).
+ *   - The tabs (People, Groups) are the shared chips (shared/ui.css), spaced here.
+ *
+ * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/search.css).
+ */
+
+html.se-community-search #BG_top,
+html.se-community-search #BG_bottom,
+html.se-community-search #searchArea,
+html.se-community-search #searchArea2 {
+  background-image: none;
+}
+
+html.se-community-search .community_searchresults_title,
+html.se-community-search .community_search_title {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+}
+
+html.se-community-search #resultsMsg,
+html.se-community-search .searchMsg,
+html.se-community-search .search_breadcrumbs {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-community-search #errMsg {
+  color: var(--se-danger);
+}
+
+html.se-community-search #tabs {
+  height: auto;
+  border-bottom: 0;
+}
+
+html.se-community-search .tabOff,
+html.se-community-search .tabOn {
+  margin-inline-end: var(--se-space-2);
+}
+
+/* ---------- Results ---------- */
+
+html.se-community-search .search_results_container {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-search .search_row,
+html.se-community-search .searchRow,
+html.se-community-search .resultItem,
+html.se-community-search .resultItemOGG {
+  border-radius: var(--se-radius-md);
+  background: none;
+  transition: background-color var(--se-dur);
+}
+
+html.se-community-search .search_row:hover,
+html.se-community-search .searchRow:hover,
+html.se-community-search .resultItem:hover,
+html.se-community-search .resultItemOGG:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-community-search .search_match_info,
+html.se-community-search .searchMatchInfo {
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  color: var(--se-text-muted);
+}
+
+html.se-community-search .searchPersonaName,
+html.se-community-search .searchPersonaName:visited {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-community-search .searchPersonaName:hover {
+  color: var(--se-accent);
+}
+
+html.se-community-search .matchHighlight {
+  color: var(--se-accent);
+}
+
+html.se-community-search .search_group_avatar_holder img {
+  border-radius: var(--se-radius-md);
+}
+
+/* A game hub's result */
+html.se-community-search .resultItemOGG.gameHub {
+  border: 0;
+  background-image: none;
+  box-shadow: var(--se-edge);
+}
+
+html.se-community-search .gameHubContentCount {
+  background-image: none;
+}
+
+html.se-community-search .gameHubContentCount .appHubStat {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-community-search .gameHubContentCount .appHubStatTitle {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+}
+
+/* Paging */
+html.se-community-search .pagingBar {
+  border-radius: var(--se-radius-md);
+  background: none;
+  color: var(--se-text-faint);
+}
+
+html.se-community-search .pagingCurrentPage {
+  border-radius: var(--se-radius-control);
+  background: var(--se-accent);
+  color: var(--se-on-accent);
+}
+
+html.se-community-search a.pagingPageLink {
+  color: var(--se-text-muted);
+}

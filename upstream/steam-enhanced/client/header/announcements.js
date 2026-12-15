@@ -6,7 +6,7 @@
  * button while anything is unread (client/navigation/nav-rail.css).
  */
 ((SE) => {
-  const { C } = SE;
+  const { C, t } = SE;
   window.__seAnnouncements?.destroy?.();
   const state = (window.__seAnnouncements = {});
   if (!SE.news || !SE.layer) return;
@@ -25,8 +25,8 @@
     news: '--se-icon-news',
     events: '--se-icon-calendar',
     streams: '--se-icon-broadcast',
-    updates: '--se-icon-refresh',
-    releases: '--se-icon-store',
+    updates: '--se-icon-workshop',
+    releases: '--se-icon-games',
     sales: '--se-icon-tag',
   };
 
@@ -71,12 +71,12 @@
   }
 
   // A short time for the row's end: 5m, 3h, 2d, then the date
-  function ago(t) {
-    const s = Date.now() / 1000 - t;
-    if (s < 3600) return `${Math.max(1, Math.floor(s / 60))}m`;
-    if (s < 86400) return `${Math.floor(s / 3600)}h`;
-    if (s < 7 * 86400) return `${Math.floor(s / 86400)}d`;
-    return new Date(t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  function ago(time) {
+    const s = Date.now() / 1000 - time;
+    if (s < 3600) return t('{n}m', { n: Math.max(1, Math.floor(s / 60)) });
+    if (s < 86400) return t('{n}h', { n: Math.floor(s / 3600) });
+    if (s < 7 * 86400) return t('{n}d', { n: Math.floor(s / 86400) });
+    return new Date(time * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
 
   function row(it) {
@@ -110,10 +110,10 @@
     const unread = shown.some(isUnread);
     const list = [
       {
-        heading: 'Announcements',
+        heading: t('Announcements'),
         action: unread
           ? {
-              label: 'Mark all read',
+              label: t('Mark all read'),
               run: (menu) => {
                 markAllRead(shown);
                 menu.update(entries());
@@ -122,15 +122,15 @@
           : null,
       },
     ];
-    if (!shown.length) list.push({ note: loading ? 'Loading news…' : 'No news lately' });
+    if (!shown.length) list.push({ note: loading ? t('Loading news…') : t('No news lately') });
     if (steam.length) list.push({ heading: 'Steam' }, ...steam.map(row));
     if (games.length) {
       if (steam.length) list.push({ separator: true });
-      list.push({ heading: 'Your games' }, ...games.map(row));
+      list.push({ heading: t('Your games') }, ...games.map(row));
     }
     list.push(
       { separator: true },
-      { label: 'Open Steam News', icon: '--se-icon-news', external: true, run: () => SE.news.openHub() }
+      { label: t('Open Steam News'), icon: '--se-icon-news', external: true, run: () => SE.news.openHub() }
     );
     return list;
   }
@@ -177,13 +177,9 @@
     toggle(button);
   }
 
+  // Enter or Space on the button: as a click
   function onKey(event) {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    const button = railUp() && event.target.closest?.(BUTTON);
-    if (!button) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    toggle(button);
+    if (event.key === 'Enter' || event.key === ' ') onClick(event);
   }
 
   addEventListener('click', onClick, true);

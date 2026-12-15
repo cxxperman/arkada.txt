@@ -27,7 +27,7 @@
 ((SE) => {
   const ns = window.__seSteamMenuParts;
   if (!ns?.libraryMenus) return;
-  const { run, attr } = SE;
+  const { run, attr, t } = SE;
   const { live } = ns;
   const { add, layoutRows, own, divider, keep } = ns.libraryMenus;
 
@@ -49,26 +49,29 @@
   // Trading's two rows, in its order: View Inventory, Send Trade Offer
   const TRADING = ['se-inventory', 'se-tradeoffer'];
   // The bar: the friend's quick actions, with the word under each icon
-  const BAR = { chat: 'Message', voice: 'Voice', profile: 'Profile', quickaccess: 'Favorite', removefriend: 'Remove' };
+  const BAR = { chat: t('Message'), voice: t('Voice'), profile: t('Profile'), quickaccess: t('Favorite'), removefriend: t('Remove') };
   // The rows' hint lines (the bar's buttons have none)
   const HINTS = {
-    nickname: 'A name only you see',
-    categorize: 'Sort them into your groups',
-    notifications: 'Sounds and alerts for them',
-    inventory: 'Their items on Steam',
-    tradeoffer: 'Swap items with them',
-    report: 'Tell Steam about this player',
-    block: 'No messages, invites or requests',
-    closetab: 'Close this chat',
-    accept: 'Add them to your friends',
-    ignore: 'Dismiss their request',
-    add: 'Send a friend request',
-    cancel: 'Take back your request',
+    nickname: t('A name only you see'),
+    categorize: t('Sort them into your groups'),
+    notifications: t('Sounds and alerts for them'),
+    inventory: t('Their items on Steam'),
+    tradeoffer: t('Swap items with them'),
+    report: t('Tell Steam about this player'),
+    block: t('No messages, invites or requests'),
+    closetab: t('Close this chat'),
+    accept: t('Add them to your friends'),
+    ignore: t('Dismiss their request'),
+    add: t('Send a friend request'),
+    cancel: t('Take back your request'),
   };
-  // Hidden: the game they play (its section's label and rows), your game's invites, Recent Names
-  const HIDDEN = new Set([
-    'gametitle', 'launch', 'join', 'get', 'watch', 'info', 'store', 'hub', 'mygametitle', 'invite', 'aliases', 'together',
-  ]);
+  // Hidden: Recent Names, Find games to play together, and the game sections' title rows (the
+  // rows say what they act on)
+  const HIDDEN = new Set(['aliases', 'together', 'gametitle', 'mygametitle']);
+  // The game they play (Join, Watch, Launch, its pages) and your game's invites: rows after the
+  // bar (friend-menu.css), unless Theme settings › Friends › Game actions hides them
+  const GAME_ROWS = new Set(['launch', 'join', 'get', 'watch', 'info', 'store', 'hub', 'invite']);
+  const hidden = (kind) => HIDDEN.has(kind) || (GAME_ROWS.has(kind) && SE.settings?.get('friend-menu-games') === 'hidden');
   // In red: the two that cut a friend off
   const DANGER = ['removefriend', 'block'];
 
@@ -80,6 +83,9 @@
     }
     for (let f = SE.fiber(row), depth = 0; f && depth < 6; f = f.return, depth++) {
       if (f.key && KEYS[f.key]) return KEYS[f.key];
+      // A group member's View (or Edit) Roles: an unkeyed submenu, its component the one that
+      // toggles a member's roles
+      if (typeof f.stateNode?.OnToggle === 'function' && typeof f.memoizedProps?.group?.GetRoles === 'function') return 'roles';
     }
     return 'other';
   }
@@ -188,10 +194,8 @@
   function place(instance, { left, up }) {
     const at = instance.m_position;
     const from = pointers.get(instance);
-    const clientX = from.clientX + (left ? SE.px('--se-pop-room-side') : -SE.px('--se-pop-room-side'));
-    const clientY = from.clientY + (up ? SE.px('--se-pop-room-bottom') : -SE.px('--se-pop-room-top'));
-    at.clientX = clientX;
-    at.clientY = clientY;
+    at.clientX = from.clientX + (left ? SE.px('--se-pop-room-side') : -SE.px('--se-pop-room-side'));
+    at.clientY = from.clientY + (up ? SE.px('--se-pop-room-bottom') : -SE.px('--se-pop-room-top'));
   }
 
   /*
@@ -234,12 +238,8 @@
     settling.add(panel);
     const frame = (fn) => win.requestAnimationFrame(() => panel.isConnected && run(fn));
     // Steam's positioner for the menu (the component that places its window)
-    const positioner = () => {
-      for (let f = SE.fiber(panel), depth = 0; f && depth < 6; f = f.return, depth++) {
-        if (typeof f.stateNode?.PositionPopupWindow === 'function') return f.stateNode;
-      }
-      return null;
-    };
+    const positioner = () =>
+      SE.fromProps(panel, 6, (p, f) => (typeof f.stateNode?.PositionPopupWindow === 'function' ? f.stateNode : null)) || null;
     const correct = () => {
       const from = pointers.get(instance);
       if (!from) return;
@@ -321,13 +321,13 @@
       bar: Object.keys(BAR),
       hints: HINTS,
       danger: DANGER,
-      word: (kind) => (kind === 'quickaccess' && favorite ? 'Unfavorite' : BAR[kind]),
+      word: (kind) => (kind === 'quickaccess' && favorite ? t('Unfavorite') : BAR[kind]),
     });
     if (!laid) return;
     const { container, rows } = laid;
     const kinds = new Set(rows.map((row) => row.getAttribute('data-se-gm')));
     keep(own(panel, 'danger-start', (doc) => divider(doc, 'danger-start')), container, kinds.has('block'));
-    for (const row of rows) attr(row, 'data-se-fm-hide', HIDDEN.has(row.getAttribute('data-se-gm')) ? '' : null);
+    for (const row of rows) attr(row, 'data-se-fm-hide', hidden(row.getAttribute('data-se-gm')) ? '' : null);
     run(settle, panel, instance);
   }
 

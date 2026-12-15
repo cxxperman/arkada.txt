@@ -1,6 +1,6 @@
 /*
  * Continues millennium.css (in order, see client/loader.js): Themes; Row menus; Logs › one log;
- * Page buttons and row buttons.
+ * Page buttons and row buttons; Overlay.
  */
 
 /* Millennium window pages */
@@ -205,6 +205,9 @@
 .MillenniumSettings .MillenniumThemes_ThemeItem .DialogButton:hover:not(#se-none):not(#se-p2),
 .MillenniumSettings .MillenniumPlugins_PluginField .DialogButton:hover:not(#se-none):not(#se-p2) {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -237,7 +240,7 @@ html[data-se-qce] .DialogHeader:not(#se-none) {
 }
 
 html[data-se-qce] .DialogHeader::after {
-  content: 'Applies to every Steam window as you type, and saves on its own';
+  content: var(--se-t-applies-to-every-steam-window-as, 'Applies to every Steam window as you type, and saves on its own');
   display: block;
   margin-top: var(--se-space-half);
   font: 500 var(--se-fs-base)/18px var(--se-font);
@@ -249,7 +252,7 @@ html[data-se-qce] .DialogHeader::after {
   overflow: hidden;
   background: var(--se-field) !important;
   box-shadow: var(--se-edge);
-  transition: box-shadow var(--se-dur) ease-out;
+  transition: box-shadow var(--se-dur) var(--se-ease);
 }
 
 .MillenniumQuickCss_CodeEditor:focus-within:not(#se-none) {
@@ -305,10 +308,8 @@ html[data-se-qce] .DialogHeader::after {
   border-left: 2px solid var(--se-accent) !important;
 }
 
-.MillenniumQuickCss_CodeEditor :is(.cm-selectionBackground, .cm-focused .cm-selectionBackground) {
-  background: color-mix(in srgb, var(--se-accent) 22%, transparent) !important;
-}
-
+.MillenniumQuickCss_CodeEditor .cm-selectionBackground:not(.se-none),
+.MillenniumQuickCss_CodeEditor .cm-focused .cm-selectionBackground,
 .MillenniumQuickCss_CodeEditor .cm-content ::selection {
   background: color-mix(in srgb, var(--se-accent) 22%, transparent) !important;
 }
@@ -338,7 +339,7 @@ html[data-se-qce] .DialogHeader::after {
 }
 
 .MillenniumQuickCss_CodeEditor .cm-line:only-child:has(> br:only-child)::before {
-  content: '/* Your own CSS goes here, on top of the theme */';
+  content: var(--se-t-your-own-css-goes-here-on, '/* Your own CSS goes here, on top of the theme */');
   position: absolute;
   pointer-events: none;
   color: var(--se-text-faint);
@@ -402,10 +403,12 @@ html[data-se-qce] .DialogHeader::after {
 
 .MillenniumQuickCss_CodeEditor .cm-panel.cm-search button.cm-button:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 .MillenniumQuickCss_CodeEditor .cm-panel.cm-search input.cm-textfield:focus {
-  outline: 0;
   outline: 0;
   box-shadow: var(--se-field-edge-focus);
 }
@@ -413,4 +416,74 @@ html[data-se-qce] .DialogHeader::after {
 .MillenniumQuickCss_CodeEditor .cm-panel.cm-search button[name="close"] {
   color: var(--se-text-muted) !important;
   font-size: var(--se-fs-lg) !important;
+}
+
+/*
+ * Overlay (Theme settings › Millennium › Settings open in, millennium-window.js): the settings
+ * in a Steam dialog over the client, in a box of the theme's. Millennium draws its settings to fill a
+ * window, so the box gives them the window's size (shrunk to fit a small client) and every
+ * wrapper between the box and .MillenniumSettings passes that height down.
+ */
+.se-mill-overlay-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1080px, calc(100vw - 2 * var(--se-space-7)));
+  height: min(800px, calc(100vh - 2 * var(--se-space-7)));
+  overflow: hidden;
+  border-radius: var(--se-radius-xl);
+  background: var(--se-bg);
+  box-shadow: var(--se-shadow-pop);
+}
+
+.se-mill-overlay-box div:has(.MillenniumSettings),
+.se-mill-overlay-box .MillenniumSettings {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.se-mill-overlay-box div:has(.MillenniumSettings) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Close: the window's close button, which the dialog has none of */
+.se-mill-overlay-close {
+  position: absolute;
+  top: var(--se-space-2);
+  right: var(--se-space-2);
+  z-index: var(--se-z-sticky);
+  display: grid;
+  place-items: center;
+  width: var(--se-hit);
+  height: var(--se-hit);
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: transparent;
+  color: var(--se-text-muted);
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-mill-overlay-close::before {
+  content: "";
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-window-close) center / contain no-repeat;
+  mask: var(--se-icon-window-close) center / contain no-repeat;
+}
+
+.se-mill-overlay-close:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+.se-mill-overlay-close:active {
+  transform: scale(var(--se-press-scale));
 }

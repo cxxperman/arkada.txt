@@ -8,9 +8,9 @@
 ((SE) => {
   const ns = window.__seSteamMenuParts;
   if (!ns) return;
-  const { C, owners } = SE;
+  const { C, owners, t } = SE;
   const {
-    SIDE_HOVER, avatarLayouts, configurations, contextManager, exportNames, isLabel,
+    SIDE_HOVER, avatarLayouts, configurations, contextManager, exportNames, heading, isLabel,
     normalizeMenuLabel, patched, sidebarManagers,
   } = ns;
   const { live } = ns;
@@ -18,28 +18,15 @@
   function trimAccountStatus(root) {
     if (!root) return;
     const itemClass = live.api.menuStyles.MenuItem.split(' ')[0];
-    const separatorClass = live.api.menuStyles.Separator?.split(' ')[0];
-    const mode = root.getAttribute('data-se-account-status');
-    const choicesOnly = mode === 'choices';
-    let hasStatus = false;
 
+    // The status row keeps only the state choices: every other row and divider is hidden.
     for (const item of root.querySelectorAll(`.${itemClass}, hr`)) {
-      const label = normalizeMenuLabel(item.textContent);
-      const stateChoice = isLabel('state', label, /^(?:Online|Away|Invisible|Offline)$/i);
-      const unwanted = isLabel('unwanted', label.replace(/\s*\(\d+\)$/, ''), /^(?:View Friends List(?:\s*\(|$)|Add a Friend(?:\.\.\.|$))/i);
-      const separator = item.tagName === 'HR' || (separatorClass && item.classList.contains(separatorClass));
-      const editName = isLabel('editName', label, /^Edit Profile Name(?:\s*\/\s*Avatar)?(?:\.\.\.)?$/i);
-      const excluded = mode === 'edit' ? !editName : choicesOnly ? !stateChoice : stateChoice || editName;
-
-      if (unwanted || excluded || (separator && !hasStatus)) {
-        if (item.style.getPropertyValue('display') !== 'none' || item.style.getPropertyPriority('display') !== 'important') {
-          item.style.setProperty('display', 'none', 'important');
-        }
-      } else if (!separator && label) {
-        hasStatus = true;
+      if (isLabel('state', normalizeMenuLabel(item.textContent), /^(?:Online|Away|Invisible|Offline)$/i)) continue;
+      if (item.style.getPropertyValue('display') !== 'none' || item.style.getPropertyPriority('display') !== 'important') {
+        item.style.setProperty('display', 'none', 'important');
       }
     }
-    if (choicesOnly) markCurrentState(root, itemClass);
+    markCurrentState(root, itemClass);
   }
 
   // The status row's current state (account-menu.css): Steam's order is Online, Away, Invisible,
@@ -64,7 +51,7 @@
     return null;
   }
 
-  const avatarItemClass = () => [live.api.menuStyles.MenuItem, C.contextMenuItem, 'contextMenuItem', 'se-avatar-menu-item'].join(' ');
+  const avatarItemClass = () => [live.api.menuStyles.MenuItem, C.contextMenuItem, 'contextMenuItem'].join(' ');
   const avatarItemStyle = {
     textAlign: 'left',
     cursor: 'pointer',
@@ -105,7 +92,7 @@
           setChecked(Boolean(store.GetUserDoNotDisturb()));
         },
       },
-      h('span', { className: 'se-acct-text' }, 'Do Not Disturb', h('span', { className: 'se-acct-hint' }, 'Mute chat and notifications')),
+      h('span', { className: 'se-acct-text' }, t('Do Not Disturb'), h('span', { className: 'se-acct-hint' }, t('Mute chat and notifications'))),
       h('span', { className: 'se-acct-switch', 'aria-hidden': true })
     );
   }
@@ -113,7 +100,7 @@
   function resolveRenameDialog() {
     live.renameDialogOpener ||= SE.findModule('steam-menu:rename-dialog', (source, id, req) => {
       const marker = source.indexOf('"ChangePersonaDialog"');
-      if (marker < 0 || !source.includes(C.className_className5)) return null;
+      if (marker < 0 || !source.includes('Dialog_ChangePersonaName')) return null;
       const declaration = source.slice(source.lastIndexOf('function ', marker), marker);
       const local = /^function\s+([\w$]+)\s*\(/.exec(declaration)?.[1];
       const exports = req(id);
@@ -130,7 +117,7 @@
 
   function findNativeRenameMenu() {
     return SE.findModule('steam-menu:rename-menu', (source, id, req) => {
-      if (!source.includes(C.className_className5) || !source.includes('setPersonaNameEresultCallback')) return null;
+      if (!source.includes('Dialog_ChangePersonaName') || !source.includes('setPersonaNameEresultCallback')) return null;
       return Object.values(req(id) || {}).find((value) => {
         if (typeof value !== 'function') return false;
         const body = Function.prototype.toString.call(value);
@@ -158,13 +145,7 @@
   }
 
   function openPrivateNativeRename() {
-    let app;
-    for (const owner of owners()) {
-      if (owner.g_FriendsUIApp?.GetDefaultBrowserContext) {
-        app = owner.g_FriendsUIApp;
-        break;
-      }
-    }
+    const app = SE.global('g_FriendsUIApp', (a) => a.GetDefaultBrowserContext);
     const nativeMenu = app && findNativeRenameMenu();
     if (!nativeMenu) return false;
 
@@ -224,7 +205,6 @@
       'button',
       {
         type: 'button',
-        'data-se-native-rename-action': '',
         'data-se-acct-icon': 'edit',
         className: avatarItemClass(),
         style: avatarItemStyle,
@@ -249,8 +229,8 @@
       live.api.React.createElement(
         'span',
         { className: 'se-acct-text' },
-        error ? 'Rename dialog unavailable' : 'Edit Profile Name',
-        live.api.React.createElement('span', { className: 'se-acct-hint' }, 'Your name and picture')
+        error ? t('Rename dialog unavailable') : t('Edit Profile Name'),
+        live.api.React.createElement('span', { className: 'se-acct-hint' }, t('Your name and picture'))
       )
     );
   }
@@ -261,8 +241,6 @@
     if (!entry || permission !== live.api.allowed) return null;
     const props = entry.props;
 
-    const heading = (text, divided) =>
-      h('div', { className: divided ? 'se-acct-heading se-acct-heading-divided' : 'se-acct-heading', role: 'presentation' }, text);
     const section = (name, ...children) =>
       h('div', { 'data-se-avatar-section': name, style: { display: 'contents' }, ref: placeAvatarSection }, ...children);
 
@@ -271,7 +249,7 @@
       null,
       section(
         'status',
-        heading('Status'),
+        heading(t('Status')),
         h(
           'div',
           { 'data-se-account-status': 'choices', className: 'se-acct-seg', role: 'group', ref: trimAccountStatus },
@@ -283,9 +261,9 @@
         ),
         h(DoNotDisturbItem)
       ),
-      section('profile', heading('Profile', true)),
+      section('profile', heading(t('Profile'), true)),
       section('edit', h(EditProfileNameItem)),
-      section('account', heading('Account', true))
+      section('account', heading(t('Account'), true))
     );
   }
 
@@ -302,11 +280,11 @@
   // Steam's rows' hint lines, by icon (drawn under the label from data-se-acct-hint, account-menu.css;
   // Account Details has its account name there instead)
   const ROW_HINTS = {
-    profile: 'Your page on Steam Community',
-    store: 'What the Store shows you',
-    wallet: 'Your balance and its history',
-    switch: 'Sign in with another account',
-    signout: 'Steam asks for your sign-in next time',
+    profile: t('Your page on Steam Community'),
+    store: t('What the Store shows you'),
+    wallet: t('Your balance and its history'),
+    switch: t('Sign in with another account'),
+    signout: t('Steam asks for your sign-in next time'),
   };
 
   // Steam's rows and their icons (account-menu.css), by label

@@ -1,6 +1,7 @@
 /*
  * Chat › the group chat layout and the collapsible friends list beside the chat.
- * Chat styles load in order: tabs, header, messages, input, voice, members, icons, groups.
+ * Chat styles load in order: tabs, header, messages, bubbles, input, voice, calls, members, icons,
+ * groups.
  */
 
 /*
@@ -38,7 +39,7 @@
   border: 0 !important;
   background: none !important;
   box-shadow: none !important;
-  z-index: 5;
+  z-index: var(--se-z-over-steam);
   pointer-events: none;
 }
 
@@ -70,10 +71,6 @@
   position: absolute !important;
   left: 14px;
   top: calc((var(--se-g-head) - 36px) / 2);
-  width: 36px !important;
-  height: 36px !important;
-  margin: 0 !important;
-  border-radius: var(--se-radius-md) !important;
   overflow: hidden;
   pointer-events: auto;
 }
@@ -90,9 +87,7 @@
 
 .multiChatDialog[data-se-chat] .chatWindow.MultiUserChat[data-se-grouplayout] > .chatHeader .chatRoomGroupHeaderName {
   display: block;
-  margin: 0 !important;
   font: 700 var(--se-fs-md)/20px var(--se-font), sans-serif !important;
-  color: var(--se-text) !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -105,7 +100,6 @@
   width: calc(var(--se-g-nav) - 58px - 6px - var(--se-tile-sm) - 2px);
   text-overflow: ellipsis;
   display: flex !important;
-  flex-direction: row !important;
   align-items: baseline;
   gap: 0;
   margin: 0 !important;
@@ -117,9 +111,7 @@
 .multiChatDialog[data-se-chat] .chatWindow.MultiUserChat[data-se-grouplayout] > .chatHeader .chatRoomGroupStats .statMemberStat {
   display: inline-flex !important;
   gap: 0;
-  margin: 0 !important;
   font: 600 var(--se-fs-sm)/18px var(--se-font), sans-serif !important;
-  letter-spacing: 0 !important;
   text-transform: lowercase !important;
   color: var(--se-online) !important;
 }
@@ -133,7 +125,7 @@
 }
 
 .multiChatDialog[data-se-chat] .chatWindow.MultiUserChat[data-se-grouplayout] > .chatHeader .chatRoomGroupStats .statMembersOnline::after {
-  content: "\00a0online";
+  content: "\00a0" var(--se-t-online, "online");
 }
 
 .multiChatDialog[data-se-chat] .chatWindow.MultiUserChat[data-se-grouplayout] > .chatHeader .chatRoomGroupStats .statMembersTotal {
@@ -195,12 +187,9 @@
 
 .multiChatDialog[data-se-chat] .chatWindow.MultiUserChat[data-se-grouplayout] .chatRoomGroupNavCollapseExpand {
   position: absolute !important;
-  top: calc((var(--se-g-head) - var(--se-tile-sm)) / 2) !important;
-  right: 6px !important;
-  left: auto !important;
-  bottom: auto !important;
+  inset: calc((var(--se-g-head) - var(--se-tile-sm)) / 2) 6px auto auto !important;
   margin: 0 !important;
-  z-index: 7;
+  z-index: calc(var(--se-z-over-steam) + 2);
 }
 
 /* Channel list pinned closed: Steam's 46 px column; the card keeps only the avatar */
@@ -245,14 +234,8 @@
   box-shadow: var(--se-rule-bottom) !important;
 }
 
-/* The channel column: room for the card, a 1px divider under it */
-.multiChatDialog[data-se-chat] .chatWindow.MultiUserChat[data-se-grouplayout] .chatRoomGroupNavColumn {
-  box-sizing: border-box;
-  padding-top: var(--se-g-head) !important;
-  background-image: linear-gradient(to bottom, transparent calc(var(--se-g-head) - 1px), var(--se-hairline) calc(var(--se-g-head) - 1px), var(--se-hairline) var(--se-g-head), transparent var(--se-g-head)) !important;
-}
-
-/* The chat column: room for its header, a 1px divider under it */
+/* The channel and chat columns: room for their headers, a 1px divider under each */
+.multiChatDialog[data-se-chat] .chatWindow.MultiUserChat[data-se-grouplayout] .chatRoomGroupNavColumn,
 .multiChatDialog[data-se-chat] .chatWindow.MultiUserChat[data-se-grouplayout] .ChatRoomGroupDialog_history {
   box-sizing: border-box;
   padding-top: var(--se-g-head) !important;
@@ -276,7 +259,7 @@
   bottom: 0;
   inset-inline-end: 0;
   width: var(--se-g-members) !important;
-  z-index: 6;
+  z-index: calc(var(--se-z-over-steam) + 1);
 }
 
 /* "Friends List" (shown while the list is collapsed): only its icon, as a tile at the strip's start */
@@ -343,7 +326,8 @@
   display: none !important;
 }
 
-.multiChatDialog[data-se-chat] .MemberListOptionsContainer :is(.inputContainer, form) {
+.multiChatDialog[data-se-chat] .MemberListOptionsContainer .inputContainer,
+.multiChatDialog[data-se-chat] .MemberListOptionsContainer form:not(.se-none) {
   margin: 0 !important;
 }
 
@@ -385,9 +369,12 @@
   position: relative;
 }
 
+/* Above its control's own hit area (an ::after after it, friends-chats.css), which took the
+   pointer from the tooltip */
 .se-chat-tooltip-host {
   position: absolute;
   inset: 0;
+  z-index: var(--se-z-raised);
   display: block;
 }
 
@@ -401,4 +388,37 @@
 /* The voice bar over the friends list has no invite button in Steam's design; keep it hidden */
 .friendlist:not(.GamepadMode) .friendListHeaderContainer .VoiceControlPanelButton.chatInvite {
   display: none !important;
+}
+
+/*
+ * A group without its own picture (Steam's mosaic of its members'), in a chat header and the
+ * Friends list (SE.markGroupFaces): its "?" faces left out, the others sharing the tile
+ * (data-se-faces, how many: one fills it, two side by side, three with the first down the left,
+ * four in quarters; every face kept when all are "?"). !important: Steam's
+ * absolute quarters (sp.css .MultiAvatar) and utility/friends.css's heights for two and three.
+ */
+.ChatRoomMultiFriendAvatar > [data-se-bare] {
+  display: none !important;
+}
+
+.ChatRoomMultiFriendAvatar[data-se-faces] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.ChatRoomMultiFriendAvatar[data-se-faces="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ChatRoomMultiFriendAvatar[data-se-faces] > .MultiAvatar {
+  position: static !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+/* Three: the first shown face down the left */
+.ChatRoomMultiFriendAvatar[data-se-faces="3"] > :not([data-se-bare]):not(:not([data-se-bare]) ~ *) {
+  grid-row: span 2;
 }

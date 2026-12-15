@@ -3,22 +3,29 @@
  * paired with brew-hub.css, laid out like the other Millennium pages.
  *
  * The plugin's React owns every node, so nothing of its is moved or rebuilt. This marks the view
- * on the root ([data-se-bh] grid / detail), sizes the root to the window (--se-bh-h, through
- * millennium-pages.js's fillHeight), hides the cards off the current page ([data-se-bh-hide]:
- * a mark of its own, as leaving another Millennium page clears that page's data-se-hide across
- * the window) and adds four theme elements as the root's last children, where React's updates
+ * on the root ([data-se-bh] grid / unofficial / detail: Unofficial, 1.2 and later, is the tab of
+ * plugins added from GitHub, told by its add field, never by its localized name), sizes the
+ * root to the window (--se-bh-h, through millennium-pages.js's fillHeight), hides the cards off
+ * the current page ([data-se-bh-hide]: a mark of its own, as leaving another Millennium page
+ * clears that page's data-se-hide across the window) and adds four theme elements as the root's last children, where React's updates
  * never touch them ([data-se-bh-own]):
  * - the page title: a .DialogHeader with its sub-line, so it is every settings page's title. Its
  *   words are the page's entry in the settings dialog's MILL_PAGES list, which also gives the
  *   page its sidebar icon and the sub-line on the dialog's own passes;
- * - the segmented track behind the Themes | Plugins tabs, whose labels read "Themes 27"
+ * - the segmented track behind the Themes | Plugins | Unofficial tabs, whose labels read "Themes 27"
  *   ([data-se-name] / [data-se-count], drawn by brew-hub.css);
  * - a Sort dropdown standing in for the plugin's sort pills (choosing clicks the pill, so the
  *   plugin still does the sorting);
  * - the pager row: the pager and a Refresh that presses the plugin's own (hidden) and turns
  *   while it is busy. No label: the tab already says what is listed and how many. A page holds
  *   as many rows of cards as the window does; a new list (search, sort, tags, tab) goes back to
- *   page one.
+ *   page one. Unofficial isn't paged (a short list of the user's own, with a second list under
+ *   it): the page scrolls, and the row keeps only Refresh.
+ *
+ * Its own settings page (Millennium › Plugins › Brew Hub, .bhd-wrap): the section heads are
+ * role="button" with no tabindex, so the keyboard never reached them; given one, Enter and Space
+ * press them. Each row's Copy (a role="button" div whose only sign of working was the "… copied"
+ * strip) gives way to the theme's copy button (SE.copyButton), copying the row's selector.
  *
  * Classic script, listed after client/settings/millennium/ in client/loader.js: it reads the
  * icons and fillHeight from window.__seMillParts.
@@ -78,11 +85,12 @@
     const track = make('div', 'se-bh-track');
     track.setAttribute('aria-hidden', 'true');
 
+    const { t, esc } = SE;
     const sort = make(
       'div',
       'se-bh-sort',
-      `<button type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Sort by"><span></span>${icon('next')}</button>` +
-        '<div class="se-bh-menu" role="listbox" aria-label="Sort by"></div>'
+      `<button type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(t('Sort by'))}"><span></span>${icon('next')}</button>` +
+        `<div class="se-bh-menu" role="listbox" aria-label="${esc(t('Sort by'))}"></div>`
     );
     const sortBtn = sort.firstElementChild;
     const menu = sort.lastElementChild;
@@ -90,11 +98,11 @@
     const bar = make(
       'div',
       'se-mtool se-bh-bar',
-      '<div class="se-mpager" role="group" aria-label="Pages">' +
-        `<button type="button" data-step="-1" aria-label="Previous page">${icon('prev')}</button>` +
+      `<div class="se-mpager" role="group" aria-label="${esc(t('Pages'))}">` +
+        `<button type="button" data-step="-1" aria-label="${esc(t('Previous page'))}">${icon('prev')}</button>` +
         '<span aria-live="polite"></span>' +
-        `<button type="button" data-step="1" aria-label="Next page">${icon('next')}</button></div>` +
-        `<button type="button" class="se-bh-refresh" aria-label="Refresh" title="Refresh">${icon('reload')}</button>`
+        `<button type="button" data-step="1" aria-label="${esc(t('Next page'))}">${icon('next')}</button></div>` +
+        `<button type="button" class="se-bh-refresh" aria-label="${esc(t('Refresh'))}" title="${esc(t('Refresh'))}">${icon('reload')}</button>`
     );
     const pager = bar.querySelector('.se-mpager');
     const refresh = bar.querySelector('.se-bh-refresh');
@@ -171,38 +179,27 @@
       const list = options();
       const at = list.indexOf(doc.activeElement);
       const go = (i) => list[(i + list.length) % list.length]?.focus();
-      switch (e.key) {
-        case 'ArrowDown':
-          go(at + 1);
-          break;
-        case 'ArrowUp':
-          go(at - 1);
-          break;
-        case 'Home':
-          go(0);
-          break;
-        case 'End':
-          go(list.length - 1);
-          break;
-        case 'Enter':
-        case ' ':
-          if (at >= 0) choose(at);
-          break;
-        case 'Escape':
-          setOpen(false, true);
-          break;
-        case 'Tab':
-          setOpen(false);
-          return;
-        default:
-          return;
+      const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: list.length - 1 }[e.key];
+      if (to !== undefined) go(to);
+      else if (e.key === 'Enter' || e.key === ' ') {
+        if (at >= 0) choose(at);
+      } else if (e.key === 'Escape') setOpen(false, true);
+      else {
+        if (e.key === 'Tab') setOpen(false); // Tab and other keys: the browser's own
+        return;
       }
       e.preventDefault();
     }
 
     // The pager: one page of the cards the plugin shows, in its order
-    function syncPage() {
+    function syncPage(paged = true) {
       const list = cards();
+      if (!paged) {
+        listSig = null;
+        list.forEach((c) => SE.attr(c, HIDE, null));
+        SE.attr(pager, 'hidden', '');
+        return;
+      }
       const sig = list.map((c) => text(c.querySelector('.bh-name'))).join('\n');
       if (sig !== listSig) {
         listSig = sig;
@@ -214,7 +211,7 @@
       list.forEach((c, i) => SE.attr(c, HIDE, Math.floor(i / perPage) === page ? null : ''));
 
       SE.attr(pager, 'hidden', pages > 1 ? null : '');
-      SE.setText(where, `${page + 1} of ${pages}`);
+      SE.setText(where, t('{page} of {pages}', { page: page + 1, pages }));
       prev.disabled = page === 0;
       next.disabled = page === pages - 1;
     }
@@ -277,9 +274,16 @@
       if (!frame) frame = win.requestAnimationFrame(layout);
     };
 
+    function viewOf() {
+      if (root.querySelector(':scope > .bh-detail')) return 'detail';
+      if (root.querySelector(':scope > .bh-bar2 > .bh-addinput')) return 'unofficial';
+      return 'grid';
+    }
+
     function sync() {
-      const detail = Boolean(root.querySelector(':scope > .bh-detail'));
-      SE.attr(root, 'data-se-bh', detail ? 'detail' : 'grid');
+      const view = viewOf();
+      const detail = view === 'detail';
+      SE.attr(root, 'data-se-bh', view);
       const mine = [head, track, sort, bar];
       if (mine.some((el, i) => el !== root.children[root.children.length - mine.length + i])) root.append(...mine);
       if (detail) {
@@ -287,7 +291,7 @@
       } else {
         syncTabs();
         syncSort();
-        syncPage();
+        syncPage(view === 'grid');
         syncRefresh();
       }
       relayout();
@@ -310,12 +314,7 @@
         setOpen(false);
         win.removeEventListener('resize', relayout);
         if (frame) win.cancelAnimationFrame(frame);
-        sortBtn.removeEventListener('click', onSortClick);
-        sortBtn.removeEventListener('keydown', onSortKey);
-        menu.removeEventListener('click', onMenuClick);
-        menu.removeEventListener('keydown', onMenuKey);
-        bar.removeEventListener('click', onBarClick);
-        for (const el of [head, track, sort, bar]) el.remove();
+        for (const el of [head, track, sort, bar]) el.remove(); // their listeners go with them
         for (const c of root.querySelectorAll(`.bh-card[${HIDE}]`)) c.removeAttribute(HIDE);
         for (const t of root.querySelectorAll('.bh-tab[data-se-name]')) {
           t.removeAttribute('data-se-name');
@@ -329,9 +328,76 @@
 
   const views = SE.mount('Brew Hub', () => document.querySelectorAll(ROOT), create, { scope: '.MillenniumSettings' });
 
+  /* ---------- The plugin's settings page ---------- */
+
+  const SETTINGS = '.MillenniumSettings .bhd-wrap';
+  const HEAD = '.bhd-head[role="button"]';
+  const SWAPPED = 'data-se-bhd-copy'; // a plugin Copy with the theme's beside it (hidden, brew-hub-settings.css)
+
+  function createSettings(wrap) {
+    const heads = new Set(); // heads given a tabindex here
+    const copies = new Map(); // the theme's copy button → the plugin's Copy it stands in for
+
+    function sync() {
+      for (const head of wrap.querySelectorAll(`${HEAD}:not([tabindex])`)) {
+        head.tabIndex = 0;
+        heads.add(head);
+      }
+      // A button whose plugin Copy React replaced goes; the new Copy gets its own
+      for (const [button, copy] of copies) {
+        if (button.isConnected && copy.isConnected && button.previousElementSibling === copy) continue;
+        button.remove();
+        copy.removeAttribute(SWAPPED);
+        copies.delete(button);
+      }
+      if (typeof SE.copyButton !== 'function') return;
+      for (const copy of wrap.querySelectorAll(`.bhd-copy:not([${SWAPPED}])`)) {
+        const sel = copy.closest('.bhd-item')?.querySelector('.bhd-sel');
+        if (!sel) continue;
+        const button = SE.copyButton({ text: () => text(sel), label: SE.t('Copy selector') });
+        button.setAttribute('data-tone', 'button');
+        button.setAttribute(OWN, '');
+        copy.setAttribute(SWAPPED, '');
+        copy.after(button);
+        copies.set(button, copy);
+      }
+    }
+
+    function onKey(e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const head = e.target.closest?.(HEAD);
+      if (!head || !wrap.contains(head)) return;
+      e.preventDefault();
+      head.click();
+    }
+
+    wrap.addEventListener('keydown', onKey);
+    const changes = SE.onChange(wrap, sync, { ignore: isOwn });
+    sync();
+
+    return {
+      destroy() {
+        changes.disconnect();
+        wrap.removeEventListener('keydown', onKey);
+        for (const head of heads) head.removeAttribute('tabindex');
+        for (const [button, copy] of copies) {
+          button.remove();
+          copy.removeAttribute(SWAPPED);
+        }
+        heads.clear();
+        copies.clear();
+      },
+    };
+  }
+
+  const settingsViews = SE.mount('Brew Hub settings', () => document.querySelectorAll(SETTINGS), createSettings, {
+    scope: '.MillenniumSettings',
+  });
+
   window[KEY] = {
     destroy() {
       views.destroy();
+      settingsViews.destroy();
       delete window[KEY];
     },
   };

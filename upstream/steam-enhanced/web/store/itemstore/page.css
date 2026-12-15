@@ -1,0 +1,182 @@
+/*
+ * A game's item store (/itemstore/<appid>/ and an item's page /itemstore/<appid>/detail/<id>):
+ * Steam's layout, the theme's look.
+ *
+ *   - Page: the theme's page colour, the item's name as a page heading, the tabs underlined in
+ *     the accent.
+ *   - Items: each a card (grid tiles and list rows alike), its icon on the page's surface,
+ *     outlined on hover; a discount as the price chip's green badge, Owned a soft green strip.
+ *   - An item's page: its art on a surface, the preview strip rounded, the market box a card.
+ *   - The option dropdown: a field, its list the theme's popup panel.
+ *
+ * Classes are Steam's (SteamTracking: store.steampowered.com/public/css/v6/itemstore.css). Rules
+ * use html.se-store-itemstore:not(#se-none) for ID-level weight over Steam's sheets.
+ */
+
+/* ---------- Page ---------- */
+
+html.se-store-itemstore:not(#se-none) body {
+  background: var(--se-bg);
+}
+
+html.se-store-itemstore:not(#se-none) .page_content.with_background {
+  background: none;
+}
+
+html.se-store-itemstore:not(#se-none) h2.pageheader.itemtitle,
+html.se-store-itemstore:not(#se-none) .item_store_home_header {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading);
+}
+
+html.se-store-itemstore:not(#se-none) .pageHeaderCapsule {
+  border-radius: var(--se-radius-md);
+  box-shadow: none;
+}
+
+html.se-store-itemstore:not(#se-none) .itemstore_tabarea .itemstore_tab .tab_content {
+  color: var(--se-text-muted);
+  font: var(--se-type-control);
+}
+
+html.se-store-itemstore:not(#se-none) .itemstore_tabarea .itemstore_tab .tab_content:hover,
+html.se-store-itemstore:not(#se-none) .itemstore_tabarea .itemstore_tab.active .tab_content {
+  color: var(--se-text-strong);
+}
+
+html.se-store-itemstore:not(#se-none) .itemstore_tabarea .itemstore_tab.active {
+  border-bottom-color: var(--se-accent);
+}
+
+/* ---------- Items ---------- */
+
+html.se-store-itemstore:not(#se-none) .item_def_row_item,
+html.se-store-itemstore:not(#se-none) .item_def_grid_item {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  transition: box-shadow var(--se-dur);
+}
+
+html.se-store-itemstore:not(#se-none) .item_def_row_item:hover,
+html.se-store-itemstore:not(#se-none) .item_def_grid_item:hover {
+  border: 0;
+  box-shadow: var(--se-edge-lift);
+}
+
+html.se-store-itemstore:not(#se-none) .item_def_icon_container {
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+}
+
+html.se-store-itemstore:not(#se-none) .item_def_icon,
+html.se-store-itemstore:not(#se-none) .item_def_grid_item .item_def_icon:hover {
+  border-color: transparent;
+}
+
+html.se-store-itemstore:not(#se-none) .item_def_name {
+  color: var(--se-text);
+}
+
+html.se-store-itemstore:not(#se-none) .item_def_desc,
+html.se-store-itemstore:not(#se-none) .special_tags,
+html.se-store-itemstore:not(#se-none) .market_commodity_explanation,
+html.se-store-itemstore:not(#se-none) .content_desc_disclaimer {
+  color: var(--se-text-muted);
+}
+
+html.se-store-itemstore:not(#se-none) .item_def_price_original {
+  color: var(--se-text-faint);
+}
+
+html.se-store-itemstore:not(#se-none) .item_def_discount {
+  border-radius: var(--se-radius-xs);
+  background: var(--se-cart);
+  color: var(--se-price-pct-ink);
+}
+
+html.se-store-itemstore:not(#se-none) .item_owned {
+  background: color-mix(in srgb, var(--se-success) 22%, var(--se-surface));
+  color: var(--se-text-strong);
+}
+
+/* Paging */
+html.se-store-itemstore:not(#se-none) .ItemDefs_paging {
+  border-radius: var(--se-radius-md);
+  background: none;
+}
+
+html.se-store-itemstore:not(#se-none) .ItemDefs_paging_summary,
+html.se-store-itemstore:not(#se-none) .ItemDefs_paging_pagelink {
+  color: var(--se-text-faint);
+}
+
+html.se-store-itemstore:not(#se-none) .ItemDefs_paging_pagelink.active {
+  color: var(--se-accent);
+}
+
+/* ---------- An item's page ---------- */
+
+html.se-store-itemstore:not(#se-none) .item_def_image_container {
+  overflow: hidden;
+  border-radius: var(--se-card-radius);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-itemstore:not(#se-none) .workshop_previews_scroll,
+html.se-store-itemstore:not(#se-none) #market_info_ctn {
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-itemstore:not(#se-none) .workshop_preview {
+  overflow: hidden;
+  border-radius: var(--se-radius-sm);
+}
+
+html.se-store-itemstore:not(#se-none) .workshop_preview:hover,
+html.se-store-itemstore:not(#se-none) .workshop_preview.selected {
+  border-color: var(--se-accent);
+}
+
+/* ---------- The option dropdown ---------- */
+
+html.se-store-itemstore:not(#se-none) .dselect_container button.trigger,
+html.se-store-itemstore:not(#se-none) .dselect_container button.activetrigger {
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text);
+}
+
+html.se-store-itemstore:not(#se-none) .dselect_container button.trigger:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-store-itemstore:not(#se-none) .dropcontainer ul {
+  padding: var(--se-menu-pad);
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+}
+
+html.se-store-itemstore:not(#se-none) .dropcontainer ul li a {
+  border-radius: var(--se-menu-item-radius);
+  background: none;
+  color: var(--se-text-dim);
+}
+
+html.se-store-itemstore:not(#se-none) .dselect_container .dropcontainer a.highlighted_selection {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}

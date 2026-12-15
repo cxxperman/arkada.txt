@@ -1,6 +1,6 @@
 /*
  * Column resize: the drag handle on a column's edge, for the columns whose width is a setting
- * ("Game list width" and "Friends dock width": Fixed | Adjustable, skin.json Conditions).
+ * ("Game list width" and "Friends dock width": Fixed | Adjustable, client/shared/settings/settings.js).
  *
  * The handle writes the width to a user variable on <html> (--se-list-w-user, --se-fd-w-user)
  * and to localStorage, as a share of the window: the variable is a clamp() of that share in vw
@@ -14,29 +14,90 @@
  * goes back to the default width. Drawn as a seam along the edge and a grip bar with three
  * dots, plus a width chip while held or focused (client/shared/column-resize.css); the held
  * handle carries [data-dragging].
+ *
+ * SE.columns: the two columns themselves, what each is kept under, its limits and the window width
+ * it folds at (list, dock).
  */
 ((SE) => {
   if (!SE || SE.columnResize) return;
 
+  const COLUMNS = {
+    list: {
+      col: 'list',
+      side: 'right',
+      cssVar: '--se-list-w-user',
+      storageKey: 'se-list-w',
+      hiddenKey: 'se-list-hidden',
+      min: 260,
+      max: { px: 560, share: 0.4 },
+      foldAt: 1000, // hides (client/navigation/title-bar.js)
+    },
+    dock: {
+      col: 'dock',
+      side: 'left',
+      cssVar: '--se-fd-w-user',
+      storageKey: 'se-fd-w',
+      hiddenKey: 'se-fdock-hidden',
+      modeKey: 'se-fdock', // open | rail
+      min: 280,
+      max: { px: 520, share: 0.4 },
+      foldAt: 1400, // folds to its rail (client/friends/dock/ui.js)
+    },
+  };
+
   const STEP = 16;
   const STEP_BIG = 64;
 
+  const kept = (key) => {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null; /* storage refused: as if nothing was kept */
+    }
+  };
+
   // The saved share of the window's width; an older px width (over 1) becomes one ({ legacy })
   const readStored = (key) => {
-    try {
-      const value = Number(localStorage.getItem(key));
-      if (!Number.isFinite(value) || value <= 0) return null;
-      return value > 1 ? { share: value / innerWidth, legacy: true } : { share: value, legacy: false };
-    } catch {
-      return null;
-    }
+    const value = Number(kept(key));
+    if (!Number.isFinite(value) || value <= 0) return null;
+    return value > 1 ? { share: value / innerWidth, legacy: true } : { share: value, legacy: false };
   };
 
   const writeStored = (key, value) => {
     try {
       if (value == null) localStorage.removeItem(key);
       else localStorage.setItem(key, String(value));
-    } catch {}
+    } catch { /* storage refused (full or blocked): kept in memory only */ }
+  };
+
+  // A share of the window's width as the column's width, held to its least and most
+  const widthCSS = ({ min, max }, share) =>
+    `clamp(${min}px, ${(share * 100).toFixed(3)}vw, min(${max.px}px, ${max.share * 100}vw))`;
+
+  // The dragged widths at once, before a column's handle is made, so the columns open at them
+  for (const spec of Object.values(COLUMNS)) {
+    const stored = readStored(spec.storageKey);
+    if (stored) SE.cssVar(document.documentElement, spec.cssVar, widthCSS(spec, stored.share));
+  }
+
+  SE.columns = { ...COLUMNS };
+
+  // A resize handle: the seam along the edge, the grip bar with its three dots, and the width chip
+  // shown while held (its last child). The columns' and Home's panel edges (board-resize.js)
+  SE.columnHandle = (col, side, label) => {
+    const handle = document.createElement('div');
+    handle.className = 'se-col-resize';
+    handle.dataset.col = col;
+    handle.dataset.side = side;
+    handle.tabIndex = 0;
+    handle.setAttribute('role', 'separator');
+    handle.setAttribute('aria-orientation', 'vertical');
+    handle.setAttribute('aria-label', label);
+    handle.innerHTML =
+      '<span class="se-col-seam"></span>' +
+      '<span class="se-col-grip"><i></i><i></i><i></i></span>' +
+      '<span class="se-col-chip" aria-hidden="true"></span>';
+    return handle;
   };
 
   /**
@@ -54,19 +115,7 @@
    */
   SE.columnResize = (spec) => {
     const root = document.documentElement;
-    const handle = document.createElement('div');
-    handle.className = 'se-col-resize';
-    handle.dataset.col = spec.col;
-    handle.dataset.side = spec.side;
-    handle.tabIndex = 0;
-    handle.setAttribute('role', 'separator');
-    handle.setAttribute('aria-orientation', 'vertical');
-    handle.setAttribute('aria-label', spec.label);
-    // Seam along the edge, the grip bar with its three dots, and the width chip shown while held
-    handle.innerHTML =
-      '<span class="se-col-seam"></span>' +
-      '<span class="se-col-grip"><i></i><i></i><i></i></span>' +
-      '<span class="se-col-chip" aria-hidden="true"></span>';
+    const handle = SE.columnHandle(spec.col, spec.side, spec.label);
     const chip = handle.lastElementChild;
 
     // The width set, as a share of the window's width (null: the column's default)
@@ -83,30 +132,24 @@
     const toShare = (px) => hold(px) / innerWidth;
     const SHARE_DIGITS = 5;
 
-    const showWidth = (px) => {
-      chip.textContent = `${Math.round(px)} px`;
-    };
+    const showWidth = (px) => SE.setText(chip, `${Math.round(px)} px`);
 
     const apply = (value) => {
       share = value;
       if (drag || handle.matches(':focus-visible')) showWidth(widthNow());
-      const vw = value == null ? null : (value * 100).toFixed(3);
-      SE.cssVar(
-        root,
-        spec.cssVar,
-        vw == null ? null : `clamp(${spec.min}px, ${vw}vw, min(${spec.max.px}px, ${spec.max.share * 100}vw))`
-      );
-      handle.setAttribute('aria-valuemin', String(spec.min));
-      handle.setAttribute('aria-valuemax', String(Math.round(maxNow())));
-      if (value == null) handle.removeAttribute('aria-valuenow');
-      else handle.setAttribute('aria-valuenow', String(Math.round(widthNow())));
+      SE.cssVar(root, spec.cssVar, value == null ? null : widthCSS(spec, value));
+      SE.attr(handle, 'aria-valuemin', spec.min);
+      SE.attr(handle, 'aria-valuemax', Math.round(maxNow()));
+      SE.attr(handle, 'aria-valuenow', value == null ? null : Math.round(widthNow()));
     };
 
+    // The width a queued frame will draw, kept so a release before that frame saves it
+    let pending = null;
     const applySoon = (value) => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
+      pending = value;
+      if (!frame) frame = requestAnimationFrame(() => {
         frame = 0;
-        apply(value);
+        apply(pending);
       });
     };
 
@@ -135,6 +178,11 @@
       drag = null;
       handle.removeAttribute('data-dragging');
       root.removeAttribute('data-se-col-resizing');
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        apply(pending);
+      }
       commit();
     };
 

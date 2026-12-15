@@ -14,7 +14,6 @@
   border: 0;
   text-align: start;
   color: var(--se-text);
-  font-family: var(--se-font);
   font-size: inherit;
   cursor: pointer;
 }

@@ -1,6 +1,6 @@
 /*
  * Web base: what every page on every site the theme loads on shares (Store, Community,
- * Support, Checkout: html.se-store, .se-community, .se-help, .se-checkout, set by each site's
+ * Support: html.se-store, .se-community, .se-help, set by each site's
  * loader before any stylesheet). Tokens are core/tokens.css, loaded just before this file.
  */
 
@@ -8,9 +8,9 @@
 
 /* Reduced motion: no animation or transition anywhere the theme reaches. */
 @media (prefers-reduced-motion: reduce) {
-  html:is(.se-store, .se-community, .se-help, .se-checkout) *,
-  html:is(.se-store, .se-community, .se-help, .se-checkout) *::before,
-  html:is(.se-store, .se-community, .se-help, .se-checkout) *::after {
+  html:is(.se-store, .se-community, .se-help) *,
+  html:is(.se-store, .se-community, .se-help) *::before,
+  html:is(.se-store, .se-community, .se-help) *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
@@ -30,45 +30,119 @@
   }
 }
 
+/* Something arriving, a plain fade in, and a countdown filling from its start edge: the client's
+   se-fade-in and se-fill (core/motion.css), under the same names */
+@keyframes se-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes se-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Something live, breathing at half strength: the client's se-pulse (core/motion.css) */
+@keyframes se-pulse {
+  50% {
+    opacity: .35;
+  }
+}
+
 /* One keyboard focus ring for every control, Steam's and the theme's (text fields keep their own). */
-html:is(.se-store, .se-community, .se-help, .se-checkout):not(#se-none) :is(a, button, select, [role="button"], [tabindex]):not(input, textarea):focus-visible {
+html:is(.se-store, .se-community, .se-help):not(#se-none) a:not(.se-none):not(input, textarea):focus-visible,
+html:is(.se-store, .se-community, .se-help):not(#se-none) button:not(.se-none):not(input, textarea):focus-visible,
+html:is(.se-store, .se-community, .se-help):not(#se-none) select:not(.se-none):not(input, textarea):focus-visible,
+html:is(.se-store, .se-community, .se-help):not(#se-none) [role="button"]:not(input, textarea):focus-visible,
+html:is(.se-store, .se-community, .se-help):not(#se-none) [tabindex]:not(input, textarea):focus-visible {
   outline: var(--se-focus-outline) !important;
   outline-offset: var(--se-focus-offset);
 }
 
 /* ---------- Breadcrumbs ----------
  * Steam's trail above a page's title (.breadcrumbs; .forum_breadcrumbs on discussions), one look
- * on every site: small faint text, the links a step brighter and white on hover, the current page
- * between. Pages keep only their own spacing. Two designs of their own are left out: the glass
+ * on every site: small faint text, the links a step brighter and white on hover, a chevron between
+ * them (where Steam wraps its ">": Community and Support; the Store writes it as bare text, kept),
+ * the current page a chip at the end. Pages keep only their own spacing. Two designs of their own are left out: the glass
  * pills over the app page's hero (web/store/app/hero.css) and the trail under a guide's header
  * card (web/community/guide/page.css).
  * !important: Steam's own rules (store, community and help CSS) set color, font and
  * text-transform on the trail and its links, inline on some pages.
  */
-html:is(.se-store, .se-community, .se-help, .se-checkout):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) {
+html:is(.se-store, .se-community, .se-help):not(.se-app-hero-on, #se-none) .breadcrumbs:not(.sharedfiles_item_page_header + .breadcrumbs),
+html:is(.se-store, .se-community, .se-help):not(.se-app-hero-on, #se-none) .forum_breadcrumbs:not(.sharedfiles_item_page_header + .breadcrumbs) {
+  /* One row, its parts centred on it a gap apart (Steam's spaces around its ">" were uneven).
+     The links take the trail's font (below), so their words and the chip's sit on one line */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--se-space-1) var(--se-space-2);
   color: var(--se-text-faint) !important;
   font: var(--se-type-small) !important;
   letter-spacing: .02em;
   text-transform: none !important;
 }
 
-html:is(.se-store, .se-community, .se-help, .se-checkout):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) .blockbg {
+html:is(.se-store, .se-community, .se-help):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) .blockbg {
   padding: 0 !important;
   background: none !important;
 }
 
-html:is(.se-store, .se-community, .se-help, .se-checkout):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) a {
+html:is(.se-store, .se-community, .se-help):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) a {
   color: var(--se-text-muted) !important;
+  font: inherit !important; /* Steam's forums.css gives the links a font of their own (12px) */
   text-decoration: none !important;
   transition: color var(--se-dur);
 }
 
-html:is(.se-store, .se-community, .se-help, .se-checkout):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) a:hover {
+/* The links' box spacing: a forum's came to 8px over and 12px under (a rule of Steam's the
+   inspector can't read), setting their words 2px over the row's middle, the chevrons' and the
+   chip's. :not(#se-none) for an id's weight over it */
+html:is(.se-store, .se-community, .se-help):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) a:not(#se-none) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html:is(.se-store, .se-community, .se-help):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) a:hover {
   color: var(--se-white) !important;
 }
 
-html:is(.se-store, .se-community, .se-help, .se-checkout):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) .breadcrumb_current_page {
-  color: var(--se-text-dim) !important;
+html:is(.se-store, .se-community, .se-help):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) .breadcrumb_current_page {
+  display: inline-block;
+  padding: var(--se-space-half) var(--se-space-2);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text) !important;
+}
+
+/* !important: Steam's own rules (community and help CSS) set color, font, margin, padding */
+html:is(.se-store, .se-community, .se-help):not(.se-app-hero-on, #se-none) :is(.breadcrumbs, .forum_breadcrumbs):not(.sharedfiles_item_page_header + .breadcrumbs) .breadcrumb_separator {
+  display: inline-block;
+  width: var(--se-icon-xs);
+  height: var(--se-icon-xs);
+  margin: 0 !important;
+  padding: 0 !important;
+  background: currentColor;
+  color: var(--se-text-faint) !important;
+  font-size: 0 !important;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  rotate: -90deg; /* core's chevron points down */
+}
+
+/* ---------- Text links ----------
+ * Every text link on the theme's sites hovers bright, on hover and keyboard focus. A text link
+ * is an <a> holding no picture or block (not a cover, a row or a card) and not dressed as a button,
+ * tab, tag, chip, pill or menu item (by its class or role), nor the review score's pill, nor one
+ * of Steam's links the theme draws as a chip or button (a game page's link bar, "See all
+ * languages", Points Shop's View all, the Deck block's Learn more, Accessibility Features'
+ * chips), nor a
+ * bar's link (the site's header, the store bar, breadcrumbs), which keep their own hover.
+ * !important: Steam's and the theme's own link colours on each page. */
+html:is(.se-store, .se-community, .se-help):not(#se-none) a[href]:not([class*="btn"], [class*="button"], [class*="tab"], [class*="tag"], [class*="chip"], [class*="pill"], [class*="menu"], [role="button"], [role="tab"], [role="menuitem"], .se-review, .linkbar, .all_languages, .communitylink_achivement_plusmore, [data-featuretarget="deck-verified-results"] a, [data-featuretarget="store-sidebar-accessibility-info"] a, :has(img, svg, picture, video, canvas, div, ul)):not(nav a, header a, #global_header a, #store_nav_area a, [data-se-nav] a, .breadcrumbs a):is(:hover, :focus-visible) {
+  color: var(--se-text-strong) !important;
 }
 
 /* ---------- Footer ----------
@@ -77,7 +151,7 @@ html:is(.se-store, .se-community, .se-help, .se-checkout):not(.se-app-hero-on, #
  * translucent blue. The same React footer closes Community and Support pages, so it applies
  * on every site the theme loads on.
  */
-html:is(.se-store, .se-community, .se-help, .se-checkout):not(#se-none) #footer {
+html:is(.se-store, .se-community, .se-help):not(#se-none) #footer {
   --footer-bg-color: var(--se-bg);
   background-color: var(--se-bg) !important;
   box-shadow: var(--se-rule-top);
@@ -95,25 +169,59 @@ html.se-store:not(#se-none) #footer a:hover {
 
 /*
  * The "•••" options button on a capsule or upload (store.css .ds_options, shared_global.css
- * .ugc_options): a glass circle with three dots, accent when pointed at. One look on every site.
+ * .ugc_options; the React tiles' ._7U7Xu4nDCJA-, its svg hidden): a glass rounded square with duotone
+ * dots, accent when pointed at. One look on every site.
  */
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options > div,
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options > div,
+html.se-store-rows:not(#se-none) button._7U7Xu4nDCJA-,
 html.se-community-ui:not(#se-none) .ugc_options > div {
-  position: static;
-  width: var(--se-hit);
-  height: var(--se-hit);
-  border-radius: 50%;
-  background: var(--se-icon-dots-light) center / var(--se-icon-glyph) no-repeat, var(--se-glass-chip);
+  position: relative; /* for its hit area (::after) */
+  display: grid;
+  place-items: center;
+  width: var(--se-corner-h);
+  height: var(--se-corner-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-glass-chip);
   backdrop-filter: var(--se-blur-chip);
   box-shadow: inset 0 0 0 1px var(--se-glass-chip-line), var(--se-shadow-sm);
+  color: var(--se-text);
 }
 
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options:is(:hover, :focus-within) > div,
+/* Its hit area, never under the 32px minimum however small the corner chips are drawn */
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options > div::after,
+html.se-store-rows:not(#se-none) button._7U7Xu4nDCJA-::after,
+html.se-community-ui:not(#se-none) .ugc_options > div::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (var(--se-corner-h) - var(--se-hit)) / 2);
+}
+
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options > div::before,
+html.se-store-rows:not(#se-none) button._7U7Xu4nDCJA-::before,
+html.se-community-ui:not(#se-none) .ugc_options > div::before {
+  content: "";
+  width: var(--se-icon-glyph);
+  height: var(--se-icon-glyph);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-dots-duo) center / contain no-repeat;
+  mask: var(--se-icon-dots-duo) center / contain no-repeat;
+}
+
+html.se-store-rows:not(#se-none) button._7U7Xu4nDCJA- > svg {
+  display: none;
+}
+
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options:is(:hover, :focus-within) > div,
+html.se-store-rows:not(#se-none) button._7U7Xu4nDCJA-:is(:hover, :focus-visible),
 html.se-community-ui:not(#se-none) .ugc_options:is(:hover, :focus-within) > div {
-  background: var(--se-icon-dots-ink) center / var(--se-icon-glyph) no-repeat, var(--se-accent);
+  background: var(--se-accent);
+  color: var(--se-bg-ink);
 }
 
-html:is(.se-store-rows, .se-store-dlc, .se-store-search):not(#se-none) .ds_options:active > div,
+html:is(.se-store-rows, .se-store-creator, .se-store-search, .se-store-curators, .se-store-communityrecs, .se-store-app, .se-store-package):not(#se-none) .ds_options:active > div,
+html.se-store-rows:not(#se-none) button._7U7Xu4nDCJA-:active,
 html.se-community-ui:not(#se-none) .ugc_options:active > div {
   transform: scale(var(--se-press-scale));
 }

@@ -14,13 +14,16 @@
   max-width: 620px;
 }
 
-[data-se-hs][data-se-hs-narrow] .se-hs-name {
-  font-size: 46px;
-}
+/* A portrait window has the height for the full-size name and logo (stage-hero.css) */
+@media (orientation: landscape) {
+  [data-se-hs][data-se-hs-narrow] .se-hs-name {
+    font-size: 46px;
+  }
 
-[data-se-hs][data-se-hs-narrow] .se-hs-logo {
-  min-height: 80px;
-  max-height: 130px;
-  max-width: 100%;
+  [data-se-hs][data-se-hs-narrow] .se-hs-logo {
+    min-height: 80px;
+    max-height: 130px;
+    max-width: 100%;
+  }
 }
 

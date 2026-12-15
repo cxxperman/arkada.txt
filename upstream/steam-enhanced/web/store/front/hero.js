@@ -19,11 +19,12 @@
   const web = window.__seWeb;
 
   web.define((dom) => {
-    const { el, scope, squash } = dom;
+    const { el, scope, squash, t } = dom;
     const life = scope();
 
     const AUTOPLAY_MS = 7000;
     const MAX_SLIDES = 10;
+    const NAME_WAIT_MS = 2500; // the most a slide waits for its logo before its title shows
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     /* ---------- Data: read Steam's featured capsules ---------- */
@@ -49,7 +50,7 @@
       }
 
       const tags = [...main.querySelectorAll('.tags > *')].map((node) => squash(node.textContent)).filter(Boolean);
-      if (tags.length) return { kind: 'tags', lead: 'Because you play', tags };
+      if (tags.length) return { kind: 'tags', lead: t('Because you play'), tags };
 
       const clone = main.cloneNode(true);
       clone.querySelectorAll('img').forEach((node) => node.remove());
@@ -76,35 +77,32 @@
     };
 
     /*
-     * Asset folders for an app. Older art lives at apps/<id>/<file>; newer uploads at
-     * apps/<id>/<hash>/<file>. Logos aren't in any store API and newer ones sit under their own
-     * per-file hash, so only older games resolve here; the rest come from the library art lookup
-     * or fall back to the store capsule, which carries the game's logo.
+     * The game a slide is for: the app its link opens (store.steampowered.com/app/<id>), else
+     * the first of its data-ds-appid. A promotion (the Steam Awards, a sale) links to its own page
+     * and names app 0 or an advertising app (its store details' type, applyStoreDetails). A bundle
+     * or package links to /bundle/ or /sub/ and lists every app in it in data-ds-appid beside its
+     * data-ds-bundleid / -packageid (Steam's dynamicstore.js): no game, so no game art, wishlist
+     * or lookups.
      */
-    const ASSET_PATH = /^(https:\/\/[^/]+\/store_item_assets\/steam\/apps\/\d+\/)([0-9a-f]{16,}\/)?/i;
-
-    const assetFolders = (...urls) => {
-      const folders = new Set();
-      for (const url of urls) {
-        const match = ASSET_PATH.exec(url ?? '');
-        if (!match) continue;
-        folders.add(match[1]);
-        if (match[2]) folders.add(match[1] + match[2]);
-      }
-      return [...folders];
+    const appOf = (link) => {
+      const ds = link?.dataset;
+      const listed = ds?.dsBundleid || ds?.dsPackageid ? null : ds?.dsAppid?.split(',')[0]?.trim();
+      const id = /\/app\/(\d+)/.exec(link?.href ?? '')?.[1] ?? listed;
+      return id && /^[1-9]\d*$/.test(id) ? id : null;
     };
 
     /* ---------- Remote data, cached per app ---------- */
 
     /*
-     * Logos and library heroes sit under per-file hashes that only the app's PICS info lists
-     * (common.library_assets_full); api.steamcmd.net serves that publicly with open CORS. Short
-     * descriptions and full screenshot lists come from the store's own /api/appdetails. Both are
-     * cached in localStorage: hits for a week, misses for a day. Fetched only for the slide on
-     * screen and the next one.
+     * Art is never guessed from file names alone: the CDN answers some missing files with a 1×1
+     * picture instead of an error, so each candidate is loaded first (dom.firstLoaded). A slide
+     * starts from the images its own capsule shows, then takes the game's library hero (the
+     * Store's own API, its current file first: dom.artURLs) and logo (dom.logoURL), and
+     * the header, background, short description and screenshots
+     * from the store's own /api/appdetails, and its type (a sale's advertising app is a
+     * promotion). Both are cached in localStorage: hits for a week, the details' misses for a day. Fetched only
+     * for the slide on screen and the next one.
      */
-    const APPINFO_URL = 'https://api.steamcmd.net/v1/info/';
-    const ASSET_BASE = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/';
     const TTL_MS = 7 * 24 * 60 * 60 * 1000;
     const MISS_TTL_MS = 24 * 60 * 60 * 1000;
     const FETCH_TIMEOUT_MS = 6000;
@@ -113,7 +111,7 @@
       let entries = {};
       try {
         entries = JSON.parse(localStorage.getItem(key) ?? '{}') ?? {};
-      } catch {}
+      } catch { /* storage unreadable: the default stands */ }
       const now = Date.now();
       for (const [appid, entry] of Object.entries(entries)) {
         if (!entry || now - entry.at > (isHit(entry) ? TTL_MS : MISS_TTL_MS)) delete entries[appid];
@@ -132,11 +130,6 @@
     /** Steam's language name for this page (e.g. "english"). */
     const pageLanguage = /(?:^|;\s*)Steam_Language=([a-z]+)/.exec(document.cookie)?.[1] ?? 'english';
 
-    const pickLocalized = (map) => {
-      if (!map || typeof map !== 'object') return null;
-      return map[pageLanguage] ?? map.english ?? Object.values(map).find((value) => typeof value === 'string') ?? null;
-    };
-
     const fetchJson = async (url, options) => {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -149,20 +142,27 @@
       }
     };
 
-    const artCache = createCache('se-store-library-art-v1', (entry) => Boolean(entry.logo || entry.hero));
-    const detailsCache = createCache(`se-store-details-v1-${pageLanguage}`, (entry) => Boolean(entry.description || entry.shots?.length));
+    // The library hero alone: the logo is kept by dom.logoURL. v3's older entries hold one too, unread
+    const artCache = createCache('se-store-library-art-v3', (entry) => Boolean(entry.hero));
+    // A game's hero and logo when both are known already, at once
+    const keptArt = (appid) => {
+      const entry = artCache.get(appid);
+      const logo = dom.keptLogo(appid);
+      return entry && logo !== undefined ? { hero: entry.hero, logo } : undefined;
+    };
+    const detailsCache = createCache(`se-store-details-v4-${pageLanguage}`, (entry) => Boolean(entry.description || entry.shots?.length || entry.header));
+    // Older versions' entries (details v1, 1.5.0's; v2 had no type; v3 no game; art v1 could hold a
+    // bare logo name), unused: dropped from storage
+    try {
+      for (const v of [1, 2, 3]) localStorage.removeItem(`se-store-details-v${v}-${pageLanguage}`);
+      for (const v of [1, 2]) localStorage.removeItem(`se-store-library-art-v${v}`);
+    } catch { /* storage refused: the old entries stay, unused */ }
 
     const fetchLibraryArt = async (appid) => {
-      try {
-        const assets = (await fetchJson(`${APPINFO_URL}${appid}`))?.data?.[appid]?.common?.library_assets_full;
-        const file = (asset) => pickLocalized(asset?.image2x) ?? pickLocalized(asset?.image);
-        const url = (name) => (name ? `${ASSET_BASE}${appid}/${name}` : null);
-        const art = { logo: url(file(assets?.library_logo)), hero: url(file(assets?.library_hero)) };
-        artCache.set(appid, art);
-        return art;
-      } catch {
-        return {}; // network/CSP failure: not cached, so the next visit retries
-      }
+      const [hero, logo] = await Promise.all([dom.firstLoaded(dom.artURLs(appid, 'hero')), dom.logoURL(appid)]);
+      // No art at all may be the network: not cached, so the next visit retries
+      if (logo || hero) artCache.set(appid, { hero });
+      return { logo, hero };
     };
 
     const decodeHtml = (html) => new DOMParser().parseFromString(html ?? '', 'text/html').body.textContent.trim();
@@ -172,8 +172,13 @@
         const url = `/api/appdetails?appids=${appid}&l=${encodeURIComponent(pageLanguage)}`;
         const data = (await fetchJson(url, { credentials: 'same-origin' }))?.[appid]?.data;
         const details = {
+          type: data?.type || '',
+          // A DLC's or soundtrack's game
+          game: data?.fullgame?.appid ? { appid: String(data.fullgame.appid), name: squash(data.fullgame.name) } : null,
           description: decodeHtml(data?.short_description),
           shots: (data?.screenshots ?? []).slice(0, 4).map((shot) => ({ thumb: shot.path_thumbnail, full: shot.path_full })),
+          header: data?.header_image || '',
+          background: data?.background_raw || data?.background || '',
         };
         detailsCache.set(appid, details);
         return details;
@@ -182,9 +187,25 @@
       }
     };
 
-    /** Fill a slide's description and top up its screenshots to four; true if anything changed. */
+    /*
+     * Fill a slide's description, top up its screenshots to four, and add the store's art after
+     * what the slide has (background, then header); true if anything changed. An advertising app (a sale's takeover) makes the
+     * slide a promotion.
+     */
     const applyStoreDetails = (slide, details) => {
       let changed = false;
+      if (details?.type === 'advertising' && !slide.promo) {
+        slide.promo = true;
+        changed = true;
+      }
+      slide.game ??= details?.game ?? null;
+      const add = (list, url) => {
+        if (!url || list.includes(url)) return;
+        list.push(url);
+        changed = true;
+      };
+      add(slide.art, details?.background);
+      add(slide.art, details?.header);
       if (details?.description && slide.description !== details.description) {
         slide.description = details.description;
         changed = true;
@@ -212,36 +233,54 @@
       return changed;
     };
 
+    /*
+     * A DLC seldom has a logo of its own (Steam lists none): its game's, with the rest of its name
+     * under it ("Barotrauma - Home & Harbor" → "Home & Harbor"), before its cover. True if set.
+     */
+    const plain = (name) => squash(name.replace(/[™®©]/g, ''));
+    const applyGameLogo = (slide, art) => {
+      if (slide.logo.length || !slide.game || !art?.logo) return false;
+      const name = plain(slide.title);
+      const game = plain(slide.game.name);
+      const shared = game && name.toLowerCase().startsWith(game.toLowerCase());
+      slide.logo.push(art.logo);
+      slide.under = shared ? name.slice(game.length).replace(/^[\s:–—-]+/, '') : name;
+      return true;
+    };
+
     const readSlide = (capsule) => {
-      const appid = capsule.dataset.dsAppid?.split(',')[0] ?? null;
+      const appid = appOf(capsule);
       const mainCapsule = capsule.querySelector('.main_capsule');
       const thumb = mainCapsule?.dataset.backgroundImageUrl ?? '';
-      const thumb2x = mainCapsule?.dataset.backgroundImage2xUrl ?? '';
       const shots = [...capsule.querySelectorAll('.screenshots > div')]
         .map((node) => node.dataset.backgroundImageUrl || /url\(["']?([^"')]+)/.exec(node.style.backgroundImage)?.[1])
         .filter(Boolean);
-      const folders = assetFolders(thumb, shots[0]);
       const full = (url) => url?.replace(/\.\d+x\d+\.jpg/, '.1920x1080.jpg');
       const slide = {
         appid,
         href: capsule.href,
         title: squash(capsule.querySelector('.app_name')?.textContent),
         reason: readReason(capsule),
+        promo: false,
         review: capsule.querySelector('.game_review_summary'),
         reviewCount: squash(capsule.querySelector('.review_count')?.textContent),
         price: readPrice(capsule),
         shots: shots.slice(0, 4).map((url) => ({ thumb: url, art: [full(url), url] })),
         description: '',
-        // Best art first; each candidate is tried in order on load error.
-        art: [...folders.map((folder) => `${folder}library_hero.jpg`), full(shots[0]), shots[0], thumb].filter(Boolean),
-        logo: folders.map((folder) => `${folder}logo.png`),
-        capsule: [thumb2x, thumb].filter(Boolean),
+        // Best art first; each candidate is tried in order on load error. The library hero and
+        // logo join from the lookups.
+        art: [full(shots[0]), shots[0], thumb].filter(Boolean),
+        logo: [],
+        game: null,
+        under: '', // the line under a borrowed logo (applyGameLogo)
         requested: false,
       };
       // Cached data applies before the first paint.
       if (appid) {
-        applyLibraryArt(slide, artCache.get(appid));
+        const art = keptArt(appid);
+        applyLibraryArt(slide, art);
         applyStoreDetails(slide, detailsCache.get(appid));
+        if (slide.game && art) applyGameLogo(slide, keptArt(slide.game.appid));
       }
       return slide;
     };
@@ -250,8 +289,10 @@
 
     /*
      * Load the first candidate that works into an image. A newer call on the same image settles
-     * the older one (false) instead of leaving it pending.
+     * the older one (false) instead of leaving it pending. A picture of PLACEHOLDER_PX or less
+     * counts as missing: the CDN answers some absent files with a 1×1 one.
      */
+    const PLACEHOLDER_PX = 8;
     const pending = new WeakMap();
     const loadFirst = (img, candidates) => {
       pending.get(img)?.(false);
@@ -267,7 +308,7 @@
         const next = () => {
           const src = queue.shift();
           if (!src) return settle(false);
-          img.onload = () => settle(true);
+          img.onload = () => (img.naturalWidth > PLACEHOLDER_PX && img.naturalHeight > PLACEHOLDER_PX ? settle(true) : next());
           img.onerror = next;
           img.src = src;
         };
@@ -277,13 +318,8 @@
 
     const renderReview = (slide) => {
       if (!slide.review) return null;
-      const tone = ['positive', 'mixed', 'negative'].find((name) => slide.review.classList.contains(name)) ?? 'neutral';
-      const count = slide.reviewCount.replace(/[()]/g, '').replace(/\s*Reviews?$/i, '');
-      return el('span', { class: `se-chip se-chip--review is-${tone}` }, [
-        el('span', { class: 'se-chip__dot', 'aria-hidden': 'true' }),
-        squash(slide.review.textContent),
-        count && el('span', { class: 'se-chip__muted', text: `${count} reviews` }),
-      ]);
+      const { chip, toneOf, countIn } = web.parts.review;
+      return chip({ tone: toneOf(slide.review), label: squash(slide.review.textContent), count: countIn(slide.reviewCount) });
     };
 
     const renderPrice = (node, price) => {
@@ -331,26 +367,27 @@
           el('span', { class: 'se-cinema__tab-name', text: slide.title }),
         ]),
       );
-      const tabBar = el('nav', { class: 'se-cinema__tabs', 'aria-label': 'Featured games' }, tabs);
+      const tabBar = el('nav', { class: 'se-cinema__tabs', 'aria-label': t('Featured games') }, tabs);
       const counter = el('span', { class: 'se-cinema__count' });
-      const label = el('div', { class: 'se-cinema__label' }, ['Featured & Recommended', counter]);
+      const label = el('div', { class: 'se-cinema__label' }, [t('Featured & Recommended'), counter]);
       const top = el('div', { class: 'se-cinema__top' }, [label, tabBar]);
       // Lives inside the active tab's track; moved on every slide change.
       const progress = el('span', { class: 'se-cinema__progress', 'aria-hidden': 'true' });
 
-      /* Lower left, on the art: the logo (or capsule, or title). */
+      /* Lower left, on the art: the logo (or the title). */
       const logo = el('img', { class: 'se-cinema__logo', alt: '', decoding: 'async' });
-      const capsuleArt = el('img', { class: 'se-cinema__capsule', alt: '', decoding: 'async' });
-      const title = el('h2', { class: 'se-cinema__title' });
-      const head = el('div', { class: 'se-cinema__head' }, [logo, capsuleArt, title]);
+      // A heading by role, not an <h2>: Steam's store styles h2 small and grey, over the hero's own size
+      const title = el('div', { class: 'se-cinema__title', role: 'heading', 'aria-level': '2' });
+      const under = el('div', { class: 'se-cinema__under', 'aria-hidden': 'true' });
+      const head = el('div', { class: 'se-cinema__head' }, [logo, under, title]);
 
       /* Bottom: one glass bar with facts, screenshots and the buy controls. */
       const meta = el('div', { class: 'se-cinema__meta' });
       const description = el('p', { class: 'se-cinema__desc' });
-      const shots = el('div', { class: 'se-cinema__shots', role: 'group', 'aria-label': 'Screenshots' });
+      const shots = el('div', { class: 'se-cinema__shots', role: 'group', 'aria-label': t('Screenshots') });
       const price = el('div', { class: 'se-cinema__price' });
       const cta = el('a', { class: 'se-cinema__cta' }, [
-        el('span', { text: 'View in store' }),
+        el('span', { text: t('View in store') }),
         el('span', { class: 'se-arrow-icon', 'aria-hidden': 'true' }),
       ]);
       const heart = el('button', { type: 'button', class: 'se-cinema__wish', 'aria-pressed': 'false', hidden: !wishlist.available() });
@@ -363,8 +400,8 @@
 
       const hero = el('section', {
         class: 'se-cinema',
-        'aria-roledescription': 'carousel',
-        'aria-label': 'Featured & Recommended',
+        'aria-roledescription': t('carousel'),
+        'aria-label': t('Featured & Recommended'),
         tabIndex: 0,
       }, [artA, artB, el('div', { class: 'se-cinema__scrim' }), top, head, bar]);
 
@@ -407,16 +444,16 @@
 
       const wished = new Map(); // appid → boolean, optimistic local state
       const renderWish = (slide) => {
-        const canWish = wishlist.available() && Boolean(slide.appid);
+        const canWish = wishlist.available() && Boolean(slide.appid) && !slide.promo;
         heart.hidden = !canWish;
         if (!canWish) return;
         const on = wished.get(slide.appid) ?? wishlist.has(slide.appid);
         heart.setAttribute('aria-pressed', String(on));
-        heart.setAttribute('aria-label', on ? `Remove ${slide.title} from wishlist` : `Add ${slide.title} to wishlist`);
+        heart.setAttribute('aria-label', on ? t('Remove {title} from wishlist', { title: slide.title }) : t('Add {title} to wishlist', { title: slide.title }));
       };
       life.listen(heart, 'click', async () => {
         const slide = slides[current];
-        if (!slide?.appid || heart.disabled) return;
+        if (!slide?.appid || slide.promo || heart.disabled) return;
         const next = heart.getAttribute('aria-pressed') !== 'true';
         heart.disabled = true;
         wished.set(slide.appid, next);
@@ -442,7 +479,7 @@
             class: 'se-cinema__shot',
             href: slide.href,
             'data-shot': String(i),
-            'aria-label': `${slide.title} screenshot ${i + 1}`,
+            'aria-label': t('{title} screenshot {at}', { title: slide.title, at: i + 1 }),
           }, img);
           loadFirst(img, [shot.thumb, ...shot.art.filter((url) => url !== shot.thumb)]).then((ok) => {
             if (ok || slideTicket !== token) return;
@@ -451,7 +488,7 @@
             tile.remove();
             shots.querySelectorAll('.se-cinema__shot').forEach((node, k) => {
               node.dataset.shot = String(k);
-              node.setAttribute('aria-label', `${slide.title} screenshot ${k + 1}`);
+              node.setAttribute('aria-label', t('{title} screenshot {at}', { title: slide.title, at: k + 1 }));
             });
             shots.hidden = !slide.shots.length;
           });
@@ -477,33 +514,67 @@
         tabs[target].firstChild.append(progress);
         counter.textContent = `${target + 1} / ${slides.length}`;
         title.textContent = slide.title;
-        description.textContent = slide.description;
-        description.hidden = !slide.description;
+        under.textContent = slide.under;
         cta.href = slide.href;
-        cta.setAttribute('aria-label', `View ${slide.title} in store`);
+        cta.setAttribute('aria-label', t('View {title} in store', { title: slide.title }));
 
-        meta.replaceChildren(...[
-          renderReview(slide),
-          slide.reason?.badge && el('span', { class: 'se-cinema__badge', text: slide.reason.badge }),
-        ].filter(Boolean));
-        renderPrice(price, slide.price);
+        if (slide.promo) {
+          // A promotion's bar names the event over its line (the takeover's tagline, else the
+          // store's description); with no line (Steam's generic "Featured Promotion") it is bare
+          const line = slide.reason?.badge || slide.description;
+          meta.replaceChildren(...(line ? [
+            el('span', { class: 'se-cinema__event', text: slide.title }),
+            el('span', { class: 'se-cinema__event-line', text: line }),
+          ] : []));
+          description.hidden = true;
+          shots.replaceChildren();
+          shots.hidden = true;
+        } else {
+          meta.replaceChildren(...[
+            renderReview(slide),
+            slide.reason?.badge && el('span', { class: 'se-cinema__badge', text: slide.reason.badge }),
+          ].filter(Boolean));
+          description.textContent = slide.description;
+          description.hidden = !slide.description;
+          renderShots(slide, ticket);
+        }
+        renderPrice(price, slide.promo ? null : slide.price);
         renderWish(slide);
-        renderShots(slide, ticket);
+        // Nothing for the bar (a promotion with no line): only its buy controls show (hero.css);
+        // a refresh that brings anything redraws it full
+        hero.classList.toggle('is-bare', !meta.childElementCount && description.hidden && shots.hidden && price.hidden);
 
-        hero.classList.remove('has-logo', 'has-capsule');
-        hero.classList.add('is-art-pending');
         hero.classList.toggle('is-long-title', slide.title.length > 28);
-        loadFirst(logo, slide.logo).then(async (ok) => {
-          if (ticket !== token) return;
-          if (ok) hero.classList.add('has-logo');
-          else if (await loadFirst(capsuleArt, slide.capsule) && ticket === token) hero.classList.add('has-capsule');
-          if (ticket === token) hero.classList.remove('is-art-pending');
-        });
-
-        swapArt(slide.art, ticket);
+        hero.classList.toggle('is-promo', Boolean(slide.promo));
         // This slide's and the next one's remote data, so the next change has it ready.
         request(slide);
         request(slides[(target + 1) % slides.length]);
+        drawName(slide, ticket);
+        swapArt(slide.art, ticket);
+      };
+
+      /*
+       * The slide's logo, else its title, once the lookups say which (slide.ready). A refresh
+       * leaves the logo it already shows. A promotion's art names it: no logo repeating it.
+       */
+      let named = null; // the slide whose logo shows
+      const drawName = async (slide, ticket) => {
+        if (named === slide && !slide.promo) return;
+        named = null;
+        hero.classList.remove('has-logo');
+        hero.classList.toggle('is-art-pending', !slide.promo);
+        if (slide.promo) return;
+        if (!slide.logo.length) await slide.ready;
+        if (ticket !== token) return;
+        const ok = await loadFirst(logo, slide.logo);
+        if (ticket !== token) return;
+        if (ok) await dom.cropLogo(logo);
+        if (ticket !== token) return;
+        if (ok) {
+          named = slide;
+          hero.classList.add('has-logo');
+        }
+        if (ticket === token) hero.classList.remove('is-art-pending');
       };
 
       /** Re-render the slide in place if it is on screen (its data changed); autoplay continues. */
@@ -520,8 +591,21 @@
         const done = (changed) => {
           if (life.alive && changed) refresh(slide);
         };
-        if (!artCache.get(slide.appid)) fetchLibraryArt(slide.appid).then((art) => done(applyLibraryArt(slide, art)));
-        if (!detailsCache.get(slide.appid)) fetchStoreDetails(slide.appid).then((details) => done(applyStoreDetails(slide, details)));
+        const lookups = [];
+        if (!keptArt(slide.appid)) lookups.push(fetchLibraryArt(slide.appid).then((art) => done(applyLibraryArt(slide, art))));
+        if (!detailsCache.get(slide.appid)) lookups.push(fetchStoreDetails(slide.appid).then((details) => done(applyStoreDetails(slide, details))));
+        // Once both are in: no logo of its own, and the game it belongs to
+        const settled = Promise.all(lookups).then(async () => {
+          if (!life.alive) return;
+          if (!slide.logo.length && slide.game) {
+            const { appid } = slide.game;
+            done(applyGameLogo(slide, keptArt(appid) ?? (await fetchLibraryArt(appid))));
+          }
+          // In the cache before its slide shows
+          if (slide.logo.length) new Image().src = slide.logo[0];
+        });
+        // A slow answer doesn't hold the title for long
+        slide.ready = Promise.race([settled, new Promise((resolve) => life.timeout(resolve, NAME_WAIT_MS))]);
       };
 
       /* ---------- Autoplay ---------- */
@@ -588,34 +672,41 @@
      * and an aria-label of "<Title>. <Tagline>." It becomes the hero's first slide; the art,
      * logo, description and screenshots come from the same remote lookups as every other slide.
      * The title may contain periods ("S.T.A.L.K.E.R. 2"), so the tagline is the last sentence.
+     * Its art is the takeover's own (front/hero-takeover.js), then what the lookups list; an
+     * event's takeover (the Steam Awards, a sale) has no game behind it (appOf), so only its own
+     * art, its title in the logo's place. One that links to a sale or event page, not a game's,
+     * is a promotion even when it names an app (an advertising one).
      */
     const TAKEOVER_SELECTOR = '.home_page_takeover_link a.home_page_takeover_sizer[data-ds-appid]';
     const TAKEOVER_LABEL = /^(.+?)\.\s+([^.]+?)\.?$/s;
 
     const readTakeover = () => {
       const link = document.querySelector(TAKEOVER_SELECTOR);
-      const appid = link?.dataset.dsAppid?.split(',')[0];
-      if (!appid) return null;
+      if (!link) return null;
+      const appid = appOf(link);
       const label = squash(link.getAttribute('aria-label'));
       const [, name, tagline] = TAKEOVER_LABEL.exec(label) ?? [null, label.replace(/\.$/, ''), ''];
       if (!name) return null;
-      const folder = `${ASSET_BASE}${appid}/`;
       const slide = {
         appid,
         href: link.href,
         title: name,
         reason: tagline ? { kind: 'takeover', badge: tagline } : null,
+        // A promotion (no game behind it): its art names it; Steam's label is only "Featured Promotion"
+        promo: !appid || !/\/app\/\d+/.test(link.href),
         review: null,
         reviewCount: '',
         price: null,
         shots: [],
         description: '',
-        art: [`${folder}library_hero.jpg`, `${folder}page_bg_raw.jpg`, `${folder}header.jpg`],
-        logo: [`${folder}logo.png`],
-        capsule: [`${folder}capsule_616x353.jpg`, `${folder}header.jpg`],
+        art: [],
+        logo: [],
+        game: null,
+        under: '',
         requested: false,
       };
-      applyLibraryArt(slide, artCache.get(appid));
+      if (!appid) return slide;
+      applyLibraryArt(slide, keptArt(appid));
       applyStoreDetails(slide, detailsCache.get(appid));
       return slide;
     };
@@ -652,7 +743,7 @@
       const takeover = readTakeover();
       const featured = capsules.map(readSlide).filter((slide) => slide.title && slide.art.length);
       const slides = takeover
-        ? [takeover, ...featured.filter((slide) => slide.appid !== takeover.appid)].slice(0, MAX_SLIDES)
+        ? [takeover, ...featured.filter((slide) => !takeover.appid || slide.appid !== takeover.appid)].slice(0, MAX_SLIDES)
         : featured;
       if (!source || !slides.length) return;
       const hero = buildHero(slides);
@@ -664,11 +755,12 @@
       });
       // Before html.se-takeover: hideTakeoverArt reads the takeover's art while it still paints
       if (takeover && takeoverPart) {
-        // The takeover's own art goes in before header.jpg, the smallest candidate.
+        // The takeover's own art goes in after a library hero, before the store's background and
+        // header (applyStoreDetails adds those last).
         takeoverPart.hideTakeoverArt(hero.element, life, (urls) => {
           const fresh = urls.filter((url) => !takeover.art.includes(url));
           if (!fresh.length) return;
-          const at = takeover.art.findIndex((url) => url.endsWith('/header.jpg'));
+          const at = takeover.art.findIndex((url) => !/library_hero/.test(url));
           takeover.art.splice(at < 0 ? takeover.art.length : at, 0, ...fresh);
           hero.refresh(takeover);
         });

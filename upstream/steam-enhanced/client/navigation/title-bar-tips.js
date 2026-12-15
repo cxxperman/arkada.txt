@@ -1,5 +1,5 @@
 /*
- * Navigation, part 3 of 4 (window.__seNavParts; client/navigation/title-bar-search.js names the
+ * Navigation, part 5 of 6 (window.__seNavParts; client/navigation/title-bar-search.js names the
  * parts): Steam's own tips for title-bar controls, moved under the control they belong to, and
  * the game-type menu's counts (each row's, and the total the list header shows).
  */
@@ -13,6 +13,7 @@
 
   // Reposition native tooltips beneath title-bar controls
   const TOOLTIP_SELECTOR = `.${C.ToolTipCustom}, .${C.TextToolTip}`;
+  const BAR = `.${C.TopBar}, .${C.FocusNavigationRoot_TitleBarControls}`;
   let hoveredElement = null;
   let tipObserver;
 
@@ -119,6 +120,9 @@
     if (hasActive) ns.titleBar.setViewCount(total);
   }
 
+  let tipFrame = 0; // the newest tip placed next frame, and again once Steam has sized it
+  let tipTimer = 0;
+
   function observeTooltips() {
     /*
      * Records from the list rows are dropped by `ignore`; class changes are kept for the
@@ -130,14 +134,19 @@
         if (menu && records.some(({ target }) => menu.contains(target) || target.contains(menu))) {
           inspectGameTypeMenu(menu);
         }
+        // A tip is placed only for a title-bar control under the pointer: without one, a page's
+        // added subtrees weren't searched for a tooltip on every change
+        if (!hoveredElement?.isConnected || !hoveredElement.closest(BAR)) return;
         for (const record of records) {
           for (const node of record.addedNodes) {
             if (!(node instanceof Element)) continue;
             const tip = node.matches(TOOLTIP_SELECTOR) ? node : node.querySelector(TOOLTIP_SELECTOR);
             if (tip) {
-              requestAnimationFrame(() => {
+              cancelAnimationFrame(tipFrame);
+              clearTimeout(tipTimer);
+              tipFrame = requestAnimationFrame(() => {
                 positionTitleBarTooltip(tip);
-                setTimeout(() => positionTitleBarTooltip(tip), 80);
+                tipTimer = setTimeout(() => positionTitleBarTooltip(tip), 80);
               });
             }
           }
@@ -154,6 +163,8 @@
     destroy() {
       document.removeEventListener('mouseover', onMouseOver, true);
       tipObserver?.disconnect();
+      cancelAnimationFrame(tipFrame);
+      clearTimeout(tipTimer);
     },
   };
 })(window.__se);

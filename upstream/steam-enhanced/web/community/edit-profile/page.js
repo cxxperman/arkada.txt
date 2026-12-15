@@ -14,6 +14,7 @@
  *   section   a titled group of fields: a short title line followed by a block of fields
  *   title     that title line
  *   actions   the row holding the Save / Cancel buttons
+ *   picks     a picker's grid of rows, a picture and its name (Featured Badge)
  *
  * Tags are re-applied as React re-renders (each tab swaps the editor's content) and removed on
  * destroy. Nothing is moved, so React's tree is never disturbed.
@@ -75,6 +76,20 @@
       }
     };
 
+    // A picture, then a box of text: not the pickers of pictures alone (avatars, backgrounds)
+    const isPick = (node) =>
+      node.childElementCount === 2 && node.firstElementChild.matches('img') && Boolean(squash(node.lastElementChild.textContent));
+
+    const tagPicks = (main) => {
+      const seen = new Set();
+      for (const img of main.querySelectorAll('img:first-child')) {
+        const grid = img.parentElement.parentElement;
+        if (!grid || seen.has(grid)) continue;
+        seen.add(grid);
+        if ([...grid.children].every(isPick)) tag(grid, 'picks');
+      }
+    };
+
     const scan = () => {
       for (const node of tagged) if (!node.isConnected) tagged.delete(node);
       const root = document.getElementById('react_root');
@@ -84,7 +99,10 @@
       tag(nav.parentElement, 'shell');
       tagNav(nav);
       const main = nav.nextElementSibling;
-      if (main) tagMain(main);
+      if (main) {
+        tagMain(main);
+        tagPicks(main);
+      }
     };
 
     $.add(() => {

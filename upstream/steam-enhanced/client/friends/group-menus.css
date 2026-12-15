@@ -1,7 +1,8 @@
 /*
  * The friends list's other right-click menus (client/friends/group-menus.js), over the friend
  * menu's panel (client/friends/friend-menu.css) and the game menu's bar and rows
- * (client/library/game-menu.css): a game's header, a category's header, a group chat.
+ * (client/library/game-menu.css): a game's header, a category's header, a group chat, a chat's
+ * +, a chat message, a voice channel.
  * Loaded in every window because Steam's menus open in their own popup windows.
  *
  * Steam wraps a game section's rows in a box (contextMenuSectionContent, display: contents in
@@ -10,8 +11,20 @@
  * anything else 30, the red divider 39, Remove 41.
  */
 
-/* Rows only: narrower than the bar menus' one width (friend-menu.css) */
-[data-se-lib-menu='friend-category'] > .contextMenuContents {
+/*
+ * Rows only (a category's menu, a chat's +, a message's): narrower than the bar menus' one width
+ * (friend-menu.css). The panel drops the
+ * library menus' 300 px floor (game-menu.css), else drawn in the page it stood wider than its
+ * rows, an empty strip at their end.
+ */
+[data-se-lib-menu='friend-category'],
+[data-se-lib-menu='friend-embed'],
+[data-se-lib-menu='friend-message'],
+[data-se-lib-menu='friend-voice'] {
+  min-width: 0;
+}
+
+:is([data-se-lib-menu='friend-category'], [data-se-lib-menu='friend-embed'], [data-se-lib-menu='friend-message'], [data-se-lib-menu='friend-voice']) > .contextMenuContents {
   width: 260px;
 }
 
@@ -62,7 +75,8 @@
 }
 
 /* Steam's art box is a fixed 184 × 69 and fades out to the right (its friends CSS): the banner fills the row instead */
-[data-se-lib-menu='friend-game'] [data-se-gm='gametitle'] :is(.contextMenuGameTitleBlurCropContainer, .contextMenuGameHeader) {
+[data-se-lib-menu='friend-game'] [data-se-gm='gametitle'] .contextMenuGameTitleBlurCropContainer,
+[data-se-lib-menu='friend-game'] [data-se-gm='gametitle'] .contextMenuGameHeader {
   width: 100%;
   height: auto;
   margin: 0;
@@ -115,7 +129,7 @@
   color: var(--se-text-faint);
 }
 
-/* The group's picture, else its initials */
+/* The group's picture, else its initials on the initials tile (core/tokens.css) */
 [data-se-grm-avatar] {
   display: grid;
   flex: none;
@@ -124,9 +138,11 @@
   height: 32px;
   overflow: hidden;
   border-radius: var(--se-radius-sm);
-  background: var(--se-selected);
-  font: 600 var(--se-fs-sm) / 1 var(--se-font);
-  color: var(--se-text-strong);
+  background: var(--se-initials-bg);
+  box-shadow: var(--se-initials-edge);
+  font: var(--se-initials-weight) var(--se-fs-sm) / 1 var(--se-font);
+  letter-spacing: var(--se-initials-spacing);
+  color: var(--se-initials-ink);
 }
 
 [data-se-grm-avatar] > img {
@@ -137,15 +153,23 @@
 
 /* ---------- Places ---------- */
 
-[data-se-lib-menu^='friend-'] :is([data-se-gm='launch'], [data-se-gm='join'], [data-se-gm='get'], [data-se-gm='openchat']) { order: 2; }
-[data-se-lib-menu^='friend-'] :is([data-se-gm='watch'], [data-se-gm='favorite'], [data-se-gm='unfavorite']) { order: 3; }
-[data-se-lib-menu^='friend-'] :is([data-se-gm='info'], [data-se-gm='leavechat']) { order: 4; }
+[data-se-lib-menu^='friend-'] [data-se-gm='launch'],
+[data-se-lib-menu^='friend-'] [data-se-gm='join'],
+[data-se-lib-menu^='friend-'] [data-se-gm='get'],
+[data-se-lib-menu^='friend-'] [data-se-gm='openchat'] { order: 2; }
+[data-se-lib-menu^='friend-'] [data-se-gm='watch'],
+[data-se-lib-menu^='friend-'] [data-se-gm='favorite'],
+[data-se-lib-menu^='friend-'] [data-se-gm='unfavorite'] { order: 3; }
+[data-se-lib-menu^='friend-'] [data-se-gm='info'],
+[data-se-lib-menu^='friend-'] [data-se-gm='leavechat'] { order: 4; }
 [data-se-lib-menu^='friend-'] [data-se-gm='store'] { order: 5; }
 [data-se-lib-menu^='friend-'] [data-se-gm='hub'] { order: 6; }
 [data-se-lib-menu^='friend-'] [data-se-gm='closetab'] { order: 12; }
 [data-se-lib-menu^='friend-'] [data-se-gm='groupprofile'] { order: 13; }
 [data-se-gm-list] > [data-se-gm-slot='playtogether'] { order: 14; }
-[data-se-lib-menu='friend-chat'] :is([data-se-gm='launch'], [data-se-gm='join'], [data-se-gm='get']) { order: 20; }
+[data-se-lib-menu='friend-chat'] [data-se-gm='launch'],
+[data-se-lib-menu='friend-chat'] [data-se-gm='join'],
+[data-se-lib-menu='friend-chat'] [data-se-gm='get'] { order: 20; }
 [data-se-lib-menu='friend-chat'] [data-se-gm='watch'] { order: 21; }
 [data-se-lib-menu='friend-chat'] [data-se-gm='info'] { order: 22; }
 [data-se-lib-menu='friend-chat'] [data-se-gm='store'] { order: 23; }
@@ -153,10 +177,12 @@
 [data-se-lib-menu^='friend-'] [data-se-gm='newcategory'] { order: 20; }
 [data-se-lib-menu^='friend-'] [data-se-gm='editcategory'] { order: 21; }
 [data-se-lib-menu^='friend-'] [data-se-gm='removecategory'] { order: 41; }
+[data-se-lib-menu^='friend-'] [data-se-gm='deletemsg'] { order: 41; }
 
 /* ---------- Glyphs, by kind ---------- */
 
-:is([data-se-gm='launch'], [data-se-gm='join']) { --se-gm-icon: var(--se-icon-play); }
+[data-se-gm='launch'],
+[data-se-gm='join'] { --se-gm-icon: var(--se-icon-play); }
 [data-se-gm='get'] { --se-gm-icon: var(--se-icon-library); }
 [data-se-gm='watch'] { --se-gm-icon: var(--se-icon-tv); }
 [data-se-gm='info'] { --se-gm-icon: var(--se-icon-info); }
@@ -165,9 +191,26 @@
 [data-se-gm='newcategory'] { --se-gm-icon: var(--se-icon-folder-plus); }
 [data-se-gm='editcategory'] { --se-gm-icon: var(--se-icon-edit); }
 [data-se-gm='removecategory'] { --se-gm-icon: var(--se-icon-trash); }
+[data-se-gm='uploadimage'] { --se-gm-icon: var(--se-icon-folder); }
+[data-se-gm='lastshot'] { --se-gm-icon: var(--se-icon-photo); }
+[data-se-gm='tradeurl'] { --se-gm-icon: var(--se-icon-link); }
+[data-se-gm='copymsg'] { --se-gm-icon: var(--se-icon-copy); }
+[data-se-gm='selectmsg'] { --se-gm-icon: var(--se-icon-quote); }
+[data-se-gm='react'] { --se-gm-icon: var(--se-icon-smile); }
+[data-se-gm='reportmsg'] { --se-gm-icon: var(--se-icon-flag); }
+[data-se-gm='deletemsg'] { --se-gm-icon: var(--se-icon-trash); }
 [data-se-gm='groupprofile'] { --se-gm-icon: var(--se-icon-group); }
 [data-se-gm='playtogether'] { --se-gm-icon: var(--se-icon-library); }
 [data-se-gm='leavechat'] { --se-gm-icon: var(--se-icon-sign-out); }
+[data-se-gm='invitevoice'] { --se-gm-icon: var(--se-icon-friends); }
+[data-se-gm='savechannel'] { --se-gm-icon: var(--se-icon-folder-plus); }
+[data-se-gm='renamechannel'] { --se-gm-icon: var(--se-icon-edit); }
+[data-se-gm='removechannel'] { --se-gm-icon: var(--se-icon-trash); }
+
+/* Save where you may not (Steam adds its lock picture): the theme's lock as the row's icon */
+[data-se-gm='savechannel'].ChatRoomContextNoPermission { --se-gm-icon: var(--se-icon-lock); }
+
+[data-se-gm='savechannel'] > svg { display: none !important; }
 
 /* Open, the group chat's main button: tinted as Install's (game-menu.css [data-se-gm-action]) */
 [data-se-gm-action='open'] {
@@ -179,4 +222,29 @@
 /* Leave as a row (no bar: game-menu.js MIN_BAR): last, under the red divider */
 [data-se-lib-menu='friend-chat'] [data-se-gm='leavechat']:not([data-se-gm-place='bar']) {
   order: 41;
+}
+
+/*
+ * A row Steam disables with a reason (Find Games to Play Together: sp.js
+ * ChatroomContextMenuDisableableItem _2BbdeQcdqy7ATc2431QNtL, its DisabledDescriptor
+ * _3TXSuIQPqQndes4gH_DrSc): in a theme menu the reason is the row's hint (group-menus.js), so
+ * Steam's copy goes; in Steam's own chat menus (a voice channel's) it sits on its own line
+ * under the name instead of running on from it
+ */
+[data-se-gm] ._3TXSuIQPqQndes4gH_DrSc {
+  display: none !important;
+}
+
+.contextMenuItem._2BbdeQcdqy7ATc2431QNtL {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+
+.contextMenuItem._2BbdeQcdqy7ATc2431QNtL ._3TXSuIQPqQndes4gH_DrSc {
+  display: block;
+  margin-top: var(--se-space-half);
+  font: var(--se-type-small);
+  white-space: normal;
+  color: var(--se-text-faint);
 }

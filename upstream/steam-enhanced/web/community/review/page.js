@@ -62,9 +62,9 @@
 
       if (!appid) return;
       const backdrop = card ?? hero;
-      dom.firstLoaded(dom.heroURLs(appid)).then((url) => {
+      dom.firstLoaded(dom.artURLs(appid, 'hero')).then((url) => {
         if (!$.alive || !url) return;
-        dom.setVar(backdrop, '--se-review-art', `url("${url}")`);
+        dom.setVar(backdrop, '--se-review-art', dom.cssURL(url));
         $.mark(backdrop, 'data-se-review-art');
         $.add(() => backdrop.style.removeProperty('--se-review-art'));
       });

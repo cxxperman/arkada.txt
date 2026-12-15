@@ -1,12 +1,11 @@
 /*
  * Site loader, shared by every web site the theme styles. core/core.js adds it and the site's
- * config (web/store/loader.js, web/community/loader.js, web/help/loader.js,
- * web/checkout/loader.js: each only `window.__seWeb.configure({ ... })`), then calls
- * window.__seWeb.start(global). Given the pages and files, this:
+ * config (web/store/loader.js, web/community/loader.js, web/help/loader.js: each only
+ * `window.__seWeb.configure({ ... })`), then calls window.__seWeb.start(global). Given the pages and files, this:
  *
  *   - puts the common files first (COMMON): every site gets the runtime (dom.js), the tokens,
  *     the web base, the search field and the spinner; `common: 'full'` adds what the redesigned sites share
- *     (level badges, the friend card, Steam's dialogs, the dropdown, scroll to top)
+ *     (level badges, the switch, the copy button, the friend card, Steam's dialogs, the dropdown, scroll to top, the window backdrop)
  *   - puts the site class and one class per matched page on <html> before any stylesheet, so
  *     the CSS applies from the first paint
  *   - adds each matched stylesheet in list order (the cascade), a pass's new ones @imported by
@@ -38,19 +37,23 @@
 
   /** Files every site starts with, in cascade order, relative to this file. */
   const COMMON = {
-    lite: [{ js: 'dom.js' }, { css: '../../core/tokens.css' }, { css: '../../core/icons-nav.css' }, { css: '../../core/icons-ui.css' }, { css: 'base.css' }, { css: 'search-field.css' }, { css: '../../core/spinner.css' }],
+    lite: [{ js: 'dom.js' }, { css: '../../core/tokens.css' }, { css: '../../core/icons-nav.css' }, { css: '../../core/icons-ui.css' }, { css: '../../core/icons-web.css' }, { css: 'base.css' }, { css: 'search-field.css' }, { css: '../../core/spinner.css' }],
     full: [
       { js: 'dom.js' },
       { css: '../../core/tokens.css' },
       { css: '../../core/icons-nav.css' },
       { css: '../../core/icons-ui.css' },
+      { css: '../../core/icons-web.css' },
       { css: '../../core/levels.css' },
       { css: 'base.css' },
+      { css: 'switch.css' },
+      { css: 'copy.css' },
       { css: 'search-field.css' },
       { css: 'miniprofile.css' },
       { css: 'modals.css', js: 'modals.js' },
       { css: 'select.css' },
       { css: 'scroll-top.css', js: 'scroll-top.js' },
+      { css: 'backdrop.css', js: 'backdrop.js' },
       { css: '../../core/spinner.css' },
     ],
   };
@@ -71,6 +74,7 @@
    *   global: string,                                         window property for destroy()
    *   common: 'lite' | 'full',                                the common files (COMMON)
    *   pages: Record<string, { test: (path: string) => boolean, root: string | null }>,
+   *   groups?: { key: string, pages: string[], test?: (path: string) => boolean }[],  Web pages › Sites (groupOf)
    *   files: { css?: string, js?: string, on?: string[] }[],  in cascade and run order
    * }} config
    */
@@ -132,6 +136,7 @@
           permanent.add(file);
         } catch (error) {
           console.error(`[Steam Enhanced] ${file} failed:`, error);
+          window.__seWebNote?.(error, file);
         }
         return null;
       })();
@@ -148,6 +153,7 @@
           destroy?.();
         } catch (error) {
           console.error(`[Steam Enhanced] ${file} destroy failed:`, error);
+          window.__seWebNote?.(error, `${file} destroy`);
         }
       });
       stopping.set(file, done);
@@ -207,7 +213,14 @@
     };
 
     apply();
-    Promise.race([Promise.allSettled(firstPass), new Promise((resolve) => setTimeout(resolve, REVEAL_MAX_MS))]).then(() => {
+    let revealTimer = 0;
+    let stopped = false;
+    const revealCap = new Promise((resolve) => {
+      revealTimer = setTimeout(resolve, REVEAL_MAX_MS);
+    });
+    Promise.race([Promise.allSettled(firstPass), revealCap]).then(() => {
+      clearTimeout(revealTimer);
+      if (stopped) return;
       revealed = true;
       firstPass.length = 0;
       root.setAttribute('data-se-styled', '');
@@ -220,6 +233,8 @@
 
     window[global] = {
       destroy() {
+        stopped = true;
+        clearTimeout(revealTimer);
         window.navigation?.removeEventListener('currententrychange', apply);
         removeEventListener('popstate', apply);
         for (const file of [...running.keys()].reverse()) stopScript(file);
@@ -249,6 +264,17 @@
     /** The site's config (web/<site>/loader.js); its URL is the base its files resolve against. */
     configure(options) {
       config = { ...options, base: document.currentScript?.src };
+    },
+    /**
+     * The page group a path belongs to (the config's `groups`, in order: the first holding one of
+     * the path's pages, or whose own test matches; 'other' when none), null for a site without
+     * groups. core/core.js leaves a page of a group turned off as Steam draws it.
+     */
+    groupOf(path) {
+      if (!config?.groups) return null;
+      const matched = Object.keys(config.pages).filter((page) => config.pages[page].test(path));
+      const group = config.groups.find((entry) => entry.pages.some((page) => matched.includes(page)) || entry.test?.(path));
+      return group?.key ?? 'other';
     },
     /** core/core.js, once the config has run: `global` is where destroy() goes. */
     start(global) {

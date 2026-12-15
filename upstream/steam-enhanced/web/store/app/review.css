@@ -1,0 +1,412 @@
+/*
+ * Game page: your review's form as a dialog (app/review.js). The dialog's head is ours; under it
+ * Steam's form (#review_create), its wrappers made transparent to layout (display: contents) so
+ * its parts sit in one grid: "Do you recommend this game?", Yes and No as two large tiles, the
+ * text box, Steam's error, the Options toggle over Steam's settings (folded), then its rules line,
+ * Cancel and Post review. Steam's own heading and avatar go (the dialog's head says it).
+ * !important where Steam's buttons and fields are already the theme's (shared/ui-buttons.css,
+ * app/summary.css's owned parts) at a higher weight, or Augmented Steam folds the section inline.
+ */
+
+.se-review-dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--se-z-dropdown); /* under Steam's own modals (its vote prompt), over the page's bars */
+  background: color-mix(in srgb, var(--se-bg-ink) 62%, transparent);
+  animation: se-fade-in var(--se-dur) var(--se-ease);
+}
+
+.se-review-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--se-z-dropdown);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(760px, 100vw - 2 * var(--se-space-5));
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg); /* nothing clips it: the dropdowns' lists open past its foot */
+  box-shadow: var(--se-panel-shadow), var(--se-card-edge);
+  color: var(--se-text);
+  translate: -50% -50%;
+  animation: se-fade-in var(--se-dur) var(--se-ease);
+}
+
+/* ---------- Head: the game's art, Steam's title, your hours, close ---------- */
+
+.se-review-dialog__head {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-4);
+  padding: var(--se-space-4) var(--se-space-5);
+  border-bottom: 1px solid var(--se-hairline);
+}
+
+.se-review-dialog__art {
+  flex: none;
+  width: 120px;
+  aspect-ratio: 460 / 215;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  object-fit: cover;
+}
+
+.se-review-dialog__art:not([src]) {
+  visibility: hidden;
+}
+
+.se-review-dialog__heading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+  min-width: 0;
+}
+
+html.se-store-app .se-review-dialog__title {
+  margin: 0 !important; /* !important: Steam's h2 rules on the page */
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--se-white) !important;
+  font-size: var(--se-fs-2xl) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.01em !important;
+  line-height: 1.2 !important;
+  text-transform: none !important;
+}
+
+.se-review-dialog__hours {
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-base);
+}
+
+.se-review-dialog__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--se-btn-h);
+  height: var(--se-btn-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  cursor: pointer;
+}
+
+.se-review-dialog__close::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-close-sm) center / contain no-repeat;
+  mask: var(--se-icon-close-sm) center / contain no-repeat;
+}
+
+.se-review-dialog__close:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+/* ---------- Body: Steam's form in one grid ---------- */
+
+
+.se-review-dialog #review_container {
+  display: block !important; /* !important: jQuery's inline display from Steam's own show/hide */
+}
+
+.se-review-dialog #review_create {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "ask ask ask"
+    "vote vote vote"
+    "text text text"
+    "err err err"
+    "optbtn optbtn optbtn"
+    "opts opts opts"
+    "rules cancel post";
+  align-items: center;
+  gap: var(--se-space-3) var(--se-space-2);
+  margin: 0;
+  padding: var(--se-space-5);
+}
+
+.se-review-dialog #review_create .es_review_section,
+.se-review-dialog #review_create .content,
+.se-review-dialog #review_create .controls,
+.se-review-dialog #review_create .review_controls_row,
+.se-review-dialog #review_create .review_controls_left,
+.se-review-dialog #review_create .review_controls_right {
+  display: contents !important; /* !important: Augmented Steam folds its section with an inline display */
+}
+
+.se-review-dialog #review_create > h2,
+.se-review-dialog #review_create .avatar_block,
+.se-review-dialog #review_create #bannerWriteReview {
+  display: none !important; /* !important: Steam's responsive rules show the banner link */
+}
+
+.se-review-dialog .review_control_didyouenjoy {
+  grid-area: ask;
+  color: var(--se-text-muted);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+}
+
+/* Yes and No: two large tiles; the chosen one filled (Steam's .btn_active), Yes the accent,
+   No the danger colour, each with the theme's thumb. */
+.se-review-dialog #VoteUpDownBtnCtn {
+  grid-area: vote;
+  display: flex;
+  gap: var(--se-space-2);
+  margin: 0;
+}
+
+html.se-store-app .se-review-dialog #VoteUpDownBtnCtn > a {
+  flex: 1;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  height: 64px !important;
+  padding: 0 !important;
+  border-radius: var(--se-radius-ml) !important;
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge) !important;
+  color: var(--se-text-dim) !important;
+  font-size: var(--se-fs-lg) !important;
+  font-weight: 700 !important;
+}
+
+html.se-store-app .se-review-dialog #VoteUpDownBtnCtn > a:hover {
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-white) !important;
+}
+
+html.se-store-app .se-review-dialog #VoteUpDownBtnCtn > a > span {
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  padding: 0 !important;
+  background: none !important;
+  color: inherit !important;
+  font: inherit !important;
+}
+
+.se-review-dialog #VoteUpDownBtnCtn > a > span > i {
+  display: none;
+}
+
+.se-review-dialog #VoteUpDownBtnCtn > a > span::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-thumb) center / contain no-repeat;
+  mask: var(--se-icon-thumb) center / contain no-repeat;
+}
+
+.se-review-dialog #VoteDownBtn > span::before {
+  rotate: 180deg;
+}
+
+html.se-store-app .se-review-dialog #VoteUpBtn.btn_active {
+  background: var(--se-accent) !important;
+  box-shadow: none !important;
+  color: var(--se-on-accent) !important;
+}
+
+html.se-store-app .se-review-dialog #VoteDownBtn.btn_active {
+  background: var(--se-danger) !important;
+  box-shadow: none !important;
+  color: var(--se-on-accent) !important;
+}
+
+/* The text box: the theme's field, full width. */
+html.se-store-app .se-review-dialog #game_recommendation {
+  grid-area: text;
+  box-sizing: border-box;
+  width: 100% !important;
+  min-height: 160px;
+  margin: 0 !important;
+  padding: var(--se-space-3) var(--se-space-4) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-md) !important;
+  background: var(--se-field-bg) !important;
+  box-shadow: var(--se-field-edge) !important;
+  color: var(--se-text) !important;
+  font: inherit !important;
+  font-size: var(--se-fs-md) !important;
+  line-height: 1.5 !important;
+  resize: vertical;
+}
+
+html.se-store-app .se-review-dialog #game_recommendation:focus {
+  outline: 0;
+  box-shadow: var(--se-field-edge-focus) !important;
+}
+
+.se-review-dialog #recommendation_error {
+  grid-area: err;
+  color: var(--se-danger);
+  font-size: var(--se-fs-sm);
+}
+
+/* Options: a quiet toggle; Steam's settings under it, folded until it's pressed. */
+.se-review-dialog__options {
+  grid-area: optbtn;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: 32px;
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: none;
+  color: var(--se-text-dim);
+  font: var(--se-btn-font);
+  cursor: pointer;
+}
+
+.se-review-dialog__options::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  transition: rotate var(--se-dur) var(--se-ease);
+}
+
+.se-review-dialog[data-se-options-open] .se-review-dialog__options::after {
+  rotate: 180deg;
+}
+
+.se-review-dialog__options:hover {
+  background: var(--se-btn-bg);
+  color: var(--se-text);
+}
+
+.se-review-dialog #writeReviewTable {
+  grid-area: opts;
+  display: none !important; /* !important: Steam's responsive toggle sets it inline */
+}
+
+.se-review-dialog[data-se-options-open] #writeReviewTable {
+  display: block !important;
+}
+
+.se-review-dialog #writeReviewTable .review_controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--se-space-4);
+  margin: 0;
+  padding: var(--se-space-4);
+  border-radius: var(--se-radius-ml);
+  background: var(--se-surface-2);
+}
+
+.se-review-dialog #writeReviewTable .review_controls_subctn {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start !important; /* !important: Steam's spread of the column (store game.css) */
+  gap: var(--se-space-3);
+  width: auto;
+  height: auto !important;
+  margin: 0;
+}
+
+/* Visibility and Language: side by side, each its label over the theme's dropdown at full width. */
+.se-review-dialog #writeReviewTable .review_controls_subctn:has(> .has_dselect) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+
+.se-review-dialog #writeReviewTable .controlblock {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  float: none !important; /* !important: Steam's floated blocks (store game.css) */
+  height: auto !important;
+  margin: 0 !important;
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-base);
+}
+
+.se-review-dialog #writeReviewTable .controlblock.has_dselect {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--se-space-1);
+}
+
+.se-review-dialog #writeReviewTable .has_dselect > .controltext {
+  color: var(--se-text-muted);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+}
+
+.se-review-dialog #writeReviewTable .has_dselect > .dselect_container {
+  float: none !important; /* !important: as above */
+  width: 100% !important;
+  margin: 0 !important;
+  background: none !important; /* !important: Steam's tint behind its trigger, showing at the dropdown's corners */
+}
+
+/* The foot: Steam's rules line (muted, its link the accent), Cancel, Post review. */
+.se-review-dialog #review_describe {
+  grid-area: rules;
+  margin: 0;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+  line-height: 1.5;
+}
+
+.se-review-dialog__cancel {
+  grid-area: cancel;
+  height: var(--se-btn-h);
+  padding: var(--se-btn-pad);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-btn-font);
+  cursor: pointer;
+}
+
+.se-review-dialog__cancel:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+html.se-store-app .se-review-dialog #recommendation_submit {
+  grid-area: post;
+  display: inline-flex !important;
+  align-items: center;
+  height: var(--se-btn-h) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-control) !important;
+  background: var(--se-btn-primary-bg) !important;
+  box-shadow: none !important;
+  color: var(--se-btn-primary-color) !important;
+}
+
+html.se-store-app .se-review-dialog #recommendation_submit:hover {
+  background: var(--se-btn-primary-bg-hover) !important;
+}
+
+html.se-store-app .se-review-dialog #recommendation_submit > span {
+  padding: var(--se-btn-pad) !important;
+  background: none !important;
+  color: inherit !important;
+  font: var(--se-btn-font) !important;
+  line-height: var(--se-btn-h) !important;
+}

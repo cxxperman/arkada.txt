@@ -1,6 +1,6 @@
 /*
  * The games' right-click menu, part 2 of 2: Collections (client/library/game-menu.js is part 1
- * and describes the menu). Its row opens the theme's picker (SE.picker, client/shared/picker.js)
+ * and describes the menu). Its row opens the theme's picker (SE.picker, client/shared/popups/picker.js)
  * in the menu's place: every collection ticked or not, a search, a row making a new one, and a
  * right-click to rename or delete one; its ‹ shows the menu again. Publishes
  * ns.gameMenuCollections ({ hint, open }), read by part 1 when it lays the menu out.
@@ -8,13 +8,11 @@
 ((SE) => {
   const ns = window.__seSteamMenuParts;
   if (!ns?.libraryMenus) return;
-  const { C, run } = SE;
+  const { C, run, t } = SE;
   const { targetApps, patchLibraryMenu } = ns.libraryMenus;
 
   // Room under the menu's top the picker wants before it opens upward instead
   const PICKER_ROOM = 420;
-  // placePop's gap between a popup and its anchor (client/shared/picker.js)
-  const POP_GAP = 8;
   const RECENT_KEY = 'se-collections-recent';
   const RECENT_ROWS = 3;
   // Collection names shown in the Collections row's hint before "+n"
@@ -36,7 +34,8 @@
       .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
   }
 
-  const findCollection = (id) => collections().find((c) => String(c.id) === String(id));
+  // Ids come only from collections()'s rows, so Steam's own lookup needs no filter or sort
+  const findCollection = (id) => run(() => store()?.GetCollection(id));
 
   // In it: every game the menu acts on is
   function holds(c, apps) {
@@ -57,7 +56,7 @@
     try {
       const ids = [String(id), ...readRecent().filter((x) => x !== String(id))].slice(0, RECENT_ROWS);
       localStorage.setItem(RECENT_KEY, JSON.stringify(ids));
-    } catch {}
+    } catch { /* storage refused (full or blocked): kept in memory only */ }
   }
 
   /*
@@ -78,7 +77,7 @@
   const manageCollections = {
     canRename: (id) => Boolean(findCollection(id)?.bIsEditable),
     canDelete: (id) => Boolean(findCollection(id)?.bIsDeletable),
-    allowed: (name, id) => canCreate(name, id),
+    allowed: canCreate,
     async rename(id, name) {
       const c = findCollection(id);
       if (!c) return;
@@ -88,8 +87,8 @@
     async remove(id) {
       await store()?.DeleteCollection(id);
     },
-    deleteLabel: 'Delete collection',
-    taken: 'A collection already has this name',
+    deleteLabel: t('Delete collection'),
+    taken: t('A collection already has this name'),
     maxLength: NAME_MAX,
   };
 
@@ -97,9 +96,10 @@
     const names = collections()
       .filter((c) => holds(c, apps))
       .map(nameOf);
-    if (!names.length) return 'Not in a collection';
+    if (!names.length) return t('Not in a collection');
     const more = names.length - HINT_NAMES;
-    return `In ${names.slice(0, HINT_NAMES).join(', ')}${more > 0 ? ` +${more}` : ''}`;
+    const shown = names.slice(0, HINT_NAMES).join(', ');
+    return more > 0 ? t('In {names} +{more}', { names: shown, more }) : t('In {names}', { names: shown });
   }
 
   // The picker's rows: In this game, Recent, then All (A–Z); a search lists every match A–Z
@@ -107,7 +107,7 @@
     const list = collections();
     const row = (c) => {
       const n = run(() => c.visibleApps.length) || 0;
-      return { id: String(c.id), name: nameOf(c), sub: `${n.toLocaleString()} ${n === 1 ? 'game' : 'games'}` };
+      return { id: String(c.id), name: nameOf(c), sub: t.n(n, '{n} game', '{n} games', { n: n.toLocaleString() }) };
     };
     if (q) return [{ label: '', rows: list.filter((c) => nameOf(c).toLowerCase().includes(q)).map(row) }];
     const inIt = list.filter((c) => holds(c, apps));
@@ -117,9 +117,9 @@
       .filter((c) => c && !taken.has(String(c.id)));
     for (const c of recent) taken.add(String(c.id));
     return [
-      { label: apps.length > 1 ? 'In these games' : 'In this game', rows: inIt.map(row) },
-      { label: 'Recent', rows: recent.map(row) },
-      { label: taken.size ? 'All' : '', rows: list.filter((c) => !taken.has(String(c.id))).map(row) },
+      { label: apps.length > 1 ? t('In these games') : t('In this game'), rows: inIt.map(row) },
+      { label: t('Recent'), rows: recent.map(row) },
+      { label: taken.size ? t('All') : '', rows: list.filter((c) => !taken.has(String(c.id))).map(row) },
     ];
   }
 
@@ -141,13 +141,13 @@
     return { left: r.left + dx, top: r.top + dy, bottom: r.bottom + dy };
   }
 
+  // Whether the open picker is this file's: teardown closes only its own, never Home's
+  let ownsPicker = false;
+
   /*
    * The picker in the menu's place: its top where the menu's was (its bottom, when the menu
    * opened near the window's foot), left edges lined up
    */
-  // Whether the open picker is this file's: teardown closes only its own, never Home's
-  let ownsPicker = false;
-
   function openCollections(panel, instance) {
     const apps = targetApps(panel, instance);
     if (!apps.length || !SE.picker) return;
@@ -156,19 +156,20 @@
     run(() => instance.Hide());
 
     const below = innerHeight - place.top >= PICKER_ROOM;
+    const gap = SE.placePop.gap;
     const anchor = document.createElement('div');
     anchor.className = 'se-gm-anchor';
     anchor.style.left = `${place.left}px`;
-    anchor.style.top = `${below ? place.top - POP_GAP : place.bottom + POP_GAP}px`;
+    anchor.style.top = `${below ? place.top - gap : place.bottom + gap}px`;
     // As wide as the picker (placePop aligns their right edges), so it lines up with the menu's left
     anchor.style.width = `${SE.px('--se-menu-width')}px`;
     document.body.appendChild(anchor);
 
     SE.picker.open(anchor, {
-      title: 'Collections',
-      placeholder: 'Search collections',
+      title: t('Collections'),
+      placeholder: t('Search collections'),
       side: below ? 'below' : 'above',
-      empty: 'No collections yet. Type a name to make one.',
+      empty: t('No collections yet. Type a name to make one.'),
       items: (q) => pickerGroups(q, apps),
       checked: (id) => {
         const c = findCollection(id);
@@ -182,13 +183,13 @@
       },
       count: () => {
         const n = collections().filter((c) => holds(c, apps)).length;
-        return n ? `In ${n}` : 'In none';
+        return n ? t('In {n}', { n }) : t('In none');
       },
       manage: manageCollections,
       create: {
         allowed: (name) => canCreate(name),
-        label: (name) => `Create “${name}”`,
-        newLabel: menu ? 'New collection' : undefined,
+        label: (name) => t('Create “{name}”', { name }),
+        newLabel: menu ? t('New collection') : undefined,
         // Steam's New Collection dialog, these games in it (the menu's own AddToNewCollection)
         open: (event) => run(() => menu?.AddToNewCollection(event, apps)),
         async run(name) {

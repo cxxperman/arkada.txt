@@ -1,0 +1,9 @@
+/*
+ * A Library cover's hover card is the theme's own (client/home/shelf-hover.js opens
+ * client/shared/game-card.js's): Steam's goes. Its popover (HoverPosition
+ * ._3vg1vYU7iTWqONciv9cuJN) holding its game card (AppPortraitHover ._2sGn0cBsD44TjnUIh-lx9d);
+ * a friend's card (miniProfile) in the same popover stays.
+ */
+._3vg1vYU7iTWqONciv9cuJN:has(._2sGn0cBsD44TjnUIh-lx9d) {
+  display: none;
+}

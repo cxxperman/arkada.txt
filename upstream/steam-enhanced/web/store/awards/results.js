@@ -21,7 +21,7 @@
   const web = window.__seWeb;
 
   web.define(async (dom) => {
-    const { scope } = dom;
+    const { scope, t } = dom;
     const life = scope();
     const root = document.documentElement;
 
@@ -63,25 +63,21 @@
       const text = label.querySelector('span') ?? label;
       return text.textContent.trim() !== '' && shown(text);
     });
-    for (const award of avatarAwards) award.setAttribute('data-se-avatars', '');
-    for (const label of votes) label.setAttribute('data-se-vote', '');
+    for (const award of avatarAwards) life.mark(award, 'data-se-avatars');
+    for (const label of votes) life.mark(label, 'data-se-vote');
     root.classList.add(ROOT_CLASS);
+    life.add(() => root.classList.remove(ROOT_CLASS));
 
-    const chips = [];
-    const cards = [...page.querySelectorAll('.results_list .vote_result_ctn')];
-    cards.forEach((card, index) => {
-      card.setAttribute('data-se-award-index', String(index + 1).padStart(2, '0'));
+    [...page.querySelectorAll('.results_list .vote_result_ctn')].forEach((card, index) => {
+      life.mark(card, 'data-se-award-index', String(index + 1).padStart(2, '0'));
       const winner = card.querySelector('.results_carousel .winner');
       if (winner && !winner.querySelector('[data-se-award-winner-chip]')) {
-        const chip = dom.el('span', { 'data-se-award-winner-chip': true, 'aria-hidden': 'true', text: 'Winner' });
-        winner.append(chip);
-        chips.push(chip);
+        winner.append(life.owned(dom.el('span', { 'data-se-award-winner-chip': true, 'aria-hidden': 'true', text: t('Winner') })));
       }
     });
 
     /* ---------- Sharper art, loaded as it nears the viewport ---------- */
 
-    const capsule = (appid) => `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appid}/capsule_616x353.jpg`;
     const APP_ART = [
       '.category_nominations_ctn img.category_nomination',
       '.category_winner_ctn > a > img:not(.category_winner_trophy)',
@@ -90,18 +86,21 @@
     const appId = (img) =>
       /\/app\/(\d+)/.exec(img.closest('a')?.href ?? '')?.[1] ?? /\/apps\/(\d+)\//.exec(img.currentSrc || img.src)?.[1];
 
-    const upgraded = [];
-    const sharpen = (img) => {
+    // The game's main capsule, its current file (dom.artURLs)
+    const sharpen = async (img) => {
       const appid = appId(img);
-      const sharp = appid && capsule(appid);
-      if (!sharp || img.getAttribute('src') === sharp) return;
+      const sharp = appid && (await dom.artURLs(appid, 'capsule'))[0];
+      if (!life.alive || !sharp || img.getAttribute('src') === sharp) return;
       const probe = new Image();
       probe.onload = () => {
         if (!life.alive || !probe.naturalWidth) return;
-        img.dataset.seOriginalSrc = img.getAttribute('src');
+        const original = img.getAttribute('src');
         img.setAttribute('data-se-hires', '');
         img.src = sharp;
-        upgraded.push(img);
+        life.add(() => {
+          img.src = original;
+          img.removeAttribute('data-se-hires');
+        });
       };
       probe.src = sharp;
     };
@@ -115,18 +114,6 @@
     page.querySelectorAll(APP_ART).forEach((img) => near.observe(img));
     life.add(() => near.disconnect());
 
-    return () => {
-      life.destroy();
-      for (const img of upgraded) {
-        img.src = img.dataset.seOriginalSrc;
-        delete img.dataset.seOriginalSrc;
-        img.removeAttribute('data-se-hires');
-      }
-      for (const label of votes) label.removeAttribute('data-se-vote');
-      for (const award of avatarAwards) award.removeAttribute('data-se-avatars');
-      for (const chip of chips) chip.remove();
-      for (const card of cards) card.removeAttribute('data-se-award-index');
-      root.classList.remove(ROOT_CLASS);
-    };
+    return () => life.destroy();
   });
 })();

@@ -1,7 +1,7 @@
 /*
  * Store front page modules below the hero, in the Cinema hero's style (front/hero.css):
  * Discounts & Events, category tiles, Recommended by the community, the Personal Calendar and
- * the Discovery Queue banner. Game rows, item flags and the hover card they share with other
+ * the Discovery Queue banner's place (its look: shared/sale/sale-sections.css). Game rows, item flags and the hover card they share with other
  * store pages: shared/rows.css and shared/ui.css.
  *
  * Selectors use Steam's hashed class names from SteamTracking (store Vite build of 2026-11-09)
@@ -30,8 +30,14 @@ html.se-store-front #module_discounts_and_events .tW10-at9cMc- {
   margin-bottom: var(--se-space-4) !important;
 }
 
+/* Steam's ::after is a shine sweeping across the button (absolute, a gradient, an animated
+   translate): the chevron takes the slot back, in the flow after the label. */
 html.se-store-front #module_discounts_and_events a.znS2DqGQQHM-::after {
   content: "";
+  position: static;
+  background: none;
+  animation: none;
+  translate: none;
   width: 6px;
   height: 6px;
   border: solid currentColor;
@@ -66,38 +72,57 @@ html.se-store-front #module_discounts_and_events .F6Wso3e7oqk- .horizontalSlider
 
 /* !important: padding can come inline from Steam's markup or scripts */
 html.se-store-front #module_discounts_and_events ._5w6AlYMyKXw- {
+  display: flex;
+  align-items: center;
   gap: var(--se-de-gap);
   padding: 0 !important;
 }
 
-/* Columns: one tall tile, or two tiles that split the height (no gap left in the middle). */
+/* Steam's grid pattern behind the tiles: the page's backdrop shows instead. */
+html.se-store-front #module_discounts_and_events ._5w6AlYMyKXw-::before {
+  display: none;
+}
+
+/* Columns: flex-proportioned so 1-tile spotlights (~306×350) and 2-tile stacked headers
+   (2 × 460×215 + gap) match in height without cropping or background bars. */
 html.se-store-front #module_discounts_and_events .h8E3fLYHMcw- {
-  justify-content: stretch;
+  flex: 1040 1 0;
+  justify-content: center;
   gap: var(--se-de-gap);
+  aspect-ratio: auto;
+}
+
+html.se-store-front #module_discounts_and_events .h8E3fLYHMcw-:has(> .OahpVA-2mkI-) {
+  flex: 874 1 0;
 }
 
 /* !important: min-height can come inline from Steam's markup or scripts */
 html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- {
-  flex: 1 1 0;
+  flex: 0 0 auto;
   min-height: 0 !important;
   position: relative;
   border-radius: var(--se-radius-xl);
   transition: transform var(--se-dur-slow) var(--se-ease), box-shadow var(--se-dur-slow);
 }
 
-html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- :is(.Wv-2-GahLGE-, .-qUG2JW7G8E-) {
-  flex: 1 1 auto;
-  height: 100%;
+html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .Wv-2-GahLGE-,
+html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .-qUG2JW7G8E- {
+  flex: 0 0 auto;
+  height: auto;
 }
 
 html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .nL4oSzmS8Ds- {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   aspect-ratio: auto;
-  height: 100%;
+  height: auto;
+  background: none;
   isolation: isolate;
 }
 
 html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .auc77O9GIek- {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
   transition: opacity var(--se-dur-slow), transform var(--se-dur-slower) var(--se-ease);
 }
 
@@ -105,34 +130,39 @@ html.se-store-front #module_discounts_and_events .I5xcEcLqHQE-:hover {
   transform: translateY(-3px);
 }
 
+/* !important: the shared card rule (web/store/shared/ui.css) sets box-shadow with it */
 html.se-store-front #module_discounts_and_events .I5xcEcLqHQE-:hover .nL4oSzmS8Ds- {
-  box-shadow: var(--se-shadow-lift);
+  box-shadow: var(--se-shadow-lift) !important;
 }
 
 html.se-store-front #module_discounts_and_events .I5xcEcLqHQE-:hover .auc77O9GIek- {
   transform: scale(1.04);
 }
 
-/* Bottom scrim so the price chip always reads. */
+/* Bottom scrim so the price chip always reads, ending on the card's ground: an event's text panel
+   sits over the art's foot, and at 55% the art showed bright around it */
 html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .nL4oSzmS8Ds-::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
   height: 40%;
   z-index: var(--se-z-raised);
-  background: linear-gradient(180deg, transparent, var(--se-art-scrim));
+  background: linear-gradient(180deg, transparent, var(--se-art-scrim) 55%, var(--se-card-bg));
   pointer-events: none;
 }
 
-/* Deal banner: glass chip with a coloured dot. */
+/* Deal banner: glass chip. */
 /* !important: left, padding, top can come inline from Steam's markup or scripts */
 html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .jxYpM-g5fRs- {
   top: 12px !important;
   left: 12px !important;
   display: inline-flex;
   align-items: center;
-  gap: var(--se-space-2);
-  padding: var(--se-space-1) var(--se-space-3) var(--se-space-1) var(--se-space-2) !important;
+  box-sizing: border-box;
+  height: var(--se-corner-h); /* every corner chip's, level with the flag and the "•••" button */
+  margin: 0; /* Steam's 6px pushed it off the 12px inset */
+  padding: 0 var(--se-space-3) !important;
+  border: 0; /* Steam's pink edge */
   border-radius: var(--se-radius-control);
   background: var(--se-glass-chip);
   backdrop-filter: var(--se-blur-chip);
@@ -144,18 +174,22 @@ html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .jxYpM-g5fRs- {
   line-height: 14px;
 }
 
-html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .jxYpM-g5fRs-::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--se-event-pink);
-  box-shadow: 0 0 8px var(--se-event-pink);
+/* A flag on the tile (On Wishlist) at the banner's inset, level with it (both as tall as the "•••" button). */
+html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .UcrgejVf5aA- {
+  top: 12px;
+  inset-inline: auto 12px;
 }
 
-html.se-store-front #module_discounts_and_events .I5xcEcLqHQE-.-xyaBPF0Lno- .jxYpM-g5fRs-::before {
-  background: var(--se-event-teal);
-  box-shadow: 0 0 8px var(--se-event-teal);
+/* Steps aside for Steam's "•••" button, which shows in the same corner on hover (as the rows'
+   flags do, shared/rows.css): its width and a gap */
+html.se-store-front #module_discounts_and_events .I5xcEcLqHQE-:hover .UcrgejVf5aA- {
+  translate: calc(-1 * (var(--se-corner-h) + var(--se-space-2))) 0;
+}
+
+/* The "•••" button (its look and size: web/shared/base.css) level with the flag, at its inset */
+html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .pJ01R8Rviwk- {
+  top: 12px;
+  inset-inline: auto 12px;
 }
 
 /* Price: lifted out of the strip under the art into a glass chip on its corner. */
@@ -175,10 +209,13 @@ html.se-store-front #module_discounts_and_events .I5xcEcLqHQE- .cV6I71ujCms- {
    caps caption, then the shared discount badge, so it reads like every other price chip.
    Steam's text is hidden by size, not removed: React owns it. Two ID-weight :not()s: the
    shared chip's price-text rule (shared/ui.css) carries an ID too and sets the size back. */
-/* !important: padding-inline-end can come inline from Steam's markup or scripts */
+/* !important: padding can come inline from Steam's markup or scripts, and the shared chip's badge
+   inset (web/store/shared/ui-price.css) sets padding-inline-start with !important */
 html.se-store-front:not(#se-none):not(#se-hidden) #module_discounts_and_events [data-se-upto] {
   gap: var(--se-space-2);
-  padding-inline-end: var(--se-price-pct-inset) !important;
+  /* The badge ends it, not starts it: the shared chip's badge inset (ui-price.css, a badge chip's
+     start) goes to its end, and the caption's side keeps the chip's own padding */
+  padding-inline: var(--se-space-3) var(--se-price-pct-inset) !important;
   font-size: 0 !important; /* hides Steam's one-line text; drawn again below */
 }
 
@@ -207,23 +244,14 @@ html.se-store-front:not(#se-none) #module_discounts_and_events [data-se-upto-lab
   display: none;
 }
 
-/* "On wishlist" flag: glass chip on the top-right, clear of the deal banner on the top-left. */
+/* A classic flag: on the top-right, clear of the deal banner on the top-left (its look: the
+   shared flag chip, shared/ui-flags.css). */
 /* !important: the theme's shared rules (web/store/front/tabs.css, web/store/shared/rows.css,
-   web/store/shared/sale/sale.css) set background, color, font-size, font-weight, left, padding, right, top
-   with !important */
+   web/store/shared/sale/sale.css) set left, right, top with !important */
 html.se-store-front #module_discounts_and_events .ds_flag {
   top: 12px !important;
   right: 12px !important;
   left: auto !important;
-  padding: var(--se-space-1) var(--se-space-2) !important;
-  border-radius: var(--se-radius-control);
-  background: var(--se-glass-chip) !important;
-  backdrop-filter: var(--se-blur-chip);
-  box-shadow: var(--se-edge-glass);
-  color: var(--se-wish) !important;
-  font-size: var(--se-fs-xs) !important;
-  font-weight: 600 !important;
-  letter-spacing: .04em;
 }
 
 /* Arrows: shared/rows.css (one style for every carousel on the page). */
@@ -360,7 +388,7 @@ html.se-store-rows:not(#se-none) .content_hub_capsule_ctn .label {
 /* !important: opacity can come inline from Steam's markup or scripts */
 html.se-store-rows:not(#se-none) .content_hub_capsule_ctn .gradient {
   opacity: 1 !important;
-  background: linear-gradient(180deg, transparent 35%, rgba(8, 10, 14, .72));
+  background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--se-bg-ink) 72%, transparent));
 }
 
 /* ---------- Recommended by the community: one review card per page ---------- */
@@ -428,7 +456,7 @@ html.se-store-rows:not(#se-none) .community_recommendation_app .view_more a::aft
   transform: rotate(45deg);
 }
 
-/* Reviewer: round avatar, bold name, muted lines. */
+/* Reviewer: the theme's rounded-square avatar, bold name, muted lines. */
 /* !important: display can come inline from Steam's markup or scripts */
 html.se-store-rows:not(#se-none) .community_recommendation_app .author_block {
   display: flex !important;
@@ -441,7 +469,7 @@ html.se-store-rows:not(#se-none) .community_recommendation_app .author_block .pl
   width: 44px !important;
   height: 44px !important;
   padding: 0 !important;
-  border-radius: 50%;
+  border-radius: var(--se-avatar-radius);
   background: none;
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--se-hairline);
@@ -453,7 +481,9 @@ html.se-store-rows:not(#se-none) .community_recommendation_app .author_block .pl
 html.se-store-rows:not(#se-none) .community_recommendation_app .author_block .playerAvatar img {
   width: 100% !important;
   height: 100% !important;
-  border-radius: 50%;
+  padding: 0;
+  border-radius: var(--se-avatar-radius);
+  background: none;
   object-fit: cover;
 }
 
@@ -494,8 +524,9 @@ html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- {
 }
 
 /* The page's calendar pattern behind the section stays out; the section is on the page bg. */
+/* Steam's calendar art behind the section (an inline background-image): gone */
 html.se-store-rows:not(#se-none) .personal_calendar_background {
-  background: none;
+  display: none;
 }
 
 html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- ._37RLKwjtCwE- {
@@ -530,6 +561,14 @@ html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- .x8jWPgfdVoI- {
 
 html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- .carousel__slider-tray {
   gap: 0;
+}
+
+/* The days space themselves with 8px margins (below): the slider reaches 8px past the row on
+   each side, so the first and last day sit on the row's edges, under the heading. Its arrows
+   (on the slider's parent) keep their place. */
+html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- .carousel__slider {
+  width: calc(100% + 2 * var(--se-space-2));
+  margin-inline: calc(-1 * var(--se-space-2));
 }
 
 /* Days: theme cards; today carries an accent ring and pill. */
@@ -615,72 +654,16 @@ html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- .maxz19gKOQc- .rsPEubiF9HI- {
   line-height: 24px;
 }
 
+/* !important: the shared glass chip rule (web/store/shared/ui-flags.css) sets background with it */
 html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- .maxz19gKOQc- .rsPEubiF9HI-:hover {
-  background: var(--se-glass-btn-hover);
+  background: var(--se-glass-btn-hover) !important;
 }
 
-/* ---------- Discovery Queue banner (discoveryqueuewidget.css) ---------- */
+/* ---------- Discovery Queue banner ----------
+ * Its look is shared/sale/sale-sections.css (every store page that shows it); here its place. */
 
 html.se-store-rows:not(#se-none) .mzAzU7-I6qg- {
-  display: block;
-  position: relative;
-  overflow: hidden;
   margin-top: var(--se-space-7);
-  border-radius: var(--se-radius-xl);
-  box-shadow: var(--se-edge);
-  isolation: isolate;
-}
-
-html.se-store-rows:not(#se-none) .mzAzU7-I6qg- .dycaOmod9zw- {
-  padding: 0 var(--se-space-6);
-  gap: var(--se-space-2);
-  background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--se-accent) 22%, transparent), transparent 55%),
-    linear-gradient(90deg, var(--se-bg) 0%, color-mix(in srgb, var(--se-bg) 92%, transparent) 40%, color-mix(in srgb, var(--se-bg) 0%, transparent) 72%);
-  transition: filter var(--se-dur-slow);
-}
-
-html.se-store-rows:not(#se-none) .mzAzU7-I6qg- .dycaOmod9zw-:dir(rtl) {
-  background:
-    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--se-accent) 22%, transparent), transparent 55%),
-    linear-gradient(-90deg, var(--se-bg) 0%, color-mix(in srgb, var(--se-bg) 92%, transparent) 40%, color-mix(in srgb, var(--se-bg) 0%, transparent) 72%);
-}
-
-html.se-store-rows:not(#se-none) .mzAzU7-I6qg-:hover .dycaOmod9zw- {
-  filter: none;
-}
-
-html.se-store-rows:not(#se-none) .mzAzU7-I6qg- .MFeNsPbs3Hc- {
-  color: var(--se-text-muted);
-  font-size: var(--se-fs-md);
-  font-weight: 400;
-}
-
-/* Call to action: a round accent button under the text, its arrow nudging on hover. */
-html.se-store-rows:not(#se-none) .mzAzU7-I6qg- .dycaOmod9zw-::after {
-  content: "";
-  width: 36px;
-  height: 36px;
-  margin-top: var(--se-space-2);
-  border-radius: 50%;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f1115' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat,
-    var(--se-accent);
-  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--se-accent) 70%, transparent);
-  transition: transform var(--se-dur-slow) var(--se-ease), background-color var(--se-dur);
-}
-
-html.se-store-rows:not(#se-none) .mzAzU7-I6qg-:hover .dycaOmod9zw-::after {
-  transform: translateX(4px);
-}
-
-/* The capsules behind the banner zoom a touch on hover. */
-html.se-store-rows:not(#se-none) .mzAzU7-I6qg- img {
-  transition: transform var(--se-dur-slower) var(--se-ease);
-}
-
-html.se-store-rows:not(#se-none) .mzAzU7-I6qg-:hover img {
-  transform: scale(1.03);
 }
 
 /* ---------- Take-under banner ----------

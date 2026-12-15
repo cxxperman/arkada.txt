@@ -1,129 +1,12 @@
 /*
- * Game page › overview: the links row, About, the featured news card, the collection label
+ * Game page › overview: About, the featured news card, the banner's collection tags
  * and the review prompt.
- * Game page styles load in order: layout, play-bar, overview, achievements, friends, cards, activity.
+ * Game page styles load in client/loader.js's order.
  */
-
-/*
- * LinksSectionBody. "Overview" is the page you are on, shown as the active pill. Every pill,
- * this one and Steam's links, is the same 32 px tall box with its text centered, so they line up.
- */
-._3-V8vjmrwuJM6Ws3tsjFJj ._25f0fX6qbgdB7O_lMrbhCN {
-  display: flex !important;
-  flex-wrap: wrap;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: var(--se-space-1) !important;
-  padding: 0 !important;
-}
-
-._3-V8vjmrwuJM6Ws3tsjFJj ._1Ak5Eixho9KoGUXjyp1zKD:not(#se-none),
-._3-V8vjmrwuJM6Ws3tsjFJj ._25f0fX6qbgdB7O_lMrbhCN:not(#se-none) {
-  /* InnerContainer, LinksSectionBody */
-  box-sizing: border-box;
-  width: 100% !important;
-}
-
-/*
- * The links are centered under the play bar. The links box still takes the whole row (Steam
- * folds links into "⋯" from that box's width); its pills center in it. Steam places each
- * link at a left/top it measures itself (LinkInner is absolute); the theme's pills are
- * wider, so links overlapped and ignored the centering. Here they flow in the row instead;
- * links Steam folds into its "⋯" menu (drawn invisible at their spot) are left out of the row.
- */
-._3-V8vjmrwuJM6Ws3tsjFJj .DgVQapkBmhAW6oPY5rPZo:not(#se-none) {
-  justify-content: center !important;
-  position: relative;
-  height: auto !important;
-  flex-wrap: wrap !important;
-  row-gap: var(--se-space-1) !important;
-  column-gap: var(--se-space-1) !important;
-}
-
-._3-V8vjmrwuJM6Ws3tsjFJj ._7k4qmaN8SUMvv6u-L81uk:not(#se-none) {
-  /* LinkInner */
-  position: static !important;
-  left: auto !important;
-  top: auto !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-._3-V8vjmrwuJM6Ws3tsjFJj ._7k4qmaN8SUMvv6u-L81uk[style*="opacity: 0"]:not(#se-none) {
-  display: none !important;
-}
-
-._3-V8vjmrwuJM6Ws3tsjFJj .DgVQapkBmhAW6oPY5rPZo::before {
-  /* Inside the links, so the whole row centres */
-  content: 'Overview';
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  height: 32px;
-  padding: 0 var(--se-space-4);
-  border-radius: var(--se-radius-pill);
-  background: var(--se-hover);
-  color: var(--se-text-strong);
-  font-size: var(--se-fs-md);
-  font-weight: 600;
-  line-height: 1;
-}
-
-/*
- * Links: the row of link pills. It takes the rest of the row: Steam folds the
- * links into a "⋯" menu when it measures too little room for them.
- */
-._3-V8vjmrwuJM6Ws3tsjFJj .DgVQapkBmhAW6oPY5rPZo {
-  display: flex !important;
-  flex-wrap: wrap;
-  align-items: center !important;
-  gap: var(--se-space-1);
-  width: auto !important;
-  flex: 1 1 0% !important;
-  min-width: 0;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-._3-V8vjmrwuJM6Ws3tsjFJj :is(a, .DY4_wSF8h9T5o46hO5I9V, ._7k4qmaN8SUMvv6u-L81uk) {
-  /* Anchor, LinkInner */
-  display: inline-flex !important;
-  flex: none !important;
-  width: auto !important;
-  margin: 0 !important;
-}
-
-.DY4_wSF8h9T5o46hO5I9V ._1b6LYWVijW-9E4YV0keDWZ {
-  /* Anchor Link */
-  box-sizing: border-box !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  height: 32px !important;
-  padding: 0 var(--se-space-4) !important;
-  border: 0 !important;
-  border-radius: var(--se-radius-pill) !important;
-  line-height: 1 !important;
-}
-
-.DY4_wSF8h9T5o46hO5I9V ._1b6LYWVijW-9E4YV0keDWZ ._2sNDjgK9EWiPLdNGkjun-w {
-  /* Text */
-  color: var(--se-text-dim) !important;
-  font-size: var(--se-fs-md) !important;
-  line-height: 1 !important;
-}
-
-.DY4_wSF8h9T5o46hO5I9V ._1b6LYWVijW-9E4YV0keDWZ:hover {
-  background: var(--se-surface-2) !important;
-}
-
-.DY4_wSF8h9T5o46hO5I9V ._1b6LYWVijW-9E4YV0keDWZ:hover ._2sNDjgK9EWiPLdNGkjun-w {
-  color: var(--se-text-strong) !important;
-}
 
 /*
  * About (the game info panel). Its wrappers are dissolved into the page grid (display:
- * contents, above), so only inherited text color and the pieces' own styles apply here.
+ * contents, layout.css), so only inherited text color and the pieces' own styles apply here.
  */
 ._2jPMy2QZr8bWi6yrk5ZzHA {
   /* ConciseContainer */
@@ -208,7 +91,7 @@
   color: var(--se-text-muted);
 }
 
-/* "and 7 more" (client/game-page/play-bar.js): extra names wait until it is clicked */
+/* "and 7 more" (client/game-page/play-bar.js): the extra names open in a menu, never in the row */
 ._2jPMy2QZr8bWi6yrk5ZzHA .se-assoc-collapsed > ._2j8Xh4pPOOgF4MF6FVUI28 ~ ._2j8Xh4pPOOgF4MF6FVUI28 {
   display: none;
 }
@@ -229,35 +112,159 @@
   text-underline-offset: 3px;
 }
 
-/* Features as chips */
+/* Features as plain words, dot-separated, in the band under the hero */
 ._2jPMy2QZr8bWi6yrk5ZzHA ._1uS70KI6ZbUE94jUB27ioB.nkIX48cHLbjc0eaP5CNmM {
-  /* FeaturesList */
-  display: flex !important;
-  flex-flow: row wrap !important;
-  align-items: flex-start;
-  gap: var(--se-space-1);
+  /* FeaturesList: two whole lines at most (the tags run inline, so the line clamp counts their
+     lines) */
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
   padding: 0 !important;
   align-self: start;
+  font-size: var(--se-fs-sm);
+  line-height: 1.5;
+  /* Every tag opens with its separator (below); the list starts one separator further left and
+     clips that strip, so a line never starts or ends with a dot */
+  margin-inline-start: calc(-1 * var(--se-tag-sep)) !important;
+  clip-path: inset(0 0 0 var(--se-tag-sep));
+  --se-tag-sep: calc(2 * var(--se-space-2) + .4em);
 }
 
+/* Each tag whole (inline-block: a line breaks between tags, never inside one) */
 ._2jPMy2QZr8bWi6yrk5ZzHA .nkIX48cHLbjc0eaP5CNmM > * {
-  display: inline-flex !important;
-  flex: 0 0 auto !important;
+  display: inline-block !important;
   width: auto !important;
-  max-width: max-content;
-  align-items: center;
+  white-space: nowrap;
   margin: 0 !important;
-  padding: var(--se-space-1) var(--se-space-2) !important;
-  border-radius: var(--se-radius-pill);
-  background: var(--se-surface-2);
-  font-size: var(--se-fs-base) !important;
-  line-height: 1.3 !important;
-  color: var(--se-text-dim) !important;
+  padding: 0 !important;
+  background: none;
+  font-size: var(--se-fs-sm) !important;
+  line-height: 1.5 !important;
+  color: var(--se-text-muted) !important;
+}
+
+/* The separator before each tag: at a line's start it falls in the clipped strip (above) */
+._2jPMy2QZr8bWi6yrk5ZzHA .nkIX48cHLbjc0eaP5CNmM > ::before {
+  content: '·';
+  display: inline-block;
+  width: var(--se-tag-sep);
+  text-align: center;
+  color: var(--se-text-faint);
 }
 
 ._2jPMy2QZr8bWi6yrk5ZzHA .nkIX48cHLbjc0eaP5CNmM > * svg,
 ._2jPMy2QZr8bWi6yrk5ZzHA .nkIX48cHLbjc0eaP5CNmM > * img {
   display: none !important;
+}
+
+/* The label (Label): without its icon, Steam's 5 px gap after it set the words off centre */
+._2jPMy2QZr8bWi6yrk5ZzHA .nkIX48cHLbjc0eaP5CNmM > * > :not(svg, img) {
+  /* Inline like the tag holding it, so the line clamp counts the tags' lines */
+  display: inline !important;
+  margin: 0;
+  color: inherit; /* the tag's, not Steam's own grey */
+}
+
+/*
+ * More facts under the features (client/game-page/facts.js): label over value like the developer
+ * and publisher above, wrapping across the column; a verdict (reviews, Metacritic, Steam Deck) in
+ * its colour.
+ */
+.se-gp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-3) var(--se-space-6);
+  min-width: 0;
+}
+
+.se-gp-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-1);
+  min-width: 0;
+}
+
+.se-gp-fact-label {
+  text-transform: uppercase;
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  color: var(--se-label-color);
+}
+
+.se-gp-fact-value {
+  white-space: nowrap;
+  font: 600 var(--se-fs-md)/1.3 var(--se-font);
+  color: var(--se-text);
+}
+
+/* Steam's Deck compatibility bar (DeckVerifiedInfo, under the band): the Steam Deck fact above has
+   its verdict, which opens its dialog (facts.js) */
+._27RcNu8aXKBpYkHcNNrt-X .IIJeieZ-ZPRfIULY7uSDG:not(#se-none) {
+  display: none;
+}
+
+/* The Steam Deck verdict as a link to Steam's compatibility dialog: the value as it is, underlined
+   on hover; its hit area reaches 32 px */
+.se-gp-fact-link {
+  position: relative;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.se-gp-fact-link::after {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+
+.se-gp-fact-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The copy's Change (Steam Families): a quiet link after Steam's words, its hit area 32 px */
+.se-gp-fact-change {
+  position: relative;
+  margin-left: var(--se-space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--se-accent);
+  font: var(--se-type-small);
+  cursor: pointer;
+}
+
+.se-gp-fact-change::after {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+}
+
+.se-gp-fact-change:hover {
+  color: var(--se-text-strong);
+  text-decoration: underline;
+}
+
+.se-gp-fact[data-tone="positive"] .se-gp-fact-value {
+  color: var(--se-review-positive);
+}
+
+.se-gp-fact[data-tone="good"] .se-gp-fact-value {
+  color: var(--se-mc-good);
+}
+
+.se-gp-fact[data-tone="mixed"] .se-gp-fact-value {
+  color: var(--se-mc-mixed);
+}
+
+.se-gp-fact[data-tone="bad"] .se-gp-fact-value {
+  color: var(--se-mc-bad);
 }
 
 /* Cards: news, activity, side column */
@@ -279,7 +286,6 @@
   padding: var(--se-space-4) var(--se-space-4) 0 !important;
   text-transform: uppercase;
   color: var(--se-accent) !important;
-  line-height: 1.2 !important;
   font: var(--se-label-font) !important;
   letter-spacing: var(--se-label-spacing) !important;
 }
@@ -293,6 +299,9 @@
 .LibriMVXcLl1HB60ZUp78:hover,
 ._1HZy7BvOZuPT8feUwadL4W:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /*
@@ -348,11 +357,14 @@
   overflow: hidden !important;
   background: var(--se-surface-2) !important;
   box-shadow: var(--se-edge) !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 ._2Dbxm-Lv_YU2jN88HErlMS .LibriMVXcLl1HB60ZUp78:not(#se-none):hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* Contents */
@@ -365,7 +377,7 @@
 
 /* Blurred backdrop */
 ._2Dbxm-Lv_YU2jN88HErlMS .fGDsmh9vz8h0RMEoRoAvF._3cX_vEKsN9S9EmR0O5w1Ol {
-  filter: blur(40px) saturate(.5) brightness(.5) opacity(.22) !important;
+  filter: var(--se-blur-ambient) saturate(.5) brightness(.5) opacity(.22) !important;
 }
 
 /* ImageContainer */
@@ -493,18 +505,36 @@
   color: var(--se-label-color) !important;
 }
 
-/* Side column: the heading sits inside its card */
+/*
+ * Side column: open on the page like the band, no frame; each section past a hairline (on its grid
+ * piece, layout.css), its eyebrow heading over it
+ */
 ._27RcNu8aXKBpYkHcNNrt-X ._2aor4XVOYzN1PBSREk0UbO ._2r4TK4BAuU-J4FuF_O7v_5 {
-  /* AppDetailsSection */
-  padding: var(--se-space-4) var(--se-space-4);
-  border-radius: var(--se-radius-lg);
-  background: var(--se-surface);
-  box-shadow: var(--se-edge);
+  /* AppDetailsSection (Controller's is the grid piece itself: its padding-left and hairline are
+     layout.css's) */
+  padding-top: var(--se-space-5);
 }
 
+/* Every heading in the column (Friends who play, Achievements, the side cards) a step brighter:
+   it holds a section up without a frame. !important: the SectionHeader rule above sets it so */
 ._27RcNu8aXKBpYkHcNNrt-X ._2aor4XVOYzN1PBSREk0UbO ._1Q2q_tQ9_Eq8YdEHNAHS3F {
   padding: 0 !important;
   margin-bottom: var(--se-space-2);
+  color: var(--se-text-dim) !important;
+}
+
+/* The side cards under the band: headings 16 px over their content */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="friends"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="review"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="controller"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="mastersubincluded"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="dlc"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="additionalcontent"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="cards"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="screenshots"] ._1Q2q_tQ9_Eq8YdEHNAHS3F,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"] ._1Q2q_tQ9_Eq8YdEHNAHS3F {
+  margin-bottom: var(--se-space-4);
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X ._2aor4XVOYzN1PBSREk0UbO ._31ptFGGMZrSQc5BCX1e5lm {
@@ -520,11 +550,12 @@
 }
 
 /*
- * Collection label in the banner (InCollection)
- * Steam's small boxed caps label becomes a frosted pill with a folder mark.
+ * The game's collections: Steam's own tags (one per collection, each opening it), in the banner's
+ * top-right corner (HeaderFeatures), as frosted tags with a folder mark.
+ * !important: Steam's HeaderFeatures place and its InCollection box (sp.css)
  */
 ._2b6WkTnmJxMuX1biL7aS3C {
-  /* HeaderFeatures: top-right corner of the banner */
+  /* HeaderFeatures */
   top: 18px !important;
   inset-inline-end: 20px !important;
 }
@@ -547,16 +578,17 @@
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none !important;
+  cursor: pointer;
 }
 
 ._1HS4twEHtDJ_8MWgJT4VBd::before {
-  /* Dual-tone folder (outline over a 32% fill), like the rail's icons */
   content: '';
+  flex: none;
   width: var(--se-icon-md);
   height: var(--se-icon-md);
-  flex: none;
   background: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' fill='white' fill-opacity='.32' stroke='none'/%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-folder) center / contain no-repeat;
+  mask: var(--se-icon-folder) center / contain no-repeat;
 }
 
 ._1HS4twEHtDJ_8MWgJT4VBd:hover {
@@ -564,47 +596,64 @@
   color: var(--se-text-strong) !important;
 }
 
-._1HS4twEHtDJ_8MWgJT4VBd:focus {
-  background: var(--se-text-strong) !important;
-  color: var(--se-bg-ink) !important;
+._1HS4twEHtDJ_8MWgJT4VBd:focus-visible {
+  /* Steam's own element: its own ring (core/motion.css's is for theme controls) */
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
 }
 
 ._1HS4twEHtDJ_8MWgJT4VBd._3-M9bcTzYOSRoajtIRDbka {
   /* InHidden: the game is in Hidden */
-  color: var(--se-hidden) !important;
+  color: var(--se-text-muted) !important;
 }
 
 /*
- * Review prompt ("Would you recommend this game?"): a 64 px tile with your playtime (488 over
- * HOURS), the question and a muted line beside it, then Yes (green thumb, green tint), No (red
- * thumb, red tint) and Maybe Later as a plain text link.
+ * Review prompt ("Would you recommend this game?") as your own feed entry (page.js
+ * placeReviewPrompt): no card; your picture with its status ring in the feed's picture column,
+ * "You played it for 13 hours" as its headline, the question as its line, and Yes / No / Maybe
+ * Later in the likes row's look (activity-entries.css): an icon and a word, no box.
  */
 ._3LE-6w1ItIAB4CKJFCa3Od:not(#se-none) {
-  /* ReviewContainer: the cards' inset hairline, not a border */
+  /* ReviewContainer */
+  --se-rv-pad: var(--se-space-4);
   position: relative;
-  padding: var(--se-space-4) var(--se-space-5) !important;
+  min-height: 40px;
+  /* The text where the post box's starts: its picture column and gap (cards.css) */
+  padding: var(--se-rv-pad) 0 var(--se-space-4) calc(36px + var(--se-space-5) + var(--se-space-half)) !important;
   border: 0 !important;
-  border-radius: var(--se-radius-lg) !important;
-  background: var(--se-surface) !important;
-  box-shadow: var(--se-edge) !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
   color: var(--se-text-muted) !important;
   font-size: var(--se-fs-md) !important;
   font-weight: 400 !important;
 }
 
+/* The post box's picture (cards.css .se-post-av): 32 px, 4 px in, centred on the headline's line */
+._3LE-6w1ItIAB4CKJFCa3Od > .se-rv-av {
+  position: absolute;
+  top: calc(var(--se-rv-pad) - 6px);
+  left: var(--se-space-1);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--se-avatar-radius);
+  object-fit: cover;
+  outline: 2px var(--se-fr-ring-style) var(--se-fr-ring, var(--se-white-18));
+  outline-offset: 2px;
+}
+
 ._3LE-6w1ItIAB4CKJFCa3Od ._3-729629OE-SJFqB0v_Nkz {
   /* CloseButton */
-  top: 50%;
-  margin-top: calc(-1 * var(--se-space-3)) !important;
-  inset-inline-end: 16px !important;
+  top: var(--se-space-4);
+  inset-inline-end: 0 !important;
 }
 
 ._2SAb6geDpe6toA1GaP0GjH:not(#se-none) {
-  /* RatingContainer: no gray box, the question block left and the pills right */
+  /* RatingContainer: the headline and line over the answers */
   display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: var(--se-space-4) !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: var(--se-space-2) !important;
   flex: 1 1 auto !important;
   width: 100% !important;
   max-width: none !important;
@@ -614,7 +663,7 @@
   background: none !important;
 }
 
-/* Whatever Steam wraps the question in stretches across the card too. */
+/* Whatever Steam wraps the question in stretches across the entry too. */
 ._3LE-6w1ItIAB4CKJFCa3Od :has(> ._2SAb6geDpe6toA1GaP0GjH) {
   width: 100% !important;
   max-width: none !important;
@@ -622,51 +671,17 @@
 }
 
 ._3LE-6w1ItIAB4CKJFCa3Od ._2SAb6geDpe6toA1GaP0GjH > ._2aeAnRfwltWfd9Hb9M_1uE:not(#se-none) {
-  /* LeftContainer: the question over the playtime line (reversed beside the tile) */
+  /* LeftContainer: the playtime (the headline) over the question */
   display: flex;
   flex-direction: column;
-  gap: var(--se-space-half);
+  gap: var(--se-space-1);
   min-width: 0;
   margin: 0 !important;
-  font: 500 var(--se-fs-md)/1.45 var(--se-font) !important;
 }
 
-._3LE-6w1ItIAB4CKJFCa3Od[data-se-rv-hours] ._2SAb6geDpe6toA1GaP0GjH > ._2aeAnRfwltWfd9Hb9M_1uE:not(#se-none) {
-  flex-direction: column-reverse;
-}
-
-._3LE-6w1ItIAB4CKJFCa3Od .se-rv-hours {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  box-sizing: border-box;
-  border-radius: var(--se-radius-lg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--se-space-half);
-  background: var(--se-accent-tint);
-  /* Over the tint, the tint again: a slightly brighter 1 px edge */
-  border: 1px solid var(--se-accent-tint);
-}
-
-._3LE-6w1ItIAB4CKJFCa3Od .se-rv-hours b {
-  font: 800 var(--se-fs-2xl)/1 var(--se-font);
-  color: var(--se-accent);
-}
-
-._3LE-6w1ItIAB4CKJFCa3Od .se-rv-hours i {
-  font: 700 var(--se-fs-2xs)/1.2 var(--se-font);
-  font-style: normal;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--se-text-muted);
-}
-
-/* The playtime line: Steam's text when there is no tile, the muted helper line when there is */
+/* The playtime: the feed's headline, "You" in the accent as the feed names you */
 ._3LE-6w1ItIAB4CKJFCa3Od .qX4kNo6O0M-mYntdErKSJ:not(#se-none) {
-  font: 500 var(--se-fs-md)/1.35 var(--se-font) !important;
+  font: 500 var(--se-fs-md)/1.45 var(--se-font) !important;
   color: var(--se-text-muted) !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
@@ -676,62 +691,72 @@
   font-size: 0 !important;
 }
 
+._3LE-6w1ItIAB4CKJFCa3Od .qX4kNo6O0M-mYntdErKSJ[data-se-rv-text]::before {
+  content: var(--se-t-you, "You ");
+  font-size: var(--se-fs-md);
+  font-weight: 600;
+  color: var(--se-accent);
+}
+
 ._3LE-6w1ItIAB4CKJFCa3Od .qX4kNo6O0M-mYntdErKSJ[data-se-rv-text]::after {
   content: attr(data-se-rv-text);
   font-size: var(--se-fs-md);
 }
 
-/* RecommendGame: the question */
+/* RecommendGame: the question, as an entry's line */
 ._3LE-6w1ItIAB4CKJFCa3Od .My1beniJXh9pXud8rxYLK:not(#se-none) {
-  font: 700 var(--se-fs-lg)/1.3 var(--se-font) !important;
-  color: var(--se-text) !important;
+  font: 500 var(--se-fs-md)/1.5 var(--se-font) !important;
+  color: var(--se-text-dim) !important;
 }
 
+/* Steam's question gone where the theme words it (its font above outweighs the shared size 0) */
 ._3LE-6w1ItIAB4CKJFCa3Od .My1beniJXh9pXud8rxYLK[data-se-rv-text]:not(#se-none) {
   font-size: 0 !important;
 }
 
 ._3LE-6w1ItIAB4CKJFCa3Od .My1beniJXh9pXud8rxYLK[data-se-rv-text]::after {
   content: attr(data-se-rv-text);
-  font-size: var(--se-fs-lg);
+  font-size: var(--se-fs-md);
 }
 
 ._3LE-6w1ItIAB4CKJFCa3Od ._1E6Ivnp3A4apXqQYtlQHEc:not(#se-none) {
-  /* RightContainer */
+  /* RightContainer: the likes row */
   flex: none;
   display: flex !important;
   align-items: center !important;
-  gap: var(--se-space-2) !important;
-  margin-inline-start: auto !important;
+  gap: var(--se-space-1) var(--se-space-4) !important;
+  margin-inline-start: 0 !important;
 }
 
-/* Yes · No · Maybe Later: pills (CompactThumbButton, ReviewThumbButton) */
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6):not(#se-none) {
+/* Yes · No · Maybe Later: an icon and a word, no box (CompactThumbButton, ReviewThumbButton) */
+._3LE-6w1ItIAB4CKJFCa3Od ._1kCN0pAntrcGCSmcc-vYdk:not(#se-none),
+._3LE-6w1ItIAB4CKJFCa3Od ._35_OgqfHHZfSzTYfv367K6:not(#se-none) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center;
   gap: var(--se-space-2) !important;
   box-sizing: border-box;
-  height: var(--se-control-h) !important;
+  height: var(--se-hit) !important;
   margin: 0 !important;
-  padding: 0 var(--se-space-4) 0 var(--se-space-3) !important;
+  padding: 0 !important;
   border: 0 !important;
-  border-radius: var(--se-radius-pill) !important;
-  background: var(--se-surface-2) !important;
+  border-radius: 0 !important;
+  background: none !important;
   box-shadow: none !important;
   font: 600 var(--se-fs-base) var(--se-font) !important;
   color: var(--se-text) !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: color var(--se-dur) var(--se-ease);
 }
 
-/* A pill the JS hasn't named (up / down / later) keeps the plain hover and selected fills */
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6):not([data-se-rv-btn], .Z3L6KGVxi4ZjGUzbYUjBC):hover:not(#se-none) {
-  background: var(--se-hover) !important;
+/* Brighter on hover; the one Steam marks selected in the accent */
+._3LE-6w1ItIAB4CKJFCa3Od ._1kCN0pAntrcGCSmcc-vYdk:hover:not(#se-none),
+._3LE-6w1ItIAB4CKJFCa3Od ._35_OgqfHHZfSzTYfv367K6:hover:not(#se-none) {
+  color: var(--se-text-strong) !important;
 }
 
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6).Z3L6KGVxi4ZjGUzbYUjBC:not([data-se-rv-btn]):not(#se-none) {
+._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6).Z3L6KGVxi4ZjGUzbYUjBC:not(#se-none) {
   /* Selected */
-  background: var(--se-accent-surface) !important;
+  color: var(--se-accent) !important;
 }
 
 ._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6) > span:not(#se-none) {
@@ -748,31 +773,14 @@
   display: none !important;
 }
 
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6):not([data-se-rv-btn="later"])::before {
+._3LE-6w1ItIAB4CKJFCa3Od ._1kCN0pAntrcGCSmcc-vYdk:not([data-se-rv-btn="later"])::before,
+._3LE-6w1ItIAB4CKJFCa3Od ._35_OgqfHHZfSzTYfv367K6:not([data-se-rv-btn="later"])::before {
   content: '';
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   -webkit-mask: center / contain no-repeat;
   mask: center / contain no-repeat;
-}
-
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6)[data-se-rv-btn="up"]:not(#se-none) {
-  background: color-mix(in srgb, var(--se-running) 12%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--se-running) 20%, transparent) !important;
-}
-
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6)[data-se-rv-btn="down"]:not(#se-none) {
-  background: color-mix(in srgb, var(--se-danger) 10%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--se-danger) 20%, transparent) !important;
-}
-
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6)[data-se-rv-btn="up"]:hover:not(#se-none) {
-  background: color-mix(in srgb, var(--se-running) 20%, transparent) !important;
-}
-
-._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6)[data-se-rv-btn="down"]:hover:not(#se-none) {
-  background: color-mix(in srgb, var(--se-danger) 18%, transparent) !important;
 }
 
 ._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6)[data-se-rv-btn="up"]::before {
@@ -788,11 +796,9 @@
   transform: rotate(180deg);
 }
 
-/* Maybe Later: plain muted text, lighter on hover */
+/* Maybe Later: muted, as the likes row's counts */
 ._3LE-6w1ItIAB4CKJFCa3Od :is(._1kCN0pAntrcGCSmcc-vYdk, ._35_OgqfHHZfSzTYfv367K6)[data-se-rv-btn="later"]:not(#se-none) {
-  padding: 0 var(--se-space-1) !important;
-  background: none !important;
-  border: 0 !important;
+  font-weight: 500 !important;
   color: var(--se-text-muted) !important;
 }
 

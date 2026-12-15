@@ -1,0 +1,67 @@
+/*
+ * Theme settings › Library › Collection header: Collapses. A collection's hero header scrolls
+ * until only its foot is left (--se-cb-band: the name, summary or the hovered cover's preview,
+ * and the chips row), then stays there: sticky with a negative top, so the page's height and the
+ * grid's rows never change. Its name shrinks as it goes, by the page's scroll (a scroll-driven
+ * animation, no listener), into the band. Steam's sticky section headers stop under it.
+ *
+ * The page's scroll, named on Steam's ContainerScroll ._1vHgYmF_74E0SSuDevSI9j: the header clips
+ * (overflow: hidden), so an anonymous scroll() from inside it finds the header, which never scrolls.
+ *
+ * Header ._2rqTSCLSSEycEiuCS_OkpX, CollectionName ._2oJt3qYLAqr6xMjnpmBFLN, AppGridSectionHeader
+ * ._3bWISeqP3H2j6YJnFwVEwu (sticky at top 0 in sp.css).
+ */
+[data-se-cpage="collection"] {
+  /* What's left of the header: the shrunk name's line, the summary's and the chips row */
+  --se-cb-band: 132px;
+  --se-cb-band-scale: .6;
+}
+
+._1vHgYmF_74E0SSuDevSI9j {
+  scroll-timeline: --se-cpage-scroll block;
+}
+
+/* :not(#se-none): over collections.css's [data-se-cbanner] (position: relative) */
+[data-se-cbanner="collection"]._2rqTSCLSSEycEiuCS_OkpX:not(#se-none) {
+  position: sticky;
+  top: calc(var(--se-cb-band) - var(--se-cb-h));
+  z-index: var(--se-z-sticky);
+  background: var(--se-bg);
+}
+
+/* The name (the collection's, or the previewed game's) shrinks towards its foot as the header
+   folds; the rename field keeps its size */
+[data-se-cbanner="collection"] ._2oJt3qYLAqr6xMjnpmBFLN:not(input),
+[data-se-cbanner="collection"] .se-cpv-name {
+  transform-origin: left bottom;
+  animation: se-cb-fold linear both;
+  animation-timeline: --se-cpage-scroll;
+  animation-range: 0 calc(var(--se-cb-h) - var(--se-cb-band));
+}
+
+@keyframes se-cb-fold {
+  to {
+    transform: scale(var(--se-cb-band-scale));
+  }
+}
+
+[data-se-cpage="collection"] ._3bWISeqP3H2j6YJnFwVEwu:not(#se-none) {
+  top: var(--se-cb-band);
+}
+
+/*
+ * Steam's sort picker (CollectionOptions .BpxCzVzPf5Y8EFlz5bZrP, in GridWithControls
+ * .rz1mrOnj9WN6UErES7qsq after the header) sits in the header's foot, placed from the page
+ * (collections.css): it sticks with the header instead. In the grid's flow, pulled up into the
+ * header's chips row by as much as it adds below (no change to the grid's place), above it,
+ * and past what Steam puts between the header and the grid (--se-cb-below, collections.js: a
+ * dynamic collection's filter row and editor)
+ */
+[data-se-cpage="collection"] .rz1mrOnj9WN6UErES7qsq > .BpxCzVzPf5Y8EFlz5bZrP:not(#se-none) {
+  --se-cb-pick-up: calc(var(--se-space-3) + var(--se-space-1) + var(--se-cb-ctrl-b));
+  position: sticky;
+  z-index: calc(var(--se-z-sticky) + 1);
+  top: calc(var(--se-cb-band) - var(--se-cb-ctrl-b) - var(--se-cb-ctrl-h));
+  width: max-content;
+  margin: calc(-1 * (var(--se-cb-pick-up) + var(--se-cb-ctrl-h) + var(--se-cb-below, 0px))) calc(var(--se-cb-ctrl-w, 76px) + 10px) calc(var(--se-cb-pick-up) + var(--se-cb-below, 0px)) auto;
+}

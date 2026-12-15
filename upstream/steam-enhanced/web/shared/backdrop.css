@@ -1,0 +1,86 @@
+/*
+ * Window backdrop on a Store or Community page in Steam's main window (web/shared/backdrop.js):
+ * the client's picture, blurred and dimmed already, behind the page, and the page's grounds let
+ * through, as the client's page and game list are (options/appearance/backdrop-art.css). Cards,
+ * menus, fields and dialogs keep their surfaces; the Store's bar is see-through already
+ * (web/store/shared/nav.css). A profile keeps its own ground: its background is the owner's art.
+ * The text tones over it: core/tokens.css, the end.
+ */
+
+/* The layer under everything in the body (placed first in it) */
+html[data-se-backdrop] body {
+  isolation: isolate;
+}
+
+html.se-store .se-web-backdrop,
+html.se-community .se-web-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--se-z-under);
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--se-bg);
+  animation: se-fade-in var(--se-dur-long) var(--se-ease-standard);
+  transition: opacity var(--se-dur-long) var(--se-ease-standard);
+}
+
+/* It fades in each time it shows (from display: none) and out before it hides (backdrop.js hide) */
+html.se-store .se-web-backdrop[data-leaving],
+html.se-community .se-web-backdrop[data-leaving] {
+  opacity: 0;
+}
+
+html:not([data-se-backdrop]) .se-web-backdrop {
+  display: none;
+}
+
+.se-web-backdrop > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--se-dur-long) var(--se-ease-standard);
+}
+
+.se-web-backdrop > img[data-on] {
+  opacity: 1;
+}
+
+.se-web-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--se-backdrop-grain) 0 0 / 180px 180px;
+}
+
+/*
+ * The page's grounds. !important: each page's own (web/store/shared/layout.css,
+ * web/community/shared/ui.css, web/store/app/hero.css, web/store/search/page.css,
+ * web/store/account/page.css, and the body or frame rule of most pages' page.css)
+ */
+html[data-se-backdrop]:not(#se-none):not(#se-none) body,
+html[data-se-backdrop]:not(#se-none):not(#se-none) #StoreTemplate,
+html[data-se-backdrop]:not(#se-none):not(#se-none) #CommunityTemplate,
+html[data-se-backdrop]:not(#se-none):not(#se-none) .responsive_page_frame,
+html[data-se-backdrop]:not(#se-none):not(#se-none) .responsive_page_content,
+html[data-se-backdrop]:not(#se-none):not(#se-none) .responsive_page_template_content,
+html[data-se-backdrop]:not(#se-none):not(#se-none) .page_header_ctn,
+html[data-se-backdrop]:not(#se-none):not(#se-none) .page_content_ctn,
+html[data-se-backdrop]:not(#se-none):not(#se-none) .game_page_background.game,
+html[data-se-backdrop]:not(#se-none):not(#se-none) .game_page_background.bundle {
+  background-color: transparent !important;
+}
+
+/* The footer: a shade over the art. !important: web/shared/base.css's own */
+html[data-se-backdrop]:not(#se-none):not(#se-none) #footer {
+  --footer-bg-color: transparent;
+  background-color: color-mix(in srgb, var(--se-bg-ink) 40%, transparent) !important;
+}
+
+/* The News Hub's sticky day headings (web/store/news/page.css): glass over the art */
+html[data-se-backdrop].se-store-news:not(#se-none):not(#se-none) .gPGNIeRVWCQ-.MaaVjvZivZw- {
+  background: var(--se-glass-bar);
+  backdrop-filter: var(--se-blur-bar);
+}

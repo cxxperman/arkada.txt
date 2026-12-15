@@ -1,0 +1,27 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Millennium › Library Manager opens in, Page.
+ * The Library Manager (client/settings/library-manager/library-manager.css's centred window) sits
+ * where Steam's pages do, as Millennium's settings page: under the title bar, right of the game list
+ * when it shows, left of the Friends dock (--se-lm-page-inset, measured as it opens:
+ * library-manager-window.js; beside the rail until then), the page's top corners, no shadow, Steam
+ * not dimmed. A click outside it (the rail, the title bar) still closes it, as in Overlay.
+ */
+/* !important: library-manager.css sets these with !important */
+.MillenniumDesktopSidebar[data-se-lmx]:not(#se-none):not(#se-p2) {
+  inset: var(--se-lm-page-inset, var(--se-rail-bar, 48px) 0 0 var(--se-rail-width, 60px)) !important;
+  width: auto !important;
+  height: auto !important;
+  border-radius: var(--se-radius-lg) var(--se-radius-lg) 0 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* !important: library-manager.css sets the open window's transform with !important */
+.MillenniumDesktopSidebar[data-se-lmx][data-se-open]:not(#se-none):not(#se-p2) {
+  transform: none !important;
+}
+
+/* !important: library-manager.css dims it with !important */
+.MillenniumDesktopSidebar_Overlay:not(#se-none):not(#se-p2) {
+  background: none !important;
+}

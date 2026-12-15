@@ -1,0 +1,215 @@
+/*
+ * A Steam group (/groups/<name> and its tabs: Overview, Events, Announcements, Members...; its
+ * forums are discussions/): Steam's layout, the theme's look.
+ *
+ *   - Header: the name and its label as plain type over the member tiles (Steam's black bands
+ *     out), Join and Chat as the theme's buttons (shared/ui.css).
+ *   - Tabs: chips along the header's foot, the open one filled; Steam's blue band under them out.
+ *   - Content: section headings as labels with View All in the accent, announcement titles in
+ *     the title type, the side boxes (member counts, group details) as cards.
+ *   - Members: each a row with the shared avatar ring (shared/ui.css .playerAvatar).
+ *
+ * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/groupv2.css,
+ * group_members_list.css). Comments, paging and buttons are shared/ui*.css.
+ */
+
+/* ---------- Header ---------- */
+
+html.se-community-groups .grouppage_header_label {
+  background: none;
+  color: var(--se-eyebrow-color);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+}
+
+html.se-community-groups .grouppage_header_name {
+  background: none;
+  color: var(--se-text-strong);
+  font: var(--se-type-heading-lg);
+  text-shadow: var(--se-text-shadow-art);
+}
+
+html.se-community-groups .grouppage_header_abbrev {
+  color: var(--se-text-muted);
+  font: var(--se-type-title-lg);
+}
+
+html.se-community-groups .grouppage_join_area {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-community-groups .grouppage_resp_logo img,
+html.se-community-groups .grouppage_header_content img {
+  border-radius: var(--se-radius-md);
+}
+
+/* ---------- Tabs ---------- */
+
+/* Steam's blue band under the tabs */
+html.se-community-groups .group_tabs .responsive_hidden {
+  align-items: center;
+  padding-bottom: var(--se-space-2);
+  border-bottom: 0;
+}
+
+/* The chips themselves: shared/ui.css. Steam's open tab is taller, its label a padded span. */
+html.se-community-groups .group_tab.active > span {
+  height: auto;
+  padding: 0;
+  line-height: inherit;
+}
+
+/* ---------- Content ---------- */
+
+html.se-community-groups .group_content_header {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+}
+
+html.se-community-groups .group_content_header a {
+  color: var(--se-accent);
+}
+
+html.se-community-groups .grouppage_content_area h2,
+html.se-community-groups a.large_title,
+html.se-community-groups h2.large_title {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-community-groups a.large_title:hover {
+  color: var(--se-accent);
+  text-decoration: none;
+}
+
+html.se-community-groups .announcement_byline {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-community-groups .group_overview_announcement_fade {
+  background: none;
+}
+
+/* Side boxes: member counts, group details, the chat room */
+html.se-community-groups .rightbox,
+html.se-community-groups .group_content .panel {
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-groups .rightbox .rule {
+  border: 0;
+  background: var(--se-divider);
+}
+
+html.se-community-groups .membercount {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-community-groups .membercount .count {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-community-groups .membercount.ingame .count {
+  color: var(--se-status-ingame);
+}
+
+html.se-community-groups .membercount.online .count {
+  color: var(--se-status-online);
+}
+
+html.se-community-groups .groupstat .label,
+html.se-community-groups .rightbox_content_header {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+}
+
+/* ---------- Members ---------- */
+
+html.se-community-groups .member_block {
+  border-radius: var(--se-radius-md);
+  background: none;
+  transition: background-color var(--se-dur);
+}
+
+html.se-community-groups .member_block:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-community-groups .member_sectionheader {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+}
+
+html.se-community-groups .group_paging {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+/* ---------- Events calendar (the Events tab's month) ----------
+ * Classes: calendar.css. A day with an event is ringed in the accent, today filled in it, the
+ * picked day filled in the accent's strong tint. */
+
+html.se-community-groups .calendarBox {
+  height: auto;
+  padding-bottom: var(--se-space-2);
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-groups .calendarBox h1.monthTitle {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}
+
+html.se-community-groups .calendarBox .weekHead .day {
+  border-bottom-color: var(--se-divider);
+  color: var(--se-label-color);
+}
+
+html.se-community-groups .calendarBox .days a {
+  border-radius: var(--se-radius-xs);
+  color: var(--se-text);
+}
+
+html.se-community-groups .calendarBox .days a.otherMonth,
+html.se-community-groups .calendarBox .days a.isExpired {
+  color: var(--se-text-faint);
+}
+
+html.se-community-groups .calendarBox .days a.hasEvent {
+  border-color: var(--se-accent);
+}
+
+html.se-community-groups .calendarBox .days a.hasExpiredEvent {
+  border-color: var(--se-hairline);
+}
+
+html.se-community-groups .calendarBox .days a.isCurrent {
+  border-color: var(--se-accent);
+  background-color: var(--se-accent);
+  color: var(--se-on-accent);
+}
+
+html.se-community-groups .calendarBox .days a.isSelected,
+html.se-community-groups .calendarBox .days a.isFocus,
+html.se-community-groups .calendarBox .days a.rollOver {
+  border-color: var(--se-accent-strong);
+  background-color: var(--se-accent-strong);
+  color: var(--se-text-strong);
+}

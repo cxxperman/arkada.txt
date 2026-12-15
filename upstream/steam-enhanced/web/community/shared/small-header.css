@@ -2,8 +2,7 @@
  * Profile sub-page header (inventory, Friend Activity settings...): Steam's small profile header
  * (.profile_small_header_bg) as a card on the profile background, the avatar beside the page
  * name as the title, the persona and any parent pages above it as breadcrumbs. Loaded by web/community/loader.js on
- * the pages that show it; a page can add its own buttons on the right (the inventory moves
- * Trade Offers there).
+ * the pages that show it.
  *
  * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/profilev2.css).
  */
@@ -11,7 +10,8 @@
 /* Steam pins the avatar (top: 18px) and the text (bottom: 31px, max-height: 65px, overflow
    hidden) absolutely inside fixed heights (215px / 102px, 111px on .profile_subpage_column
    pages). Both go back in flow and every height is freed, so the card sizes to its content. */
-html.se-community-ui :is(.profile_small_header_avatar, .profile_small_header_text) {
+html.se-community-ui .profile_small_header_avatar,
+html.se-community-ui .profile_small_header_text {
   position: static !important;
   inset: auto !important;
   max-height: none !important;
@@ -23,7 +23,8 @@ html.se-community-ui .profile_subpage_column .profile_small_header_bg {
   background-image: none !important;
 }
 
-html.se-community-ui :is(.profile_small_header_bg, .profile_small_header_texture) {
+html.se-community-ui .profile_small_header_bg,
+html.se-community-ui .profile_small_header_texture {
   flex: none !important;
   min-height: 0 !important;
   max-height: none !important;
@@ -102,7 +103,7 @@ html.se-community-ui .profile_small_header_avatar .playerAvatar {
   width: 76px !important;
   height: 76px !important;
   padding: 0 !important;
-  border-radius: var(--se-radius-lg);
+  border-radius: var(--se-avatar-shape, var(--se-radius-lg));
   background: none !important;
 }
 
@@ -110,16 +111,16 @@ html.se-community-ui .profile_small_header_avatar .playerAvatar > picture img {
   display: block;
   width: 76px !important;
   height: 76px !important;
-  border-radius: var(--se-radius-lg);
+  border-radius: var(--se-avatar-shape, var(--se-radius-lg));
   box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px var(--se-hairline);
 }
 
 html.se-community-ui .profile_small_header_avatar .playerAvatar.online > picture img {
-  box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px #57cbde;
+  box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px var(--se-online);
 }
 
 html.se-community-ui .profile_small_header_avatar .playerAvatar.in-game > picture img {
-  box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px #90ba3c;
+  box-shadow: 0 0 0 2px var(--se-bg), 0 0 0 4px var(--se-running);
 }
 
 /* Breadcrumbs: the persona and any parent pages ("Friend Activity") as a small eyebrow row,

@@ -4,9 +4,10 @@
  * broken-image icon never shows. Covers the theme's fallback chains (Library Home art tries a
  * local copy, then the CDN) and Steam's own images alike.
  *
- * Listeners sit on each image, not the document: images are often built off-page (innerHTML
- * into a detached box) and fail before they are attached, and an event on a detached element
- * never reaches the document. Each image is also judged by its state when seen:
+ * Load and error are heard on the document, in the capture phase (they don't bubble). An image
+ * built off-page (innerHTML into a detached box) that fails or loads before it's attached sends
+ * its event nowhere the document hears, so each image is also judged by its state when seen
+ * (a listener on each image instead cost ~0.6 ms an image, ~120 ms/s of a game page round):
  * - loading with nothing drawn yet: hidden until it loads. This is the case that showed the
  *   icon: a fallback chain swaps in the next source inside the failure handler, and while
  *   that source loads the browser keeps drawing the failed one's broken icon;
@@ -18,10 +19,16 @@
   if (!document.documentElement) return;
 
   const BROKEN = 'data-se-img-broken';
-  const watched = new WeakSet();
 
-  const onError = (event) => event.currentTarget.setAttribute(BROKEN, '');
-  const onLoad = (event) => event.currentTarget.removeAttribute(BROKEN);
+  const hide = (img) => {
+    if (!img.hasAttribute(BROKEN)) img.setAttribute(BROKEN, '');
+  };
+  const onError = (event) => {
+    if (event.target.tagName === 'IMG') hide(event.target);
+  };
+  const onLoad = (event) => {
+    if (event.target.tagName === 'IMG') event.target.removeAttribute(BROKEN);
+  };
 
   const settle = (img) => {
     if (!img.getAttribute('src') && !img.getAttribute('srcset')) return;
@@ -30,31 +37,22 @@
       return;
     }
     if (!img.complete) {
-      img.setAttribute(BROKEN, '');
+      hide(img);
       return;
     }
     const source = img.currentSrc || img.src;
     img.decode().then(
       () => img.removeAttribute(BROKEN),
       () => {
-        if ((img.currentSrc || img.src) === source && img.complete && !img.naturalWidth) img.setAttribute(BROKEN, '');
+        if ((img.currentSrc || img.src) === source && img.complete && !img.naturalWidth) hide(img);
       }
     );
   };
 
-  const watch = (img) => {
-    if (!watched.has(img)) {
-      watched.add(img);
-      img.addEventListener('error', onError);
-      img.addEventListener('load', onLoad);
-    }
-    settle(img);
-  };
-
   const scan = (node) => {
     if (node.nodeType !== 1) return;
-    if (node.tagName === 'IMG') watch(node);
-    else for (const img of node.getElementsByTagName('img')) watch(img);
+    if (node.tagName === 'IMG') settle(node);
+    else for (const img of node.getElementsByTagName('img')) settle(img);
   };
 
   /*
@@ -65,7 +63,7 @@
     records => {
       for (const record of records) {
         if (record.type === 'attributes') {
-          if (record.target.tagName === 'IMG') watch(record.target);
+          if (record.target.tagName === 'IMG') settle(record.target);
         } else {
           for (const node of record.addedNodes) scan(node);
         }
@@ -73,6 +71,8 @@
     },
     { records: true, attributes: ['src', 'srcset'] }
   );
+  document.addEventListener('error', onError, true);
+  document.addEventListener('load', onLoad, true);
   scan(document.documentElement);
   // The shared watcher attaches to <body> at DOMContentLoaded; catch what rendered before that.
   if (!document.body) addEventListener('DOMContentLoaded', () => scan(document.documentElement), { once: true });
@@ -80,11 +80,9 @@
   window.__seImages = {
     destroy() {
       watcher.disconnect();
-      for (const img of document.images) {
-        img.removeEventListener('error', onError);
-        img.removeEventListener('load', onLoad);
-        img.removeAttribute(BROKEN);
-      }
+      document.removeEventListener('error', onError, true);
+      document.removeEventListener('load', onLoad, true);
+      for (const img of document.images) img.removeAttribute(BROKEN);
       delete window.__seImages;
     },
   };

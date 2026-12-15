@@ -1,0 +1,207 @@
+/*
+ * Games (/id/<name>/games, every tab): Steam's React list in the page's width, the theme's look.
+ *
+ *   - Header: the persona bar as a card, Steam's gradient and glow out.
+ *   - Tabs: underlined in the accent; the search box the shared search field (games/page.js
+ *     tags it), the sort links as chips.
+ *   - Each game a card row: its capsule rounded, the name in title type, playtime as muted
+ *     labels, the achievement bar in the theme's track and accent, the link buttons and "•••"
+ *     menu as the theme's buttons and popup panel.
+ *
+ * Class names are the page's hashed ones (from the page report; SteamTracking doesn't carry this
+ * build):
+ *   Header art / bar / name / title / subtitle:  .HRBMC8-sveg- / .Z2hc6V7xIVo- / .ouEGP5Y9ebw- /
+ *                                                .Q5WOxcN63k0- / .kd0AtvY9hsY-
+ *   Avatar face:                                  .cFn3BDbAK-g-
+ *   Column:                                       .ErLZ35-FvjE-
+ *   Tabs row / tab / open tab / rule under them:  .v45EpdUp4Ls- / .aMOYGh7hnLQ- / .xm0ps8RlGjM- /
+ *                                                .S-B1TA93KxM-
+ *   Search box / its icon:                        .BuguuDRxadQ- / .b2TsFCpiB84-
+ *   Sort links / link / chosen:                   .e1OlraMtN2w- / .GabvDY6z77M- / .unlHdc1q06Q-
+ *   Game row / capsule / name:                    .qaT2YvwApZE- / .SneKFkp55Bg- / .wfG8VGEsVTw-
+ *   Playtime / its labels:                        .xMHnQPzVAX0- / .bJu5kygBbe4-
+ *   Link button / "•••" button:                   .WnfjYSyvqNI- / .pd4jG0hXPJk-
+ *   Achievements label / count / bar:             .AXAEoGZEJj0- / .tDUpY1ZtY60- / .TwgIZkWIANY-
+ *   Popup / its menu:                             .h2hJmhz41JY- / .bWJ-A1tETJQ-
+ *   Load bar:                                     .t-LlQicBZjE-
+ */
+
+/* ---------- Page ---------- */
+
+html.se-community-games {
+  /* Steam's popup reads these (.h2hJmhz41JY-) */
+  --popover-background: var(--se-panel-bg);
+  --popover-shadow: var(--se-panel-shadow);
+}
+
+html.se-community-games .ErLZ35-FvjE- {
+  max-width: var(--se-community-width);
+}
+
+html.se-community-games .t-LlQicBZjE- {
+  display: none;
+}
+
+/* ---------- Header ---------- */
+
+html.se-community-games .HRBMC8-sveg- {
+  --bg-width: var(--se-community-width);
+  background-image: none;
+}
+
+html.se-community-games .Z2hc6V7xIVo- {
+  max-width: none;
+  margin-top: var(--se-space-6);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  clip-path: none;
+}
+
+html.se-community-games .cFn3BDbAK-g- {
+  border: 0;
+  border-radius: var(--se-avatar-radius);
+  box-shadow: none;
+}
+
+html.se-community-games .ouEGP5Y9ebw- a {
+  color: var(--se-text-muted);
+  transition: color var(--se-dur);
+}
+
+html.se-community-games .ouEGP5Y9ebw- a:hover {
+  color: var(--se-accent);
+}
+
+html.se-community-games .Q5WOxcN63k0- {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading);
+}
+
+html.se-community-games .kd0AtvY9hsY- {
+  color: var(--se-text-faint);
+  font: var(--se-type-body);
+}
+
+/* ---------- Tabs, search, sort ---------- */
+
+html.se-community-games .S-B1TA93KxM- {
+  border-bottom-color: var(--se-divider);
+}
+
+html.se-community-games .aMOYGh7hnLQ- {
+  padding-bottom: var(--se-space-1);
+  color: var(--se-text-muted);
+  font: var(--se-type-control);
+  opacity: 1;
+  transition: color var(--se-dur);
+}
+
+html.se-community-games .aMOYGh7hnLQ-:hover {
+  color: var(--se-text-strong);
+}
+
+html.se-community-games .aMOYGh7hnLQ-.xm0ps8RlGjM- {
+  border-bottom: 2px solid var(--se-accent);
+  color: var(--se-text-strong);
+}
+
+/* Steam's magnifier at the end: the shared field draws its own at the start */
+html.se-community-games .BuguuDRxadQ- .b2TsFCpiB84- {
+  display: none;
+}
+
+html.se-community-games .BuguuDRxadQ- {
+  height: var(--se-search-h);
+}
+
+/* The sort links are chips: shared/ui.css */
+
+/* ---------- Game rows ---------- */
+
+html.se-community-games .qaT2YvwApZE- {
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-games .qaT2YvwApZE- picture {
+  border-radius: var(--se-radius-md);
+}
+
+html.se-community-games .qaT2YvwApZE- .wfG8VGEsVTw- {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}
+
+html.se-community-games .qaT2YvwApZE- .xMHnQPzVAX0-,
+html.se-community-games ._84blVQ488Xk- .tDUpY1ZtY60- {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-community-games .qaT2YvwApZE- .xMHnQPzVAX0- .bJu5kygBbe4-,
+html.se-community-games ._84blVQ488Xk- .AXAEoGZEJj0- {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Steam's bar reads these */
+html.se-community-games ._84blVQ488Xk- .TwgIZkWIANY- {
+  --color-progress-bar-background: var(--se-track);
+  --color-progress-bar-foreground: var(--se-accent);
+}
+
+/* Store page, Community hub, Achievements...; the "•••" menu */
+html.se-community-games .WnfjYSyvqNI- {
+  height: var(--se-ctl-sm);
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-type-label);
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-community-games .WnfjYSyvqNI-:hover {
+  background: var(--se-btn-bg-hover);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color-hover);
+}
+
+html.se-community-games .WnfjYSyvqNI- svg {
+  fill: currentColor;
+}
+
+/* ---------- Popup menu ---------- */
+
+html.se-community-games .h2hJmhz41JY- {
+  border-radius: var(--se-menu-radius);
+  backdrop-filter: var(--se-blur-panel);
+}
+
+html.se-community-games .bWJ-A1tETJQ- {
+  padding: var(--se-menu-pad);
+}
+
+html.se-community-games .bWJ-A1tETJQ- > a,
+html.se-community-games .bWJ-A1tETJQ- > span,
+html.se-community-games .bWJ-A1tETJQ- button {
+  padding: var(--se-menu-item-pad);
+  border-radius: var(--se-menu-item-radius);
+  color: var(--se-text-dim);
+  font: var(--se-menu-item-font);
+}
+
+html.se-community-games .bWJ-A1tETJQ- > a:hover,
+html.se-community-games .bWJ-A1tETJQ- > span:hover,
+html.se-community-games .bWJ-A1tETJQ- button:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}

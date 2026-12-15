@@ -14,6 +14,8 @@
   const LIST_SELECTOR = '.friendlist:not(.GamepadMode)';
   /* The list and the Friends & Chat frame around it (banners sit outside the list itself) */
   const SCOPE = '.friendsui-container, .friendlist';
+  /* Where a banner can be: markBanners' hosts */
+  const BANNER_SCOPE = `.chat_main, .friendsListContainer, ${SCOPE}`;
   const PLAYER_NAME_CLS = C.playerName;
   const COUNT_RE = /^\(\s*(\d[\d.,\s]*?)\s*\)$/;
 
@@ -49,13 +51,8 @@
 
   const lastSeenPlayers = new Map();
 
-  const resolveChatGroup = (el) => {
-    for (let f = SE.fiber(el), i = 0; f && i < 12; f = f.return, i++) {
-      const group = f.memoizedProps?.group;
-      if (group && typeof group === 'object' && 'voiceRoomList' in group) return group;
-    }
-    return null;
-  };
+  const resolveChatGroup = (el) =>
+    SE.fromProps(el, 12, ({ group }) => (group && typeof group === 'object' && 'voiceRoomList' in group ? group : null)) || null;
 
   const stripBBCode = (text) =>
     String(text || '')
@@ -63,13 +60,14 @@
       .replace(/\s+/g, ' ')
       .trim();
 
-  const formatLastMessage = (group) =>
+  // friendsApp: resolved once a pass by the caller (it walks every window)
+  const formatLastMessage = (group, friendsApp) =>
     run(() => {
       const room = group.room_with_last_message;
       const body = stripBBCode(room && room.GetLastMessage());
       if (!body) return '';
       const sender =
-        run(() => resolveFriendsApp().FriendStore.GetPlayer(room.accountid_last_message).display_name) ||
+        run(() => friendsApp.FriendStore.GetPlayer(room.accountid_last_message).display_name) ||
         '';
       return sender ? `${sender}: ${body}` : body;
     }) || '';
@@ -92,15 +90,49 @@
    *   ::before) with a short text, or, should Steam repaint it, its English wording;
    * - "invite" ("Invite anyone to play", Remote Play Together while in a game): a solid strip
    *   with an icon and an uppercase label.
-   * A mark sticks to its element (the theme's look no longer matches Steam's paint), and the
-   * check runs at most once a second, as it reads computed styles.
+   * A mark sticks to its element (the theme's look no longer matches Steam's paint). The check
+   * reads geometry and computed styles, so it runs only once something above the list may have
+   * changed: a node added or removed outside the rows, a candidate or the frame resized (a
+   * ResizeObserver, which also sees a strip shown by a class change), or the window resized.
    */
   const BANNER = 'data-se-banner';
-  const BANNER_SCAN_MS = 1000;
   const BANNER_SCAN_LIMIT = 250;
+  /* Mutations in these never add a banner: the list's own rows, below the banners */
+  const ROWS = '.friendGroup, .quickAccessFriends, .FriendsListChatSection';
   const CONNECTION_TEXT = /^(?:disconnected|reconnecting|connecting|offline mode)\b/i;
   const BANNER_SKIP = '.statusHeaderGlow, .avatarHolder, .playerAvatar, .ContextMenuButton, [class^="se-"], [class*=" se-"]';
-  let bannerScanAt = -Infinity;
+  /* Debounced: a column drag or window resize settles before the scan reads anything; then it
+     reads right after the next layout (SE.settled), not in the timer, which landed mid-build */
+  const BANNER_SCAN_DELAY_MS = 150;
+  let bannersDirty = true;
+  let bannerTimer = 0;
+  /* What the ResizeObserver watches: each host and the candidates above its boundary */
+  const sized = new Set();
+  const sizer = new ResizeObserver(() => queueBannerScan());
+
+  const queueBannerScan = () => {
+    bannersDirty = true;
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => {
+      bannerTimer = 0;
+      SE.settled(scanAllBanners);
+    }, BANNER_SCAN_DELAY_MS);
+  };
+
+  const watchSize = (el) => {
+    if (sized.has(el)) return;
+    sized.add(el);
+    sizer.observe(el);
+  };
+
+  // Let go of nodes Steam has removed, so the observer holds none of them
+  const dropDetached = () => {
+    for (const el of sized) {
+      if (el.isConnected) continue;
+      sizer.unobserve(el);
+      sized.delete(el);
+    }
+  };
 
   const hasOwnText = (el) => [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim());
 
@@ -139,10 +171,12 @@
     const host = list.closest('.chat_main, .friendsui-container') || list.closest('.friendsListContainer') || list;
     const boundary = host.querySelector('.quickAccessFriends, .socialTabSearchContainer, .friendGroup');
     const minWidth = list.getBoundingClientRect().width * .6;
+    watchSize(host);
     const nodes = host.getElementsByTagName('*');
     for (let i = 0; i < nodes.length && i < BANNER_SCAN_LIMIT; i++) {
       const node = nodes[i];
       if (boundary && (node === boundary || !(node.compareDocumentPosition(boundary) & Node.DOCUMENT_POSITION_FOLLOWING))) break;
+      watchSize(node);
       if (node.hasAttribute(BANNER)) continue;
       const kind = bannerKind(node, minWidth);
       if (kind) node.setAttribute(BANNER, kind);
@@ -196,7 +230,7 @@
     setAttr(label, 'aria-expanded', folded ? 'false' : 'true');
     // The favorites' count at the bar's end, as Group Chats counts its chats
     const count = list.querySelectorAll('.quickAccessFriends .favoriteElement').length;
-    setAttr(label, 'data-se-count', count ? String(count) : '');
+    setAttr(label, 'data-se-count', count);
   };
 
   /*
@@ -224,22 +258,19 @@
   };
 
   // from / to: the height before and after (0 when folded)
+  // A height in px, or shut at 0
+  const sizeTo = (el, px) => {
+    if (!px) return shut(el);
+    el.style.setProperty('height', `${px}px`);
+    for (const name of FOLD_SIZES.slice(1)) el.style.removeProperty(name);
+  };
+
   const moveBox = (el, from, to, done = () => settleFold(el)) => {
     clearTimeout(foldTimers.get(el));
     el.setAttribute(FOLDING, '');
-    if (from) {
-      el.style.setProperty('height', `${from}px`);
-      for (const name of FOLD_SIZES.slice(1)) el.style.removeProperty(name);
-    } else {
-      shut(el);
-    }
+    sizeTo(el, from);
     void el.offsetHeight; // the start, laid out before the end is set
-    if (to) {
-      el.style.setProperty('height', `${to}px`);
-      for (const name of FOLD_SIZES.slice(1)) el.style.removeProperty(name);
-    } else {
-      shut(el);
-    }
+    sizeTo(el, to);
     const seconds = Math.max(...getComputedStyle(el).transitionDuration.split(',').map(parseFloat));
     if (!(seconds > 0.01)) done();
     else foldTimers.set(el, setTimeout(done, seconds * 1000 + 30));
@@ -351,16 +382,37 @@
 
   document.addEventListener('click', onSection, true);
 
+  const scanAllBanners = () => {
+    if (!bannersDirty) return;
+    bannersDirty = false;
+    dropDetached();
+    for (const list of document.querySelectorAll(LIST_SELECTOR)) markBanners(list);
+  };
+
+  /*
+   * A node added or removed in the list outside its rows, or beside it (its target holds the
+   * list), may be or hide a banner; the chats and rows next to it can't.
+   */
+  const nearBanners = (el) =>
+    !el.closest(ROWS) && (Boolean(el.closest('.friendlist')) || el.getElementsByClassName('friendlist').length > 0);
+
+  const onRecords = (records) => {
+    for (const record of records) {
+      if (record.type !== 'childList') continue;
+      const target = record.target.nodeType === 1 ? record.target : record.target.parentElement;
+      if (target && nearBanners(target)) {
+        queueBannerScan();
+        return;
+      }
+    }
+  };
+
   const update = () => {
     const lists = document.querySelectorAll(LIST_SELECTOR);
     if (!lists.length) return;
     const games = new Set();
 
-    const scanBanners = performance.now() - bannerScanAt > BANNER_SCAN_MS;
-    if (scanBanners) bannerScanAt = performance.now();
-
     for (const list of lists) {
-      if (scanBanners) markBanners(list);
       syncFavorites(list);
 
       for (const countEl of list.querySelectorAll('.friendGroup .groupName .groupCount')) {
@@ -391,21 +443,18 @@
       }
 
       for (const section of list.querySelectorAll('.FriendsListChatSection')) {
-        const dragBar = section.querySelector('.chatSectionTitle .voiceRoomDragBar');
-        if (dragBar) {
-          setAttr(
-            dragBar,
-            'data-se-count',
-            String(section.querySelectorAll('.ChatRoomListGroupItem').length || '')
-          );
-        }
-        for (const item of section.querySelectorAll('.ChatRoomListGroupItem')) {
+        const items = section.querySelectorAll('.ChatRoomListGroupItem');
+        setAttr(section.querySelector('.chatSectionTitle .voiceRoomDragBar'), 'data-se-count', items.length);
+        const friendsApp = items.length ? resolveFriendsApp() : null;
+        for (const item of items) {
           const group = resolveChatGroup(item);
           const statusBox = item.querySelector('.groupNameStatusContainer');
-          if (statusBox) setAttr(statusBox, 'data-se-sub', group ? formatLastMessage(group) : '');
+          if (statusBox) setAttr(statusBox, 'data-se-sub', group ? formatLastMessage(group, friendsApp) : '');
+          // No picture of its own (its members'): no "?" faces
+          SE.markGroupFaces?.(item.querySelector('.ChatRoomMultiFriendAvatar'));
           const voiceIndicator = item.querySelector('.membersInVoice');
           if (voiceIndicator) {
-            setAttr(voiceIndicator, 'data-se-voice', (group && activeVoiceChannelName(group)) || 'Voice');
+            setAttr(voiceIndicator, 'data-se-voice', (group && activeVoiceChannelName(group)) || SE.t('Voice'));
           }
         }
       }
@@ -421,11 +470,15 @@
    * there beyond a class lookup per mutation until a Friends list appears.
    */
   let watcher = null;
+  let bannerWatcher = null;
   let timer = null;
   const start = () => {
     if (watcher) return;
     gate.disconnect();
     watcher = SE.watch(update, { scope: SCOPE, throttle: 250 });
+    bannerWatcher = SE.watch(onRecords, { scope: BANNER_SCOPE, records: true });
+    addEventListener('resize', queueBannerScan);
+    queueBannerScan();
     // Persona changes come from FriendStore, not a SteamClient event; 2 s backstop for rows
     // that update without a DOM mutation, only while the list is visible.
     timer = SE.poll(update, 2000, { active: () => SE.visible(LIST_SELECTOR) });
@@ -440,27 +493,27 @@
     destroy() {
       for (const type of ['click', 'keydown']) document.removeEventListener(type, toggleFavorites, true);
       document.removeEventListener('click', onSection, true);
-      for (const el of document.querySelectorAll(`${LIST_SELECTOR} [data-se-fold]`)) el.removeAttribute('data-se-fold');
       gate.disconnect();
       watcher?.disconnect();
+      bannerWatcher?.disconnect();
       timer?.disconnect();
+      removeEventListener('resize', queueBannerScan);
+      clearTimeout(bannerTimer);
+      bannersDirty = false; // a scan already waiting on layout finds nothing to do
+      sizer.disconnect();
+      sized.clear();
       lastSeenPlayers.clear();
       for (const el of document.querySelectorAll(`[${BANNER}]`)) el.removeAttribute(BANNER);
       for (const el of document.querySelectorAll(`[${STRAY}]`)) el.removeAttribute(STRAY);
-      for (const el of document.querySelectorAll(`${LIST_SELECTOR} [data-se-favorites]`)) {
-        el.removeAttribute('data-se-favorites');
-      }
       for (const el of document.querySelectorAll(`${LIST_SELECTOR} [${FOLDING}]`)) settleFold(el);
       for (const el of document.querySelectorAll(`${LIST_SELECTOR} .tabLabel[role="button"]`)) {
-        for (const name of ['role', 'tabindex', 'aria-expanded', 'data-se-count']) el.removeAttribute(name);
+        for (const name of ['role', 'tabindex', 'aria-expanded']) el.removeAttribute(name);
       }
-      for (const attrName of ['data-se-who', 'data-se-sub', 'data-se-voice']) {
+      // data-se-count: the group counts, the favorites' label and Group Chats' bar
+      for (const attrName of ['data-se-fold', 'data-se-favorites', 'data-se-who', 'data-se-sub', 'data-se-voice', 'data-se-faces', 'data-se-bare', 'data-se-count']) {
         for (const el of document.querySelectorAll(`${LIST_SELECTOR} [${attrName}]`)) {
           el.removeAttribute(attrName);
         }
-      }
-      for (const el of document.querySelectorAll(`${LIST_SELECTOR} .voiceRoomDragBar[data-se-count]`)) {
-        el.removeAttribute('data-se-count');
       }
       delete window.__seFriendsList;
     },

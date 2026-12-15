@@ -2,7 +2,7 @@
  * Game page spotlights.
  *
  * The cards Steam puts above a game's activity: the "New DLC … has been added" notice,
- * the Post-Game Summary strip and the Available Content (DLC rollup) carousel, plus the
+ * the Post-Game Summary (as feed entries, summary.js) and the Available Content (DLC rollup) carousel, plus the
  * pink "DLC" corner ribbon on DLC art, and the hover cards over screenshots and DLC. Steam's
  * purple borders, gradients and hairline X buttons become the theme's cards, labels, chips,
  * popovers and round buttons.
@@ -25,7 +25,8 @@
  * Uses `:not(#se-none)` to outrank Steam's nested module selectors without `!important`.
  */
 
-/* ── Shared: the X on Steam's pageable headers, as the theme's round button ── */
+/* ── Shared: the X on Steam's pageable headers, as the theme's rounded-square button, the page
+   arrows' size beside it (client/library/library.css) ── */
 
 .bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q:not(#se-none) {
   display: flex;
@@ -33,19 +34,22 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: var(--se-control-h-sm);
-  height: var(--se-control-h-sm);
+  width: var(--se-hit);
+  height: var(--se-hit);
   margin: 0;
   padding: 0;
-  border-radius: 50%;
+  border-radius: var(--se-radius-sm);
   background: var(--se-surface-2);
   color: var(--se-text-muted);
   opacity: 1;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q:hover:not(#se-none) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -54,7 +58,8 @@
   height: 12px;
 }
 
-.bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q svg :is(line, path):not(#se-none) {
+.bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q svg line:not(#se-none),
+.bsNegRKT1Hbv4tqHrOk9- ._2dB1oJFsqNThak1cFya2-q svg path:not(#se-none) {
   stroke: currentColor;
   stroke-width: 24px;
 }
@@ -66,13 +71,12 @@
   margin-bottom: var(--se-space-4);
   padding: var(--se-space-3) 52px var(--se-space-3) var(--se-space-4);
   border: 0;
-  border-image: none;
   border-radius: var(--se-radius-lg);
   background: var(--se-surface);
   box-shadow: var(--se-edge);
   font: 500 var(--se-fs-md)/20px var(--se-font);
   color: var(--se-text-dim);
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 .ut0YcLYGAoSTz2Dnjw9U1._1rjqv6aCi9t7H-prIq99fk:hover:not(#se-none) {
@@ -106,11 +110,14 @@
   border-radius: 50%;
   color: var(--se-text-faint);
   transform: translateY(-50%);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 .ut0YcLYGAoSTz2Dnjw9U1 .R2VdUtWzknAHBOsdRzG_d:hover:not(#se-none) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -124,91 +131,252 @@
   stroke: currentColor;
 }
 
-/* ── Post-Game Summary: a theme card; screenshots grouped by day in a recessed well ── */
-
-/* Steam makes each spotlight `width: 100%`; border-box keeps the padding inside that width,
-   so the card lines up with the section cards below. */
-._1OMmVJHDgNwOt0Wqn0hrf9:not(#se-none) {
+/*
+ * ── Post-Game Summary: the feed's own entries, a day each (summary.js) ──
+ * Steam's carousel becomes a four-column grid indented like a feed entry; summary.js orders its
+ * items by day and kind and adds a heading per day (your picture in the indent, what you did, the
+ * day) and a label per kind. Steam's own day headings, separators and page arrows give way; its
+ * close button stays, at the first day's right end.
+ */
+[data-se-pgs]:not(#se-none) {
+  --se-pgs-indent: calc(36px + var(--se-space-5) + var(--se-space-half));
   box-sizing: border-box;
   max-width: 100%;
   position: relative;
-  margin-bottom: var(--se-space-4);
-  padding: var(--se-space-3) var(--se-space-4) var(--se-space-4);
-  overflow: hidden;
-  border-radius: var(--se-radius-lg);
-  background: var(--se-surface);
-  box-shadow: var(--se-edge);
+  margin-bottom: var(--se-space-5);
+  padding: 0;
+  overflow: visible;
 }
 
-._1OMmVJHDgNwOt0Wqn0hrf9 ._2o5c89vAnrXN8C60QTSMqO:not(#se-none) {
-  align-items: center;
-  min-height: 30px;
-  margin-bottom: var(--se-space-3);
+/* Steam's wrappers between the box and its list (summary.js marks them) clip: the picture in
+   the list's indent, its ring 4 px out, shows whole */
+[data-se-pgs-wrap]:not(#se-none) {
+  overflow: visible !important; /* !important: the pageable's and carousel's own clipping */
+}
+
+[data-se-pgs] .P_gQ8X-yCsgXeXpP68KS0:not(#se-none) {
+  display: none;
+}
+
+[data-se-pgs] ._2o5c89vAnrXN8C60QTSMqO:not(#se-none) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  min-height: 0;
+  margin: 0;
   padding: 0 !important; /* Steam sets it inline */
 }
 
-._1OMmVJHDgNwOt0Wqn0hrf9 .P_gQ8X-yCsgXeXpP68KS0:not(#se-none) {
-  padding-inline-start: var(--se-space-half);
-  font: var(--se-label-font);
-  letter-spacing: var(--se-label-spacing);
-  color: var(--se-label-color);
+[data-se-pgs] ._3IIEUTw03Vm3Mk54jlnUaT:not(#se-none) {
+  display: none;
 }
 
-/* Heights follow the content (Steam fixes them at 170px / 90px) */
-._1OMmVJHDgNwOt0Wqn0hrf9 :is(._2MKO5j24KqDdD-92hH5FXi, ._1iO7MC6rgUjbDf49AE6hCm):not(#se-none) {
+/* Heights follow the content (Steam fixes them at 170px / 90px); no well, no scrolling */
+[data-se-pgs] ._2MKO5j24KqDdD-92hH5FXi:not(#se-none),
+[data-se-pgs] ._1iO7MC6rgUjbDf49AE6hCm:not(#se-none) {
   height: auto;
 }
 
-._1OMmVJHDgNwOt0Wqn0hrf9 ._2MKO5j24KqDdD-92hH5FXi:not(#se-none) {
-  padding: var(--se-space-3) 0 var(--se-space-3);
-  overflow: hidden;
-  border-radius: var(--se-radius-md);
-  background: var(--se-bg);
-  box-shadow: var(--se-edge);
+[data-se-pgs] ._2MKO5j24KqDdD-92hH5FXi:not(#se-none) {
+  padding: 0;
+  overflow: visible;
+  background: none; /* Steam's well (sp.css) */
 }
 
-._1OMmVJHDgNwOt0Wqn0hrf9 ._2MKO5j24KqDdD-92hH5FXi::after {
+[data-se-pgs] ._2MKO5j24KqDdD-92hH5FXi::after {
   content: none;
 }
 
+[data-se-pgs-list]:not(#se-none) {
+  display: grid !important; /* !important: Steam's scrolling row (its carousel sets it inline) */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--se-space-2);
+  overflow: visible !important; /* !important: the carousel's inline overflow */
+  margin: 0 !important;
+  padding: 0 0 0 var(--se-pgs-indent) !important; /* !important: the carousel's inline left margin */
+  transform: none !important;
+}
+
+/* Steam's separators between kinds and days, and its trailing pad: the grid spaces them */
+[data-se-pgs-list] > ._1ms0i1dxwTqiqcXV59nenw:not(#se-none),
+[data-se-pgs-list] > ._284XbL-B7aHiK4XgyI2DPS:not(#se-none),
+[data-se-pgs-list] > .CWJmg0DLwk-wE8QkhPwqR:not(#se-none) {
+  display: none;
+}
+
+/* An item: Steam's own day heading in it gives way to the theme's; it fills its cell */
+[data-se-pgs-list] > [data-se-pgs-kind]:not(#se-none) {
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
+[data-se-pgs-list] > [data-se-pgs-kind] ._3ugJ_KPVlOd9oeYm-fYC_w:not(#se-none) {
+  display: none;
+}
+
+[data-se-pgs-list] > [data-se-pgs-kind] ._3OGeKUgr_1EvormVh8S7uH:not(#se-none) {
+  width: 100%;
+}
+
+/* Achievements: a row each, across */
+[data-se-pgs-list] > [data-se-pgs-kind="achievements"]:not(#se-none) {
+  grid-column: 1 / -1;
+}
+
 /*
- * Every item renders its own header row, blank after the first of a day; it keeps a fixed
- * height so the items of a day line up under their date.
+ * Screenshots, clips and the recording: 16:9 tiles filling their cell (Steam sizes them by
+ * height). The Recordings and Screenshots card (cards.css's grid) draws the same clip and
+ * recording parts, beside its screenshots: all four kinds alike there, none stretched to its row.
  */
-._1OMmVJHDgNwOt0Wqn0hrf9 ._3ugJ_KPVlOd9oeYm-fYC_w:not(#se-none) {
-  flex: none;
-  height: 20px;
-  overflow: hidden;
-  white-space: nowrap;
-  margin-bottom: var(--se-space-2);
-  font: 700 var(--se-fs-base)/20px var(--se-font);
-  color: var(--se-text);
-}
-
-._1OMmVJHDgNwOt0Wqn0hrf9 ._284XbL-B7aHiK4XgyI2DPS:not(#se-none) {
-  flex: none;
-  width: 1px;
-  margin: var(--se-space-6) var(--se-space-5) var(--se-space-1);
-  background: var(--se-track);
-}
-
-._1OMmVJHDgNwOt0Wqn0hrf9 ._1ms0i1dxwTqiqcXV59nenw:not(._1I8mXP1uH7vUUbbc6_-nHR):not(#se-none) {
-  background: var(--se-track);
-}
-
-._1OMmVJHDgNwOt0Wqn0hrf9 ._22q2XMkRbHZD96i_GXOaHh:not(#se-none) {
+[data-se-pgs-list] ._22q2XMkRbHZD96i_GXOaHh:not(#se-none),
+[data-se-pgs-list] .KniunRMLsSnzOWTG-tq81:not(#se-none),
+[data-se-pgs-list] .ily6w9czFJIzs8F314d2r:not(#se-none),
+[data-se-sec="screenshots"] .KniunRMLsSnzOWTG-tq81:not(#se-none),
+[data-se-sec="screenshots"] .ily6w9czFJIzs8F314d2r:not(#se-none),
+[data-se-sec="screenshots"] ._3JNo1hUKCpMJiJSM2dD5Kq:not(#se-none) {
+  /* Not stretched to a row's tallest tile (a screenshot of another shape): a band under it */
+  align-self: start;
+  position: relative;
+  width: 100% !important; /* !important: Steam's inline size */
+  height: auto !important;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--se-radius-sm);
   box-shadow: var(--se-shadow-card), inset 0 0 0 1px var(--se-hairline);
-  transition: transform var(--se-dur) var(--se-ease);
 }
 
-._1OMmVJHDgNwOt0Wqn0hrf9 ._22q2XMkRbHZD96i_GXOaHh:hover:not(#se-none) {
-  transform: translateY(-2px);
+/*
+ * A clip's parts in one cell: Steam puts its hover player (a box after the picture) in the flow,
+ * which grew the tile by its height under the picture; stacked, the tile is the picture's 16:9.
+ * Steam's 126 px minimum (sp.css, .NonFixedSize) gives way too.
+ */
+[data-se-pgs-list] .KniunRMLsSnzOWTG-tq81:not(#se-none),
+[data-se-sec="screenshots"] .KniunRMLsSnzOWTG-tq81:not(#se-none) {
+  display: grid;
+  min-height: 0;
 }
 
-._1OMmVJHDgNwOt0Wqn0hrf9 ._22q2XMkRbHZD96i_GXOaHh img:not(#se-none) {
-  border-radius: inherit;
+[data-se-pgs-list] .KniunRMLsSnzOWTG-tq81 > div,
+[data-se-pgs-list] .KniunRMLsSnzOWTG-tq81 > img,
+[data-se-pgs-list] .KniunRMLsSnzOWTG-tq81 > video,
+[data-se-sec="screenshots"] .KniunRMLsSnzOWTG-tq81 > div,
+[data-se-sec="screenshots"] .KniunRMLsSnzOWTG-tq81 > img,
+[data-se-sec="screenshots"] .KniunRMLsSnzOWTG-tq81 > video {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-se-pgs-list] ._22q2XMkRbHZD96i_GXOaHh img:not(#se-none),
+[data-se-pgs-list] .KniunRMLsSnzOWTG-tq81 img:not(#se-none),
+[data-se-pgs-list] .ily6w9czFJIzs8F314d2r img:not(#se-none),
+[data-se-sec="screenshots"] .KniunRMLsSnzOWTG-tq81 img:not(#se-none),
+[data-se-sec="screenshots"] .ily6w9czFJIzs8F314d2r img:not(#se-none),
+[data-se-sec="screenshots"] ._3JNo1hUKCpMJiJSM2dD5Kq img:not(#se-none) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * A tile's length: Steam's corner badge (a clip's scissors, the recording's REC) as the theme's
+ * chip, small and dark, at the tile's lower left; the recording's blue band gives way. The same
+ * in the Recordings and Screenshots card.
+ */
+[data-se-pgs-list] ._3otsG2A3AVeHm9vWp1tMw3:not(#se-none),
+[data-se-sec="screenshots"] ._3otsG2A3AVeHm9vWp1tMw3:not(#se-none) {
+  position: absolute;
+  inset: auto auto var(--se-space-2) var(--se-space-2);
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+[data-se-pgs-list] ._2xWDffvlKnKW8aDKyFyg0n:not(#se-none),
+[data-se-sec="screenshots"] ._2xWDffvlKnKW8aDKyFyg0n:not(#se-none) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  width: auto;
+  height: 22px;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-sm);
+  background: color-mix(in srgb, var(--se-bg-ink) 72%, transparent);
+  font: 600 var(--se-fs-xs) / 1 var(--se-font);
+  color: var(--se-text);
+}
+
+[data-se-pgs-list] ._2xWDffvlKnKW8aDKyFyg0n svg:not(#se-none),
+[data-se-sec="screenshots"] ._2xWDffvlKnKW8aDKyFyg0n svg:not(#se-none) {
+  flex: none;
+  width: auto;
+  height: 12px;
+}
+
+/* The day's heading: what you did and when, your picture in the indent; a rule between days */
+.se-pgs-head {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  min-width: 0;
+  min-height: 32px;
+  /* Clear of Steam's close button over the first day's end */
+  padding-inline-end: calc(var(--se-hit) + var(--se-space-2));
+  font: var(--se-type-body);
+  color: var(--se-text-muted);
+}
+
+.se-pgs-head:not([data-se-pgs-first]) {
+  margin-top: var(--se-space-4);
+  padding-top: var(--se-space-4);
+  box-shadow: inset 0 1px var(--se-divider);
+}
+
+/* The section's own picture rules outrank a bare class: keyed under the summary */
+[data-se-pgs] img.se-pgs-av:not(#se-none) {
+  position: absolute;
+  top: 0;
+  left: calc(var(--se-space-1) - var(--se-pgs-indent));
+  width: 32px;
+  height: 32px;
+  border-radius: var(--se-avatar-radius);
+  object-fit: cover;
+  outline: 2px var(--se-fr-ring-style) var(--se-fr-ring, var(--se-white-18));
+  outline-offset: 2px;
+}
+
+.se-pgs-line {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.se-pgs-line b {
+  font-weight: 600;
+  color: var(--se-accent);
+}
+
+.se-pgs-when {
+  flex: none;
+  margin-inline-start: auto;
+  font: var(--se-type-small);
+  color: var(--se-text-faint);
+}
+
+/* A kind's label over its items */
+.se-pgs-sub {
+  grid-column: 1 / -1;
+  margin-top: var(--se-space-2);
+  font: var(--se-type-small);
+  color: var(--se-text-faint);
 }
 
 /* ── Available Content: flat inside its section card; DLC art as theme tiles ── */
@@ -220,7 +388,6 @@
 ._2UySYiE8fUGGugkHVm1Qb ._2kqz-bSlDu-I49_cV_wicB:not(#se-none) {
   padding: 0;
   border: 0;
-  border-image: none;
   border-radius: 0;
   background: none;
   box-shadow: none;
@@ -304,7 +471,7 @@
 }
 
 ._2bF7XkQZA1M7jTj6txLFp-:has(.ZvLzhhMhwBLr1gcbVh52G)::after {
-  content: 'DLC';
+  content: var(--se-t-dlc, 'DLC');
   position: absolute;
   top: var(--se-space-2);
   inset-inline-start: var(--se-space-2);
@@ -398,7 +565,7 @@
   color: var(--se-text);
   filter: none;
   opacity: 0;
-  transition: opacity var(--se-dur) ease-out, background-color var(--se-dur) ease-out;
+  transition: opacity var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease);
 }
 
 ._3JNo1hUKCpMJiJSM2dD5Kq:is(:hover, :focus-within) .gOv9M_tdWa0CEJbaLhOKY:not(#se-none) {

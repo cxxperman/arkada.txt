@@ -1,0 +1,90 @@
+/*
+ * Acrylic: windows with Windows' blur behind them (client/shared/window-blur.js marks their
+ * <html> data-se-blur with their kind and asks the companion plugin for it). Each has one tint, on
+ * the window; the panes on it have no ground of their own, the sidebars a faint one. Cards, fields
+ * and dialogs drawn in the page stay solid. The main window: options/appearance/backdrop-art.css;
+ * a toast: client/toasts/toasts.css.
+ *
+ * !important and the doubled id: the grounds these clear are !important themselves, some behind one
+ * :not(#se-none) (client/settings/, client/dialogs/, client/friends/).
+ */
+
+/* Friends, chats, settings and dialogs */
+html:is([data-se-blur="friends"], [data-se-blur="dialogs"]):not(#se-none):not(#se-none) {
+  background: var(--se-see-through) !important;
+}
+
+/* Muted text steps up, as over the game art (core/tokens.css) */
+:root:root[data-se-blur]:not([data-se-blur="main"]) {
+  --se-text-dim: color-mix(in srgb, var(--se-text) 98%, var(--se-surface));
+  --se-text-muted: color-mix(in srgb, var(--se-text) 96%, var(--se-surface));
+  --se-text-faint: color-mix(in srgb, var(--se-text) 93%, var(--se-surface));
+}
+
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) body,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .friendlist:not(.GamepadMode),
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .FriendsListContent,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .friendlistListContainer,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .listContentContainer,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .friendListHeaderContainer,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .FriendsListChatSection,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .multiChatDialog,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .chatDialogs,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .chatWindow,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .chatHeader,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .ChatTabs,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .VoiceRoomChatWindow,
+html[data-se-blur="friends"]:not(#se-none):not(#se-none) .chatRoomGroupNavFooter {
+  background: none !important;
+}
+
+/* Steam's dialog frame, Settings' page (PageContent), Millennium's and the theme's settings */
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) body,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .PopupFullWindow,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .ModalPosition,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .ModalPosition_Content,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .DialogContent,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .DialogContent_InnerWidth,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .PagedSettingsDialog,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .CFTLX2wIKOK3hNV-fS7_V,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .MillenniumSettings,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .MillenniumSettings .OX7USkJ5dDP_icD00Gal6,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .se-ts {
+  background: none !important;
+}
+
+/* Sidebars (Settings' PageListColumn, the theme's settings) */
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) ._2kwFFHckg8jvnwJfg9-la8,
+html[data-se-blur="dialogs"]:not(#se-none):not(#se-none) .se-ts-side {
+  background: color-mix(in srgb, var(--se-bg-ink) 24%, transparent) !important;
+}
+
+/*
+ * Menus: the window is the panel. No room for a shadow round it (Windows blurs the whole window,
+ * the room too; read in the main window as well, which places them), the corners Windows rounds its
+ * windows to, and the panel see-through. Over popups-solid.css's window in the surface colour.
+ * Windows 11's own acrylic and Mica (data-se-blur-native) are tinted already: no tint of the page's
+ * over them, as Windows' own menus.
+ */
+:root:root[data-se-blur-menus],
+:root:root[data-se-blur="menus"] {
+  --se-pop-room-top: 0px;
+  --se-pop-room-side: 0px;
+  --se-pop-room-bottom: 0px;
+}
+
+:root:root:root[data-se-blur="menus"] {
+  --se-surface: var(--se-see-through);
+  --se-panel-bg: var(--se-surface);
+  --se-radius-lg: var(--se-radius-sm);
+  --se-radius-menu: var(--se-radius-sm);
+}
+
+:root:root:root[data-se-blur="menus"][data-se-blur-native] {
+  --se-surface: transparent;
+}
+
+html[data-se-blur="menus"]:not(#se-none):not(#se-none),
+html[data-se-blur="menus"]:not(#se-none):not(#se-none) body {
+  background: transparent !important;
+}

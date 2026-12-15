@@ -1,0 +1,34 @@
+/*
+ * HowLongToBeat for Steam (Millennium plugin) on the Store game page (#hltb-for-millennium,
+ * #hltb-for-steam): gives the plugin's widget the same card shell, spacing, typography and link
+ * colour as the rest of .rightcol.game_meta_data (web/store/app/side.css).
+ */
+html.se-store-app .page_content #hltb-for-millennium,
+html.se-store-app .page_content #hltb-for-steam {
+  box-sizing: border-box !important;
+  margin: 0 0 var(--se-space-4) !important;
+  padding: var(--se-space-5) var(--se-card-pad) !important;
+  border: 0 !important;
+  border-radius: var(--se-card-radius) !important;
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-card-edge) !important;
+  color: var(--se-text) !important;
+  font-family: var(--se-font) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html.se-store-app .page_content :is(#hltb-for-millennium, #hltb-for-steam) > :not(a, button) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: var(--se-hairline) !important;
+}
+
+html.se-store-app .page_content :is(#hltb-for-millennium, #hltb-for-steam) a {
+  color: var(--se-accent) !important;
+  text-decoration: none;
+}
+
+html.se-store-app .page_content :is(#hltb-for-millennium, #hltb-for-steam) a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

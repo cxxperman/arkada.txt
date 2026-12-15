@@ -1,0 +1,43 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Achievement Guide colours (Web pages).
+ * Restores Steam Achievement Guide's stat colours (captured onto --se-guide-color by
+ * compat/achievement-guide/guide.js) as a tinted fill and edge on its tiles and chips,
+ * keeping labels readable over the tint.
+ */
+
+/* !important: compat/achievement-guide/app.css and wishlist.css set background with !important
+   against the extension's inline style; web/store/shared/ui.css sets chip background and colour
+   with !important. */
+html.se-store-app:not(#se-none) .page_content > .rightcol.game_meta_data .achievement-guide .stat-box[data-se-guide-color]:not([data-se-guide-flag]) {
+  --se-label-color: var(--se-text-muted);
+  background: color-mix(in srgb, var(--se-guide-color) 20%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-guide-color) 42%, transparent);
+}
+
+html.se-store-app:not(#se-none) .page_content > .rightcol.game_meta_data .achievement-guide .stat-box[data-se-guide-color][data-se-guide-none] .stat-value {
+  color: var(--se-text);
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-color]:not([data-se-guide-flag]) {
+  --se-label-color: var(--se-text-muted);
+  margin-inline-end: var(--se-space-2);
+  padding: var(--se-space-2) var(--se-space-3);
+  border-inline-start: 0;
+  border-radius: var(--se-radius-sm);
+  background: color-mix(in srgb, var(--se-guide-color) 20%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-guide-color) 42%, transparent);
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag][data-se-guide-color],
+html.se-store-app:not(#se-none) .page_content > .rightcol.game_meta_data .achievement-guide .stat-box[data-se-guide-flag][data-se-guide-color] {
+  --se-label-color: var(--se-text);
+  background: color-mix(in srgb, var(--se-guide-color) 20%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-guide-color) 42%, transparent);
+  color: var(--se-text-strong) !important;
+}
+
+html.se-store-wishlist:not(#se-none) .achievement-guide .stat-box[data-se-guide-flag="no"][data-se-guide-color],
+html.se-store-app:not(#se-none) .page_content > .rightcol.game_meta_data .achievement-guide .stat-box[data-se-guide-flag="no"][data-se-guide-color] {
+  --se-label-color: var(--se-text-dim);
+  color: var(--se-text-dim) !important;
+}

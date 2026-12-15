@@ -13,7 +13,7 @@
   } = ns;
   const { live } = ns;
 
-  const { C, mainWindow, run } = SE;
+  const { C, mainWindow, run, t } = SE;
 
   const steamHost = document.createElement('div');
 
@@ -33,13 +33,15 @@
   const layer = SE.layer;
   let popupFailure = false;
   // What the chat popup's window copies from the main window: the base tokens and icons, the
-  // dock's two files (friends-dock-chat.css sizes the host and places its buttons), and every
+  // dock's files (friends-dock-chat*.css size the host and place its buttons), and every
   // stylesheet the loader adds from the Friends list's and the chat's folders.
   const CHAT_SHEETS = new Set([
     'core/tokens.css', 'core/icons-nav.css', 'core/icons-ui.css', 'core/scrollbars.css',
-    'client/friends/friends-dock.css', 'client/friends/friends-dock-chat.css',
+    ...ns.dockSheets,
   ]);
   const CHAT_FOLDERS = /^client\/friends\/(?:list|chat)\/[^/]+\.css$/;
+  const SHOW_MS = 600; // the longest the chat's window settles: its loading pill hidden, its content waiting
+  const SIZE_MS = 100; // the longest its content waits for the window to take the chat's size
 
   let portalTarget = null;
   let chatRenderer = null;
@@ -166,6 +168,8 @@
     if (entry.restored) return;
     entry.restored = true;
     clearTimeout(entry.portalTimer);
+    clearTimeout(entry.revealTimer);
+    entry.settle = null;
     try {
       setChatPortal(null);
     } catch (error) {
@@ -177,8 +181,9 @@
       }
       run(() => entry.chatObserver?.disconnect());
       run(() => entry.detachChatEnhancements?.());
+      run(() => entry.detachFrame?.());
       run(disposeGroupFlyouts);
-      run(() => dock.append(chatBack, chatMinimize, chatChip));
+      run(() => dock.append(...[ns.chatFrame?.grips, chatBack, chatMinimize, chatChip].filter(Boolean)));
     }
   }
 
@@ -187,7 +192,7 @@
     if (!entry) return;
     live.chatPopup = null;
     returnChatHost(entry);
-    layer?.finish(entry);
+    layer?.close(entry);
   }
 
   function chatGeometry(minimized) {
@@ -195,15 +200,23 @@
       Boolean(chatRoot().querySelector('.MultiUserChat:not([data-activechat="false"])')) ||
       Boolean(run(() => state.dockTabs?.activeTab?.GetChatRoomGroup?.()) || run(() => state.dockTabs?.activeTab?.m_group)) ||
       Boolean(findGroup(state.activeChatFriend));
-    const key = [innerWidth, innerHeight, minimized, group, dock.dataset.mode, dock.isConnected, dock.hidden].join('|');
-    if (state.geometryCache?.key !== key) state.geometryCache = { key, value: measureChat(minimized, group) };
+    const frame = ns.chatFrame?.rect();
+    const key = [innerWidth, innerHeight, minimized, group, dock.dataset.mode, dock.isConnected, dock.hidden, JSON.stringify(frame)].join('|');
+    if (state.geometryCache?.key !== key) state.geometryCache = { key, value: measureChat(minimized, group, frame) };
     return state.geometryCache.value;
   }
 
-  function measureChat(minimized, group) {
+  function measureChat(minimized, group, frame) {
     const style = getComputedStyle(dock);
     const pixels = (name) => parseFloat(style.getPropertyValue(name)) || 0;
     const edge = pixels('--se-chat-edge');
+    // Moved or sized (chat-frame.js): its rect, fitted already; the chip at its bottom right
+    if (frame) {
+      const width = minimized ? Math.min(pixels('--se-chat-chip-width'), frame.width) : frame.width;
+      const height = minimized ? pixels('--se-chat-chip-height') : frame.height;
+      const left = innerWidth - frame.right - width;
+      return { width, height, edge, bottom: frame.bottom, left, top: innerHeight - frame.bottom - height };
+    }
     const bottom = pixels('--se-chat-bottom');
     const rect = dock.getBoundingClientRect();
     const dockWidth = rect.width;
@@ -225,17 +238,22 @@
     entry.top = geometry.top;
 
     // The host sizes itself from these (friends-dock.css .se-fd-popup-host); the window from
-    // layer.place below.
+    // layer.place below. A window still mounting has no node yet: mountChatPopupDocument sizes it
     const node = entry.node;
+    if (!node) return;
     node.style.setProperty('--se-chat-host-width', `${entry.width}px`);
     node.style.setProperty('--se-chat-host-height', `${entry.height}px`);
     node.style.setProperty('--se-chat-height', `${entry.height}px`);
+    // The chat fills the window at any width (a moved chat's own, chat-frame.js)
+    node.style.setProperty('--se-chat-width', `${entry.width}px`);
+    node.style.setProperty('--se-chat-group-width', `${entry.width}px`);
 
-    if (minimized) node.dataset.chatMinimized = '1';
-    else delete node.dataset.chatMinimized;
+    SE.attr(node, 'data-chat-minimized', minimized ? '1' : null);
 
-    const left = Math.max(geometry.edge, dock.getBoundingClientRect().left - geometry.edge - entry.width);
-    const top = Math.max(0, innerHeight - geometry.bottom - entry.height);
+    // Beside the dock, from where the dock is now; a moved chat where it was put
+    const moved = Boolean(ns.chatFrame?.rect());
+    const left = moved ? geometry.left : Math.max(geometry.edge, dock.getBoundingClientRect().left - geometry.edge - entry.width);
+    const top = moved ? geometry.top : Math.max(0, innerHeight - geometry.bottom - entry.height);
     layer.place(entry, { left, top, width: entry.width, height: entry.height });
   }
 
@@ -300,12 +318,7 @@
         resetMinimized();
         chatBack.hidden = false;
       }
-      restoringChat = true;
-      try {
-        place();
-      } finally {
-        restoringChat = false;
-      }
+      placeRestoring();
     };
     navigationFrame = requestAnimationFrame(settle);
   }
@@ -316,10 +329,15 @@
 
     // Copied even when a `.*` patch may already reach the popup: a duplicate href is skipped.
     // Picked by file from the loader's list, so a file added to those folders comes along.
-    layer.copyStyles(doc, (file) => Boolean(file) && (CHAT_SHEETS.has(file) || CHAT_FOLDERS.test(file)));
+    // (copyStyles also brings the language's CSS texts, core/i18n.js)
+    const links = layer.copyStyles(doc, (file) => Boolean(file) && (CHAT_SHEETS.has(file) || CHAT_FOLDERS.test(file)));
 
     window.__seChat?.attachDocument(doc);
-    entry.detachChatEnhancements = () => window.__seChat?.detachDocument(doc);
+    const detachScrollbars = window.__seScrollbars?.attach(doc);
+    entry.detachChatEnhancements = () => {
+      window.__seChat?.detachDocument(doc);
+      detachScrollbars?.();
+    };
 
     node.className = 'se-fdock se-fd-popup-host';
     node.dataset.mode = 'rail';
@@ -336,14 +354,73 @@
     const shell = doc.createElement('div');
     shell.className = 'se-fd-steam friendsui-container client_chat_frame fullheight';
     shell.innerHTML = '<div class="chat_main"><div class="chat_main_flex"></div></div>';
-    node.append(shell, chatBack, chatMinimize);
+    node.append(shell, ...[ns.chatFrame?.grips].filter(Boolean), chatBack, chatMinimize);
     entry.chatHost = shell;
+    entry.detachFrame = ns.chatFrame?.attach(shell);
     for (const type of interactionEvents) {
       shell.addEventListener(type, markDockInteraction, true);
     }
-    // Own observer on purpose: the chat popup's own shell (its own window), while it is open
-    entry.chatObserver = new MutationObserver(schedule);
-    entry.chatObserver.observe(shell, { childList: true, subtree: true });
+    // Own observer on purpose: the chat popup's own shell (its own window), while it is open; its
+    // class changes too while it settles (the history's loading pill, below)
+    entry.chatObserver = new MutationObserver((records) => {
+      if (records.some((record) => record.type === 'childList')) schedule();
+      entry.settle?.();
+    });
+    entry.chatObserver.observe(shell, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+
+    /*
+     * The window shows before the chat in it is ready. Its content waits for its stylesheets
+     * and the portal, then for the window to take the chat's size (a group's is wider), at most
+     * SIZE_MS more. Steam loads the history again in the new window: its loading pill and
+     * scroll button stay unseen until that load is done (data-se-settling,
+     * friends-dock-chat-rail.css), so the chat never waits on the network. SHOW_MS caps it all.
+     */
+    const root = doc.documentElement;
+    const win = doc.defaultView;
+    root.style.visibility = 'hidden';
+    node.dataset.seSettling = '';
+    let loading = links.length;
+    let shown = false;
+    const settled = () => {
+      if (entry.settle !== settle) return;
+      entry.settle = null;
+      clearTimeout(entry.revealTimer);
+      clearTimeout(entry.sizeTimer);
+      win.removeEventListener('resize', settle);
+      root.style.removeProperty('visibility');
+      delete node.dataset.seSettling;
+      if (!entry.closed) entry.chatObserver.observe(shell, { childList: true, subtree: true });
+    };
+    const show = () => {
+      shown = true;
+      clearTimeout(entry.sizeTimer);
+      root.style.removeProperty('visibility');
+      settle();
+    };
+    const settle = () => {
+      if (entry.settle !== settle || loading || !entry.committed) return;
+      if (!shown) {
+        const sized = Math.abs(win.innerWidth - entry.width) <= 2 && Math.abs(win.innerHeight - entry.height) <= 2;
+        if (!sized) {
+          entry.sizeTimer ||= setTimeout(show, SIZE_MS);
+          return;
+        }
+        show();
+        return;
+      }
+      if (!shell.querySelector('.LoadingOlderMessages:not(.Hidden)')) settled();
+    };
+    entry.settle = settle;
+    win.addEventListener('resize', settle);
+    const loaded = () => {
+      loading -= 1;
+      settle();
+    };
+    for (const link of links) {
+      link.addEventListener('load', loaded, { once: true });
+      link.addEventListener('error', loaded, { once: true });
+    }
+    entry.revealTimer = setTimeout(settled, SHOW_MS);
 
     let attempts = 0;
     const attach = () => {
@@ -353,6 +430,8 @@
         if (!shell.querySelector('.multiChatDialog')) {
           throw new Error(`Chat portal has not committed (${chatRenderer?.matches || 0} matches)`);
         }
+        entry.committed = true;
+        entry.settle?.();
       } catch (error) {
         if (++attempts < 20 && /not mounted|not found in React ancestry|has not committed/.test(error.message)) {
           entry.portalTimer = setTimeout(attach, attempts < 5 ? 16 : 50);
@@ -361,9 +440,7 @@
         queueMicrotask(() => {
           if (live.chatPopup !== entry) return;
           closeChatPopup();
-          popupFailure = true;
-          chatErrorText.textContent = `Unable to separate chat: ${error.message}.`;
-          chatError.hidden = false;
+          failPopup(t('Unable to separate chat: {reason}.', { reason: error.message }));
           console.warn('[Steam Enhanced] chat portal', error);
         });
       }
@@ -399,7 +476,7 @@
     ) {
       return;
     }
-    if (live.chatPopup?.node && !live.chatPopup.restored && live.chatPopup.handle?.visible) {
+    if (live.chatPopup?.node && !live.chatPopup.restored && !live.chatPopup.closed) {
       resizeChatPopup(live.chatPopup, minimized, geometry);
       return;
     }
@@ -418,43 +495,17 @@
     keepLibraryManagers();
     const runtime = layer?.runtime();
     if (!runtime) {
-      popupFailure = true;
-      chatErrorText.textContent = `Steam chat popup unavailable (${layer?.missing() || 'popup layer'}). Return to Library to use the flyout.`;
-      chatError.hidden = false;
+      failPopup(t('Steam chat popup unavailable ({reason}). Return to Library to use the flyout.', { reason: layer?.missing() || 'popup layer' }));
       return;
     }
-    if (layer.menuOpen()) return;
-
     /*
-     * The chat takes the popup layer's ready window (opened while the Store shows), so it
-     * shows at once, and its state rides on that window's entry: one object for the window
-     * and the chat (layer.place, the hide callback, flyouts.js's visibility check).
+     * The chat gets a window of its own (layer.own), not a menu window: Steam's menus over the
+     * page take the active menu window down, and the chat with it. Its state rides on that
+     * window's entry: one object for the window and the chat (layer.place, the close callback,
+     * flyouts.js's visibility check).
      */
     const { width, height, left, top } = geometry;
-    let entry = null;
-    const onClose = () => {
-      if (live.chatPopup !== entry) return;
-      live.chatPopup = null;
-      returnChatHost(entry);
-      layer.finish(entry);
-      queueMicrotask(() => {
-        if (state.destroyed || dock.dataset.chat !== '1') return;
-        if (!live.chatPopup) place();
-      });
-    };
-    entry = layer.take({
-      // Steam can mount a new window inside take(): the chat goes in once it has its entry.
-      mounted: () => entry && live.chatPopup === entry && mountChatPopupDocument(entry.node, entry, runtime),
-      restyled() {},
-      lost: onClose,
-    });
-    if (!entry) {
-      popupFailure = true;
-      chatErrorText.textContent = 'Unable to create the Steam chat popup. Return to Library to use the flyout.';
-      chatError.hidden = false;
-      return;
-    }
-    Object.assign(entry, {
+    const entry = {
       minimized,
       width,
       height,
@@ -463,10 +514,26 @@
       restored: false,
       modalRef: { current: null },
       menuRef: { current: null },
-    });
+    };
+    // Set before the window opens: Steam writes its document within own(), which mounts the chat
     live.chatPopup = entry;
-    // A ready window is up already; a new one mounts the chat when it comes up (mounted).
-    if (entry.node) mountChatPopupDocument(entry.node, entry, runtime);
+    const made = layer.own({
+      name: 'SteamEnhancedChat',
+      rect: { left, top, width, height },
+      entry,
+      onMount: (node) => mountChatPopupDocument(node, entry, runtime),
+      // Steam closed it: the chat goes back to the dock, and the dock is placed again
+      onClose() {
+        if (live.chatPopup !== entry) return;
+        live.chatPopup = null;
+        returnChatHost(entry);
+        queueMicrotask(() => state.destroyed || place());
+      },
+    });
+    if (!made) {
+      live.chatPopup = null;
+      failPopup(t('Unable to create the Steam chat popup. Return to Library to use the flyout.'));
+    }
   }
 
   const TAB_NAME = ['.ChatTabName', '.chatTabName', C.ChatTabContent_ChatRoomName, C.playerName]
@@ -498,7 +565,7 @@
       chatRoot()
         .querySelector('.chatWindow.MultiUserChat:not([data-activechat="false"]) .chatRoomGroupHeaderName')
         ?.textContent.trim() ||
-      'Chat';
+      t('Chat');
     const url =
       active?.querySelector('.avatarHolder img, .ChatRoomGroupAvatar img')?.getAttribute('src') ||
       run(() => friend.persona.avatar_url_medium) ||
@@ -514,21 +581,33 @@
     if (sigStr === chipSignature) return;
     chipSignature = sigStr;
     chipName.textContent = name;
-    chipCount.textContent = count === 1 ? '1 chat' : `${count} chats`;
+    chipCount.textContent = t.n(count, '{n} chat', '{n} chats');
     chipAvatar.innerHTML = isGroup ? groupAvatar(name, art) : avatar(art, status, 30);
-    chatChip.setAttribute('aria-label', `Restore ${name}, ${chipCount.textContent}`);
+    chatChip.setAttribute('aria-label', t('Restore {name}, {chats}', { name, chats: chipCount.textContent }));
   }
 
-  function restoreChat() {
-    if (dock.dataset.chat !== '1' || !state.dockTabs?.tabCount) return;
-    resetMinimized();
-    chatBack.hidden = false;
+  // place() while restoring a chat (restoringChat tells the placing it's no new open)
+  function placeRestoring() {
     restoringChat = true;
     try {
       place();
     } finally {
       restoringChat = false;
     }
+  }
+
+  // The popup can't be had: its error shows, and the dock stops trying (popupFailure)
+  function failPopup(text) {
+    popupFailure = true;
+    chatErrorText.textContent = text;
+    chatError.hidden = false;
+  }
+
+  function restoreChat() {
+    if (dock.dataset.chat !== '1' || !state.dockTabs?.tabCount) return;
+    resetMinimized();
+    chatBack.hidden = false;
+    placeRestoring();
     run(() => state.dockTabs.FocusTextInput?.());
   }
 

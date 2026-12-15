@@ -16,24 +16,26 @@
   'use strict';
   const web = window.__seWeb;
 
+  /** Deepest element that contains every node in the list (also the cart's, cart/page.js). */
+  const commonAncestor = (nodes) => {
+    if (!nodes.length) return null;
+    let candidate = nodes[0].parentElement;
+    while (candidate && !nodes.every((node) => candidate.contains(node))) candidate = candidate.parentElement;
+    return candidate;
+  };
+  web.parts.nav = { commonAncestor };
+
   web.define((dom) => {
-    const { mark, el, scope, perFrame } = dom;
+    const { mark, unmark, el, scope, perFrame } = dom;
     const life = scope();
 
     const ATTR = 'data-se-nav';
     const PANEL_ATTR = 'data-se-p';
+    const INNER_ATTR = 'data-se-p-in';
     const PAGE_GUTTER = 28; // shared/layout.css --se-page-gutter
     const PAGE_MAX = 1760; // shared/layout.css --se-page-max
 
     const tag = (node, role) => mark(node, ATTR, role);
-
-    /** Deepest element that contains every node in the list. */
-    const commonAncestor = (nodes) => {
-      if (!nodes.length) return null;
-      let candidate = nodes[0].parentElement;
-      while (candidate && !nodes.every((node) => candidate.contains(node))) candidate = candidate.parentElement;
-      return candidate;
-    };
 
     const rgbaOf = (value) => {
       const parts = value.match(/[\d.]+/g)?.map(Number) ?? [];
@@ -54,6 +56,11 @@
         if (!forced.has(node)) forced.set(node, new Set());
         forced.get(node).add(name);
       }
+    };
+    // React drops a menu's parts as it closes: nothing to undo on those, and holding them kept every
+    // closed menu in memory
+    const dropGone = () => {
+      for (const node of forced.keys()) if (!node.isConnected) forced.delete(node);
     };
     life.add(() => {
       for (const [node, names] of forced) for (const name of names) node.style.removeProperty(name);
@@ -105,7 +112,7 @@
         ]);
       }
       if (own.previousElementSibling !== source) source.after(own);
-      const label = source.textContent.replace(/[\d,.\s]+$/, '').trim() || kind;
+      const label = source.textContent.replace(/[\d,.\s]+$/, '').trim() || (kind === 'cart' ? dom.t('Cart') : dom.t('Wishlist'));
       const count = countOf(source);
       if (own.href !== source.href) own.href = source.href;
       const aria = count ? `${label} (${count})` : label;
@@ -131,9 +138,11 @@
      *   link     plain text links; label: Steam's white label boxes; cta: blue buttons
      *   pct/was  discount percent and struck-out price; badge: icon holder inside "icon"
      *   rule     dividers
-     * Each element is classified once, after it has a layout box.
+     * Each element is classified once, after it has a layout box; a link again when pictures join
+     * it (Browse's tiles are drawn first, their covers asked for after).
      */
-    const classified = new WeakSet();
+    const classified = new WeakMap(); // node -> the pictures it held
+    const picturesIn = (node) => (node.matches('a') ? node.querySelectorAll('img').length : 0);
 
     /** null = not decidable yet (images still loading); try again on a later pass. */
     const classifyLink = (link, rect) => {
@@ -157,7 +166,8 @@
     };
 
     const tagPanelNode = (node) => {
-      if (classified.has(node)) return;
+      const pictures = picturesIn(node);
+      if (classified.get(node) === pictures) return;
       const rect = node.getBoundingClientRect();
       if (!rect.width || !rect.height) return; // not laid out yet (panel opening): try again later
       let role = '';
@@ -176,8 +186,11 @@
         else if (isBlue(bg) && text && rect.height < 64) role = 'cta';
         else if (node.matches('span, div') && node.parentElement?.matches(`a[${PANEL_ATTR}="icon"]`) && node.querySelector('svg') && !text) role = 'badge';
       }
-      classified.add(node);
-      if (role) node.setAttribute(PANEL_ATTR, role);
+      classified.set(node, pictures);
+      if (!role || node.getAttribute(PANEL_ATTR) === role) return;
+      // Its boxes' marks were its old role's (markInner sets them again when the new one takes them)
+      if (node.hasAttribute(PANEL_ATTR)) node.querySelectorAll(`[${INNER_ATTR}]`).forEach((inner) => inner.removeAttribute(INNER_ATTR));
+      node.setAttribute(PANEL_ATTR, role);
     };
 
     /** Links first, so their children see the link's role (badge, label). */
@@ -186,6 +199,18 @@
       root.querySelectorAll('div, span').forEach((node) => {
         if (node.childElementCount <= 3) tagPanelNode(node);
       });
+    };
+
+    /*
+     * The boxes inside a link, button or mosaic tile (pictures aside), for nav-panel.css's reset of
+     * Steam's inner washes: keyed by this mark, the rule is tried on them alone, not on every
+     * element of every Store page (~15 ms a style pass on the front page).
+     */
+    const markInner = (root) => {
+      const hosts = root.querySelectorAll(`[${PANEL_ATTR}="link"], [${PANEL_ATTR}="button"], [${PANEL_ATTR}="mosaic"]`);
+      for (const host of hosts) {
+        for (const node of host.querySelectorAll(':not(img, svg, svg *)')) mark(node, INNER_ATTR, '');
+      }
     };
 
     /*
@@ -225,6 +250,7 @@
           dom.setVar(surface, '--se-nav-panel-w', `${Math.round(barBox.width - chrome)}px`);
         }
         tagPanelTree(panel);
+        markInner(panel);
         unclipPanel(panel);
       }
     };
@@ -263,9 +289,10 @@
         '--se-sug-x': `${Math.round(rect.left)}px`,
         '--se-sug-w': `${Math.round(rect.width)}px`,
       };
-      // shared/nav.css pins Steam's positioner from these; a box found only by its shape gets
-      // the same placement inline.
-      for (const [name, value] of Object.entries(place)) dom.setVar(document.documentElement, name, value);
+      // shared/nav-suggest.css pins Steam's positioner (and sizes its list) from these, set on the
+      // box itself: on <html> each scroll's write restyled the whole page. A box found only by its
+      // shape gets the same placement inline.
+      forceStyles(box, place);
       if (!box.matches(SUGGESTIONS_POSITION)) {
         forceStyles(box, {
           position: 'fixed',
@@ -287,19 +314,19 @@
       if (!surface) return;
       tag(surface, 'sug-box');
       tagPanelTree(surface);
+      markInner(surface);
       tagTextPrices(box);
       tagRecentArt(box);
     };
 
     /*
      * Recently viewed: Steam lists the games as text links joined by ", " (main.js Hie/Uie). Each
-     * app link gets its small capsule as --se-recent-art, once the image has loaded, so the CSS can
+     * app link gets its small capsule (its current file, dom.artURLs) as --se-recent-art, once loaded, so the CSS can
      * lay them out as a strip of art tiles ([data-se-recent-art]); the name moves to the tooltip.
      * A link with no app id, or whose art fails, stays a text tile ([data-se-recent-art="none"]).
      */
     const RECENT_LINK = '.YmtQkHMBLzw- a.KKRHY2AccFo-';
     const recentArt = new Map(); // appid -> 'loading' | 'none' | url
-    const capsuleURL = (appid) => `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/capsule_231x87.jpg`;
     const applyRecentArt = (link, appid) => {
       const art = recentArt.get(appid);
       if (!art || art === 'loading') return;
@@ -307,7 +334,7 @@
         mark(link, 'data-se-recent-art', 'none');
         return;
       }
-      dom.setVar(link, '--se-recent-art', `url("${art}")`);
+      dom.setVar(link, '--se-recent-art', dom.cssURL(art));
       mark(link, 'data-se-recent-art');
     };
     const tagRecentArt = (box) => {
@@ -321,17 +348,11 @@
         }
         if (!recentArt.has(appid)) {
           recentArt.set(appid, 'loading');
-          const url = capsuleURL(appid);
-          const img = new Image();
-          img.onload = () => {
-            recentArt.set(appid, url);
+          dom.firstLoaded(dom.artURLs(appid, 'small')).then((url) => {
+            if (!life.alive) return;
+            recentArt.set(appid, url || 'none');
             scheduleSuggestions();
-          };
-          img.onerror = () => {
-            recentArt.set(appid, 'none');
-            scheduleSuggestions();
-          };
-          img.src = url;
+          });
         }
         applyRecentArt(link, appid);
       }
@@ -348,7 +369,7 @@
       for (const line of box.querySelectorAll(SUGGESTION_PRICE)) {
         const text = !line.childElementCount && line.textContent.replace(/\s+/g, '');
         if (text) mark(line, 'data-se-price-text');
-        else if (line.hasAttribute('data-se-price-text')) line.removeAttribute('data-se-price-text');
+        else unmark(line, 'data-se-price-text');
       }
     };
 
@@ -357,7 +378,7 @@
     /*
      * Steam's store pages sit in a centred 940/1200px column, and not every page uses
      * .page_content (React pages have hashed wrappers). Any in-flow block at least 900px wide
-     * and centred in a much wider parent is widened to the page width (CSS: [data-se-wide]).
+     * and centred in a much wider parent is widened to the page width (CSS: [data-se-column]).
      * The walk skips subtrees too narrow to hold such a column, hidden ones, and the theme's
      * own parts, so it measures dozens of boxes, not the whole page. Reads first, then writes.
      */
@@ -370,7 +391,9 @@
           if (node.matches(`[${ATTR}="shell"], [${ATTR}="band"], [data-se-own], script, style, svg, img`)) return NodeFilter.FILTER_REJECT;
           const rect = node.getBoundingClientRect();
           if (!rect.width || !rect.height || rect.width < 900) return NodeFilter.FILTER_REJECT;
-          if (node.hasAttribute('data-se-wide') || rect.width >= target - 2) return NodeFilter.FILTER_SKIP;
+          if (node.hasAttribute('data-se-column')) return NodeFilter.FILTER_SKIP;
+          // A full-width overlay (an extension's dialog layer) holds no page column.
+          if (rect.width >= target - 2) return getComputedStyle(node).position === 'fixed' ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
           if (!node.matches('div, section, main, header, form, footer')) return NodeFilter.FILTER_SKIP;
           const parent = node.parentElement?.getBoundingClientRect();
           if (!parent || parent.width < rect.width + 80) return NodeFilter.FILTER_SKIP;
@@ -379,16 +402,20 @@
         },
       });
       while (walker.nextNode()) found.push(walker.currentNode);
-      for (const node of found) node.setAttribute('data-se-wide', '');
+      for (const node of found) node.setAttribute('data-se-column', '');
     };
+    // Debounced, then walked right after the next layout (dom.afterLayout): walked when the
+    // timer fired, its first read paid the style pass of a page still being drawn
     let columnTimer = 0;
+    const columnsAfterLayout = dom.afterLayout(widenColumns);
     const scheduleColumns = () => {
       clearTimeout(columnTimer);
-      columnTimer = setTimeout(widenColumns, 120);
+      columnTimer = setTimeout(columnsAfterLayout, 120);
     };
     life.add(() => {
       clearTimeout(columnTimer);
-      document.querySelectorAll('[data-se-wide]').forEach((node) => node.removeAttribute('data-se-wide'));
+      columnsAfterLayout.cancel();
+      document.querySelectorAll('[data-se-column]').forEach((node) => node.removeAttribute('data-se-column'));
     });
 
     /* ---------- Bar ---------- */
@@ -444,9 +471,12 @@
 
       mirrorButton(bar, 'wishlist', 'a[href*="/wishlist"]:not([data-se-own])');
       mirrorButton(bar, 'cart', 'a[href*="/cart"]:not([data-se-own])');
+      const actions = bar.querySelector('[data-se-own]')?.parentElement;
+      if (actions !== bar) tag(actions, 'actions');
     };
 
     const update = () => {
+      dropGone();
       tagBar();
       measurePanels();
       placeSuggestions();
@@ -534,12 +564,13 @@
 
     return () => {
       life.destroy();
-      for (const name of ['--se-sug-x', '--se-sug-y', '--se-sug-w']) document.documentElement.style.removeProperty(name);
       document.querySelectorAll(`[data-se-own="wishlist"], [data-se-own="cart"]`).forEach((node) => node.remove());
       document.querySelectorAll(`[${ATTR}="band"]`).forEach((node) => node.style.removeProperty('--se-nav-bar-x'));
       document.querySelectorAll(`[${ATTR}="panel"] > div`).forEach((node) => node.style.removeProperty('--se-nav-panel-w'));
       document.querySelectorAll('[data-se-recent-art]').forEach((node) => node.style.removeProperty('--se-recent-art'));
-      for (const name of [ATTR, PANEL_ATTR, 'data-se-icon', 'data-se-price-text', 'data-se-recent-art']) {
+      // Its bar items' icons only: other features mark data-se-icon too (app/hero.js)
+      document.querySelectorAll(`[${ATTR}="item"][data-se-icon]`).forEach((node) => node.removeAttribute('data-se-icon'));
+      for (const name of [ATTR, PANEL_ATTR, INNER_ATTR, 'data-se-price-text', 'data-se-recent-art']) {
         document.querySelectorAll(`[${name}]`).forEach((node) => node.removeAttribute(name));
       }
     };

@@ -1,0 +1,161 @@
+/*
+ * A game's hover card (game-card.js, SE.gameCard): every game's, Home's board and the Library covers
+ * alike (client/home/shelf-hover.js), in the friend card's design (hover-cards.css): its sizes
+ * (--se-hc-*), banner, tiles and friends row.
+ */
+.se-game-card {
+  position: fixed;
+  z-index: var(--se-z-popover);
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  box-sizing: border-box;
+  width: var(--se-hc-width);
+  padding-bottom: var(--se-hc-pad);
+  overflow: hidden;
+  border-radius: var(--se-radius-lg);
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-pop);
+  pointer-events: none;
+  animation: se-fade-in var(--se-dur) var(--se-ease) both;
+}
+
+/* A game's header art's own shape (460 × 215), so it shows whole, its edges (a DLC's corner badge,
+   a logo) never cut; the screenshots after it lose a little top and bottom, where it fades */
+.se-game-card-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 460 / 215;
+  background: var(--se-bg-ink);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+.se-game-card-art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Each screenshot fades in over the one before it */
+.se-game-card-art > .se-game-card-shot {
+  opacity: 0;
+  transition: opacity var(--se-dur-slow) var(--se-ease);
+}
+
+.se-game-card-art > .se-game-card-shot[data-on] {
+  opacity: 1;
+}
+
+.se-game-card-name {
+  position: relative;
+  z-index: var(--se-z-raised);
+  margin-top: calc(-1 * var(--se-space-7));
+  padding: 0 var(--se-space-3);
+  font: 700 var(--se-fs-xl)/1.25 var(--se-font);
+  letter-spacing: -.01em;
+  color: var(--se-text-strong);
+  text-shadow: 0 2px 12px var(--se-black-60);
+}
+
+.se-game-card-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--se-space-2);
+  margin: 0 var(--se-hc-pad);
+}
+
+.se-game-card-tile {
+  min-width: 0;
+  padding: var(--se-space-2) var(--se-space-3);
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  font: var(--se-label-font);
+  font-size: var(--se-fs-2xs);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-label-color);
+}
+
+.se-game-card-tile > b {
+  display: block;
+  font: 700 var(--se-fs-lg)/22px var(--se-font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--se-text-strong);
+}
+
+.se-game-card-none {
+  grid-column: 1 / -1;
+  font: 600 var(--se-fs-sm)/1.4 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-game-card-line {
+  padding: 0 var(--se-space-3);
+  font: 500 var(--se-fs-sm)/1.4 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+/* The Store's view of a game (game-card.js enter's store): its short description, then its tags */
+.se-game-card-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  padding: 0 var(--se-space-3);
+  font: 500 var(--se-fs-sm)/1.45 var(--se-font);
+  color: var(--se-text);
+  white-space: pre-line;
+}
+
+.se-game-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-1);
+  margin: 0 var(--se-hc-pad);
+}
+
+.se-game-card-tags > span {
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  font: 600 var(--se-fs-xs)/1.3 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-game-card-friends {
+  display: flex;
+  align-items: center;
+  margin: 0 var(--se-hc-pad);
+  padding: var(--se-space-2);
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  font: 600 var(--se-fs-base)/18px var(--se-font);
+  color: var(--se-text);
+}
+
+.se-game-card-friends > i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 var(--se-space-2) 0 var(--se-space-half);
+  border-radius: 50%;
+  background: var(--se-running);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--se-running) 20%, transparent);
+}
+
+.se-game-card-friends > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.se-game-card-friends > img {
+  width: 24px;
+  height: 24px;
+  margin-inline-start: calc(-1 * var(--se-space-1));
+  border-radius: var(--se-avatar-radius);
+  box-shadow: 0 0 0 2px var(--se-surface-2);
+}

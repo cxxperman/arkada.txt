@@ -9,7 +9,7 @@
   const web = window.__seWeb;
 
   web.define((dom) => {
-    const { el, setText, scope } = dom;
+    const { el, setText, scope, t } = dom;
     const life = scope();
     const LINK = '.SaleOuterContainer .SaleSectionCtn.links a[href*="/steamawards/"]';
     const YEAR = /\/steamawards\/(\d{4})(?:[/?#]|$)/i;
@@ -32,7 +32,7 @@
           chip = el('span', { 'data-se-award-chip': true, 'aria-hidden': 'true' });
           tile.append(chip);
         }
-        setText(chip, latest ? `Latest · ${year}` : String(year));
+        setText(chip, latest ? t('Latest · {year}', { year }) : String(year));
       }
     };
 

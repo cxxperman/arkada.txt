@@ -12,7 +12,7 @@
  * it from the settings dialog's pass (before, after) and its rAF pass (layout).
  */
 ((SE) => {
-  const { attr: setAttr, esc } = SE;
+  const { attr: setAttr, esc, t } = SE;
   const parts = (window.__seMillParts = window.__seMillParts || {});
   const icon = (name) => parts.icon?.(name) || '';
 
@@ -67,18 +67,18 @@
   function footHtml(i) {
     // A change waiting for the reload says so first; otherwise what the plugin is using now.
     const usage = i.change
-      ? chip('warning', i.change.enabled ? 'On after reload' : 'Off after reload', 'reload')
+      ? chip('warning', i.change.enabled ? t('On after reload') : t('Off after reload'), 'reload')
       : i.measured
-        ? `<span class="se-pcard-stat" title="Memory">${icon('memory')}${fmtBytes(i.heap)}</span><span class="se-pcard-stat" title="CPU">${icon('cpu')}${i.cpu.toFixed(1)}%</span>`
-        : `<span class="se-pcard-stat" data-idle>${i.running ? 'Starting…' : 'Not running'}</span>`;
+        ? `<span class="se-pcard-stat" title="${esc(t('Memory'))}">${icon('memory')}${fmtBytes(i.heap)}</span><span class="se-pcard-stat" title="CPU">${icon('cpu')}${i.cpu.toFixed(1)}%</span>`
+        : `<span class="se-pcard-stat" data-idle>${esc(i.running ? t('Starting…') : t('Not running'))}</span>`;
     const status = i.legacy
-      ? chip('error', 'Needs an update', 'alert')
+      ? chip('error', t('Needs an update'), 'alert')
       : i.crashed
-        ? chip('error', 'Crashed', 'alert')
+        ? chip('error', t('Crashed'), 'alert')
         : i.errors
-          ? `<span class="se-mchip" data-tone="error" title="It logged errors: see Logs">${icon('alert')}Errors</span>`
+          ? `<span class="se-mchip" data-tone="error" title="${esc(t('It logged errors: see Logs'))}">${icon('alert')}${esc(t('Errors'))}</span>`
           : i.warnings
-            ? `<span class="se-mchip" data-tone="warning" title="It logged warnings: see Logs">${icon('alert')}Warnings</span>`
+            ? `<span class="se-mchip" data-tone="warning" title="${esc(t('It logged warnings: see Logs'))}">${icon('alert')}${esc(t('Warnings'))}</span>`
             : '';
     return `${usage}${status}`;
   }
@@ -97,10 +97,7 @@
     if (field.lastElementChild !== foot || foot.previousElementSibling !== tile) field.append(tile, foot);
 
     const html = i ? footHtml(i) : '';
-    if (foot.dataset.sig !== html) {
-      foot.dataset.sig = html;
-      foot.innerHTML = html;
-    }
+    parts.html(foot, html);
     const pend = i?.change ? (i.change.enabled ? 'on' : 'off') : null;
     setAttr(field, 'data-se-pend', pend);
     setAttr(field, 'data-se-on', i ? (i.on ? 'yes' : 'no') : null);
@@ -113,12 +110,12 @@
         'div',
         'se-pstats',
         [
-          ['puzzle', 'Installed', 'n'],
-          ['plug', 'On', 'on'],
-          ['memory', 'Memory', 'mem'],
+          ['puzzle', t('Installed'), 'n'],
+          ['plug', t('On'), 'on'],
+          ['memory', t('Memory'), 'mem'],
           ['cpu', 'CPU', 'cpu'],
         ]
-          .map(([ic, label, k]) => `<div class="se-pstat"><span class="se-mtile">${icon(ic)}</span><div><span>${label}</span><b data-k="${k}"></b></div></div>`)
+          .map(([ic, label, k]) => `<div class="se-pstat"><span class="se-mtile">${icon(ic)}</span><div><span>${esc(label)}</span><b data-k="${k}"></b></div></div>`)
           .join('')
       );
     }
@@ -130,7 +127,7 @@
       cpu: known.some((i) => i.measured) ? `${known.reduce((a, i) => a + i.cpu, 0).toFixed(1)}%` : '—',
     };
     for (const b of strip.querySelectorAll('b[data-k]')) {
-      if (b.textContent !== values[b.dataset.k]) b.textContent = values[b.dataset.k];
+      SE.setText(b, values[b.dataset.k]);
     }
     return strip;
   }
@@ -141,13 +138,12 @@
     bar = parts.make(
       'div',
       'se-mtool',
-      '<span class="se-seg" role="group" aria-label="Show">' +
+      `<span class="se-seg" role="group" aria-label="${esc(t('Show'))}">` +
         ['all', 'on', 'off']
-          .map((m) => `<button type="button" data-mode="${m}">${m === 'all' ? 'All' : m === 'on' ? 'On' : 'Off'} <b></b></button>`)
+          .map((m) => `<button type="button" data-mode="${m}">${esc(m === 'all' ? t('All') : m === 'on' ? t('On') : t('Off'))} <b></b></button>`)
           .join('') +
         '</span>' +
-        `<div class="se-mpager" role="group" aria-label="Pages"><button type="button" data-step="-1" aria-label="Previous page">${icon('prev')}</button>` +
-        `<span aria-live="polite"></span><button type="button" data-step="1" aria-label="Next page">${icon('next')}</button></div>`
+        parts.pager.html()
     );
     bar.dataset.for = 'plugins';
     bar.addEventListener('click', (e) => {
@@ -185,15 +181,9 @@
       setAttr(b, 'data-on', sel ? '' : null);
       setAttr(b, 'aria-pressed', sel ? 'true' : 'false');
       const n = String(counts[b.dataset.mode]);
-      if (b.lastChild.textContent !== n) b.lastChild.textContent = n;
+      SE.setText(b.lastChild, n);
     }
-    const pager = bar.querySelector('.se-mpager');
-    setAttr(pager, 'hidden', pages > 1 ? null : '');
-    const words = `${page + 1} of ${pages}`;
-    const count = pager.querySelector('span');
-    if (count.textContent !== words) count.textContent = words;
-    pager.querySelector('[data-step="-1"]').disabled = page === 0;
-    pager.querySelector('[data-step="1"]').disabled = page === pages - 1;
+    parts.pager.paint(bar.querySelector('.se-mpager'), page, pages);
   }
 
   // Millennium's Save stays hidden; this bar asks for the reload while a change waits.
@@ -227,12 +217,12 @@
       : save.disabled || save.matches('.Disabled, [aria-disabled="true"]')
         ? 0
         : 1;
-    const title = n > 1 ? `${n} changes waiting` : n === 1 ? '1 change waiting' : '';
-    const line = n ? 'Plugins switch on or off after Steam reloads.' : 'Switching a plugin on or off takes effect after you save and reload Steam.';
+    const title = n ? t.n(n, '{n} change waiting', '{n} changes waiting') : '';
+    const line = n ? t('Plugins switch on or off after Steam reloads.') : t('Switching a plugin on or off takes effect after you save and reload Steam.');
     setAttr(bar, 'data-quiet', n ? null : '');
     const [b, span] = bar.querySelector('.se-mill-save-text').children;
-    if (b.textContent !== title) b.textContent = title;
-    if (span.textContent !== line) span.textContent = line;
+    SE.setText(b, title);
+    SE.setText(span, line);
   }
 
   function after(content) {

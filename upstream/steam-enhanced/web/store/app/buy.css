@@ -1,0 +1,593 @@
+/*
+ * Game page: the purchase boxes as one "Buy" card (app/buy.js): the area also holds the DLC
+ * section, so the card is painted by its parts: the heading (.se-buy-title, the summary's heading,
+ * summary-details.css) as its top and each row ([data-se-buy-row], a box's wrapper or a box of its
+ * own) as a band of it, the last ("last") its foot; the sides' hairline drawn by each part.
+ * Each row: its art at the start (.se-buy-art: the game's header, or a bundle's covers stacked),
+ * Steam's text, the price and button, the deal strip under the text. Without the marks the boxes
+ * stay the cards shared/purchase.css draws. Listed after shared/purchase.css and Augmented
+ * Steam's, whose card rules (and shared/ui.css's, !important) these undo inside the card.
+ */
+
+html.se-store-app {
+  --se-buy-art-w: 184px; /* a header's shape (460×215), as shared/purchase.css's covers */
+  --se-buy-art-h: 86px;
+  --se-buy-side: inset 1px 0 0 var(--se-hairline), inset -1px 0 0 var(--se-hairline); /* the card's edge, a side each (Open style: options/web/store-sections-open.css) */
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] > .se-buy-title {
+  padding: var(--se-space-5) var(--se-card-pad) var(--se-space-2) !important; /* !important: the heading rule's padding and margin (summary-details.css, against Steam's h2) */
+  margin: 0 !important;
+  border-radius: var(--se-card-radius) var(--se-card-radius) 0 0;
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-buy-side), inset 0 1px 0 var(--se-hairline);
+}
+
+/* A row: a band of the card, the next ones under a hairline. */
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-row] {
+  margin: 0;
+  padding: var(--se-space-4) var(--se-card-pad);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-buy-side);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-row]:not([data-se-buy-first]) {
+  box-shadow: var(--se-buy-side), inset 0 1px 0 var(--se-hairline);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] > [data-se-buy-row="last"] {
+  margin-bottom: var(--se-space-4);
+  padding-bottom: var(--se-space-5);
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
+  box-shadow: var(--se-buy-side), inset 0 -1px 0 var(--se-card-line);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-row="last"]:not([data-se-buy-first]) {
+  box-shadow: var(--se-buy-side), inset 0 1px 0 var(--se-hairline), inset 0 -1px 0 var(--se-card-line);
+}
+
+/* Steam's section heading among the offers ("Madden Points"): a band of the card with the
+   heading as its eyebrow. !important: Steam's h2 rules on the page. */
+html.se-store-app #game_area_purchase[data-se-buy-card] h2[data-se-buy-label] {
+  margin: 0 !important;
+  padding: var(--se-space-4) var(--se-card-pad) 0 !important;
+  border: 0 !important;
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-buy-side), inset 0 1px 0 var(--se-hairline);
+  color: var(--se-text-muted) !important;
+  font: var(--se-eyebrow-font) !important;
+  letter-spacing: var(--se-eyebrow-spacing) !important;
+  text-transform: uppercase !important;
+}
+
+/* A box's row holds the art's height, so the deal strip follows the box's lines straight on. */
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game_wrapper[data-se-buy-row] {
+  box-sizing: content-box;
+  min-height: var(--se-buy-art-h);
+}
+
+/* The box: no card of its own; its text starts past the art, its button centred on its lines.
+   Not positioned: the art and Steam's owned flag place themselves on the row.
+   !important: shared/ui.css's card rules set radius, background and shadow with !important. */
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .game_area_purchase_game:not([data-se-buy-row]) {
+  position: static;
+  align-items: center;
+  margin: 0;
+  padding: 0 0 0 calc(var(--se-buy-art-w) + var(--se-space-5));
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* A box that is a row itself (a demo's, no wrapper): the row's band, its art inside the padding.
+   !important: as above. */
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .game_area_purchase_game[data-se-buy-row] {
+  position: relative;
+  align-items: center;
+  box-sizing: content-box; /* its min-height is the art's, under its top padding */
+  min-height: var(--se-buy-art-h);
+  padding-inline-start: calc(var(--se-card-pad) + var(--se-buy-art-w) + var(--se-space-5));
+  border-radius: 0 !important;
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-buy-side) !important;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game > .game_purchase_action {
+  align-self: center;
+}
+
+/* Steam's cover strip, which the stack stands for (app/buy.js). */
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-hidden] {
+  display: none;
+}
+
+/* The art, at the row's start inside its padding, level with its title. */
+.se-buy-art {
+  position: absolute;
+  top: var(--se-space-4);
+  inset-inline-start: var(--se-card-pad);
+  width: var(--se-buy-art-w);
+  height: var(--se-buy-art-h);
+}
+
+.se-buy-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  object-fit: cover;
+}
+
+/* Until its art is found: the empty tile, without Chromium's broken-image frame. */
+.se-buy-art > img:not([src]) {
+  visibility: hidden;
+}
+
+.se-buy-art:has(> img:not([src])) {
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+}
+
+/* A bundle's covers (up to six, as Steam's strip shows) as a two-column mosaic in the art's place
+   (app/buy.js), each whole in its header's shape: one or two rows centred in the art's height,
+   three (five or six) running below it, the row grown to hold them; an odd last one at the left,
+   as in any grid. Past six, five and a "+N" tile for the rest. */
+html.se-store-app {
+  --se-buy-tile-h: calc((var(--se-buy-art-w) - var(--se-space-1)) / 2 * 215 / 460);
+}
+
+.se-buy-art[data-se-stack] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: var(--se-space-1);
+}
+
+.se-buy-art[data-se-stack="5"],
+.se-buy-art[data-se-stack="6"] {
+  height: auto;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-row]:has(.se-buy-art[data-se-stack="5"]),
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-row]:has(.se-buy-art[data-se-stack="6"]) {
+  min-height: calc(3 * var(--se-buy-tile-h) + 2 * var(--se-space-1));
+}
+
+.se-buy-art[data-se-stack] > .se-buy-art__cover,
+.se-buy-art[data-se-stack] > .se-buy-art__more {
+  aspect-ratio: 460 / 215;
+}
+
+.se-buy-art[data-se-stack="1"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.se-buy-art[data-se-stack="1"] > .se-buy-art__cover {
+  aspect-ratio: auto;
+}
+
+.se-buy-art__cover,
+.se-buy-art__more {
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--se-radius-xs);
+  overflow: hidden;
+  background: var(--se-surface-2);
+}
+
+.se-buy-art[data-se-stack="1"] > .se-buy-art__cover {
+  border-radius: var(--se-radius-sm);
+}
+
+.se-buy-art__cover:hover {
+  outline: 2px solid var(--se-accent); /* over its image, which an inset shadow would sit under */
+  outline-offset: -2px;
+}
+
+.se-buy-art__cover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The rest, counted on a tile of its own. */
+.se-buy-art__more {
+  display: grid;
+  place-items: center;
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-lg);
+  font-weight: 700;
+}
+
+/* The deal strip: a quiet line under the row's text, no band of its own (compat/augmented-steam/
+   purchase.css draws it as the box's foot outside the card). */
+html.se-store-app #game_area_purchase[data-se-buy-card] .se-deal-strip {
+  margin: var(--se-space-3) 0 0 calc(var(--se-buy-art-w) + var(--se-space-5));
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* A box with buttons beyond its price's (a bundle's Bundle info): beside its lines they'd squeeze them
+   into a narrow column, so its lines take the full width and its bar goes under them. */
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game:has(> .game_purchase_action > .game_purchase_action_bg ~ .game_purchase_action_bg) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-flow: row dense;
+}
+
+/* Its lines across both columns; its bar in the second, ending where every other row's does. */
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game:has(> .game_purchase_action > .game_purchase_action_bg ~ .game_purchase_action_bg) > * {
+  grid-column: 1 / -1;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game:has(> .game_purchase_action > .game_purchase_action_bg ~ .game_purchase_action_bg) > .game_purchase_action {
+  grid-column: 2;
+  grid-row: auto;
+  justify-self: end;
+  margin-top: var(--se-space-3);
+}
+
+/* Steam's flag on an offer you own (.package_in_library_flag, "☰ In library", a green bar over the
+   box's corner): the banner's "In Library" chip (app/owned.css) on the art's corner, on a dark
+   glass that reads over any art. !important: Steam's own rule (store game.css) places and
+   colours it. */
+html.se-store-app #game_area_purchase[data-se-buy-card] .package_in_library_flag {
+  position: absolute !important;
+  top: calc(var(--se-space-4) + var(--se-space-1)) !important;
+  inset-inline-start: calc(var(--se-card-pad) + var(--se-space-1)) !important;
+  z-index: var(--se-z-raised);
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--se-space-1);
+  height: 22px !important;
+  margin: 0 !important;
+  padding: 0 var(--se-space-2) !important;
+  border-radius: var(--se-radius-control-inner) !important;
+  background: color-mix(in srgb, var(--se-bg-ink) 85%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--se-accent-line);
+  color: var(--se-accent) !important;
+  font: var(--se-eyebrow-font) !important;
+  font-size: var(--se-fs-2xs) !important;
+  letter-spacing: var(--se-eyebrow-spacing);
+  line-height: 1 !important;
+  text-transform: uppercase;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .package_in_library_flag > .icon {
+  display: none;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .package_in_library_flag::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-library) center / contain no-repeat;
+  mask: var(--se-icon-library) center / contain no-repeat;
+}
+
+/* That box's platform icons at the start of its bar's row, instead of a line of their own (dense
+   packing puts the bar in the icons' row), up at the row's top, close under the lines above. */
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game:has(> .game_purchase_action > .game_purchase_action_bg ~ .game_purchase_action_bg) > .se-buy-meta:not(:has(> .game_purchase_discount_countdown)) {
+  grid-column: 1;
+  align-self: start;
+  margin: var(--se-space-2) 0 0;
+}
+
+/* A box of its own's deal strip (a demo's: Augmented Steam puts it after the box, in the area):
+   the rest of its row's band, under its text, rather than a band of its own with a gap under it. */
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .game_area_purchase_game[data-se-buy-row]:has(+ .se-deal-strip) {
+  padding-bottom: 0;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game[data-se-buy-row] + .se-deal-strip {
+  margin: 0;
+  padding: var(--se-space-3) var(--se-card-pad) var(--se-space-4) calc(var(--se-card-pad) + var(--se-buy-art-w) + var(--se-space-5));
+  border-radius: 0;
+  background: var(--se-card-bg);
+  box-shadow: var(--se-buy-side);
+}
+
+/* The card's foot on it when that box is the last row (the box's own foot squared off). */
+html.se-store-app #game_area_purchase[data-se-buy-card] > .game_area_purchase_game[data-se-buy-row="last"] + .se-deal-strip {
+  margin-bottom: var(--se-space-4);
+  padding-bottom: var(--se-space-5);
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
+  box-shadow: var(--se-buy-side), inset 0 -1px 0 var(--se-card-line);
+}
+
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] > .game_area_purchase_game[data-se-buy-row="last"]:has(+ .se-deal-strip) {
+  margin-bottom: 0;
+}
+
+/* A strip of SteamDB's tags alone (no deals, a demo's): its line level with the art's foot, at the
+   row's end, so the row is no taller than its art; the box's buttons go up level with its title,
+   clear of it. */
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game[data-se-buy-row] + .se-deal-strip:not(:has(> .se-deal-strip__part)) {
+  margin-top: -1lh;
+  padding-top: 0;
+}
+
+/* (A demo's box is the one followed by tags alone; :has() can't hold the strip's own :has().) */
+html.se-store-app #game_area_purchase[data-se-buy-card] .demo_above_purchase[data-se-buy-row] > .game_purchase_action {
+  align-self: start;
+}
+
+/* A demo's buttons (Download, Add to Library): secondary, so the card's filled buttons are the
+   ones that buy (shared/purchase.css's secondary look). */
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .demo_above_purchase .btn_addtocart > a,
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .demo_above_purchase .btn_addtocart > span {
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+}
+
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .demo_above_purchase .btn_addtocart > a:hover,
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .demo_above_purchase .btn_addtocart > span:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+/* Steam's flag on a bundle you partly own ("Complete your collection!", .ds_flag.ds_completetheset,
+   dynamicstore.js, put last in its wrapper, over the corner): the row's eyebrow, over its title.
+   !important: Steam's .ds_flag places it absolutely (store.css). */
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game_wrapper[data-se-buy-row]:has(> .ds_flag) {
+  display: flex;
+  flex-direction: column;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game_wrapper[data-se-buy-row] > .ds_flag {
+  position: static !important;
+  order: -1;
+  align-self: flex-start;
+  height: 22px !important; /* a tag, as the owned flag on the art: the shared flag (ui-flags.css) is a control's size */
+  margin: 0 0 var(--se-space-2) calc(var(--se-buy-art-w) + var(--se-space-5)) !important;
+  padding: 0 var(--se-space-2) !important;
+  border-radius: var(--se-radius-control-inner) !important;
+  font-size: var(--se-fs-2xs) !important;
+  line-height: 22px !important;
+}
+
+/* A cover you own or wishlisted: its glyph on the corner, in the store flags' colours and icons
+   (web/store/shared/ui-flags.css), as Steam's strip flags it. */
+.se-buy-art__cover {
+  position: relative;
+}
+
+.se-buy-art__cover[data-se-flag="owned"] {
+  --se-buy-flag: var(--se-owned);
+  --se-buy-flag-icon: var(--se-icon-library);
+}
+
+.se-buy-art__cover[data-se-flag="wishlist"] {
+  --se-buy-flag: var(--se-wish);
+  --se-buy-flag-icon: var(--se-icon-heart);
+}
+
+.se-buy-art__cover[data-se-flag]::after {
+  content: "";
+  position: absolute;
+  top: var(--se-space-1);
+  inset-inline-start: var(--se-space-1);
+  width: 18px;
+  height: 18px;
+  border-radius: var(--se-radius-xs);
+  background: color-mix(in srgb, var(--se-bg-ink) 85%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-buy-flag) 40%, transparent);
+}
+
+.se-buy-art__cover[data-se-flag]::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--se-space-1) + 3px);
+  inset-inline-start: calc(var(--se-space-1) + 3px);
+  z-index: var(--se-z-raised);
+  width: 12px;
+  height: 12px;
+  background: var(--se-buy-flag);
+  -webkit-mask: var(--se-buy-flag-icon) center / contain no-repeat;
+  mask: var(--se-buy-flag-icon) center / contain no-repeat;
+}
+
+/* A row whose strip is SteamDB's tags alone (ITAD knows no deals for it): its box as tall as the
+   art and the tags pulled up level with the art's foot at the row's end, as a demo's are, not a
+   line of their own. Not on a row whose buttons sit under its lines (a bundle's), where they would
+   meet. (:has() can't hold the strip's own :has(): the row's :not(:has()) says it.) */
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game_wrapper[data-se-buy-row]:has(> .se-deal-strip):not(:has(.se-deal-strip__part, .game_purchase_action_bg ~ .game_purchase_action_bg)) > .game_area_purchase_game {
+  min-height: var(--se-buy-art-h);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_area_purchase_game_wrapper[data-se-buy-row]:has(> .se-deal-strip):not(:has(.se-deal-strip__part, .game_purchase_action_bg ~ .game_purchase_action_bg)) > .se-deal-strip {
+  margin-top: -1lh;
+}
+
+/* A subscription's trial (EA Play's, .master_sub_trial): its logo right after its title, not spread
+   to the header's end; its More Info secondary, so the card's filled buttons are the ones that buy.
+   Steam's title takes the header row's room (game.css .master_sub_trial_header_row h1, flex: 1),
+   so the logo lands at its end: the title takes its own width. */
+html.se-store-app #game_area_purchase[data-se-buy-card] .master_sub_trial .master_sub_trial_header_row {
+  justify-content: flex-start;
+  gap: var(--se-space-3);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .master_sub_trial .master_sub_trial_header_row h1 {
+  flex: none;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .master_sub_trial .master_sub_trial_header_row img {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .master_sub_trial .btn_addtocart > a {
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+}
+
+html.se-store-app:not(#se-none) #game_area_purchase[data-se-buy-card] .master_sub_trial .btn_addtocart > a:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+/* A game's editions heading (.game_purchase_options_editions_header: "Dune: Awakening Editions"
+   and Compare Editions, game.css): the same label band, its button a quiet text button at the
+   end, its words on the card's edge. !important: Steam's rule under it (a gradient image) and its
+   outlined button. */
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_purchase_options_editions_header[data-se-buy-label] {
+  align-items: center;
+  margin: 0 !important;
+  padding: var(--se-space-4) max(0px, var(--se-card-pad) - var(--se-space-3)) 0 var(--se-card-pad) !important; /* the button's words end on the card's edge */
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-buy-side), inset 0 1px 0 var(--se-hairline);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_purchase_options_editions_header_title {
+  color: var(--se-text-muted) !important;
+  font: var(--se-eyebrow-font) !important;
+  letter-spacing: var(--se-eyebrow-spacing) !important;
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_purchase_options_editions_header_compare_button {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--se-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-control) !important;
+  background: none !important;
+  color: var(--se-text-dim) !important;
+  font: var(--se-btn-font) !important;
+  font-size: var(--se-fs-sm) !important;
+  transition: background var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] .game_purchase_options_editions_header_compare_button:hover {
+  background: var(--se-btn-bg) !important;
+  color: var(--se-text) !important;
+}
+
+/* Anything else of Steam's between the offers ("See all 7 bundles."): a quiet band of the card,
+   lined up with the offers' text. !important: Steam's own spacing on whatever it is. */
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-extra] {
+  float: none !important; /* a band across the card, whatever Steam's element is (a float, a link: below) */
+  clear: both;
+  box-sizing: border-box;
+  width: auto !important;
+  margin: 0 !important;
+  padding: var(--se-space-3) var(--se-card-pad) var(--se-space-3) calc(var(--se-card-pad) + var(--se-buy-art-w) + var(--se-space-5)) !important;
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-buy-side), inset 0 1px 0 var(--se-hairline);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-base);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] a[data-se-buy-extra],
+html.se-store-app #game_area_purchase[data-se-buy-card] span[data-se-buy-extra] {
+  display: block; /* an inline element of Steam's, as a band; a hidden one's display is left alone */
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] a[data-se-buy-extra],
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-extra] a {
+  color: var(--se-accent) !important;
+}
+
+/* One after the last offer: the card's foot. */
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-extra="foot"] {
+  margin-bottom: var(--se-space-4) !important;
+  padding-bottom: var(--se-space-5) !important;
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
+  box-shadow: var(--se-buy-side), inset 0 1px 0 var(--se-hairline), inset 0 -1px 0 var(--se-card-line);
+}
+
+html.se-store-app #game_area_purchase[data-se-buy-card] a[data-se-buy-extra]:is(:hover, :focus-visible),
+html.se-store-app #game_area_purchase[data-se-buy-card] [data-se-buy-extra] a:is(:hover, :focus-visible) {
+  color: var(--se-text-strong) !important;
+  text-decoration: underline !important; /* the client's text-link hover (client/game-page/achievements.css .se-ach-view) */
+  text-underline-offset: 3px;
+}
+
+/* ---------- No offer yet: Steam's coming-soon box (.game_area_comingsoon, game.css) ----------
+ * The store's card in place of Steam's blue gradient: "not yet available" its eyebrow, the planned
+ * date its heading (the label muted, the date bright), the countdown line in the accent; the
+ * wishlist band (.wishlist_add_reminder: "Interested?" and Steam's wishlist button, or "on your
+ * wishlist" and its link) the card's foot under a hairline, as a Buy card's foot band. Steam's
+ * rules here weigh a class or two: the area's id outweighs them. */
+html.se-store-app #game_area_purchase .game_area_comingsoon {
+  margin: 0 0 var(--se-space-4);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text-muted);
+  overflow: hidden; /* the foot band's ground keeps the card's corners */
+}
+
+html.se-store-app #game_area_purchase .game_area_comingsoon > .content {
+  min-height: 0;
+  padding: var(--se-space-5) var(--se-card-pad);
+}
+
+html.se-store-app #game_area_purchase .game_area_comingsoon .not_yet {
+  display: block;
+  margin-bottom: var(--se-space-3);
+  color: var(--se-eyebrow-color);
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+}
+
+html.se-store-app #game_area_purchase .game_area_comingsoon h1 {
+  max-height: none;
+  margin: 0;
+  overflow: visible;
+  color: var(--se-text-muted);
+  font: 600 var(--se-fs-xl) / 1.25 var(--se-font);
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+
+html.se-store-app #game_area_purchase .game_area_comingsoon h1 > span {
+  color: var(--se-white);
+  font-weight: 800;
+}
+
+html.se-store-app #game_area_purchase .game_area_comingsoon > .content > p {
+  margin: var(--se-space-2) 0 0;
+  color: var(--se-accent);
+  font: var(--se-type-small);
+}
+
+html.se-store-app #game_area_purchase .game_area_comingsoon .wishlist_add_reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--se-space-4);
+  min-height: 0;
+  padding: var(--se-space-4) var(--se-card-pad);
+  background: color-mix(in srgb, var(--se-surface-2) 50%, transparent);
+  box-shadow: inset 0 1px 0 var(--se-hairline);
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-store-app #game_area_purchase .game_area_comingsoon .wishlist_note {
+  line-height: 1.45;
+}
+
+/* !important: Steam's link colours on the page (as the Buy card's foot links above) */
+html.se-store-app #game_area_purchase .game_area_comingsoon .wishlist_add_reminder a:not([class*="btn"]) {
+  color: var(--se-accent) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html.se-store-app #game_area_purchase .game_area_comingsoon .wishlist_add_reminder a:not([class*="btn"]):is(:hover, :focus-visible) {
+  color: var(--se-text-strong) !important;
+  text-decoration: underline; /* the client's text-link hover (client/game-page/achievements.css .se-ach-view) */
+  text-underline-offset: 3px;
+}

@@ -8,20 +8,22 @@
   const ns = window.__seSettingsParts;
   if (!ns) return;
   const { C, attr: setAttr } = SE;
-  const { ACTIVE, BY_NAME, FIELD, ITEM, LABEL, LIST, OPTIONS, PAGES, TEXT, text } = ns;
-  const { live } = ns;
+  const { ACTIVE, BY_NAME, FIELD, ITEM, LABEL, LIST, OPTIONS, PAGES, TEXT, text, live } = ns;
 
   const LEARNED_KEY = 'se-settings-index';
   let learned = {};
   try {
-    learned = JSON.parse(localStorage.getItem(LEARNED_KEY) || '{}') || {};
+    const saved = JSON.parse(localStorage.getItem(LEARNED_KEY) || '{}');
+    // Only a plain object of page → labels; anything else (an edited or older value) starts over
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) learned = saved;
   } catch {
     learned = {};
   }
+  const learnedOf = (name) => (Array.isArray(learned[name]) ? learned[name] : []);
   let pendingHit = null;
   let hitTries = 0;
 
-  const norm = (t) => (t || '').toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+  const norm = (t) => (t || '').toLowerCase().replace(/[’\x27]/g, "'").replace(/\s+/g, ' ').trim();
 
   function pageItems() {
     const list = document.querySelector(LIST);
@@ -39,7 +41,7 @@
     items.forEach((item, i) => {
       const name = pageNameOf(item);
       const en = BY_NAME.get(name.toLowerCase())?.[0] || (items.length === PAGES.length ? PAGES[i][0] : null);
-      const labels = [...((en && OPTIONS[en]) || []), ...(learned[name] || [])];
+      const labels = [...((en && OPTIONS[en]) || []), ...learnedOf(name)];
       const mine = [];
       for (const label of labels) {
         const n = norm(label);
@@ -84,7 +86,7 @@
     live.cursor = Math.min(live.cursor, hits.length - 1);
     const head = document.createElement('div');
     head.className = 'se-settings-results-head';
-    head.textContent = 'Settings';
+    head.textContent = SE.t('Settings');
     live.results.append(head);
 
     hits.forEach(([, label, i], n) => {
@@ -142,7 +144,7 @@
     }
     if (!best) {
       if (++hitTries > 40) pendingHit = null;
-      else setTimeout(ns.schedule, 50);
+      else live.hitTimer = setTimeout(ns.schedule, 50); // cleared by main.js's destroy
       return;
     }
     pendingHit = null;
@@ -150,6 +152,8 @@
       best.closest(
         `${FIELD}, [data-se-c], .${C.RecordingModeOption}, .${C.ActionSection} button, .${C.NotificationSectionHeader}`
       ) || best;
+    // A page that hides some rows (In Game's tabs) shows the found one before it's scrolled to
+    for (const reveal of ns.revealers) reveal(row);
 
     let sc = row.parentElement;
     while (sc && sc !== document.body) {
@@ -183,12 +187,12 @@
       ),
     ];
     if (!labels.length) return;
-    const prev = learned[name] || [];
+    const prev = learnedOf(name);
     if (labels.length === prev.length && labels.every((l, i) => l === prev[i])) return;
     learned[name] = labels;
     try {
       localStorage.setItem(LEARNED_KEY, JSON.stringify(learned));
-    } catch {}
+    } catch { /* storage refused (full or blocked): kept in memory only */ }
   }
   Object.assign(ns, { filter, learn, norm, pageNameOf, revealHit });
 })(window.__se);

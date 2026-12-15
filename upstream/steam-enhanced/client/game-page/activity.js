@@ -1,15 +1,16 @@
 /*
- * Activity feed: the emoticon dot, screenshot carousels with their comments and viewer,
- * event avatars, the news link and the rating / award pills.
+ * Activity feed: the post box (a quiet line that opens) and its emoticon dot, screenshots as a
+ * grid that opens Steam's viewer, event avatars and the rating / award pills.
  */
 ((SE) => {
   const ns = window.__seGamePageParts;
   if (!ns) return;
-  const { drop, emptyOf, formatTime, frState, own, schedule, srcOf } = ns;
+  const { drop, emptyOf, frState, own, schedule, srcOf } = ns;
   const { live } = ns;
 
   const { C, esc, fromProps, mark, props: propsOf, unmark } = SE;
 
+  const EVENT = `:is(.${C.Event}, .Event)`;
   const EMO = `:is(.${C.EmoticonButton}, .EmoticonButton)`;
   const POST_BOX = `:is(.${C.PostTextEntry}, .PostTextEntry)`;
 
@@ -18,10 +19,8 @@
       for (const el of b.querySelectorAll('div, span')) {
         if (emptyOf(el)) mark(el, 'data-se-emo-dot');
       }
-      for (const el of [b, ...b.querySelectorAll('[title]')]) {
-        if (el.hasAttribute('title')) el.removeAttribute('title');
-      }
-      if (b.hasAttribute('disabled')) b.removeAttribute('disabled');
+      for (const el of [b, ...b.querySelectorAll('[title]')]) unmark(el, 'title');
+      unmark(b, 'disabled');
     }
   }
 
@@ -55,12 +54,7 @@
   const SHOT_CAR = `:is(.${C.ScreenshotCarousel}, .ScreenshotCarousel)`;
   const SHOT_ACTIVE = `:is(.${C.ActiveScreenshot}, .ActiveScreenshot)`;
   const SHOT_THUMB = `:is(.${C.CarouselThumb}, .CarouselThumb)`;
-  const SHOT_STAMP = `:is(.${C.TimeStamp}, .TimeStamp)`;
-  const SHOT_HEAD = `:is(.${C.EventHeadline}, .EventHeadline)`;
-  const SVG_CHEV = (d) =>
-    `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const SVG_EXPAND =
-    '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="var(--se-accent, #7cc4ff)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const GRID_MAX = 4; // a post's screenshots: four tiles at most, the last "+N" when there are more
 
   const okUrl = (u) => typeof u === 'string' && u.trim() !== '' && !/^(undefined|null)$/.test(u);
   const uniq = (a) => [...new Set(a)];
@@ -71,7 +65,7 @@
       v && typeof v === 'object' && typeof v.length === 'number' && v.length > 0 ? Array.from(v) : undefined;
     const list =
       fromProps(car, 14, (p) => listy(p.screenshots) || listy(p.event?.screenshots)) ||
-      fromProps(car.closest(`:is(.${C.Event}, .Event)`) || car, 14, (p) =>
+      fromProps(car.closest(EVENT) || car, 14, (p) =>
         listy(p.event?.screenshots) || listy(p.screenshots)
       );
     const drawn = [...car.querySelectorAll(`${SHOT_THUMB} img`)].map((i) => srcOf(i));
@@ -88,7 +82,6 @@
             )
           ),
           id: String(x?.publishedfileid ?? i),
-          time: Number(x?.time_created) || 0,
           cap: x?.file_description || '',
         };
       });
@@ -96,34 +89,25 @@
     return drawn.map((u, i) => ({
       urls: uniq([fullOf(u), u].filter(okUrl)),
       id: String(i),
-      time: 0,
       cap: '',
     }));
   }
 
-  const shotTime = (t) =>
-    `${formatTime(t, { month: 'short', day: 'numeric' })} · ${formatTime(t, { hour: 'numeric', minute: '2-digit' })}`;
-
-  const stampText = (car) => (car.querySelector(SHOT_STAMP)?.textContent || '').trim();
-  const stampShort = (car) => stampText(car).replace(/^[^:：]*[:：]\s*/, '');
-
   const SHOT_ON = `:is(.${C.AppActivityDay_Active}, .Active)`;
 
+  // Steam's viewer on screenshot i: its thumbnail picked first, then its big picture clicked
+  // (both stay mounted, hidden)
   function openShot(car, i) {
     const thumbs = car.querySelectorAll(SHOT_THUMB);
     const open = () => car.querySelector(`${SHOT_ACTIVE} img`)?.click();
     const t = thumbs[i];
     if (t && !t.matches(SHOT_ON)) {
       t.click();
-      setTimeout(open, 80);
+      clearTimeout(live.shotOpen);
+      live.shotOpen = setTimeout(open, 80);
     } else {
       open();
     }
-  }
-
-  function activeShot(car, box) {
-    const i = [...car.querySelectorAll(SHOT_THUMB)].findIndex((t) => t.matches(SHOT_ON));
-    return i >= 0 ? i : box.__seActive || 0;
   }
 
   /*
@@ -168,109 +152,32 @@
     });
   }
 
-  function syncViewer(car, box, shots) {
-    const i = Math.min(shots.length - 1, activeShot(car, box));
-    box.__seActive = i;
-    box.__seShots = shots;
-    showBest(box.querySelector('.se-shot-main img'), shots[i]?.urls || []);
-    const text = `${i + 1} / ${shots.length}`;
-    const count = box.querySelector('.se-shot-count');
-    if (count.textContent !== text) count.textContent = text;
-    const strip = box.querySelector('.se-shot-strip');
-    strip.querySelectorAll('.se-shot').forEach((t, k) => t.toggleAttribute('data-on', k === i));
-    if (box.__seShown !== i) {
-      // A new strip starts at its first shot: nothing to measure (the read forced the freshly
-      // opened page's first layout, ~70 ms)
-      const fresh = box.__seShown === undefined && i === 0;
-      box.__seShown = i;
-      const t = strip.children[i];
-      if (t && !fresh && (t.offsetLeft < strip.scrollLeft || t.offsetLeft + t.offsetWidth > strip.scrollLeft + strip.clientWidth)) {
-        strip.scrollTo({
-          left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2,
-          behavior: 'smooth',
-        });
-      }
-    }
+  // A post's screenshots as tiles, each with its caption under it when the friend wrote one
+  function gridHtml(shots) {
+    const shown = shots.slice(0, GRID_MAX);
+    const rest = shots.length - shown.length;
+    return shown
+      .map((x, i) => {
+        const more = rest > 0 && i === shown.length - 1 ? `<span class="se-shot-more">+${rest}</span>` : '';
+        const cap = x.cap ? `<span class="se-shot-cap">${esc(x.cap)}</span>` : '';
+        return (
+          `<div class="se-shot-cell"><button type="button" class="se-shot" data-i="${i}" aria-label="${esc(SE.t('Open screenshot {at} of {count}', { at: i + 1, count: shots.length }))}">` +
+          `<img alt="" loading="lazy" decoding="async">${more}</button>${cap}</div>`
+        );
+      })
+      .join('');
   }
 
-  function fillShots(box, shots) {
-    box.querySelectorAll('.se-shot img').forEach((img, i) => showBest(img, shots[i]?.urls || []));
-  }
-
-  function buildCarousel(car, shots) {
-    const box = own('div', 'se-shot-car');
-    box.innerHTML =
-      '<button type="button" class="se-shot-main"><img alt="" decoding="async"><span class="se-shot-count"></span></button>' +
-      `<div class="se-shot-strip">${shots.map((x, i) => `<button type="button" class="se-shot" data-i="${i}"><img alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`;
-
-    box.querySelectorAll('img').forEach(trackFailures);
-
+  function buildGrid(car) {
+    const box = own('div', 'se-shot-grid');
     box.addEventListener('click', (e) => {
+      const tile = e.target.closest('.se-shot');
+      if (!tile) return;
       e.stopPropagation();
-      if (e.target.closest('.se-shot-main')) {
-        openShot(car, box.__seActive || 0);
-        return;
-      }
-      const shot = e.target.closest('.se-shot');
-      if (!shot) return;
-      const i = Number(shot.dataset.i);
-      box.__seActive = i;
-      const t = car.querySelectorAll(SHOT_THUMB)[i];
-      if (t && !t.matches(SHOT_ON)) t.click();
-      syncViewer(car, box, box.__seShots || []);
+      // The theme's viewer (shot-viewer.js), Steam's when it isn't there
+      (ns.openShotViewer || openShot)(car, Number(tile.dataset.i));
     });
     return box;
-  }
-
-  function placeShotTime(car, shots) {
-    const head = car.closest(`:is(.${C.Event}, .Event)`)?.querySelector(SHOT_HEAD);
-    if (!head) return;
-    const text = shots[0]?.time ? shotTime(shots[0].time) : stampShort(car);
-    let el = head.querySelector(':scope > .se-ev-time');
-    if (!text) {
-      drop(el);
-      return;
-    }
-    if (!el) el = own('span', 'se-ev-time');
-    if (el.textContent !== text) el.textContent = text;
-    if (el.parentElement !== head || el.nextElementSibling) head.appendChild(el);
-  }
-
-  function gameName(car) {
-    const appid = fromProps(car, 10, (p) => p.event?.appid || undefined);
-    try {
-      return (appid && SE.appStore()?.GetAppOverviewByAppID(appid)?.display_name) || '';
-    } catch {
-      return '';
-    }
-  }
-
-  function placeShotInfo(car, shot) {
-    const active = car.querySelector(SHOT_ACTIVE);
-    if (!active) return;
-    let info = active.querySelector(':scope > .se-shot-info');
-    if (!info) {
-      info = own('div', 'se-shot-info');
-      info.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (e.target.closest('.se-shot-open')) {
-          car.querySelector(`${SHOT_ACTIVE} img`)?.click();
-        }
-      });
-    }
-    const game = gameName(car);
-    const whenStr = stampText(car);
-    const key = [game, whenStr, shot?.cap].join('|');
-    if (info.__seKey !== key) {
-      info.__seKey = key;
-      info.innerHTML =
-        '<div class="se-shot-kicker">Screenshot</div>' +
-        (game ? `<div class="se-shot-game">${esc(game)}</div>` : '') +
-        (whenStr ? `<div class="se-shot-when">${esc(whenStr)}</div>` : '') +
-        (shot?.cap ? `<div class="se-shot-cap">${esc(shot.cap)}</div>` : '') +
-        `<button type="button" class="se-shot-open">${SVG_EXPAND}View full size</button>`;
-    }
-    if (info.parentElement !== active || info.nextElementSibling) active.appendChild(info);
   }
 
   live.shotRetry = 0;
@@ -286,205 +193,69 @@
     }, 500);
   }
 
-  const EVENT = `:is(.${C.Event}, .Event)`;
-  const MORE_COMMENTS = `:is(.${C.MakeCommentsVisible}, .MakeCommentsVisible)`;
-  const COMMENT = `:is(.${C.Comment}, .Comment)`;
-  const RATING_BOX = `:is(.${C.ActivityCommentThreadMinimized_RatingContainer}, .RatingContainer)`;
-  const MAX_TABS = 7;
-
-  function placeShotSide(car) {
-    const ev = car.closest(EVENT);
-    const kids = ev ? [...ev.children] : [];
-    const body = kids.find((k) => k.contains(car));
-    const head = ev?.querySelector(`:scope > :is(.${C.EventHeadline}, .EventHeadline)`);
-    const wrap = kids.find(
-      (k) =>
-        k !== body &&
-        k !== head &&
-        k.querySelector(
-          `${RATE_BAR}, [data-se-rate-bar], :is(.${C.ActivityCommentThread}, .ActivityCommentThread, .${C.ActivityCommentThreadMinimized}, .ActivityCommentThreadMinimized)`
-        )
-    );
-    if (!body) {
-      if (ev) unmark(ev, 'data-se-shot-side');
-      return false;
-    }
-    if (!wrap) {
-      const spot = kids.find((k) => k !== body && k !== head);
-      if (!spot) {
-        unmark(ev, 'data-se-shot-side');
-        return false;
-      }
-      mark(ev, 'data-se-shot-side');
-      mark(body, 'data-se-side', 'media');
-      mark(spot, 'data-se-side', 'comments');
-      drop(car.querySelector(`${SHOT_ACTIVE} > .se-shot-info`));
-      return true;
-    }
-    const pick = car.querySelector(':scope > .se-shot-car')?.__seActive ?? 0;
-    if (wrap.__seFor !== pick) {
-      wrap.__seFor = pick;
-      wrap.__sePage = 0;
-      wrap.__seCmKey = '';
-    }
-    mark(ev, 'data-se-shot-side');
-    mark(body, 'data-se-side', 'media');
-    mark(wrap, 'data-se-side', 'comments');
-    drop(car.querySelector(`${SHOT_ACTIVE} > .se-shot-info`));
-    placeShotComments(wrap);
-    return true;
-  }
-
   /*
-   * Splits the comments into pages that fit the box. The box's room and each comment's height
-   * come from cmSizer (read after layout, never in a pass: reading them here forced the page's
-   * layout). A comment off its page is display:none and reports 0, so it keeps the height it
-   * had while shown.
+   * Screenshots in the feed: a row of up to four tiles in place of Steam's carousel (its big
+   * picture and thumbnails hidden, still what a click goes through, so Steam's viewer opens).
    */
-  function commentPages(box, list) {
-    const room = box.__seRoom;
-    const pages = [];
-    let used = room + 1;
-    for (const c of list) {
-      const h = c.__seH || 0;
-      if (used + h > room && (pages.length === 0 || pages[pages.length - 1].length)) {
-        pages.push([]);
-        used = 0;
-      }
-      pages[pages.length - 1].push(c);
-      used += h;
-    }
-    return pages.length ? pages : [[]];
-  }
-
-  function placeShotComments(wrap) {
-    const more = wrap.querySelector(MORE_COMMENTS);
-    if (more && Date.now() - (wrap.__seMoreAt || 0) > 1000) {
-      wrap.__seMoreAt = Date.now();
-      more.click();
-    }
-    const list = [...wrap.querySelectorAll(COMMENT)];
-    const box = list[0]?.parentElement;
-    const inner = wrap.querySelector(RV_THREAD_IN);
-    const rating = inner?.querySelector(RATING_BOX);
-    let head = inner?.querySelector(':scope > .se-cm-head');
-    if (!list.length || !box || !inner || !rating) {
-      drop(head);
-      return;
-    }
-    mark(box, 'data-se-clist');
-
-    if (!head) {
-      head = own('div', 'se-cm-head');
-      head.innerHTML = '<span class="se-cm-title"></span><div class="se-cm-tabs"></div>';
-      head.addEventListener('click', (e) => {
-        const b = e.target.closest('button');
-        if (!b || b.disabled) return;
-        e.stopPropagation();
-        wrap.__sePage =
-          b.dataset.page !== undefined ? Number(b.dataset.page) : (wrap.__sePage || 0) + Number(b.dataset.dir);
-        wrap.__seCmKey = '';
-        placeShotComments(wrap);
-      });
-    }
-    if (head.parentElement !== inner || head.previousElementSibling !== rating) {
-      rating.after(head);
-    }
-
-    const title = `Comments · ${list.length}`;
-    const tEl = head.querySelector('.se-cm-title');
-    if (tEl.textContent !== title) tEl.textContent = title;
-
-    /*
-     * Measured again only when the box or a comment resized (cmSizer), the comments changed, or
-     * a tab was picked (__seCmKey cleared): each page pass re-reading every comment's height
-     * forced a layout each time.
-     */
-    const known = wrap.__seCmList;
-    const sameList = known?.length === list.length && list.every((c, i) => c === known[i]);
-    if (sameList && wrap.__seCmKey) return;
-    if (!sameList) {
-      wrap.__seCmList = list;
-      live.cmSizer ??= new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          const node = entry.target;
-          const h = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
-          // Layout is clean inside the callback: this read costs nothing
-          if (node.__seCmBox) node.__seRoom = node.clientHeight;
-          else if (h > 0) node.__seH = h;
-          if (node.__seCmWrap) node.__seCmWrap.__seCmKey = '';
-        }
-        schedule();
-      });
-      box.__seCmBox = true;
-      for (const node of [box, ...list]) {
-        node.__seCmWrap = wrap;
-        live.cmSizer.observe(node);
-      }
-    }
-    // Not measured yet: every comment shows, so cmSizer can measure it, and paging waits
-    if (!box.__seRoom || list.some((c) => !c.__seH)) {
-      for (const c of list) mark(c, 'data-se-pg', 'on');
-      return;
-    }
-
-    const pages = commentPages(box, list);
-    const page = Math.min(pages.length - 1, Math.max(0, wrap.__sePage || 0));
-    wrap.__sePage = page;
-    const onPage = new Set(pages[page]);
-    for (const c of list) mark(c, 'data-se-pg', onPage.has(c) ? 'on' : 'off');
-    wrap.__seCmKey = 'paged';
-
-    const tabs = head.querySelector('.se-cm-tabs');
-    const html =
-      pages.length < 2
-        ? ''
-        : pages.length <= MAX_TABS
-          ? pages
-              .map((_, i) => `<button type="button" data-page="${i}"${i === page ? ' data-on' : ''}>${i + 1}</button>`)
-              .join('')
-          : `<button type="button" data-dir="-1" aria-label="Previous"${page === 0 ? ' disabled' : ''}>${SVG_CHEV('M15 5l-7 7 7 7')}</button><span>${page + 1} / ${pages.length}</span><button type="button" data-dir="1" aria-label="Next"${page === pages.length - 1 ? ' disabled' : ''}>${SVG_CHEV('M9 5l7 7-7 7')}</button>`;
-    if (tabs.__seHtml !== html) {
-      tabs.__seHtml = html;
-      tabs.innerHTML = html;
-    }
-  }
-
   function placeFeedShots() {
     let missing = false;
     for (const car of document.querySelectorAll(`[data-se-sec="activity"] ${SHOT_CAR}`)) {
       const shots = shotsOf(car);
       if (!shots.length) continue;
-      placeShotTime(car, shots);
-      let box = car.querySelector(':scope > .se-shot-car');
-      if (shots.length < 2) {
-        drop(box);
-        mark(car, 'data-se-shots', '1');
-        if (!placeShotSide(car)) placeShotInfo(car, shots[0]);
-        continue;
-      }
-      drop(car.querySelector(`${SHOT_ACTIVE} > .se-shot-info`));
-      const key = shots.map((x) => x.id).join(',');
-      if (box && box.__seKey !== key) {
-        drop(box);
-        box = null;
-      }
-      if (!box) {
-        box = buildCarousel(car, shots);
+      let box = car.querySelector(':scope > .se-shot-grid');
+      if (!box) box = buildGrid(car);
+      const key = shots.map((x) => `${x.id}:${x.cap}`).join('|');
+      if (box.__seKey !== key) {
         box.__seKey = key;
+        box.innerHTML = gridHtml(shots);
+        box.querySelectorAll('img').forEach(trackFailures);
       }
       if (box.parentElement !== car || box.nextElementSibling) car.appendChild(box);
-      fillShots(
-        box,
-        shots.map((x) => ({ ...x, urls: [...x.urls].reverse() }))
-      );
-      syncViewer(car, box, shots);
+      // Small tiles: the preview first, the full picture only when it's all there is
+      box.querySelectorAll('.se-shot img').forEach((img, i) => showBest(img, [...(shots[i]?.urls || [])].reverse()));
       if (shots.some((x) => !x.urls.length)) missing = true;
-      mark(car, 'data-se-shots', 'many');
-      placeShotSide(car);
+      mark(car, 'data-se-shots', String(Math.min(shots.length, GRID_MAX)));
     }
     if (missing) retryShots();
     else shotTries = 0;
+  }
+
+  const VIDEO_CAR = `.${C.VideoCarousel}`;
+  const VIDEO_PREVIEW = `.${C.VideoPreview}`;
+  const VIDEO_TITLE = `.${C.VideoTitle}`;
+  const VIDEO_LABEL = `.${C.VideoTitleLabel}`;
+  const YOUTUBE_ID = /^[\w-]{6,20}$/;
+
+  /*
+   * A shared video as media first (activity-entries.css): YouTube's own 16:9 thumbnail in place of
+   * Steam's capture of the embed (its player's logo and controls in the picture), over Steam's as
+   * a fallback layer; the title under it in the theme's words. Steam's preview stays what a click
+   * plays.
+   */
+  function placeFeedVideos() {
+    for (const car of document.querySelectorAll(`[data-se-sec="activity"] ${VIDEO_CAR}`)) {
+      const preview = car.querySelector(VIDEO_PREVIEW);
+      const id = preview && fromProps(preview, 4, (p) => (typeof p.strVideoID === 'string' ? p.strVideoID : undefined));
+      const bg = preview?.style.backgroundImage || '';
+      if (id && YOUTUBE_ID.test(id) && bg && !bg.includes('ytimg.com')) {
+        const yt = `https://i.ytimg.com/vi/${id}`;
+        preview.__seSteamBg = bg;
+        preview.style.backgroundImage = `url("${yt}/hq720.jpg"), url("${yt}/mqdefault.jpg"), ${bg}`;
+      }
+      const head = car.querySelector(VIDEO_TITLE);
+      const label = head?.querySelector(VIDEO_LABEL)?.textContent || '';
+      const title = (head?.textContent || '').slice(label.length).trim().replace(/^"([\s\S]*)"$/, '$1');
+      let meta = car.querySelector(':scope > .se-video-meta');
+      if (!meta) {
+        meta = own('div', 'se-video-meta');
+        meta.innerHTML = '<span class="se-video-title"></span><span class="se-video-src">YouTube</span>';
+      }
+      if (meta.parentElement !== car || meta.nextElementSibling) car.appendChild(meta);
+      const line = meta.firstElementChild;
+      if (line.textContent !== title) line.textContent = title;
+      meta.hidden = !title;
+      mark(car, 'data-se-video');
+    }
   }
 
   function placeFeedAvatars() {
@@ -518,7 +289,7 @@
 
   function placeFeedEvents() {
     placeFeedAvatars();
-    for (const ev of document.querySelectorAll(`[data-se-sec="activity"] :is(.${C.Event}, .Event)`)) {
+    for (const ev of document.querySelectorAll(`[data-se-sec="activity"] ${EVENT}`)) {
       for (const ch of ev.children) {
         if (ch.matches(`:is(.${C.EventHeadline}, .EventHeadline, .${C.EventBody}, .EventBody)`)) continue;
         if (emptyOf(ch)) mark(ch, 'data-se-empty');
@@ -527,29 +298,108 @@
     }
   }
 
-  function placeNewsLink() {
+  /*
+   * The post box as a quiet line that opens (cards.css): your picture before it; at rest the
+   * field is a muted line, opened (data-se-post="open") once it takes focus, it's a box with the
+   * emoji button, Cancel and Post under the text. It stays open until Cancel, Escape or a press
+   * outside it while empty (the emoji picker's own window aside), so picking an emoji keeps it.
+   * Steam's View Latest News stays hidden (the news carousel's View all news clicks it).
+   */
+  const POST_CONTROLS = `:is(.${C.Controls}, .Controls)`;
+  const POST_BUTTON = `:is(.${C.PostButton}, .PostButton)`;
+
+  const myPersona = () => SE.run(() => SE.global('g_FriendsUIApp', (a) => a.FriendStore).FriendStore.self.persona);
+
+  const setPostOpen = (box, open) => mark(box, 'data-se-post', open ? 'open' : '');
+
+  // Cancel: the text cleared through React's own input (a plain value write is undone on its next
+  // render), the box closed
+  function cancelPost(box) {
+    const area = box.querySelector('textarea');
+    if (area?.value) {
+      const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(area), 'value')?.set;
+      set?.call(area, '');
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    area?.blur();
+    setPostOpen(box, false);
+  }
+
+  function onPostFocus(e) {
+    // The post box only (placePostBox marks it): a comment's reply box is the same component
+    const box = e.target.closest?.(`[data-se-sec="activity"] ${POST_BOX}[data-se-post]`);
+    if (box && e.target.matches('textarea')) setPostOpen(box, true);
+  }
+
+  function onPostPress(e) {
+    const box = document.querySelector(`[data-se-sec="activity"] ${POST_BOX}[data-se-post="open"]`);
+    if (!box || box.contains(e.target) || box.querySelector('textarea')?.value.trim()) return;
+    // The emoji picker opens outside the box: a press in it keeps the box open
+    if (e.target.closest?.('[class*="Emoticon"], [class*="emoticon"]')) return;
+    setPostOpen(box, false);
+  }
+
+  function onPostKey(e) {
+    if (e.key !== 'Escape') return;
+    const box = e.target.closest?.(`[data-se-sec="activity"] ${POST_BOX}[data-se-post="open"]`);
+    if (box) cancelPost(box);
+  }
+
+  /*
+   * An empty feed (Steam's NoActivity, its one line): two faded entries in the feed's own shape, a
+   * picture with Steam's line as its headline (activity-feed.css places it), then a picture, a
+   * line and two screenshots, so the space reads as the feed waiting
+   */
+  const NO_ACTIVITY = `.${C.NoActivity}`;
+  const GHOST_PIC = '<div class="se-feed-ghost-row"><span class="se-feed-ghost-pic"></span><div class="se-feed-ghost-body">';
+
+  function placeEmptyFeed() {
+    for (const box of document.querySelectorAll(`[data-se-sec="activity"] ${NO_ACTIVITY}`)) {
+      if (box.querySelector(':scope > .se-feed-ghost')) continue;
+      const ghost = own('div', 'se-feed-ghost');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.innerHTML = `${GHOST_PIC}</div></div>${GHOST_PIC}<span class="se-feed-ghost-line"></span><div class="se-feed-ghost-shots"><span></span><span></span></div></div></div>`;
+      box.prepend(ghost);
+    }
+  }
+
+  function placePostBox() {
     for (const sec of document.querySelectorAll('[data-se-sec="activity"]')) {
       const steam = sec.querySelector(`:is(.${C.ViewLastNews}, .ViewLastNews)`);
-      const box = sec.querySelector(`:is(.${C.PostTextEntry}, .PostTextEntry)`);
-      let link = sec.querySelector('.se-news-link');
-      if (!steam || !box) {
-        drop(link);
-        if (steam) unmark(steam, 'data-se-replaced');
+      if (steam) mark(steam, 'data-se-replaced');
+      // The post box: the one not in a comment thread (a reply box is the same component)
+      const box = [...sec.querySelectorAll(POST_BOX)].find((b) => !b.closest(RV_THREAD_IN));
+      if (!box) continue;
+      if (!box.hasAttribute('data-se-post')) setPostOpen(box, false);
+      let pic = box.querySelector(':scope > .se-post-av');
+      if (!pic) {
+        pic = own('img', 'se-post-av');
+        pic.alt = '';
+      }
+      // Drawn as the feed's pictures are, with your status ring (activity-feed.css data-se-fr-pic)
+      const me = myPersona();
+      const src = SE.run(() => me.avatar_url_medium);
+      if (src && pic.getAttribute('src') !== src) pic.src = src;
+      mark(pic, 'data-se-fr-pic');
+      if (me) mark(pic, 'data-se-fr-state', frState(me));
+      if (box.firstElementChild !== pic) box.prepend(pic);
+      const controls = box.querySelector(POST_CONTROLS);
+      const post = controls?.querySelector(`:scope > ${POST_BUTTON}`);
+      let cancel = controls?.querySelector(':scope > .se-post-cancel');
+      if (!post) {
+        drop(cancel);
         continue;
       }
-      if (!link) {
-        link = own('button', 'se-news-link');
-        link.type = 'button';
-        link.addEventListener('click', (e) => {
+      if (!cancel) {
+        cancel = own('button', 'se-post-cancel');
+        cancel.type = 'button';
+        cancel.textContent = SE.t('Cancel');
+        cancel.addEventListener('click', (e) => {
           e.stopPropagation();
-          link.__seBtn?.click();
+          cancelPost(box);
         });
       }
-      link.__seBtn = steam;
-      const text = steam.textContent.trim();
-      if (link.textContent !== text) link.textContent = text;
-      if (link.parentElement !== box || link.nextElementSibling) box.appendChild(link);
-      mark(steam, 'data-se-replaced');
+      if (cancel.nextElementSibling !== post) post.before(cancel);
     }
   }
 
@@ -596,8 +446,12 @@
       else mark(b, 'data-se-rated');
       const parts = rateParts(b);
       if (!parts) return;
+      const n = parseInt(parts.count.textContent.replace(/\D/g, ''), 10) || 0;
       mark(parts.icon, 'data-se-rate-icon');
-      mark(parts.count, 'data-se-rate-count', shortNum(parseInt(parts.count.textContent.replace(/\D/g, ''), 10) || 0));
+      mark(parts.count, 'data-se-rate-count', shortNum(n));
+      // None yet: an entry with nothing at all keeps its buttons out of the flow (feed-groups.js)
+      if (!n) mark(b, 'data-se-rate-zero');
+      else unmark(b, 'data-se-rate-zero');
     });
   }
 
@@ -608,7 +462,16 @@
     const pill = e.target.closest?.('[data-se-sec="activity"] [data-se-rate="comment"]');
     const inner = pill?.closest(RV_THREAD_IN);
     const root = inner?.parentElement;
-    if (!root) return;
+    if (!root) {
+      // A click anywhere else closes an open reply box (its text stays, hidden, for the next open)
+      for (const open of document.querySelectorAll('[data-se-sec="activity"] [data-se-reply]')) {
+        if (!open.contains(e.target)) {
+          open.removeAttribute('data-se-reply');
+          schedule();
+        }
+      }
+      return;
+    }
     if (root.hasAttribute('data-se-reply')) {
       root.removeAttribute('data-se-reply');
       e.stopPropagation();
@@ -642,7 +505,7 @@
           // Steam fills the bar on hover; a stand-in event wakes it once without a real pointer.
           try {
             fn({ type: 'mouseenter', target: n, currentTarget: n, preventDefault() {}, stopPropagation() {} });
-          } catch {}
+          } catch { /* Steam's handler refused the stand-in event: the bar fills on a real hover */ }
           break;
         }
       }
@@ -652,7 +515,7 @@
       markRateBar(bar, [...bar.children].filter((c) => rateParts(c)));
     }
     const bars = new Map();
-    for (const svg of document.querySelectorAll(`[data-se-sec="activity"] :is(.${C.Event}, .Event) svg`)) {
+    for (const svg of document.querySelectorAll(`[data-se-sec="activity"] ${EVENT} svg`)) {
       if (svg.closest(`[class^="se-"], [class*=" se-"], :is(.${C.ActiveScreenshot}, .ActiveScreenshot)`)) continue;
       const btn = (svg.parentElement === svg.closest('div') ? svg.parentElement : svg.closest('div'))?.parentElement;
       const bar = btn?.parentElement;
@@ -660,18 +523,11 @@
       if (!bars.has(bar)) bars.set(bar, new Set());
       bars.get(bar).add(btn);
     }
-    for (const [bar, set] of bars) {
-      if (set.size >= 2) {
-        markRateBar(
-          bar,
-          [...bar.children].filter((c) => set.has(c))
-        );
-      }
-    }
+    for (const [bar, set] of bars) if (set.size >= 2) markRateBar(bar, [...bar.children].filter((c) => set.has(c)));
   }
 
   Object.assign(ns, {
-    onCommentPill, onEmoClick, placeEmoDot, placeFeedEvents, placeFeedShots, placeNewsLink,
-    placeRatings,
+    onCommentPill, onEmoClick, onPostFocus, onPostKey, onPostPress, openShot, placeEmoDot, placeFeedEvents,
+    myPersona, placeEmptyFeed, placeFeedShots, placeFeedVideos, placePostBox, placeRatings, shotsOf,
   });
 })(window.__se);

@@ -15,7 +15,9 @@
  *   CapsuleCtn:             bSrl3b6Qz1HKSithRsqvM
  */
 html.se-store-marketing body,
-html.se-store-marketing :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content) {
+html.se-store-marketing .responsive_page_frame,
+html.se-store-marketing .responsive_page_content,
+html.se-store-marketing .responsive_page_template_content {
   background: var(--se-bg) !important;
 }
 
@@ -76,6 +78,9 @@ html.se-store-marketing ._2T5KnJO7YB00MG9YIyfImx {
 
 html.se-store-marketing ._2T5KnJO7YB00MG9YIyfImx:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store-marketing ._6Tfttc004NhLDjbTDS9PC {
@@ -102,7 +107,8 @@ html.se-store-marketing ._2WtqvOJO09bKKgVvJYV_7q {
 }
 
 /* Carousel arrows: the store's round buttons. */
-html.se-store-marketing .O7VJKyPtoS7TXCr6mrwCr :is(._3ZyZUkBq73dLvZ6zKdM9PQ, ._2WuPusSmjw_B4rfkgb-NV8) {
+html.se-store-marketing .O7VJKyPtoS7TXCr6mrwCr ._3ZyZUkBq73dLvZ6zKdM9PQ,
+html.se-store-marketing .O7VJKyPtoS7TXCr6mrwCr ._2WuPusSmjw_B4rfkgb-NV8 {
   box-sizing: border-box;
   width: 38px;
   height: 38px;
@@ -122,6 +128,9 @@ html.se-store-marketing .O7VJKyPtoS7TXCr6mrwCr :is(._3ZyZUkBq73dLvZ6zKdM9PQ, ._2
 
 html.se-store-marketing .O7VJKyPtoS7TXCr6mrwCr :is(._3ZyZUkBq73dLvZ6zKdM9PQ, ._2WuPusSmjw_B4rfkgb-NV8).cwA5j4AsP5OB7WjWuOlFv:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 

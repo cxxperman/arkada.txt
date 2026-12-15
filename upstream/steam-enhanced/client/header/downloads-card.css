@@ -1,6 +1,6 @@
 /*
  * The Downloads card (client/header/downloads-card.js), in the Settings menu's language
- * (client/shared/popup-layer.css): a heading, the game in progress, the queue with Pause /
+ * (client/shared/popups/popup-layer.css): a heading, the game in progress, the queue with Pause /
  * Resume, then Open Downloads.
  */
 .se-dlc {
@@ -12,7 +12,6 @@
   border-radius: var(--se-radius-menu);
   background: var(--se-surface);
   box-shadow: inset 0 0 0 1px var(--se-hairline), var(--se-shadow-pop);
-  font-family: var(--se-font);
   color: var(--se-text-dim);
 }
 
@@ -85,7 +84,7 @@
   background: var(--se-accent);
   /* Scaled, not resized: the fill animates on the compositor */
   transform-origin: left center;
-  transition: transform var(--se-dur-slow) ease;
+  transition: transform var(--se-dur-slow) var(--se-ease-standard);
 }
 
 .se-dlc[data-paused="true"] .se-dlc-bar > span {
@@ -126,6 +125,9 @@
 
 .se-dlc-toggle:hover {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -160,6 +162,9 @@
 
 .se-dlc-row:hover {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 

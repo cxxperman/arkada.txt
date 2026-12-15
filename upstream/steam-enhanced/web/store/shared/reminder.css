@@ -1,0 +1,289 @@
+/*
+ * Steam's "Set a reminder" button (.RemindMeWidget) and its menu (basicpartnereventrender.css), on
+ * every store page that has them (Next Fest, a collection's upcoming events in the News Hub,
+ * events). The button is the primary one, its words (.QcOIba5EbY0-) and arrow (.KtGRAufC8Rg-) on one
+ * face; the folding kind on an event's tile (.Es2eMo59RY8-) is its bell (.XaxmL5123ZA-) alone until
+ * hovered. Pages set its size and place. The menu is a pop-up Steam appends to <body>, anchored
+ * under the button, with a copy of it that shared/reminder.js puts over the page's own.
+ * ._8D33ZtA7ymg- is the pop-up, .Kd1BYtvJHJU- its grey box; inside, .QivD6fzvu-Q- the start date,
+ * .NOqR9p4DLhY- headings ("Get a notification", "Add to calendar"), DialogCheckbox rows ("via
+ * email", "via mobile app") and .kuZjNUoyxrA-, the row of calendar links. Restyled as the theme's
+ * pop-up panel: small caps headings, checkbox rows that light up on hover with the shared box
+ * (shared/ui-buttons.css), and the calendar links as buttons. A page sizes the box through
+ * --se-reminder-width (Next Fest: its button's width); else it is as wide as its contents.
+ */
+
+/* ---------- The button ---------- */
+
+html.se-store:not(#se-none) .RemindMeWidget {
+  align-items: center;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-primary-bg);
+  box-shadow: none;
+  color: var(--se-btn-primary-color);
+  font: var(--se-type-control);
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease-standard), color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store:not(#se-none) .RemindMeWidget:hover,
+html.se-store:not(#se-none) .RemindMeWidget[aria-expanded="true"] {
+  background: var(--se-btn-primary-bg-hover);
+}
+
+/* Its halves (the words, the arrow): one face, no shade per half. !important: Steam's split button
+   paints its halves itself, past the theme's rules at ID weight */
+html.se-store:not(#se-none) .RemindMeWidget > * {
+  border: 0 !important;
+  background-color: transparent !important;
+}
+
+/* Its words centred in the button's height: one 32px line (Steam pads them 6px from the top for
+   its own line height) */
+html.se-store:not(#se-none) .RemindMeWidget .QcOIba5EbY0- {
+  padding: 0 var(--se-space-2) 0 var(--se-space-3);
+  color: inherit;
+  font: inherit;
+  line-height: var(--se-hit);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+}
+
+/* The arrow, its last part (its class differs in the menu's copy): the theme's chevron in place of
+   Steam's white triangle, up while the menu is open */
+html.se-store:not(#se-none) .RemindMeWidget > .KtGRAufC8Rg-,
+html.se-store:not(#se-none) .RemindMeWidget > :last-child:not(:first-child) {
+  flex: none;
+  align-self: center;
+  width: 14px;
+  min-width: 0;
+  height: 14px;
+  margin: 0 var(--se-space-3) 0 0;
+  padding: 0;
+  background: currentColor !important; /* the halves' rule above */
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  transition: rotate var(--se-dur-slow) var(--se-ease);
+}
+
+html.se-store:not(#se-none) .RemindMeWidget[aria-expanded="true"] > .KtGRAufC8Rg-,
+html.se-store:not(#se-none) .RemindMeWidget[aria-expanded="true"] > :last-child:not(:first-child),
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .RemindMeWidget > :last-child:not(:first-child) {
+  rotate: 180deg;
+}
+
+/* Folded: the bell alone in the accent, its words and arrow hidden (Steam's own hiding gave way to
+   the padding above and showed a clipped word). It opens hovered, focused (Steam keeps it open
+   after a click) and while its menu is; the menu's copy never folds. */
+html.se-store:not(#se-none) .RemindMeWidget.Es2eMo59RY8-:not(:hover, :focus, [aria-expanded="true"], ._8D33ZtA7ymg- *) {
+  background: none;
+  color: var(--se-accent);
+}
+
+html.se-store:not(#se-none) .RemindMeWidget.Es2eMo59RY8-:not(:hover, :focus, [aria-expanded="true"], ._8D33ZtA7ymg- *) .QcOIba5EbY0-,
+html.se-store:not(#se-none) .RemindMeWidget.Es2eMo59RY8-:not(:hover, :focus, [aria-expanded="true"], ._8D33ZtA7ymg- *) .KtGRAufC8Rg- {
+  display: none;
+}
+
+/* The bell: the theme's duotone one in place of Steam's solid SVG */
+html.se-store:not(#se-none) .RemindMeWidget .XaxmL5123ZA- svg {
+  display: none;
+}
+
+html.se-store:not(#se-none) .RemindMeWidget .XaxmL5123ZA-::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-bell) center / contain no-repeat;
+  mask: var(--se-icon-bell) center / contain no-repeat;
+}
+
+/* A reminder set (.ReminderSet): Steam's white 26px tick before the words gives way to the theme's
+   tick in the button's text colour */
+html.se-store:not(#se-none) .RemindMeWidget .oz3mjoeUVmI- {
+  flex: none;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: var(--se-space-3);
+  padding: 0;
+  background: currentColor !important; /* the halves' rule above */
+  -webkit-mask: var(--se-icon-check) center / contain no-repeat;
+  mask: var(--se-icon-check) center / contain no-repeat;
+}
+
+html.se-store:not(#se-none) .RemindMeWidget .oz3mjoeUVmI- svg {
+  display: none;
+}
+
+/* ---------- The menu ---------- */
+
+/* The pop-up itself draws nothing, no padding, blur or shadow: the box is the panel.
+   !important: shared/ui.css paints the React menus' panel (.JFSzUCtMXFw-, which the pop-up also
+   is) with !important */
+html.se-store:not(#se-none) ._8D33ZtA7ymg- {
+  padding: 0;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none; /* the panel's blur would halo the box */
+  /* Onto the page's button (shared/reminder.js measures it) */
+  translate: var(--se-reminder-x, 0) var(--se-reminder-y, 0);
+}
+
+/* Its copy of the button, over the box: the open state, pressed */
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .RemindMeWidget {
+  flex: none;
+  max-width: none;
+  background: var(--se-accent-hover);
+  transition: none;
+}
+
+/* The start date over the choices */
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .QivD6fzvu-Q- {
+  margin: 0;
+  padding: var(--se-space-2) var(--se-space-3);
+  border-radius: var(--se-radius-sm);
+  background: none;
+  color: var(--se-accent);
+  font: var(--se-type-small);
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .Kd1BYtvJHJU- {
+  box-sizing: border-box;
+  width: var(--se-reminder-width, max-content) !important;
+  min-width: 0 !important;
+  margin-top: var(--se-space-2);
+  padding: var(--se-space-2) !important;
+  border-radius: var(--se-radius-lg) !important;
+  background: var(--se-panel-bg) !important;
+  backdrop-filter: var(--se-blur-panel);
+  box-shadow: var(--se-panel-shadow) !important;
+  color: var(--se-text-dim) !important;
+  font-family: inherit !important;
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .NOqR9p4DLhY- {
+  margin: 0 !important;
+  padding: var(--se-space-3) var(--se-space-3) var(--se-space-2) !important;
+  color: var(--se-text-faint) !important;
+  font-size: var(--se-fs-xs) !important;
+  font-weight: 700 !important;
+  letter-spacing: .08em;
+  line-height: 1.2 !important;
+  text-transform: uppercase;
+}
+
+/* A hairline between the two groups. */
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .NOqR9p4DLhY- ~ .NOqR9p4DLhY- {
+  margin-top: var(--se-space-2) !important;
+  padding-top: var(--se-space-3) !important;
+  box-shadow: var(--se-rule-top);
+}
+
+/* Checkbox rows: Steam's grey band behind them (row and focus wrappers) goes; each row
+   lights up on its own instead. */
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .Kd1BYtvJHJU- > .N7OtL5zwQl8-,
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .Kd1BYtvJHJU- > .N7OtL5zwQl8-:hover,
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .s1rk-Hqt8Vo-,
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .s1rk-Hqt8Vo-:hover {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .DialogCheckbox_Container {
+  display: flex !important;
+  align-items: center;
+  gap: var(--se-space-3);
+  height: var(--se-ctl) !important;
+  margin: 0 !important;
+  padding: 0 var(--se-space-3) !important;
+  border-radius: var(--se-radius-sm) !important;
+  background: none !important;
+  color: var(--se-text-dim) !important;
+  font-size: var(--se-fs-base) !important;
+  font-weight: 500;
+  text-shadow: none !important;
+  cursor: pointer;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .DialogCheckbox_Container:is(:hover, :focus-visible) {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white) !important;
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .DialogCheckbox_Container:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .DialogToggle_Label {
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+  color: inherit !important;
+}
+
+/* Calendar links: Apple / Google / Outlook as buttons on one row. */
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .kuZjNUoyxrA- {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+  margin: 0 !important;
+  padding: var(--se-space-half) var(--se-space-2) var(--se-space-2) !important;
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .kuZjNUoyxrA- > a {
+  display: inline-flex !important;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  margin: 0 !important;
+  padding: 0 var(--se-space-3) !important;
+  border-radius: var(--se-radius-control) !important;
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge) !important;
+  color: var(--se-btn-color) !important;
+  font-size: var(--se-fs-sm) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .kuZjNUoyxrA- > a:is(:hover, :focus-visible) {
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .kuZjNUoyxrA- > a:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+/* While Steam saves a choice: its throbber (the theme's spinner, core/spinner.css) at the box's
+   top, small and centred (Steam's is 92px in a dark band the box's width) */
+html.se-store:not(#se-none) ._8D33ZtA7ymg- .SteamLogoThrobber {
+  width: var(--se-hit);
+  height: var(--se-hit);
+  margin: var(--se-space-3) auto var(--se-space-1);
+  padding: 0;
+  overflow: hidden; /* Steam's hidden 92px picture inside */
+  background: none;
+}
+
+html.se-store:not(#se-none) ._8D33ZtA7ymg- div:has(> .SteamLogoThrobber) {
+  height: auto;
+  min-height: 0;
+  background: none;
+}

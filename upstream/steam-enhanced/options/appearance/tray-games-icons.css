@@ -1,0 +1,43 @@
+/* Theme setting (client/shared/settings/settings.js): Tray games, Icons. The tray menu's recent
+   games as icon tiles, five to a line like its pages (client/tray/tray.css), the name and when
+   you played read out and shown on hover (tray.js markGame's title). */
+
+/* !important: dialogs.css gives every context-menu row its padding with !important */
+html[data-se-tray] [data-se-tray="game"] {
+  position: relative;
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: none;
+  grid-template-rows: none;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 !important;
+}
+
+html[data-se-tray] [data-se-tray="game"] > .GameIcon {
+  grid-row: auto;
+  width: 32px;
+  height: 32px;
+}
+
+html[data-se-tray] [data-se-tray="game"] .JumpListGameName,
+html[data-se-tray] [data-se-tray="game"] .se-tray-when {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A running game keeps a cue: its "Running" line becomes a dot at the icon's corner */
+html[data-se-tray] [data-se-tray="game"] .se-tray-when[data-running] {
+  top: calc(50% - 20px);
+  left: calc(50% + 12px);
+  width: 8px;
+  height: 8px;
+  clip-path: none;
+  border-radius: 50%;
+  background: var(--se-online);
+  box-shadow: 0 0 0 2px var(--se-surface);
+  color: transparent;
+}

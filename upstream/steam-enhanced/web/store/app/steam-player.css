@@ -1,0 +1,93 @@
+/*
+ * Game page: Steam's media block, under the summary strip (app/steam-player.js). Its player column
+ * stays rendered off the layout, for the fullscreen view the trailer tiles open (app/trailers.js);
+ * the rest of the block takes no room, but for Steam's live broadcast above it (app/summary.css).
+ */
+
+/* app/summary.css already places the media block after the buttons (order 1) and hides Steam's
+   glance column. The block and its #game_highlights wrapper carry Steam's fixed 940px and a panel
+   with a glow: both take the page width, flat on the page. */
+html.se-app-player-on .page_top_area > .game_media_and_summary_ctn:has([data-se-player-host]) {
+  box-sizing: border-box;
+  width: var(--se-page-width) !important;
+  max-width: 100%;
+  margin-inline: auto !important;
+}
+
+html.se-app-player-on .page_top_area > .game_media_and_summary_ctn:has([data-se-player-host]),
+html.se-app-player-on .game_media_and_summary_ctn:has([data-se-player-host]) .game_background_glow,
+html.se-app-player-on [data-se-player-host] {
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+
+html.se-app-player-on .game_media_and_summary_ctn:has([data-se-player-host]) .game_background_glow {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.se-app-player-on [data-se-player-host] {
+  position: relative;
+  box-sizing: border-box;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+}
+
+/* Clearing divs and anything else Steam leaves in the block take no room. */
+html.se-app-player-on [data-se-player-host] > :not(.leftcol) {
+  display: none !important;
+}
+
+/*
+ * Steam's player: off the layout but still rendered. Its fullscreen view is the player raised
+ * into the top layer, which escapes this clip and size; display: none would stop it showing.
+ * It keeps a real width, since Steam sizes the video from its container.
+ */
+html.se-app-player-on [data-se-player-host] > .leftcol {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 960px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  float: none !important;
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The column above is pointer-events: none, which its descendants inherit, so Steam's overlay
+   (raised into the top layer, but still in that subtree) would let every click fall through
+   to the page. It takes them back while open. */
+html.se-app-player-on [data-se-player-host] > .leftcol [popover]:popover-open {
+  pointer-events: auto;
+}
+
+/* The player's own prev / next arrows step through every slide, screenshots included, which
+   the trailer tiles can't follow. They are the slide track's children that hold nothing but an
+   icon (the track is the parent of the slides, which wrap [data-trailer-player]). */
+html.se-app-player-on [data-se-player-host] .gamehighlight_desktopcarousel [popover] div > div:has(> svg:only-child):is(div:has(> [data-trailer-player]) ~ *, :has(~ div > [data-trailer-player])) {
+  display: none !important;
+}
+
+/* The carousel's panels and thumbnail strip: only the player stays. */
+html.se-app-player-on [data-se-player-host] .gamehighlight_desktopcarousel > div > div > :not([popover]) {
+  display: none !important;
+}
+
+html.se-app-player-on [data-se-player-host] .highlight_ctn,
+html.se-app-player-on [data-se-player-host] .highlight_overflow,
+html.se-app-player-on [data-se-player-host] .gamehighlight_desktopcarousel {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}

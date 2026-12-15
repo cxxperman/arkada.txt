@@ -15,29 +15,26 @@
     onNativeChannelClick, onNativeFriendClick, onSearch, onStore, openChat, openFlyRow, openFriendNotification,
     openGames, openGroup, own, pendingOverlayChats, place, pressRow, releaseFlyoutTabs, render,
     requestChatHandoff, resetMinimized, restoreChat, restoreChatRenderer, restoreChatRouting,
-    resumeOverlayChat, schedule, setMode, showFly, state, statusMenu, steamHost,
-    steamURL, store, svg, sync, syncBrowserClicks, syncChatTabs, unguardLibraryManagers, wireFlySearch,
+    resumeOverlayChat, schedule, setMode, showFly, state, steamHost,
+    steamURL, store, svg, sync, syncBrowserClicks, syncChatTabs, unguardLibraryManagers, wireFlySearch, live,
   } = ns;
-  const { live } = ns;
 
-  const { run } = SE;
+  const { run, t } = SE;
+  // The listeners outside the dock's own nodes (and a few on them), let go of at once by destroy()
+  const listening = new AbortController();
+  const { signal } = listening;
 
   /* ---------- Setup: the dock's elements and listeners, in the order they were wired ---------- */
 
   dock.className = 'se-fdock';
-  dock.setAttribute('aria-label', 'Friends');
+  dock.setAttribute('aria-label', t('Friends'));
   own.className = 'se-fd-own';
   dock.appendChild(own);
   /* The left-edge resize handle, shown by the "Friends dock width" setting's Adjustable file
      (client/shared/column-resize.js); the rail keeps its own width */
   const dockResize = SE.columnResize?.({
-    col: 'dock',
-    side: 'left',
-    cssVar: '--se-fd-w-user',
-    storageKey: 'se-fd-w',
-    label: 'Resize Friends',
-    min: 280,
-    max: { px: 520, share: 0.4 },
+    ...SE.columns.dock,
+    label: t('Resize Friends'),
     measure: () => dock.getBoundingClientRect().width,
   });
   if (dockResize) dock.appendChild(dockResize.handle);
@@ -59,14 +56,15 @@
   chatBack.type = 'button';
   chatBack.className = 'se-fd-chat-back';
   chatBack.textContent = '×';
-  chatBack.setAttribute('aria-label', 'Close chat');
+  chatBack.setAttribute('aria-label', t('Close chat'));
   chatBack.hidden = true;
+  if (ns.chatFrame) dock.appendChild(ns.chatFrame.grips);
   dock.appendChild(chatBack);
   chatMinimize.type = 'button';
   chatMinimize.className = 'se-fd-chat-back se-fd-chat-minimize';
   chatMinimize.textContent = '−';
   chatMinimize.hidden = true;
-  chatMinimize.setAttribute('aria-label', 'Minimize chat');
+  chatMinimize.setAttribute('aria-label', t('Minimize chat'));
   dock.appendChild(chatMinimize);
   chatChip.type = 'button';
   chatChip.className = 'se-fd-chat-chip';
@@ -93,13 +91,13 @@
   });
   chatMinimize.addEventListener('click', minimizeChat);
   chatBack.addEventListener('click', closeChat);
-  addEventListener('beforeunload', releaseFlyoutTabs);
+  addEventListener('beforeunload', releaseFlyoutTabs, { signal });
   chatError.className = 'se-fd-chat-error';
   chatError.setAttribute('role', 'alert');
   chatError.hidden = true;
   dismissChatError.type = 'button';
   dismissChatError.textContent = '×';
-  dismissChatError.setAttribute('aria-label', 'Dismiss chat error');
+  dismissChatError.setAttribute('aria-label', t('Dismiss chat error'));
   dismissChatError.addEventListener('click', () => {
     chatError.hidden = true;
     place();
@@ -107,29 +105,29 @@
   chatError.append(chatErrorText, dismissChatError);
   dock.append(chatError);
   for (const type of interactionEvents) {
-    steamHost.addEventListener(type, markDockInteraction, true);
-    dock.addEventListener(type, markDockInteraction, true);
-    fly.addEventListener(type, markDockInteraction, true);
-    document.addEventListener(type, markDesktopInteraction, true);
+    steamHost.addEventListener(type, markDockInteraction, { capture: true, signal });
+    dock.addEventListener(type, markDockInteraction, { capture: true, signal });
+    fly.addEventListener(type, markDockInteraction, { capture: true, signal });
+    document.addEventListener(type, markDesktopInteraction, { capture: true, signal });
   }
-  document.addEventListener('contextmenu', markDesktopInteraction, true);
-  steamHost.addEventListener('click', onNativeFriendClick, true);
-  steamHost.addEventListener('dblclick', onNativeFriendClick, true);
-  steamHost.addEventListener('click', onNativeChannelClick);
-  steamHost.addEventListener('mouseover', ns.friendCard.over);
-  steamHost.addEventListener('mouseout', ns.friendCard.out);
-  dock.addEventListener('mouseover', ns.friendCard.overRail);
-  dock.addEventListener('mouseout', ns.friendCard.outRail);
-  dock.addEventListener('pointerdown', ns.friendCard.pressRail);
+  document.addEventListener('contextmenu', markDesktopInteraction, { capture: true, signal });
+  steamHost.addEventListener('click', onNativeFriendClick, { capture: true, signal });
+  steamHost.addEventListener('dblclick', onNativeFriendClick, { capture: true, signal });
+  steamHost.addEventListener('click', onNativeChannelClick, { signal });
+  steamHost.addEventListener('mouseover', ns.friendCard.over, { signal });
+  steamHost.addEventListener('mouseout', ns.friendCard.out, { signal });
+  steamHost.addEventListener('pointerdown', ns.friendCard.press, { capture: true, signal });
+
+  dock.addEventListener('mouseover', ns.friendCard.overRail, { signal });
+  dock.addEventListener('mouseout', ns.friendCard.outRail, { signal });
+  dock.addEventListener('pointerdown', ns.friendCard.pressRail, { signal });
   dock.addEventListener('click', (e) => {
     if (steamHost.contains(e.target)) return;
     const el = e.target.closest('[data-act], [data-fly], [data-game], [data-friend], [data-group], [data-section]');
     if (!el || !dock.contains(el)) return;
     e.stopPropagation();
     const act = el.dataset.act;
-    if (act === 'collapse') return setMode('rail');
     if (act === 'add') return steamURL('steam://friends/add');
-    if (act === 'status') return statusMenu(el);
     if (act === 'search') {
       state.searching = !state.searching;
       if (!state.searching) {
@@ -173,12 +171,12 @@
   fly.addEventListener('mouseenter', () => clearTimeout(state.flyTimer));
   fly.addEventListener('mouseleave', () => hideFly());
   fly.addEventListener('click', openFlyRow);
-  fly.addEventListener('mouseover', ns.friendCard.overFly);
-  fly.addEventListener('mouseout', ns.friendCard.outFly);
+  fly.addEventListener('mouseover', ns.friendCard.overFly, { signal });
+  fly.addEventListener('mouseout', ns.friendCard.outFly, { signal });
   wireFlySearch(fly);
   dock.addEventListener('contextmenu', onContext);
   fly.addEventListener('contextmenu', onContext);
-  addEventListener('click', noteNavigation, true);
+  addEventListener('click', noteNavigation, { capture: true, signal });
 
 
 
@@ -188,8 +186,27 @@
    */
   const watcher = SE.watch(sync, { ignore: SE.inSide, throttle: 100 });
   const chatWatcher = SE.watch(syncChatTabs, { scope: '.se-fd-steam', throttle: 100 });
-  window.addEventListener('focus', onDesktopChatFocus);
-  document.addEventListener('visibilitychange', requestChatHandoff);
+  window.addEventListener('focus', onDesktopChatFocus, { signal });
+  document.addEventListener('visibilitychange', requestChatHandoff, { signal });
+  // The chat's own window goes with the main window and comes back with it (dock.js place)
+  document.addEventListener('visibilitychange', place, { signal });
+
+  // Offline friends and Offline group members, changed: the theme's own list (shown when Steam's
+  // can't be) drops or brings back its Offline section, and group members lists redraw
+  let offlineFriends = SE.settings?.get('offline-friends');
+  const offSettings = SE.settings?.on(() => {
+    const next = SE.settings.get('offline-friends');
+    if (next !== offlineFriends) {
+      offlineFriends = next;
+      state.sig = '';
+      render();
+    }
+    ns.syncGroupFlyouts();
+    ns.place(); // Game list › Beside the Store / Beside Community
+  });
+  // The browser view moving between the Store and Community (url-bar.js's address text): the game
+  // list beside it follows that site's setting
+  const addressWatch = SE.watch(() => ns.place(), { scope: '[data-se-urlbar="url"]', characterData: true });
   const focusRegistration = run(() => window.SteamClient?.System?.UI?.RegisterForFocusChangeEvents?.((event) => {
     const focused = event?.focusedApp;
     state.foregroundApp = focused ? { appid: Number(focused.appid), pid: Number(focused.pid) } : null;
@@ -254,6 +271,8 @@
     get hidden() {
       return Boolean(state.dockHidden);
     },
+    // A friend's chat, by account id (the command center)
+    openChat,
     toggleMode() {
       if (state.destroyed) return undefined;
       setMode(state.mode === 'rail' ? 'open' : 'rail');
@@ -282,10 +301,7 @@
       state.activeChatFriend = null;
       flyoutOwnedTabs.clear();
       run(() => app()?.UIStore.SerializePopupState?.());
-      if (state.chatContext) {
-        run(() => state.chatContext.data.SetFriendsListSingleWindowMode(state.chatContext.previous));
-        state.chatContext = null;
-      }
+      ns.releaseChatContext();
       state.manualWindowOpen++;
       try {
         return openNative();
@@ -302,7 +318,6 @@
       browserClickListeners.clear();
       cancelChatNavigation();
       ns.holdChatError();
-      clearTimeout(state.statusTimer);
       hideFly(true);
       watcher.disconnect();
       chatWatcher.disconnect();
@@ -310,37 +325,21 @@
       live.releaseBar?.();
       timer?.disconnect();
       if (live.frame) cancelAnimationFrame(live.frame);
-      window.removeEventListener('focus', onDesktopChatFocus);
-      document.removeEventListener('visibilitychange', requestChatHandoff);
+      listening.abort();
+      offSettings?.();
+      addressWatch.disconnect();
       run(() => focusRegistration?.unregister?.());
       run(() => notificationRegistration?.unregister?.());
-      removeEventListener('click', noteNavigation, true);
       hideMenu();
-      removeEventListener('beforeunload', releaseFlyoutTabs);
       closeChatPopup();
       releaseFlyoutTabs();
-      for (const type of interactionEvents) {
-        steamHost.removeEventListener(type, markDockInteraction, true);
-        dock.removeEventListener(type, markDockInteraction, true);
-        fly.removeEventListener(type, markDockInteraction, true);
-        document.removeEventListener(type, markDesktopInteraction, true);
-      }
-      document.removeEventListener('contextmenu', markDesktopInteraction, true);
       disposeSteam();
       unguardLibraryManagers();
+      ns.showOfflineMembers?.();
       restoreChatRouting();
-      steamHost.removeEventListener('click', onNativeFriendClick, true);
-      steamHost.removeEventListener('dblclick', onNativeFriendClick, true);
-      steamHost.removeEventListener('click', onNativeChannelClick);
-      steamHost.removeEventListener('mouseover', ns.friendCard.over);
-      steamHost.removeEventListener('mouseout', ns.friendCard.out);
-      dock.removeEventListener('mouseover', ns.friendCard.overRail);
-      dock.removeEventListener('mouseout', ns.friendCard.outRail);
-      dock.removeEventListener('pointerdown', ns.friendCard.pressRail);
-      fly.removeEventListener('mouseover', ns.friendCard.overFly);
-      fly.removeEventListener('mouseout', ns.friendCard.outFly);
       ns.friendCard.dispose();
       dockResize?.destroy();
+      ns.chatFrame?.destroy();
       live.fold?.destroy();
       dock.remove();
       fly.remove();

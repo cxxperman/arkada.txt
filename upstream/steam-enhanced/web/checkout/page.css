@@ -6,180 +6,209 @@
  *  - The page on the theme's background; the step header as plain steps, the current one an
  *    accent pill.
  *  - Items, totals, Steam Points, payment details and the side notes as the theme's cards.
- *  - Purchase as the accent primary pill (the cart's Continue to payment), one per view.
+ *  - Continue and Purchase as the accent primary pill (the cart's Continue to payment), one per
+ *    view.
+ *
+ * CSS alone: Millennium runs no theme script on checkout (a payment page), so skin.json patches
+ * this file in by address, it imports what it needs, and no class or setting reaches <html>.
  *
  * Classes and ids are Steam's classic ones (store.steampowered.com/public/css/v6/cart.css in
- * SteamTracking), stable across store builds. Rules use html.se-checkout:not(#se-none) for
- * ID-level weight over Steam's id rules.
+ * SteamTracking), stable across store builds. Rules use html:root:not(#se-none) for ID-level
+ * weight over Steam's id rules.
  */
+
+@import url("../../core/tokens.css");
+@import url("../../core/icons-nav.css");
+@import url("../../core/icons-ui.css");
+@import url("../../core/spinner.css");
 
 /* ---------- Page ---------- */
 
-/* !important: another rule in this file sets font-family with !important */
-html.se-checkout:not(#se-none),
-html.se-checkout:not(#se-none) body {
+html:root:not(#se-none),
+html:root:not(#se-none) body {
   background: var(--se-bg) !important; /* overrides Steam's navy body (shared_global.css) */
   color: var(--se-text-dim);
-  font-family: var(--se-font) !important;
 }
 
 /* Steam's blue art band behind the header and page */
-html.se-checkout:not(#se-none) :is(#main_content, .page_content_ctn, .page_header_ctn, #checkout_header) {
+html:root:not(#se-none) #main_content,
+:where(html:root:not(#se-none)) .page_content_ctn:not(#se-none):not(#se-none):not(se-none),
+:where(html:root:not(#se-none)) .page_header_ctn:not(#se-none):not(#se-none):not(se-none),
+html:root:not(#se-none) #checkout_header {
   background: none !important; /* overrides Steam's background images */
 }
 
-html.se-checkout:not(#se-none) a {
+html:root:not(#se-none) a {
   color: var(--se-accent);
 }
 
-html.se-checkout:not(#se-none) a:hover {
+html:root:not(#se-none) a:hover {
   color: var(--se-accent-hover);
+}
+
+/* The theme's focus ring (web/shared/base.css, whose rules need a class on <html>) */
+html:root:not(#se-none) a:focus-visible,
+html:root:not(#se-none) button:focus-visible,
+html:root:not(#se-none) select:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+/* Each step's title */
+html:root:not(#se-none) .checkout_content_box h2,
+html:root:not(#se-none) .checkout_content_box h3.tab_header {
+  font: var(--se-type-heading);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* ---------- Step header ---------- */
 
-html.se-checkout:not(#se-none) :is(.cart_tab, .cart_tab_spacer) {
+html:root:not(#se-none) .cart_tab,
+html:root:not(#se-none) .cart_tab_spacer {
   font: var(--se-type-label);
 }
 
-html.se-checkout:not(#se-none) .cart_tab_off {
+html:root:not(#se-none) .cart_tab_off {
   color: var(--se-text-faint);
 }
 
-html.se-checkout:not(#se-none) .cart_tab_inactive:hover {
+html:root:not(#se-none) .cart_tab_inactive:hover {
   color: var(--se-text);
 }
 
-html.se-checkout:not(#se-none) .cart_tab_inactive:active {
+html:root:not(#se-none) .cart_tab_inactive:active {
   transform: scale(var(--se-press-scale));
 }
 
-html.se-checkout:not(#se-none) .cart_tab_on {
+html:root:not(#se-none) .cart_tab_on {
   padding: var(--se-space-2) var(--se-space-4);
   border-radius: var(--se-radius-control);
   background: var(--se-accent);
   color: var(--se-on-accent);
+  text-shadow: none;
 }
 
 /* Steam's pointer under the current tab */
-html.se-checkout:not(#se-none) :is(.cart_tab_left_on, .cart_tab_right_on) {
+html:root:not(#se-none) .cart_tab_left_on,
+html:root:not(#se-none) .cart_tab_right_on {
   display: none;
 }
 
-html.se-checkout:not(#se-none) .cart_tab_spacer {
+html:root:not(#se-none) .cart_tab_spacer {
   opacity: .4;
 }
 
-html.se-checkout:not(#se-none) #checkout_steam_logo {
+html:root:not(#se-none) #checkout_steam_logo {
   opacity: .5;
 }
 
 /* ---------- Cards: items, totals, payment details, side notes ---------- */
 
-html.se-checkout:not(#se-none) :is(
-  .checkout_review_cart_item,
-  .checkout_content_box .checkout_content:is(.cart, .confirm),
-  .checkout_content_box.method,
-  #payment_info_tab .checkout_content .payment_info_form_area,
-  .checkout_total,
-  .rightcol .block
-) {
+html:root:not(#se-none) .checkout_review_cart_item:not(#se-none):not(.se-none),
+:where(html:root:not(#se-none)) .checkout_content_box .checkout_content.cart:not(#se-none):not(#se-none):not(se-none),
+:where(html:root:not(#se-none)) .checkout_content_box .checkout_content.confirm:not(#se-none):not(#se-none):not(se-none),
+html:root:not(#se-none) .checkout_content_box.method:not(#se-none),
+html:root:not(#se-none) #payment_info_tab .checkout_content .payment_info_form_area,
+html:root:not(#se-none) .checkout_total:not(#se-none):not(.se-none),
+html:root:not(#se-none) .rightcol .block:not(#se-none) {
   border-radius: var(--se-radius-card);
   background: var(--se-surface) !important; /* overrides Steam's black washes */
   box-shadow: var(--se-edge);
 }
 
 /* The outer box Steam washes too: let the cards inside carry the surface */
-html.se-checkout:not(#se-none) .checkout_content_box.checkout_main.txn {
+html:root:not(#se-none) .checkout_content_box.checkout_main.txn {
   background: none;
   padding: 0;
 }
 
 /* ---------- Items ---------- */
 
-html.se-checkout:not(#se-none) .checkout_review_cart_item {
+html:root:not(#se-none) .checkout_review_cart_item {
   margin: 0 0 var(--se-space-3);
   padding: var(--se-space-3) var(--se-space-4);
 }
 
-html.se-checkout:not(#se-none) .checkout_review_item_img {
+html:root:not(#se-none) .checkout_review_item_img {
   padding-top: 0;
 }
 
-html.se-checkout:not(#se-none) .checkout_review_item_img img {
+html:root:not(#se-none) .checkout_review_item_img img {
   display: block;
   border-radius: var(--se-radius-md);
   box-shadow: 0 0 0 1px var(--se-hairline);
 }
 
-html.se-checkout:not(#se-none) .checkout_review_item_desc {
+html:root:not(#se-none) .checkout_review_item_desc {
   padding-top: var(--se-space-2);
   color: var(--se-white);
   font: var(--se-type-body-lg);
 }
 
-html.se-checkout:not(#se-none) .checkout_review_item_desc_ext {
+html:root:not(#se-none) .checkout_review_item_desc_ext {
   color: var(--se-text-faint);
   font-weight: 500;
 }
 
-html.se-checkout:not(#se-none) .checkout_review_item_platform {
+html:root:not(#se-none) .checkout_review_item_platform {
   opacity: .5;
 }
 
-html.se-checkout:not(#se-none) .checkout_review_item_price {
+html:root:not(#se-none) .checkout_review_item_price {
   padding-top: var(--se-space-2);
 }
 
-html.se-checkout:not(#se-none) .checkout_review_item_price .price {
+html:root:not(#se-none) .checkout_review_item_price .price {
   color: var(--se-white);
   font: 800 var(--se-fs-lg)/1.4 var(--se-font);
 }
 
-html.se-checkout:not(#se-none) .checkout_review_item_price .quantity {
+html:root:not(#se-none) .checkout_review_item_price .quantity {
   color: var(--se-text-faint);
 }
 
 /* ---------- Totals ---------- */
 
-html.se-checkout:not(#se-none) .cart_totals_area {
+html:root:not(#se-none) .cart_totals_area {
   padding: var(--se-space-4) var(--se-space-5);
 }
 
-html.se-checkout:not(#se-none) .cart_total_row {
+html:root:not(#se-none) .cart_total_row {
   color: var(--se-text-muted);
   font: var(--se-type-body);
 }
 
-html.se-checkout:not(#se-none) .cart_totals_area .price {
+html:root:not(#se-none) .cart_totals_area .price {
   color: var(--se-text);
   font-weight: 600;
 }
 
 /* The total: the line that matters, largest */
-html.se-checkout:not(#se-none) .cart_total_rule {
+html:root:not(#se-none) .cart_total_rule {
   border-top-color: var(--se-divider);
 }
 
-html.se-checkout:not(#se-none) .cart_total_rule ~ .cart_total_row {
+html:root:not(#se-none) .cart_total_rule ~ .cart_total_row {
   color: var(--se-white);
   font-size: var(--se-fs-lg);
   font-weight: 700;
 }
 
-html.se-checkout:not(#se-none) .cart_total_rule ~ .cart_total_row .price {
+html:root:not(#se-none) .cart_total_rule ~ .cart_total_row .price {
   color: var(--se-white);
   font-size: var(--se-fs-xl);
   font-weight: 800;
 }
 
-html.se-checkout:not(#se-none) :is(.cart_total_row.savings, .cart_price_total_sub_text) {
+html:root:not(#se-none) .cart_total_row.savings,
+html:root:not(#se-none) .cart_price_total_sub_text:not(.se-none) {
   color: var(--se-text-faint);
 }
 
 /* ---------- Steam Points ---------- */
 
-html.se-checkout:not(#se-none) .checkout_steam_rewards_banner {
+html:root:not(#se-none) .checkout_steam_rewards_banner {
   margin: var(--se-space-3) 0;
   border: 0;
   border-radius: var(--se-radius-card);
@@ -187,17 +216,18 @@ html.se-checkout:not(#se-none) .checkout_steam_rewards_banner {
   box-shadow: var(--se-edge);
 }
 
-html.se-checkout:not(#se-none) .checkout_steam_rewards_banner div {
+html:root:not(#se-none) .checkout_steam_rewards_banner div {
   color: var(--se-text-dim);
 }
 
-html.se-checkout:not(#se-none) .checkout_steam_rewards_banner div.left {
+html:root:not(#se-none) .checkout_steam_rewards_banner div.left {
   color: var(--se-text);
   font-weight: 600;
 }
 
 /* Steam's gradient-clipped points text: the accent, solid */
-html.se-checkout:not(#se-none) .checkout_steam_rewards_banner :is(div.right div.points div, div div.congratulations) {
+html:root:not(#se-none) .checkout_steam_rewards_banner div.right div.points div,
+html:root:not(#se-none) .checkout_steam_rewards_banner div.congratulations:not(.se-none):not(se-none):not(se-none) {
   background: none;
   color: var(--se-accent);
   -webkit-text-fill-color: currentColor;
@@ -205,65 +235,285 @@ html.se-checkout:not(#se-none) .checkout_steam_rewards_banner :is(div.right div.
 
 /* ---------- Payment details ---------- */
 
-html.se-checkout:not(#se-none) .checkout_content.confirm {
+html:root:not(#se-none) .checkout_content.confirm {
   padding: var(--se-space-4) var(--se-space-5);
 }
 
-html.se-checkout:not(#se-none) .review_row .review_row_label {
+html:root:not(#se-none) .review_row .review_row_label {
   color: var(--se-text-faint);
   font: var(--se-type-caption);
   letter-spacing: .06em;
   text-transform: uppercase;
 }
 
-html.se-checkout:not(#se-none) :is(.review_row .review_row_value, .review_payment_method_label, .review_steam_account_name) {
+html:root:not(#se-none) .review_row .review_row_value,
+html:root:not(#se-none) .review_payment_method_label:not(.se-none),
+html:root:not(#se-none) .review_steam_account_name:not(.se-none) {
   color: var(--se-text);
 }
 
-html.se-checkout:not(#se-none) .payment_method_review_method_label {
+html:root:not(#se-none) .payment_method_review_method_label {
   color: var(--se-text);
   font-weight: 600;
 }
 
-/* Text fields (security code, card details) */
-html.se-checkout:not(#se-none) .checkout_content_box :is(input[type="text"], input[type="password"], input[type="tel"]),
-html.se-checkout:not(#se-none) :is(#security_code, #security_code_cached) {
+/* Text fields (security code, card details). Each keeps a border, in its own colour: Steam turns it
+   orange on a field filled in wrong (checkout.js ValidationMarkFieldBad), fading from a solid
+   colour only, never a see-through one */
+html:root:not(#se-none) .checkout_content_box input[type="text"],
+html:root:not(#se-none) .checkout_content_box input[type="password"],
+html:root:not(#se-none) .checkout_content_box input[type="tel"],
+html:root:not(#se-none) .checkout_content_box select,
+html:root:not(#se-none) #security_code,
+html:root:not(#se-none) #security_code_cached {
   box-sizing: border-box;
   height: var(--se-ctl);
   padding: 0 var(--se-space-3);
-  border: 0;
-  border-radius: var(--se-radius-md);
-  background: var(--se-surface-2);
-  box-shadow: var(--se-edge);
+  border: 1px solid var(--se-field-bg);
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
   color: var(--se-text);
   font: 600 var(--se-fs-md)/var(--se-ctl) var(--se-font);
 }
 
-html.se-checkout:not(#se-none) :is(#security_code, #security_code_cached) {
+html:root:not(#se-none) #security_code,
+html:root:not(#se-none) #security_code_cached {
   width: 4.5rem;
 }
 
 /* Focused: the one focus ring every field wears (search, wishlist) */
-html.se-checkout:not(#se-none) .checkout_content_box :is(input[type="text"], input[type="password"], input[type="tel"]):focus-visible,
-html.se-checkout:not(#se-none) :is(#security_code, #security_code_cached):focus-visible {
+html:root:not(#se-none) .checkout_content_box input[type="text"]:focus-visible,
+html:root:not(#se-none) .checkout_content_box input[type="password"]:focus-visible,
+html:root:not(#se-none) .checkout_content_box input[type="tel"]:focus-visible,
+html:root:not(#se-none) #security_code:focus-visible,
+html:root:not(#se-none) #security_code_cached:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: 0;
 }
 
+/* A native list opens dark, as the page is */
+html:root:not(#se-none) .checkout_content_box select {
+  color-scheme: dark;
+}
+
+/* ---------- Payment info ---------- */
+
+/* Out of wallet funds, what's left to pay, and the line above Continue */
+html:root:not(#se-none) #payment_row_step2_header {
+  color: var(--se-gold-text);
+  font: var(--se-type-title);
+}
+
+html:root:not(#se-none) #payment_info_method_label,
+html:root:not(#se-none) .payment_row_no_additional {
+  color: var(--se-text-dim);
+  font: var(--se-type-body);
+}
+
+html:root:not(#se-none) #youll_get_to_review,
+html:root:not(#se-none) .checkout_tab label {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+/* The billing fields as wide as the dropdowns in their columns (222px), the two names sharing that
+   width, Last name's label over its field. !important: a width can come inline from Steam */
+html:root:not(#se-none) #billing_address,
+html:root:not(#se-none) #billing_address_two,
+html:root:not(#se-none) #billing_city,
+html:root:not(#se-none) #billing_postal_code {
+  width: 222px !important;
+}
+
+html:root:not(#se-none) #first_name,
+html:root:not(#se-none) #last_name {
+  width: 109px !important;
+}
+
+html:root:not(#se-none) #first_name_label {
+  width: 113px;
+}
+
+/* Level with its label's one line */
+html:root:not(#se-none) #save_my_address {
+  margin-top: 0;
+}
+
+/* Steam's dropdown (payment method, card expiry, country): the look web/shared/select.css gives
+   it on the Store.
+   !important: Steam's own rules (cart.css, store.css) set background, color, display at an id's
+   weight or inline */
+html:root:not(#se-none) .dselect_container button.trigger {
+  display: flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: var(--se-ctl);
+  padding: 0 var(--se-space-3);
+  border: 1px solid var(--se-field-bg); /* orange when wrong, as the text fields' */
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg) !important;
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text) !important;
+  font: var(--se-type-control);
+  transition: box-shadow var(--se-dur);
+}
+
+/* Card expiry: boxes of 48 and 68px */
+html:root:not(#se-none) #expiration_month_dselect_container button.trigger,
+html:root:not(#se-none) #expiration_year_dselect_container button.trigger {
+  gap: 0;
+  padding: 0 var(--se-space-1) 0 var(--se-space-2);
+}
+
+html:root:not(#se-none) .dselect_container button.trigger:hover {
+  box-shadow: var(--se-field-edge-hover);
+}
+
+html:root:not(#se-none) .dselect_container button.trigger::after {
+  position: static;
+  flex: none;
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  margin-inline-start: auto;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  transition: rotate var(--se-dur) var(--se-ease);
+}
+
+html:root:not(#se-none) .dselect_container button.activetrigger::after {
+  rotate: 180deg;
+}
+
+/* The list's holder, opened as a popover (Steam's dselect.js): the browser's own popover border
+   drew a black strip under the button and pushed the list off its edge */
+html:root:not(#se-none) .dselect_container .dropcontainer {
+  border: 0;
+}
+
+html:root:not(#se-none) .dselect_container .dropcontainer ul {
+  padding: var(--se-menu-pad);
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+  backdrop-filter: var(--se-blur-panel);
+}
+
+html:root:not(#se-none) .dselect_container .dropcontainer ul a {
+  padding: var(--se-menu-item-pad);
+  border-radius: var(--se-menu-item-radius);
+  background: none;
+  color: var(--se-text-dim);
+  font: var(--se-menu-item-font);
+  text-decoration: none;
+}
+
+html:root:not(#se-none) .dselect_container .dropcontainer ul a:hover,
+html:root:not(#se-none) .dselect_container .dropcontainer ul a.highlighted_selection {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}
+
+/* A payment method's notes: Steam's blue speech bubble as a quiet box, its pointer gone */
+html:root:not(#se-none) .payment_method_notes_bubble {
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  color: var(--se-text-dim);
+}
+
+html:root:not(#se-none) .payment_method_notes_bubble::after {
+  display: none;
+}
+
+/* Something missing or refused: the cart's notice */
+html:root:not(#se-none) .checkout_error {
+  padding: var(--se-space-4);
+  border-radius: var(--se-radius-lg);
+  background: var(--se-gold-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-gold) 30%, transparent);
+  color: var(--se-gold-text);
+  font: var(--se-type-body);
+}
+
+/* Back and Continue, on the card's own edges.
+   !important: Steam's buttons (shared buttons.css) set color with it */
+html:root:not(#se-none) .button_row .btn_medium,
+html:root:not(#se-none) .button_row .continue,
+html:root:not(#se-none) .button_row .working {
+  margin-inline: 0;
+}
+
+html:root:not(#se-none) .btn_medium {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--se-tile);
+  padding: 0 var(--se-space-5);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
+  font: var(--se-type-control-lg);
+  text-decoration: none;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html:root:not(#se-none) .btn_medium > span {
+  padding: 0;
+  background: none !important; /* Steam's hover gradient (buttons.css) is as heavy */
+  font: inherit;
+  text-shadow: none;
+}
+
+html:root:not(#se-none) .btn_medium:not(.btn_disabled):hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover) !important;
+}
+
+html:root:not(#se-none) .btn_medium:not(.btn_disabled):active {
+  transform: scale(var(--se-press-scale));
+}
+
+html:root:not(#se-none) .btn_medium[class*="_green_"] {
+  background: var(--se-btn-primary-bg);
+  box-shadow: none;
+  color: var(--se-btn-primary-color) !important;
+}
+
+html:root:not(#se-none) .btn_medium[class*="_green_"]:not(.btn_disabled):hover {
+  background: var(--se-btn-primary-bg-hover);
+  color: var(--se-btn-primary-color) !important;
+}
+
+html:root:not(#se-none) .btn_medium.btn_disabled {
+  opacity: var(--se-btn-disabled-opacity);
+  cursor: default;
+}
+
 /* Section rule above the agreement */
-html.se-checkout:not(#se-none) .checkout_content_box hr {
+html:root:not(#se-none) .checkout_content_box hr {
   border: 0;
   border-top: 1px solid var(--se-divider);
 }
 
 /* ---------- Agreement and Purchase ---------- */
 
-html.se-checkout:not(#se-none) #purchase_bottom {
+html:root:not(#se-none) #purchase_bottom {
   color: var(--se-text-dim);
   font: var(--se-type-body);
 }
 
-html.se-checkout:not(#se-none) :is(#accept_ssa, .checkout_checkbox) {
+html:root:not(#se-none) #accept_ssa,
+:where(html:root:not(#se-none)) .checkout_checkbox:not(#se-none):not(#se-none):not(se-none) {
   width: var(--se-icon-md);
   height: var(--se-icon-md);
   accent-color: var(--se-accent);
@@ -271,8 +521,8 @@ html.se-checkout:not(#se-none) :is(#accept_ssa, .checkout_checkbox) {
 }
 
 /* The box stays small; its label is the hit target (at least --se-hit tall, all clickable) */
-html.se-checkout:not(#se-none) label:has(> :is(#accept_ssa, .checkout_checkbox)),
-html.se-checkout:not(#se-none) label[for="accept_ssa"] {
+html:root:not(#se-none) label:has(> :is(#accept_ssa, .checkout_checkbox)),
+html:root:not(#se-none) label[for="accept_ssa"] {
   display: inline-flex;
   align-items: center;
   gap: var(--se-space-2);
@@ -282,7 +532,9 @@ html.se-checkout:not(#se-none) label[for="accept_ssa"] {
 
 /* Purchase: the accent pill, Steam's green image layers cleared */
 /* !important: Steam's own rules (styles_storev5.css) set color at equal or higher weight */
-html.se-checkout:not(#se-none) :is(#purchase_button_bottom, .btn_checkout_green, .btn_checkout_blue) {
+html:root:not(#se-none) #purchase_button_bottom,
+:where(html:root:not(#se-none)) .btn_checkout_green:not(#se-none):not(#se-none):not(se-none),
+:where(html:root:not(#se-none)) .btn_checkout_blue:not(#se-none):not(#se-none):not(se-none) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -296,7 +548,7 @@ html.se-checkout:not(#se-none) :is(#purchase_button_bottom, .btn_checkout_green,
   text-decoration: none;
 }
 
-html.se-checkout:not(#se-none) :is(#purchase_button_bottom, .btn_checkout_green, .btn_checkout_blue) > span {
+html:root:not(#se-none) :is(#purchase_button_bottom, .btn_checkout_green, .btn_checkout_blue) > span {
   padding: 0 var(--se-space-5);
   border: 0;
   background: none !important; /* overrides Steam's button gradient */
@@ -305,16 +557,27 @@ html.se-checkout:not(#se-none) :is(#purchase_button_bottom, .btn_checkout_green,
   text-shadow: none;
 }
 
-html.se-checkout:not(#se-none) :is(#purchase_button_bottom, .btn_checkout_green, .btn_checkout_blue):hover {
+html:root:not(#se-none) #purchase_button_bottom:hover,
+:where(html:root:not(#se-none)) .btn_checkout_green:not(#se-none):not(#se-none):not(se-none):hover,
+:where(html:root:not(#se-none)) .btn_checkout_blue:not(#se-none):not(#se-none):not(se-none):hover {
   background: var(--se-btn-primary-bg-hover) !important; /* overrides Steam's button gradient */
 }
 
-html.se-checkout:not(#se-none) :is(#purchase_button_bottom, .btn_checkout_green, .btn_checkout_blue):active {
+/* Cash App Pay: Steam shows Cash App's own button as a picture, no pill behind it */
+html:root:not(#se-none) #purchase_button_bottom.cashapp_continue,
+html:root:not(#se-none) #purchase_button_bottom.cashapp_continue:hover {
+  background: none !important; /* overrides the pill above */
+}
+
+html:root:not(#se-none) #purchase_button_bottom:active,
+:where(html:root:not(#se-none)) .btn_checkout_green:not(#se-none):not(#se-none):not(se-none):active,
+:where(html:root:not(#se-none)) .btn_checkout_blue:not(#se-none):not(#se-none):not(se-none):active {
   transform: scale(var(--se-press-scale));
 }
 
 /* Disabled (agreement not accepted yet: Steam shows its own disabled copy of the button) */
-html.se-checkout:not(#se-none) :is(#purchase_button_disabled_bottom, .btn_disabled):is(#purchase_button_disabled_bottom, .btn_checkout_green, .btn_checkout_blue, .btn_disabled) {
+html:root:not(#se-none) #purchase_button_disabled_bottom:is(#purchase_button_disabled_bottom, .btn_checkout_green, .btn_checkout_blue, .btn_disabled),
+:where(html:root:not(#se-none)) .btn_disabled:not(#se-none):not(#se-none):not(se-none):is(#purchase_button_disabled_bottom, .btn_checkout_green, .btn_checkout_blue, .btn_disabled) {
   background: var(--se-surface-2) !important; /* overrides Steam's button gradient and the pill above */
   color: var(--se-text-faint);
   cursor: not-allowed;
@@ -322,7 +585,7 @@ html.se-checkout:not(#se-none) :is(#purchase_button_disabled_bottom, .btn_disabl
 }
 
 /* Working (after Purchase): the same pill, quiet, so the step doesn't jump */
-html.se-checkout:not(#se-none) .btn_checkout_working {
+html:root:not(#se-none) .btn_checkout_working {
   height: var(--se-tile);
   border-radius: var(--se-radius-control);
   background: var(--se-surface-2);
@@ -333,12 +596,12 @@ html.se-checkout:not(#se-none) .btn_checkout_working {
 
 /* ---------- Side notes ---------- */
 
-html.se-checkout:not(#se-none) .rightcol .block {
+html:root:not(#se-none) .rightcol .block {
   overflow: hidden;
 }
 
-html.se-checkout:not(#se-none) .rightcol h2,
-html.se-checkout:not(#se-none) .block .block_header {
+html:root:not(#se-none) .rightcol h2,
+html:root:not(#se-none) .block .block_header {
   background: none;
   color: var(--se-text-faint);
   font: var(--se-type-caption);
@@ -346,17 +609,19 @@ html.se-checkout:not(#se-none) .block .block_header {
   text-transform: uppercase;
 }
 
-html.se-checkout:not(#se-none) .block .block_header {
+html:root:not(#se-none) .block .block_header {
   padding: var(--se-space-4) var(--se-space-4) 0;
 }
 
-html.se-checkout:not(#se-none) :is(.block .block_content, #col_right_review .block_content_inner) {
+:where(html:root:not(#se-none)) .block .block_content:not(#se-none):not(#se-none):not(se-none),
+html:root:not(#se-none) #col_right_review .block_content_inner {
   padding: var(--se-space-2) var(--se-space-4) var(--se-space-4);
   color: var(--se-text-dim);
   font: var(--se-type-small);
 }
 
-html.se-checkout:not(#se-none) :is(.checkout_notes, .checkout_footer_notes) {
+html:root:not(#se-none) .checkout_notes,
+html:root:not(#se-none) .checkout_footer_notes {
   color: var(--se-text-faint);
   font: var(--se-type-caption);
 }

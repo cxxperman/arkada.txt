@@ -7,12 +7,11 @@
   const ns = window.__seToastsParts;
   if (!ns) return;
   const { mark, run, unmark } = SE;
-  const { ADOPT_TIMEOUT_MS, COMPACT, COMPACT_ATTR, EYEBROW, FIBER_DEPTH, KINDS, MOVERS, ON_ATTR, SIZERS, SRC_ATTR, WAIT_ATTR, alive, busy, byKey, elapsed, enabled, getRatio, getSizeRatio, held, history, holdSpot, holdTimer, hub, inDock, keyOf, noteOf, onEarlyMutation, onPageHide, onWindowResize, pendingKeys, ready, register, root, sizeAttempts, skipped, startCompact, step, teardown, templateOf, uninstallCentre, wake } = ns;
+  const { ADOPT_TIMEOUT_MS, FIBER_DEPTH, MOVERS, ON_ATTR, SIZERS, SRC_ATTR, WAIT_ATTR, alive, busy, byKey, elapsed, enabled, getRatio, getSizeRatio, held, history, holdSpot, holdTimer, hub, inDock, keyOf, noteOf, onEarlyMutation, onPageHide, onWindowResize, pendingKeys, ready, register, root, sizeAttempts, skipped, step, teardown, templateOf, wake } = ns;
   const { live } = ns;
 
   function start() {
     if (!enabled()) return;
-    if (COMPACT) return startCompact();
     register();
     holdSpot();
     // A toast that can't be read is shown as Steam drew it, once reading it has been given up.
@@ -33,7 +32,9 @@
    * A new toast window shows nothing until its toast is read (or reading is given up), so
    * Steam's own toast never flashes in its corner first.
    */
-  if (enabled() && !COMPACT) mark(root, WAIT_ATTR);
+  if (enabled()) mark(root, WAIT_ATTR);
+  // Linux: the stage's window drawn solid, nothing in it see-through (context.js, toasts.css)
+  if (enabled() && ns.LINUX) mark(root, 'data-se-tst-solid');
 
   if (document.body) start();
   else addEventListener('DOMContentLoaded', start, { once: true });
@@ -104,14 +105,13 @@
   }
 
   window.__seToasts = {
-    version: '1.102.7',
-    kinds: Object.keys(KINDS),
     probe,
     wake,
     ready,
-    history: () => history.slice(),
     // Why nothing (or something) is on the stage: the last scan, the shared queue and placement.
     why: () => ({ history: history.slice(), enabled: enabled(), lastScan: live.lastScan, stage: stageInfo(), skipped: skipped.size, pending: pendingKeys.size, placement: placement() }),
+    // The toast preview's Hold (dev/toast-preview.js): the countdown paused until let go
+    hold: (on) => ns.holdToasts(Boolean(on)),
     dump() {
       return [...byKey.values()].map(m => ({
         id: m.id,
@@ -119,6 +119,13 @@
         title: m.title,
         text: m.text,
         appid: m.appid,
+        // The game the art is of, and the art tried first (the toast preview's Shown lists them)
+        game: SE.gameName(m.appid),
+        art: run(() => SE.toastCard.artURLs(m)[0]) || '',
+        personaApp: run(() => {
+          const status = templateOf(m.src)?.personaStatus;
+          return Number(status?.m_unGamePlayedAppID ?? status?.m_gameid) || 0;
+        }) || 0,
         pct: m.pct,
         buttons: m.buttons.map(b => b.label),
         stale: m.stale,
@@ -134,11 +141,12 @@
     destroy() {
       live.watcher?.disconnect();
       live.poller?.disconnect();
-      live.compactWatcher?.disconnect();
-      uninstallCentre();
-      if (live.spotHold && live.spotHold.W.MoveTo === live.spotHold.wrapped) run(() => { live.spotHold.W.MoveTo = live.spotHold.native; });
-      root.removeAttribute(COMPACT_ATTR);
-      for (const el of document.querySelectorAll(`.${EYEBROW}`)) el.remove();
+      live.trayFollow?.disconnect();
+      live.trayFollow = null;
+      // Handed back, not unwrapped: the loader's hold stays, so a toast code run again (a dev JS
+      // reload) takes Steam's moves over from it
+      if (live.spotHold?.early) run(() => live.spotHold.early.take(null));
+      else if (live.spotHold && live.spotHold.W.MoveTo === live.spotHold.wrapped) run(() => { live.spotHold.W.MoveTo = live.spotHold.native; });
       live.early?.disconnect();
       clearTimeout(live.replaceTimer);
       clearTimeout(live.syncTimer);
@@ -151,6 +159,7 @@
       for (const el of document.querySelectorAll(`[${SRC_ATTR}]`)) unmark(el, SRC_ATTR);
       unmark(root, ON_ATTR);
       unmark(root, WAIT_ATTR);
+      unmark(root, 'data-se-tst-solid');
       teardown();
       delete window.__seToasts;
     },

@@ -1,6 +1,6 @@
 /*
  * The notifications panel (the bell's menu), in the theme's menu language (.se-menu,
- * client/shared/popup-layer.css): one surface, small-caps group headings, plain rows that light up
+ * client/shared/popups/popup-layer.css): one surface, small-caps group headings, plain rows that light up
  * on hover, a neutral duotone icon or the game's art at the start, the name over a hint line, and
  * the time at the row's end. Pinned summaries (Friend Requests, Comments, Gifts...) come first,
  * a divider, then the notifications by day. Paired with `client/header/notifications.js`, which
@@ -36,7 +36,6 @@ html[data-se-ntf-window] body,
   box-shadow: var(--se-shadow-pop) !important;
   overflow: clip;
   color: var(--se-text-dim);
-  font-family: var(--se-font);
 }
 
 /* Header: a group heading, with View All at its end */
@@ -59,11 +58,14 @@ html[data-se-ntf-window] body,
   background: transparent !important;
   color: var(--se-text-faint) !important;
   font: 600 var(--se-fs-xs) / 24px var(--se-font) !important;
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 ._1UgM1Pm8SbTWX7_2f-crGt ._1oERP7bVictkby2hP4BBva:is(:hover, :focus-visible):not(#se-none) {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong) !important;
 }
 
@@ -87,11 +89,14 @@ html[data-se-ntf-window] body,
   border-radius: var(--se-radius-sm) !important;
   background: transparent !important;
   color: var(--se-text-dim);
-  transition: background-color var(--se-dur) ease-out, color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
 }
 
 ._1UgM1Pm8SbTWX7_2f-crGt ._3k90ug209sE23xAMqcM74s:hover:not(#se-none) {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -260,7 +265,7 @@ html[data-se-ntf-window] body,
   border: 0 !important;
   border-radius: var(--se-radius-sm) !important;
   background: transparent !important;
-  transition: background-color var(--se-dur) ease-out !important;
+  transition: background-color var(--se-dur) var(--se-ease) !important;
 }
 
 ._1UgM1Pm8SbTWX7_2f-crGt ._30fVm4Rsel-4nUKEiPJgz9,
@@ -270,6 +275,9 @@ html[data-se-ntf-window] body,
 
 ._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv:is(:hover, :focus-visible):not(#se-none) {
   background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._1UgM1Pm8SbTWX7_2f-crGt .Lakql1yamweHbP1OPuahF:not(#se-none) {
@@ -282,7 +290,8 @@ html[data-se-ntf-window] body,
   --se-ntf-icon-size: 32px;
 }
 
-._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv :is(._1VRx9qVxigUC4qeM0NWNMR, ._3p74fAyjLzNltNbJUf55kk):not(#se-none) {
+._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv ._1VRx9qVxigUC4qeM0NWNMR:not(#se-none),
+._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv ._3p74fAyjLzNltNbJUf55kk:not(#se-none) {
   box-sizing: border-box;
   flex: 0 0 var(--se-ntf-icon-size) !important;
   width: var(--se-ntf-icon-size) !important;
@@ -393,6 +402,9 @@ html[data-se-ntf-window] body,
 
 ._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv:hover ._3u0Sb5gUTscs0TQlKpA7WZ ._2auM-VHPU-KKomAWyuWrSV:not(#se-none) {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* The badge's glyph: small enough to leave the art (a game's icon, an avatar) readable */
@@ -416,12 +428,6 @@ html[data-se-ntf-window] body,
   color: var(--se-text-faint) !important;
 }
 
-/* Lit (hovered or selected): faint text steps up to muted, AA on --se-hover and --se-selected
-   (--se-text-faint is only 4.1 / 3.4 on them). !important: the time's own colour above */
-._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv:hover ._3u0Sb5gUTscs0TQlKpA7WZ > :not(._2auM-VHPU-KKomAWyuWrSV, ._2MGSmn9lIFnmLVIX49POSx):not(#se-none) {
-  color: var(--se-text-muted) !important;
-}
-
 ._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv ._26v9mHAi56x63OwY-jxett:not(#se-none) {
   order: -1;
   margin-right: var(--se-space-7) !important;
@@ -439,10 +445,6 @@ html[data-se-ntf-window] body,
 ._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv ._3hEeummFKRey8l5VXxZwxz:not(#se-none) {
   font: 500 var(--se-fs-xs) / 1.3 var(--se-font) !important;
   color: var(--se-text-faint) !important;
-}
-
-._1UgM1Pm8SbTWX7_2f-crGt ._3B8wRA4H7e_oSksYNqpSPv:hover ._3hEeummFKRey8l5VXxZwxz:not(#se-none) {
-  color: var(--se-text-muted) !important;
 }
 
 /* A price in the hint keeps Steam's highlight, in the theme's accent */
@@ -488,7 +490,6 @@ html[data-se-ntf-window] body,
 /* Empty */
 ._1UgM1Pm8SbTWX7_2f-crGt .p2CKe5nuC_8YgWL_lZbNn:not(#se-none) {
   padding: var(--se-space-4) var(--se-space-3);
-  font-family: var(--se-font);
 }
 
 ._1UgM1Pm8SbTWX7_2f-crGt ._2uHOsFCB_RZYZFsMQiw28v:not(#se-none) {

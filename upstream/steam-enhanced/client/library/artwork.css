@@ -9,12 +9,9 @@
   background-image: none !important;
 }
 
-/* Cover containers are clipped by library.css. Match the image corners. */
-.WYgDg9NyCcMIVuMyZ_NBC img {
-  border-radius: var(--se-radius-md);
-}
-
-/* Collection tiles use a separate Steam component for their cover images. */
+/* Cover containers are clipped by library.css: the image corners match. Collection tiles draw
+   their covers with a separate Steam component. */
+.WYgDg9NyCcMIVuMyZ_NBC img,
 ._2zbkblS0wKex2zlrf1kmkQ img {
   border-radius: var(--se-radius-md);
 }

@@ -1,0 +1,184 @@
+/*
+ * Continues page.css (in order, see web/store/loader.js): A collection's heading; Coming soon (a
+ * collection's upcoming events); Empty feed.
+ */
+
+/* ---------- A collection's heading ---------- */
+
+/* "Discover News Curators" (/news/collection/press/ ...): Steam's fixed 80px bar holding a 200px
+   banner lay over the feed (Steam moves the feed under it inline, which the theme undoes); here
+   the page's heading, in the flow, in line with the cards */
+html.se-store-news:not(#se-none) .yDJ1-6CIoOA- ._63S-hd0G758- {
+  position: static;
+  width: auto;
+  max-width: none;
+  height: auto;
+  background: none;
+  transform: none !important; /* Steam's script moves it inline, as it does the feed (page.css) */
+}
+
+html.se-store-news:not(#se-none) ._63S-hd0G758- ._7wtqpIaQJlI- {
+  height: auto;
+  padding: var(--se-space-6) var(--se-space-5) var(--se-space-2);
+  background: none;
+}
+
+html.se-store-news:not(#se-none) ._63S-hd0G758- .J1LSw12RNvU- {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-news:not(#se-none) ._63S-hd0G758- .oD7LStihTaw- {
+  color: var(--se-text-strong);
+  font: 800 var(--se-fs-display)/1.15 var(--se-font);
+  letter-spacing: -.02em;
+}
+
+html.se-store-news:not(#se-none) ._63S-hd0G758- .o1aL-5aRB7w- {
+  display: block;
+  margin-top: var(--se-space-2);
+  color: var(--se-text-muted);
+  font: var(--se-type-body-lg);
+}
+
+/* "Showing available news sources in your languages": a card (Steam's teal gradient box) */
+html.se-store-news:not(#se-none) .g9t-2syJNnE- {
+  padding: 0 var(--se-space-5);
+}
+
+html.se-store-news:not(#se-none) .g9t-2syJNnE- ._4O47-h0zJ1s- {
+  max-width: none;
+  margin: var(--se-space-4) 0;
+  padding: var(--se-space-4) var(--se-space-5);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .-mhlza7f4UU-,
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .-mhlza7f4UU- svg {
+  width: 48px;
+  height: 48px;
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .-mhlza7f4UU- svg {
+  fill: var(--se-accent);
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .IuCiqaN3930- {
+  margin-bottom: var(--se-space-1);
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .Lvx9YqtBZ0M- {
+  margin-bottom: var(--se-space-1);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .U-2BVq-0Ddc- {
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .U-2BVq-0Ddc- a {
+  color: var(--se-accent);
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .eNrYBw-D864- {
+  top: var(--se-space-4);
+  margin-inline-end: var(--se-space-4);
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .eNrYBw-D864- svg {
+  fill: var(--se-text-faint);
+}
+
+html.se-store-news:not(#se-none) ._4O47-h0zJ1s- .eNrYBw-D864-:hover svg {
+  fill: var(--se-text);
+}
+
+/* A curator's row: its name and its Follow on one line over its tiles, flush with their edges
+   (the row pads 16px, each tile's slide 8px more) */
+html.se-store-news:not(#se-none) .TE8-IBbD3VQ- .czO-Paq-O-0- {
+  align-items: center;
+  margin-bottom: var(--se-space-3); /* clear of the tiles (a Follow button touched them) */
+}
+
+html.se-store-news:not(#se-none) .TE8-IBbD3VQ- .JiIEZc04Kp4- {
+  padding-inline-start: var(--se-space-2);
+  font: var(--se-type-title);
+}
+
+html.se-store-news:not(#se-none) .czO-Paq-O-0- .C9sbbTu0HGw- {
+  margin-inline-end: var(--se-space-2);
+}
+
+/* ---------- Coming soon (a collection's upcoming events) ---------- */
+
+/* The row of upcoming tiles keeps to its row's width. !important: shared/layout.css widens every
+   centred column shared/nav.js marks ([data-se-column]) to the page with !important, and this
+   one sits inside the row's 24px padding, so its last tile ran 48px past the cards */
+html.se-store-news:not(#se-none) .gPGNIeRVWCQ- > .HorizontalTileCtn[data-se-column] {
+  width: 100% !important;
+}
+
+html.se-store-news:not(#se-none) .JTFHmASEfjQ- .fTNya0ypDaA- {
+  color: var(--se-accent);
+  font: var(--se-type-caption);
+}
+
+/* ---------- Empty feed ---------- */
+
+/* "No upcoming events found" (Your Upcoming Events with none): a quiet title in sentence case
+   (Steam's uppercase line) */
+html.se-store-news:not(#se-none) .UEdZYCw7i6A- ._2qk4lp7nG4g- {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: var(--se-space-7) var(--se-space-5) var(--se-space-4);
+  color: var(--se-text-muted);
+  font: var(--se-type-title);
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+}
+
+/* "See earlier posts 347+": the shared secondary button right under it (Steam's plain words far
+   below), its count a chip */
+html.se-store-news:not(#se-none) .UEdZYCw7i6A- ._1-we0jg7skM- {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-btn-gap);
+  height: var(--se-btn-h);
+  margin: 0 auto var(--se-space-7);
+  padding: var(--se-btn-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-btn-font);
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease-standard), color var(--se-dur) var(--se-ease-standard);
+}
+
+html.se-store-news:not(#se-none) .UEdZYCw7i6A- ._1-we0jg7skM-:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+html.se-store-news:not(#se-none) ._1-we0jg7skM- .RdMlBc0C1Rk- {
+  margin: 0;
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-control-inner);
+  background: var(--se-accent-tint);
+  color: var(--se-accent);
+  font: var(--se-type-badge);
+}

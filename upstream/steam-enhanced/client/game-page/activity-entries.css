@@ -1,0 +1,613 @@
+/*
+ * Continues activity-feed.css (in order, see client/loader.js): The feed, tidied; A run's
+ * achievements as rows; Likes and comments in the feed.
+ */
+
+/*
+ * The feed, tidied (client/game-page/feed-groups.js): Steam's entries in Steam's order, one
+ * hairline between them, bodies under the name (at most 760 px wide). A run (one friend, one kind, in a row) reads
+ * as one entry: the rest drop their headline and hairline. !important: the entries' own padding,
+ * margin, width and hairline (activity.css) are !important.
+ */
+[data-se-sec="activity"] [data-se-feed-list]:not(#se-none) {
+  /* Where the headline's name starts (the picture, its margins, the gap and Steam's 4 px in the name's box) */
+  --se-feed-indent: calc(36px + var(--se-space-half) + var(--se-space-1) + var(--se-space-3) + var(--se-space-1));
+}
+
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind]:not(#se-none) {
+  position: relative;
+}
+
+[data-se-sec="activity"] [data-se-feed-list] > .UVeN0kaD3zv1feMj_mMw5[data-se-kind]:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > .Event[data-se-kind]:not(#se-none) {
+  padding: var(--se-space-3) 0 !important;
+}
+
+/* A day's first entry: its heading's rule above it is divider enough */
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind]:first-child:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind]:first-child > .UVeN0kaD3zv1feMj_mMw5:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind]:first-child > .Event:not(#se-none) {
+  box-shadow: none !important;
+}
+
+/*
+ * A review as My review draws it (cards.css): the theme's thumb bare at 24 px in the accent (red
+ * for a down vote), the verdict in strong white with the hours muted under it, the text past the
+ * thumb in the body colour; Steam's Likes / Comments box goes (the counts are under the entry).
+ */
+[data-se-feed-list] ._2ByGWwAeLjYzi1tvvrLIJq:not(#se-none),
+[data-se-feed-list] .ReviewMetadata:not(#se-none) {
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--se-space-3) !important;
+  margin: 0 0 var(--se-space-2) !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+[data-se-feed-list] .gWDyh18yme_n7VmrYhmid:not(#se-none),
+[data-se-feed-list] ._1VDAefc3Yx0ocLmAxWa985:not(#se-none) {
+  flex: none;
+  box-sizing: border-box;
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--se-accent);
+}
+
+/* The theme's duotone thumb in place of Steam's drawing (Steam's ThumbsDown flips it for a down vote) */
+[data-se-feed-list] svg.gWDyh18yme_n7VmrYhmid:not(#se-none),
+[data-se-feed-list] ._1VDAefc3Yx0ocLmAxWa985 svg:not(#se-none) {
+  display: block;
+  width: 24px !important;
+  height: 24px !important;
+  background: currentColor !important;
+  -webkit-mask: var(--se-icon-thumb) center / contain no-repeat;
+  mask: var(--se-icon-thumb) center / contain no-repeat;
+}
+
+[data-se-feed-list] svg.gWDyh18yme_n7VmrYhmid > *,
+[data-se-feed-list] ._1VDAefc3Yx0ocLmAxWa985 svg > * {
+  display: none;
+}
+
+[data-se-feed-list] ._1VDAefc3Yx0ocLmAxWa985:not(#se-none) {
+  color: var(--se-danger);
+}
+
+[data-se-feed-list] ._1-KuQ_AiVO7Bp1ExINBgws:not(#se-none),
+[data-se-feed-list] .CommentsGroup:not(#se-none) {
+  display: none !important;
+}
+
+[data-se-feed-list] ._2txLP3SViQYE1uWpaFAiHD:not(#se-none),
+[data-se-feed-list] .ReviewDescription:not(#se-none) {
+  min-width: 0;
+  gap: var(--se-space-half);
+  font: 700 var(--se-fs-md)/20px var(--se-font) !important;
+  color: var(--se-text-strong) !important;
+}
+
+[data-se-feed-list] ._2r-N9f1W6yltOqoSt80m8_:not(#se-none),
+[data-se-feed-list] .PlayedForTime:not(#se-none) {
+  padding: 0 !important;
+  font: 500 var(--se-fs-base)/18px var(--se-font) !important;
+  color: var(--se-text-muted) !important;
+}
+
+/* A review's verdict a step closer under its headline: its thumb's row sits higher than an icon's */
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind="reviews"] .UVeN0kaD3zv1feMj_mMw5 > .NEMXhMlqXOCJwfgWlHXhT:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind="reviews"] .Event > .EventBody:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > .UVeN0kaD3zv1feMj_mMw5[data-se-kind="reviews"] > .NEMXhMlqXOCJwfgWlHXhT:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > .Event[data-se-kind="reviews"] > .EventBody:not(#se-none) {
+  margin-top: 0 !important;
+}
+
+/* No gaps of Steam's around the review: the verdict right under the headline, the counts under the text */
+[data-se-feed-list] ._1-t-GR4QDBrChoQQWjxcjn:not(#se-none),
+[data-se-feed-list] .ActivityRecommendedGame:not(#se-none),
+[data-se-feed-list] ._3Jcr-Z5xp4fy3VmiMJYIIl:not(#se-none),
+[data-se-feed-list] .ReviewTextContainer:not(#se-none) {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+[data-se-feed-list] ._3ZTURoVnx3Ld8Hu5Ozd70v:not(#se-none),
+[data-se-feed-list] .ReviewText:not(#se-none) {
+  margin: 0 0 0 calc(24px + var(--se-space-3)) !important;
+  font: 500 var(--se-fs-md)/1.5 var(--se-font) !important;
+  color: var(--se-text-dim) !important;
+}
+
+/* Bodies, comments and the rest under the name; the headline keeps the full width */
+[data-se-sec="activity"] [data-se-feed-list] .UVeN0kaD3zv1feMj_mMw5 > div:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] .Event > div:not(#se-none) {
+  max-width: 760px;
+  margin-left: var(--se-feed-indent) !important;
+}
+
+[data-se-sec="activity"] [data-se-feed-list] .UVeN0kaD3zv1feMj_mMw5 > .QCKBqF2k_sRLcXJ5qQIEl:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] .Event > .EventHeadline:not(#se-none) {
+  max-width: none;
+  margin-left: 0 !important;
+}
+
+[data-se-sec="activity"] [data-se-feed-list] .UVeN0kaD3zv1feMj_mMw5 > .NEMXhMlqXOCJwfgWlHXhT:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] .Event > .EventBody:not(#se-none) {
+  margin-top: var(--se-space-2) !important;
+}
+
+/* A run's later entries: no headline, no hairline, closer under the one before ([data-se-kind]:
+   the entries' padding rule's weight) */
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind][data-se-run="more"]:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-run="more"] > .UVeN0kaD3zv1feMj_mMw5:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-run="more"] > .Event:not(#se-none) {
+  padding-top: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-se-feed-list] > [data-se-run="more"] .QCKBqF2k_sRLcXJ5qQIEl:not(#se-none),
+[data-se-feed-list] > [data-se-run="more"] .EventHeadline:not(#se-none) {
+  display: none !important;
+}
+
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-run="more"] .NEMXhMlqXOCJwfgWlHXhT:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-run="more"] .EventBody:not(#se-none) {
+  margin-top: 0 !important; /* [data-se-sec]: the bodies' margin rule's weight */
+}
+
+/* Yours: your name in the accent */
+[data-se-feed-list] > [data-se-mine] ._1t1iyV4uBG9M9tTM7rCFNu:not(#se-none),
+[data-se-feed-list] > [data-se-mine] .ActorName:not(#se-none) {
+  color: var(--se-accent) !important;
+}
+
+/* The page's own game reads "it" (English headlines): whatever it holds (its icon, its name) goes */
+[data-se-sec="activity"] [data-se-this-game]:not(#se-none) {
+  display: inline !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0 !important;
+}
+
+[data-se-sec="activity"] [data-se-this-game]::before {
+  content: 'it';
+  font-size: var(--se-fs-md);
+}
+
+[data-se-sec="activity"] [data-se-this-game] > *:not(#se-none) {
+  display: none !important;
+}
+
+/* This week's days by name: Steam's date stays in the page, unseen */
+[data-se-sec="activity"] [data-se-day-name]:not(#se-none) {
+  font-size: 0 !important;
+}
+
+[data-se-sec="activity"] [data-se-day-name]::before {
+  content: attr(data-se-day-name);
+  font: 700 var(--se-fs-md)/1.3 var(--se-font);
+}
+
+/* A run's span ("3 entries · 8:40 – 10:58 PM") and Steam's tooltip on the time */
+.se-ev-when {
+  position: relative;
+}
+
+/* Long reviews and posts: three lines, "Read more" opens them in place */
+[data-se-sec="activity"] [data-se-clamp=""]:not(#se-none) {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden !important;
+}
+
+/* A review's text is Steam's own cut (OverflowBox: an inline max-height, a fade, its "Read more"
+   after the theme's): it stands down for the theme's, one "Read more" */
+[data-se-sec="activity"] [data-se-clamp]:not(#se-none) {
+  /* !important: max-height is Steam's inline style */
+  max-height: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+
+[data-se-sec="activity"] [data-se-clamp] + .se-feed-read + div:not(#se-none) {
+  display: none;
+}
+
+.se-feed-read {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--se-hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 600 var(--se-fs-base) var(--se-font);
+  color: var(--se-accent);
+}
+
+.se-feed-read:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* One line, no body: a wishlist add, a first play */
+[data-se-feed-list] > [data-se-kind="wishlist"] .NEMXhMlqXOCJwfgWlHXhT:not(#se-none),
+[data-se-feed-list] > [data-se-kind="wishlist"] .EventBody:not(#se-none),
+[data-se-feed-list] > [data-se-kind="played"] .NEMXhMlqXOCJwfgWlHXhT:not(#se-none),
+[data-se-feed-list] > [data-se-kind="played"] .EventBody:not(#se-none) {
+  display: none !important;
+}
+
+/*
+ * A row of games (library adds; Steam's scrolling carousel, its capsules placed by Steam): four
+ * whole capsules across the entry's width (feed-groups.js zooms the grid's box and sizes it, and
+ * pages it by four), rounded; the theme's page arrows a pair on a line of their own above them,
+ * at its right end.
+ */
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind="library"] .UVeN0kaD3zv1feMj_mMw5 > div:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind="library"] .Event > div:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > .UVeN0kaD3zv1feMj_mMw5[data-se-kind="library"] > div:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > .Event[data-se-kind="library"] > div:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind="screenshots"] .UVeN0kaD3zv1feMj_mMw5 > div:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-kind="screenshots"] .Event > div:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > .UVeN0kaD3zv1feMj_mMw5[data-se-kind="screenshots"] > div:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > .Event[data-se-kind="screenshots"] > div:not(#se-none) {
+  /* Rows of pictures (games, screenshots) take the entry's whole width */
+  max-width: none;
+}
+
+[data-se-feed-list] ._3jFOApJSzNL-_p65_jlmX6:not(#se-none) {
+  padding: 0 !important; /* !important: Steam's 8px 16px (sp.css) */
+}
+
+[data-se-feed-list] .SMWMsB-gz3WbYRK2HOm7i:not(#se-none) {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--se-space-2);
+}
+
+[data-se-feed-list] [data-se-row]:not(#se-none) {
+  flex: none;
+  width: var(--se-row-w);
+  zoom: var(--se-row-zoom);
+}
+
+[data-se-feed-list] .SMWMsB-gz3WbYRK2HOm7i > ._2o5c89vAnrXN8C60QTSMqO:not(#se-none) {
+  order: -1;
+  align-self: flex-end;
+  display: flex !important;
+  flex: none;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+[data-se-feed-list] ._2o5c89vAnrXN8C60QTSMqO > div:not(.bsNegRKT1Hbv4tqHrOk9-):not(#se-none) {
+  display: none !important;
+}
+
+[data-se-feed-list] .bsNegRKT1Hbv4tqHrOk9-:not(#se-none) {
+  display: flex !important;
+  margin: 0 !important;
+}
+
+/* The arrows themselves are the theme's page arrows (client/library/library.css), as everywhere;
+   the last one ends level with the row's right edge */
+[data-se-feed-list] .bsNegRKT1Hbv4tqHrOk9- > ._3IIEUTw03Vm3Mk54jlnUaT:not(#se-none) {
+  margin-inline-end: 0 !important; /* !important: the arrows' gap after each (library.css) */
+}
+
+/* The arrows say there's more: no overlay scrollbar on the row */
+[data-se-feed-list] .hKjQXkKi-TGfnss_IhwkK:not(#se-none) {
+  --se-bar: none;
+  overflow-y: hidden !important; /* !important: Steam's grid sets overflow inline (react-virtualized) */
+}
+
+[data-se-feed-list] ._1cr9sIuuS4nLKFLZ9EYN9Q:not(#se-none) {
+  border-radius: var(--se-radius-sm);
+  overflow: hidden;
+}
+
+/* A Workshop item: its picture at most 420 px wide, rounded */
+[data-se-feed-list] > [data-se-kind="workshop"] .NEMXhMlqXOCJwfgWlHXhT:not(#se-none),
+[data-se-feed-list] > [data-se-kind="workshop"] .EventBody:not(#se-none) {
+  max-width: 420px;
+}
+
+[data-se-feed-list] > [data-se-kind="workshop"] img:not(#se-none) {
+  border-radius: var(--se-radius-sm);
+}
+
+/*
+ * A shared video, media first (activity.js placeFeedVideos): the picture 16:9 at the width of a
+ * lone screenshot, no frame, the theme's play disc over it; under it the title, two lines at most,
+ * and where it's from. Steam's thumbnails for several videos stay under that.
+ */
+[data-se-feed-list] [data-se-video]:not(#se-none) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--se-space-2);
+  max-width: 420px;
+}
+
+[data-se-video] > ._35noK5A9ctVel_JLmk2YjS:not(#se-none) {
+  flex: none;
+  background: none;
+}
+
+[data-se-video] ._19rn-HbVOuNZTeigDablCr:not(#se-none) {
+  width: 100%;
+  padding: 0;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+}
+
+[data-se-video] .jjN9CtYfeIJoHpKOCmKOx > ._2co0ek5jbAvxuML8CcgsBy:not(#se-none) {
+  display: none;
+}
+
+[data-se-video] .jjN9CtYfeIJoHpKOCmKOx:not(._3ckRESqURLyg_eVmWbv-Nm)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--se-black-50);
+  transition: background-color var(--se-dur-fast) var(--se-ease-standard), scale var(--se-dur-fast) var(--se-ease-standard);
+  pointer-events: none;
+}
+
+[data-se-video] .jjN9CtYfeIJoHpKOCmKOx:not(._3ckRESqURLyg_eVmWbv-Nm)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  translate: calc(-50% + 1px) -50%;
+  background: var(--se-text);
+  -webkit-mask: var(--se-icon-play) center / contain no-repeat;
+  mask: var(--se-icon-play) center / contain no-repeat;
+  pointer-events: none;
+}
+
+[data-se-video] .jjN9CtYfeIJoHpKOCmKOx:hover::before {
+  background: var(--se-accent);
+  scale: 1.06;
+}
+
+[data-se-video] > ._1d0ijEIDvERoDLj_8CO6pH:not(#se-none) {
+  display: none;
+}
+
+[data-se-video] > .se-video-meta {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+  min-width: 0;
+}
+
+[data-se-video] > ._1tRKRV0z9mHiZb76QCyqGO {
+  order: 2;
+  padding: 0;
+}
+
+.se-video-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 600 var(--se-fs-md)/1.4 var(--se-font);
+  color: var(--se-text);
+}
+
+.se-video-src {
+  font: 500 var(--se-fs-sm)/1.4 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+/*
+ * A run's achievements as rows (feed-groups.js): rarest first, three shown, "N more" for the
+ * rest; each row its icon, name and description. The icon ringed in its tier's colour (Rarity tiers on), a glow when legendary; a secret
+ * one's description blurred until hovered.
+ */
+[data-se-feed-list] [data-se-ach-rank="1"]:not(#se-none) { order: -3; }
+[data-se-feed-list] [data-se-ach-rank="2"]:not(#se-none) { order: -2; }
+[data-se-feed-list] [data-se-ach-rank="3"]:not(#se-none) { order: -1; }
+
+[data-se-feed-list] [data-se-ach-cut]:not(#se-none) {
+  display: none !important;
+}
+
+[data-se-feed-list] [data-se-feed-tier="legendary"] { --se-feed-tone: var(--se-tier-legendary); }
+[data-se-feed-list] [data-se-feed-tier="epic"] { --se-feed-tone: var(--se-tier-epic); }
+[data-se-feed-list] [data-se-feed-tier="rare"] { --se-feed-tone: var(--se-tier-rare); }
+[data-se-feed-list] [data-se-feed-tier="uncommon"] { --se-feed-tone: var(--se-tier-uncommon); }
+[data-se-feed-list] [data-se-feed-tier="common"] { --se-feed-tone: var(--se-tier-common); }
+
+[data-se-feed-list] [data-se-feed-tier] ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none) {
+  box-shadow: 0 0 0 1.5px var(--se-feed-tone) !important;
+}
+
+[data-se-feed-list] [data-se-feed-tier="legendary"] ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none) {
+  box-shadow: 0 0 0 1.5px var(--se-feed-tone), 0 0 16px color-mix(in srgb, var(--se-feed-tone) 45%, transparent) !important;
+}
+
+[data-se-feed-list] [data-se-feed-tier="legendary"] ._39Y01uSRcLiDg5DneTTR0m:not(#se-none) {
+  color: var(--se-feed-tone) !important;
+}
+
+[data-se-feed-list] [data-se-secret]:not(#se-none) {
+  filter: blur(4px);
+  transition: filter var(--se-dur) var(--se-ease);
+}
+
+[data-se-feed-list] ._26QliGU0MSP6WN4r-RtI5q:hover [data-se-secret]:not(#se-none),
+[data-se-feed-list] .PrimaryAchievement:hover [data-se-secret]:not(#se-none) {
+  filter: none;
+}
+
+.se-feed-more {
+  order: 10;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--se-hit);
+  /* Under the achievements' names: the icon, Steam's 8 px round it and the tile's gap */
+  margin-left: calc(36px + var(--se-space-2) + var(--se-space-3));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 600 var(--se-fs-base) var(--se-font);
+  color: var(--se-accent);
+}
+
+.se-feed-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/*
+ * Likes and comments in the feed, as My review's (cards.css): the theme's thumb and bubble at
+ * 16 px with the count, muted, no pill; brighter on hover, the accent once you've liked it.
+ */
+[data-se-feed-list] [data-se-rate-bar]:not(#se-none) {
+  gap: var(--se-space-1) var(--se-space-4);
+  margin-top: 0;
+}
+
+/* The counts close under the entry's content */
+[data-se-sec="activity"] [data-se-feed-list] .EhWKRN0QCGwfB7zcx7DwQ:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] .ActivityCommentThreadMinimized:not(#se-none) {
+  padding-top: var(--se-space-1) !important; /* !important: the feed's 8 px (above, !important) */
+}
+
+[data-se-feed-list] [data-se-rate-bar] > [data-se-rate]:not(#se-none) {
+  gap: var(--se-space-1);
+  height: var(--se-hit);
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: var(--se-text-muted);
+  transition: color var(--se-dur) var(--se-ease);
+}
+
+[data-se-feed-list] [data-se-rate-bar] > [data-se-rate]:hover:not(#se-none) {
+  color: var(--se-text-strong);
+}
+
+[data-se-feed-list] [data-se-rate-bar] > [data-se-rate][data-se-rated]:not(#se-none) {
+  color: var(--se-accent);
+}
+
+[data-se-feed-list] [data-se-rate-bar] [data-se-rate-icon]:not(#se-none) {
+  width: 16px !important;
+  height: 16px !important;
+  background: currentColor;
+}
+
+[data-se-feed-list] [data-se-rate-bar] > [data-se-rate="like"] [data-se-rate-icon]:not(#se-none) {
+  --se-rate-icon: var(--se-icon-thumb);
+}
+
+[data-se-feed-list] [data-se-rate-bar] > [data-se-rate="comment"] [data-se-rate-icon]:not(#se-none) {
+  --se-rate-icon: var(--se-icon-bubble);
+}
+
+[data-se-feed-list] [data-se-rate-bar] [data-se-rate-count]:not(#se-none) {
+  color: inherit !important;
+}
+
+[data-se-feed-list] [data-se-rate-bar] [data-se-rate-count]::after {
+  font: 600 var(--se-fs-sm)/16px var(--se-font);
+}
+
+/* Comments hidden until "Show 3 comments" (feed-groups.js), Steam's "view more" with them */
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-comments=""] ._515RL2DZmyqkYq3yOP_m7:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-comments=""] .Comment:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-comments=""] .FPxfNOUIyMTxA5iyxVWGX:not(#se-none),
+[data-se-sec="activity"] [data-se-feed-list] > [data-se-comments=""] .MakeCommentsVisible:not(#se-none) {
+  display: none !important; /* !important: the comments' own display (activity-comments.css, after this file) */
+}
+
+/* Right after the counts: Steam's "rated by" line (an empty box until someone rates) comes after
+   it, and goes while empty; the bar's rule for its other parts (order 4, a 4 px margin) not on it */
+[data-se-feed-list] [data-se-rate-bar] > .se-feed-comments:not(#se-none) {
+  order: 3;
+  margin-left: 0 !important; /* !important: the bar's other parts' margin (above, !important) */
+}
+
+[data-se-feed-list] [data-se-rate-bar] > ._2lY7z1MtJRmiRJu3ykdYfs:empty:not(#se-none),
+[data-se-feed-list] [data-se-rate-bar] > .RatingDetails:empty:not(#se-none) {
+  display: none !important;
+}
+
+.se-feed-comments {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--se-hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: 600 var(--se-fs-sm) var(--se-font);
+  color: var(--se-accent);
+}
+
+.se-feed-comments:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.se-feed-comments:focus-visible,
+[data-se-feed-list] [data-se-rate-bar] > [data-se-rate]:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+/*
+ * The feed's end (Steam's End of Feed): what the feed held from friends, one quiet centred line
+ * and the day it goes back to under it, over a hairline (feed-groups.js placeFeedEnd); Steam's
+ * rule-text-rule stays when there's nothing from friends to sum up
+ */
+[data-se-sec="activity"] ._3LIdsWmyIgctv5PqN0YTfM[data-se-end-sum]:not(#se-none) {
+  display: block;
+  margin-top: var(--se-space-5);
+  padding-top: var(--se-space-4);
+  box-shadow: inset 0 1px var(--se-divider);
+}
+
+[data-se-end-sum] > ._1AZdyRAiMfrbi_khz7C9rB:not(#se-none),
+[data-se-end-sum] > ._3jmKNZy10zi_ZKGqluFltQ:not(#se-none) {
+  display: none;
+}
+
+.se-feed-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--se-space-1);
+  text-align: center;
+}
+
+.se-feed-end > :first-child {
+  font: 600 var(--se-fs-base) / 1.4 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-feed-end > :last-child {
+  font: var(--se-type-small);
+  color: var(--se-text-faint);
+}

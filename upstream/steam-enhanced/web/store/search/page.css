@@ -7,7 +7,7 @@
  *  - Toolbar: one card with the search field (and the theme's search glyph), Search as the
  *    accent pill and the sort picker; the "titles excluded" notice as a quiet card under it.
  *  - Each result as a card: the capsule rounded, the name over its platforms, then aligned
- *    columns for the release date, the review summary (a tone dot and its words) and the
+ *    columns for the release date, the review score (the shared review chip) and the
  *    shared price chip. Library / wishlist flags ride the capsule.
  *  - Filters as a column of cards: a small caps header with a chevron that turns as the block
  *    folds, check rows that light up on hover, the counts quiet at the end.
@@ -15,15 +15,15 @@
  * search.css is classic and server-rendered, so its classes are stable (SteamTracking
  * store/public/css/v6/search.css); rules use html.se-store-search:not(#se-none) for ID-level
  * weight over it. The shared looks (cards, field, pills, accent pill and chips, checkboxes,
- * menus, the price chip, flags) are shared/ui.css; search/page.js tags the prices and writes
- * each review summary's words.
+ * menus, the price chip, the review chip, flags) are shared/ui.css; search/page.js tags the
+ * prices and puts a review chip in each review summary.
  */
 
 html.se-store-search {
   --se-search-side: 22rem;
   --se-search-cap: 12rem;
   --se-search-col-date: 7.5em;
-  --se-search-col-review: 12em;
+  --se-search-col-review: 17em;
   --se-search-col-price: 11em;
 }
 
@@ -31,7 +31,8 @@ html.se-store-search {
 
 html.se-store-search:not(#se-none) body,
 html.se-store-search:not(#se-none) .responsive_page_template_content,
-html.se-store-search:not(#se-none) :is(.page_header_ctn, .page_content_ctn) {
+html.se-store-search:not(#se-none) .page_header_ctn,
+html.se-store-search:not(#se-none) .page_content_ctn {
   background: var(--se-bg); /* Steam's body.v6 navy and its header band image */
 }
 
@@ -50,7 +51,8 @@ html.se-store-search:not(#se-none) #advsearchform .page_content {
     gap: var(--se-space-6);
   }
 
-  html.se-store-search:not(#se-none) #advsearchform .page_content > :is(.leftcol, .rightcol) {
+  html.se-store-search:not(#se-none) #advsearchform .page_content > .leftcol,
+  html.se-store-search:not(#se-none) #advsearchform .page_content > .rightcol {
     float: none;
     width: auto;
     margin: 0;
@@ -63,7 +65,9 @@ html.se-store-search:not(#se-none) #advsearchform .page_content {
 
 /* ---------- Heading ---------- */
 
+/* margin: Steam's -30px (store.css .page_header_ctn) pulled the toolbar up into the title */
 html.se-store-search:not(#se-none) .page_header_ctn.search {
+  margin-bottom: 0;
   padding-block: var(--se-space-6) var(--se-space-5);
 }
 
@@ -89,7 +93,8 @@ html.se-store-search:not(#se-none) .termcontainer .pagesubheader {
 }
 
 /* A tag's remove button: Steam's sprite gives way to an × in the chip's colour. */
-html.se-store-search:not(#se-none) .termcontainer .searchtag :is(a, .btn_remove) {
+html.se-store-search:not(#se-none) .termcontainer .searchtag a:not(.se-none),
+html.se-store-search:not(#se-none) .termcontainer .searchtag .btn_remove {
   display: inline-block;
   width: var(--se-fs-sm);
   height: var(--se-fs-sm);
@@ -110,7 +115,7 @@ html.se-store-search:not(#se-none) .searchbar {
   gap: var(--se-space-2);
   height: auto;
   margin: 0 0 var(--se-space-3);
-  padding: var(--se-space-2);
+  padding: var(--se-space-2) var(--se-space-4) var(--se-space-2) var(--se-space-2); /* its end level with the rows' prices */
 }
 
 html.se-store-search:not(#se-none) .searchbar > .clear_ctn {
@@ -139,17 +144,17 @@ html.se-store-search:not(#se-none) #term {
   min-width: 0;
 }
 
-html.se-store-search:not(#se-none) #TagSuggest::placeholder {
+html.se-store-search:not(#se-none) #additional_search_options .search_filter_suggest::placeholder {
   color: var(--se-text-faint);
 }
 
-html.se-store-search:not(#se-none) #TagSuggest:hover {
-  box-shadow: var(--se-edge-soft) !important; /* the shared field's ring is !important */
+html.se-store-search:not(#se-none) #additional_search_options .search_filter_suggest:hover {
+  box-shadow: var(--se-field-edge-hover) !important; /* the shared field's ring is !important */
 }
 
-html.se-store-search:not(#se-none) #TagSuggest:focus-visible {
+html.se-store-search:not(#se-none) #additional_search_options .search_filter_suggest:focus-visible {
   outline: var(--se-focus-outline);
-  outline-offset: 0;
+  outline-offset: -2px; /* inside the field: the filter block clips what falls outside; 2px is --se-focus-outline's width */
 }
 
 /* Sort: "Sort by" quiet, then the picker. */
@@ -161,18 +166,15 @@ html.se-store-search:not(#se-none) .sortbox {
   margin: 0;
 }
 
+/* The picker as wide as its button (Steam fixes it at 120px, search.css), so the button ends at the
+   toolbar's padding, level with the notice's settings button under it */
+html.se-store-search:not(#se-none) .sortbox .dselect_container {
+  width: auto;
+}
+
 html.se-store-search:not(#se-none) .sortbox > .label {
   color: var(--se-text-faint);
   font: var(--se-type-label);
-}
-
-html.se-store-search:not(#se-none) #sort_by_trigger::after {
-  content: "";
-  width: var(--se-fs-sm);
-  height: var(--se-fs-sm);
-  background: currentColor;
-  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
-  mask: var(--se-icon-chevron) center / contain no-repeat;
 }
 
 html.se-store-search:not(#se-none) #sort_by_droplist {
@@ -190,8 +192,23 @@ html.se-store-search:not(#se-none) .search_results_filtered_warning {
   gap: var(--se-space-3);
   height: auto;
   margin: 0 0 var(--se-space-3);
-  padding: var(--se-space-2) var(--se-space-2) var(--se-space-2) var(--se-space-4);
+  padding: var(--se-space-2) var(--se-space-4); /* its end level with the rows' prices */
   border: 0;
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+/* Nothing excluded: Steam leaves the notice empty (the card above drew it as a bare strip) and
+   counts the results on their own, below */
+html.se-store-search:not(#se-none) .search_results_filtered_warning:empty {
+  display: none;
+}
+
+/* "420 results match your search.": a quiet line at the notice's inset (Steam's dark band) */
+html.se-store-search:not(#se-none) .search_results .search_results_count {
+  margin: 0 0 var(--se-space-2);
+  padding: var(--se-space-2) var(--se-space-4);
+  background: none;
   color: var(--se-text-muted);
   font: var(--se-type-small);
 }
@@ -200,6 +217,32 @@ html.se-store-search:not(#se-none) .search_results_filtered_warning > div:first-
   flex: 1;
   width: auto;
   padding: 0;
+}
+
+/* Steam's dark band and pale-yellow words on each part (search.css) give way to the card's */
+html.se-store-search:not(#se-none) .search_results_filtered_warning > div {
+  background: none;
+  color: inherit;
+}
+
+/* Its settings button: the shared button (ui-buttons.css) with the theme's settings icon, where
+   Steam's was a background image the button's fill covers */
+/* A square: as tall as the shared button. !important: that button (ui-buttons.css) sets padding
+   with it, at an id's weight (its :is() holds #sort_by_trigger), hence the pad */
+html.se-store-search:not(#se-none) .search_results_filtered_warning .settings_tab:not(#se-none) {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--se-pill-h, var(--se-btn-h));
+  padding: 0 !important;
+}
+
+html.se-store-search:not(#se-none) .search_results_filtered_warning .settings_tab::before {
+  content: "";
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-settings) center / contain no-repeat;
+  mask: var(--se-icon-settings) center / contain no-repeat;
 }
 
 /* ---------- Results ---------- */
@@ -228,6 +271,16 @@ html.se-store-search:not(#se-none) #search_resultsRows > .search_result_row {
   border: 0;
   color: var(--se-text-dim);
   text-decoration: none;
+}
+
+/* The preference filters (Hide items in my library, ignored, on my wishlist): Steam hides the
+   flagged rows (search.css .search_results.hide_owned .ds_owned...), which the row rule above
+   outweighs. */
+html.se-store-search:not(#se-none) .search_results.hide_owned #search_resultsRows > .search_result_row.ds_owned,
+html.se-store-search:not(#se-none) .search_results.hide_ignored #search_resultsRows > .search_result_row.ds_ignored,
+html.se-store-search:not(#se-none) .search_results.hide_ignored #search_resultsRows > .search_result_row.ds_excluded_by_preferences,
+html.se-store-search:not(#se-none) .search_results.hide_wishlist #search_resultsRows > .search_result_row.ds_wishlist {
+  display: none;
 }
 
 /* Hover: a light wash over the card, faded in. */
@@ -272,9 +325,50 @@ html.se-store-search:not(#se-none) .search_result_row:hover .search_capsule img 
   transform: scale(1.04);
 }
 
-/* Steam dims flagged art; the flag alone says it. */
+/* Augmented Steam's banner over the art ("Early Access", .es_overlay): its box is sized to Steam's
+   smaller capsule and placed against the row, and the rule above cropped its picture. Its picture
+   is a whole capsule with the banner in a corner: here three quarters of the capsule each way, in
+   its top-left corner, so the banner is about as big as the corner flags games draw into their own
+   art; its picture uncropped, zooming with the art */
+html.se-store-search:not(#se-none) .search_result_row .search_capsule .es_overlay_container {
+  position: relative;
+  display: block;
+}
+
+html.se-store-search:not(#se-none) .search_result_row .search_capsule .es_overlay {
+  inset: 0 auto auto 0;
+  width: 75%;
+  height: 75%;
+}
+
+html.se-store-search:not(#se-none) .search_result_row .search_capsule .es_overlay img {
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: fill;
+}
+
+/* Steam's own !important dim on a flagged row's art goes: the capsule's fade (below) does it */
 html.se-store-search:not(#se-none) .search_result_row.ds_flagged img {
   opacity: 1 !important; /* overrides Steam's .ds_flagged img !important dim */
+}
+
+/* Steam fades every row's platform icons (search.css); the platforms row has its own quiet (below) */
+html.se-store-search:not(#se-none) .search_result_row .platform_img {
+  opacity: 1;
+}
+
+/* A row in your library or ignored steps back, as Steam's does (search.css fades its capsule and
+   platforms and greys its name); a wishlisted one stays lit. The flag on the capsule stays clear. */
+html.se-store-search:not(#se-none) .search_result_row.ds_flagged:not(.ds_wishlist) .search_capsule {
+  opacity: .35;
+}
+
+html.se-store-search:not(#se-none) .search_result_row.ds_flagged:not(.ds_wishlist) .search_platforms {
+  opacity: .35;
+}
+
+html.se-store-search:not(#se-none) .search_result_row.ds_flagged:not(.ds_wishlist) .search_name .title {
+  color: var(--se-text-faint);
 }
 
 /* Name over platforms, then the aligned columns: date, reviews, price. */
@@ -295,7 +389,11 @@ html.se-store-search:not(#se-none) .search_result_row .responsive_search_name_co
   margin: 0;
 }
 
-html.se-store-search:not(#se-none) .search_result_row :is(.search_name, .search_platforms, .search_released, .search_reviewscore, .search_price_discount_combined) {
+html.se-store-search:not(#se-none) .search_result_row .search_name,
+html.se-store-search:not(#se-none) .search_result_row .search_platforms,
+html.se-store-search:not(#se-none) .search_result_row .search_released,
+html.se-store-search:not(#se-none) .search_result_row .search_reviewscore,
+html.se-store-search:not(#se-none) .search_result_row .search_price_discount_combined {
   float: none;
   width: auto;
   min-width: 0;
@@ -336,55 +434,53 @@ html.se-store-search:not(#se-none) .search_result_row .search_platforms .include
   height: var(--se-space-5);
 }
 
+/* Platform icons: Steam's sprite (white, blurred at high DPI) gives way to the theme's marks as
+   masks in the text colour, the platforms row's quiet over them; SteamOS / Linux is Steam's mark.
+   !important: height, margin, width can come inline from Steam's markup or scripts */
+html.se-store-search:not(#se-none) .search_result_row .platform_img:is(.win, .mac, .linux, .music) {
+  flex: none;
+  width: var(--se-icon-md) !important;
+  height: var(--se-icon-md) !important;
+  margin: 0 !important;
+  background: var(--se-text-dim);
+  -webkit-mask: var(--se-search-platform) center / contain no-repeat;
+  mask: var(--se-search-platform) center / contain no-repeat;
+}
+
+html.se-store-search:not(#se-none) .search_result_row .platform_img.win {
+  --se-search-platform: var(--se-icon-windows);
+}
+
+html.se-store-search:not(#se-none) .search_result_row .platform_img.mac {
+  --se-search-platform: var(--se-icon-apple);
+}
+
+html.se-store-search:not(#se-none) .search_result_row .platform_img.linux {
+  --se-search-platform: var(--se-icon-steam);
+}
+
+html.se-store-search:not(#se-none) .search_result_row .platform_img.music {
+  --se-search-platform: var(--se-icon-music);
+}
+
 html.se-store-search:not(#se-none) .search_result_row .search_released {
   grid-area: date;
   color: var(--se-text-faint);
   font: var(--se-type-small);
 }
 
-/* Review summary: a tone dot, then its words (written by search/page.js from Steam's tooltip). */
+/* Review summary: the shared review chip search/page.js puts in it (shared/ui.css .se-review). */
 html.se-store-search:not(#se-none) .search_result_row .search_reviewscore {
   grid-area: review;
   overflow: hidden;
 }
 
 html.se-store-search:not(#se-none) .search_result_row .search_review_summary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--se-space-2);
+  display: flex;
   max-width: 100%;
   width: auto;
   height: auto;
   background: none;
-  color: var(--se-text-dim);
-  font: var(--se-type-small);
-  white-space: nowrap;
-}
-
-html.se-store-search:not(#se-none) .search_result_row .search_review_summary::before {
-  content: "";
-  flex: none;
-  width: var(--se-space-2);
-  height: var(--se-space-2);
-  border-radius: 50%;
-  background: var(--se-text-faint);
-}
-
-html.se-store-search:not(#se-none) .search_result_row .search_review_summary.positive::before {
-  background: var(--se-accent);
-}
-
-html.se-store-search:not(#se-none) .search_result_row .search_review_summary.mixed::before {
-  background: var(--se-warning);
-}
-
-html.se-store-search:not(#se-none) .search_result_row .search_review_summary.negative::before {
-  background: var(--se-danger);
-}
-
-html.se-store-search:not(#se-none) .search_result_row .se-search-review {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 html.se-store-search:not(#se-none) .search_result_row .search_price_discount_combined {
@@ -407,11 +503,25 @@ html.se-store-search:not(#se-none) .search_result_row .ds_flag {
   z-index: var(--se-z-raised);
 }
 
+/* Folded to its glyph until the row is hovered, then its words, as Steam's (.ds_collapse_flag);
+   a swap, not an animation (its width is layout).
+   !important: the shared flag chip (ui-flags.css) sets width and padding with it */
+html.se-store-search:not(#se-none) .search_result_row.ds_collapse_flag:not(:hover) .ds_flag {
+  width: var(--se-corner-h) !important;
+  padding: 0 calc((var(--se-corner-h) - 1.3em) / 2) !important;
+  text-overflow: clip;
+}
+
+/* Its words pushed past the square's edge: the padding is inside the clip, so they showed there */
+html.se-store-search:not(#se-none) .search_result_row.ds_collapse_flag:not(:hover) .ds_flag::before {
+  margin-inline-end: var(--se-corner-h);
+}
+
 /* Options button: on the capsule's top-right corner. */
 html.se-store-search:not(#se-none) .search_result_row .ds_options,
 html.se-store-search:not(#se-none) .search_result_row:hover > .ds_options {
   top: calc(var(--se-space-2) + var(--se-space-2));
-  inset-inline: calc(var(--se-space-2) + var(--se-search-cap) - var(--se-hit) - var(--se-space-2)) auto;
+  inset-inline: calc(var(--se-space-2) + var(--se-search-cap) - var(--se-corner-h) - var(--se-space-2)) auto;
 }
 
 /* ---------- Filters ---------- */
@@ -479,7 +589,9 @@ html.se-store-search:not(#se-none) #additional_search_options .block_header:acti
 html.se-store-search:not(#se-none) #additional_search_options .block_content {
   margin: var(--se-space-3) 0 0;
   padding: 0;
+  border: 0; /* Augmented Steam frames its block's */
   background: none;
+  box-shadow: none;
 }
 
 html.se-store-search:not(#se-none) #additional_search_options .block_rule {
@@ -488,12 +600,14 @@ html.se-store-search:not(#se-none) #additional_search_options .block_rule {
   background: var(--se-divider);
 }
 
-/* Check rows */
+/* Check rows; a checked row's own fill (search.css .tab_filter_control_row.checked, Steam's blue
+   gradient) gives way: the box's check says it */
 html.se-store-search:not(#se-none) .tab_filter_control_row {
   display: flex;
   align-items: center;
   gap: var(--se-space-1);
   margin: 0;
+  background: none;
 }
 
 html.se-store-search:not(#se-none) .tab_filter_control {
@@ -513,6 +627,9 @@ html.se-store-search:not(#se-none) .tab_filter_control {
 
 html.se-store-search:not(#se-none) .tab_filter_control:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -520,7 +637,10 @@ html.se-store-search:not(#se-none) .tab_filter_control:active {
   transform: scale(var(--se-press-scale));
 }
 
-html.se-store-search:not(#se-none) .tab_filter_label_container {
+/* Augmented Steam's rows (data-clientside) hold box and label in a bare span, Steam's in
+   .tab_filter_label_container */
+html.se-store-search:not(#se-none) .tab_filter_label_container,
+html.se-store-search:not(#se-none) .tab_filter_control[data-clientside] > span {
   flex: 1;
   display: flex;
   align-items: center;
@@ -551,7 +671,9 @@ html.se-store-search:not(#se-none) .tab_filter_control_not {
   place-items: center;
   width: var(--se-hit);
   height: var(--se-hit);
-  border-radius: 50%;
+  margin: 0; /* Steam's 6px around it (search.css) made every tag row 12px taller */
+  color: var(--se-text-faint);
+  border-radius: var(--se-radius-sm); /* the rows' corners */
   opacity: 0;
   cursor: pointer;
   transition: opacity var(--se-dur) var(--se-ease);
@@ -563,10 +685,37 @@ html.se-store-search:not(#se-none) .tab_filter_control_row:is(:hover, :focus-wit
 
 html.se-store-search:not(#se-none) .tab_filter_control_not:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-store-search:not(#se-none) .tab_filter_control_not:active {
   transform: scale(var(--se-press-scale));
+}
+
+/* Its mark: the theme's exclude icon in place of Steam's faint minus image; red once the tag is
+   excluded */
+html.se-store-search:not(#se-none) .tab_filter_control_not img {
+  display: none;
+}
+
+html.se-store-search:not(#se-none) .tab_filter_control_not::before {
+  content: "";
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-exclude) center / contain no-repeat;
+  mask: var(--se-icon-exclude) center / contain no-repeat;
+}
+
+html.se-store-search:not(#se-none) .tab_filter_control_not:hover {
+  color: var(--se-text);
+}
+
+html.se-store-search:not(#se-none) .tab_filter_control_not.checked {
+  opacity: 1;
+  color: var(--se-danger-text);
 }
 
 /* Price range */
@@ -575,19 +724,84 @@ html.se-store-search:not(#se-none) #price_range {
   accent-color: var(--se-accent);
 }
 
+/* Augmented Steam's filters (the extension's block, as-* classes): its check rows are Steam's (above);
+   the review score's two-handle slider in the accent, the counts' and discount's From / To as the
+   shared fields (ui.css) under a small label */
+html.se-store-search:not(#se-none) #additional_search_options .as-double-slider__input {
+  accent-color: var(--se-accent);
+}
+
+html.se-store-search:not(#se-none) #additional_search_options .as-reviews-count-filter,
+html.se-store-search:not(#se-none) #additional_search_options .as-discount-percent-filter {
+  margin-top: var(--se-space-3);
+}
+
+html.se-store-search:not(#se-none) #additional_search_options .as-reviews-count-filter__header,
+html.se-store-search:not(#se-none) #additional_search_options .as-discount-percent-filter__header {
+  margin-bottom: var(--se-space-1);
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-store-search:not(#se-none) #additional_search_options .as-reviews-count-filter__content,
+html.se-store-search:not(#se-none) #additional_search_options .as-discount-percent-filter__content {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  color: var(--se-text-faint);
+}
+
+html.se-store-search:not(#se-none) #additional_search_options input[type="number"] {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  color: var(--se-text);
+  font: var(--se-type-control);
+}
+
+/* Chromium's light up/down spinner goes (the arrow keys still step the value) */
+html.se-store-search:not(#se-none) #additional_search_options input[type="number"]::-webkit-inner-spin-button,
+html.se-store-search:not(#se-none) #additional_search_options input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+html.se-store-search:not(#se-none) #additional_search_options input[type="number"]::placeholder {
+  color: var(--se-text-faint);
+}
+
+html.se-store-search:not(#se-none) #additional_search_options input[type="number"]:hover {
+  box-shadow: var(--se-field-edge-hover) !important; /* the shared field's ring is !important */
+}
+
+html.se-store-search:not(#se-none) #additional_search_options input[type="number"]:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: 0;
+}
+
 html.se-store-search:not(#se-none) .range_display {
   margin-top: var(--se-space-1);
   color: var(--se-text-muted);
   font: var(--se-type-small);
 }
 
-html.se-store-search:not(#se-none) #TagSuggest {
+/* The filter search boxes (tags, languages): the column's width (Steam's 5px side margins ran it past the clipped edge), the
+   field's type; its hint is Steam's own words in the box (.blur), in the placeholder's tone */
+html.se-store-search:not(#se-none) #additional_search_options .search_filter_suggest {
   width: 100%;
-  margin-top: var(--se-space-2);
+  margin: var(--se-space-2) 0 0;
+  color: var(--se-text);
+  font: var(--se-type-control);
+}
+
+html.se-store-search:not(#se-none) #additional_search_options .search_filter_suggest.blur {
+  color: var(--se-text-faint);
+  font-style: normal;
 }
 
 /* "See all", "Learn More": accent text links. */
-html.se-store-search:not(#se-none) #additional_search_options :is(.see_all_expander, #deck_compat_learn_more_btn) {
+:where(html.se-store-search:not(#se-none) #additional_search_options) .see_all_expander:not(#se-none):not(#se-none):not(#se-none):not(se-none),
+html.se-store-search:not(#se-none) #additional_search_options #deck_compat_learn_more_btn {
   display: inline-block;
   margin-top: var(--se-space-2);
   color: var(--se-accent);
@@ -595,15 +809,35 @@ html.se-store-search:not(#se-none) #additional_search_options :is(.see_all_expan
   text-decoration: none;
 }
 
-html.se-store-search:not(#se-none) #additional_search_options :is(.see_all_expander, #deck_compat_learn_more_btn):hover {
+/* "See all": Steam's expand image (icon_expand.png) gives way to the theme's chevron after the words */
+:where(html.se-store-search:not(#se-none) #additional_search_options) .see_all_expander:not(#se-none):not(#se-none):not(#se-none):not(se-none) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  padding: 0;
+  background: none;
+}
+
+:where(html.se-store-search:not(#se-none) #additional_search_options) .see_all_expander:not(#se-none):not(#se-none):not(#se-none):not(se-none)::after {
+  content: "";
+  width: var(--se-fs-sm);
+  height: var(--se-fs-sm);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+}
+
+:where(html.se-store-search:not(#se-none) #additional_search_options) .see_all_expander:not(#se-none):not(#se-none):not(#se-none):not(se-none):hover,
+html.se-store-search:not(#se-none) #additional_search_options #deck_compat_learn_more_btn:hover {
   color: var(--se-accent-hover);
 }
 
-html.se-store-search:not(#se-none) #additional_search_options :is(.see_all_expander, #deck_compat_learn_more_btn):active {
+:where(html.se-store-search:not(#se-none) #additional_search_options) .see_all_expander:not(#se-none):not(#se-none):not(#se-none):not(se-none):active,
+html.se-store-search:not(#se-none) #additional_search_options #deck_compat_learn_more_btn:active {
   transform: scale(var(--se-press-scale));
 }
 
-/* ---------- Narrow results column: the review words go, the dot stays ---------- */
+/* ---------- Narrow results column: the review count goes, its words stay ---------- */
 
 @container (width < 760px) {
   html.se-store-search:not(#se-none) .search_result_row .responsive_search_name_combined {
@@ -613,7 +847,7 @@ html.se-store-search:not(#se-none) #additional_search_options :is(.see_all_expan
       "platforms date   price";
   }
 
-  html.se-store-search:not(#se-none) .search_result_row .se-search-review {
+  html.se-store-search:not(#se-none) .search_result_row .se-review__count {
     display: none;
   }
 }

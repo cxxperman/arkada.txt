@@ -1,5 +1,5 @@
 /*
- * Navigation, part 2 of 4 (window.__seNavParts; client/navigation/title-bar-search.js names the
+ * Navigation, part 4 of 6 (window.__seNavParts; client/navigation/title-bar-search.js names the
  * parts): the game list's header in the title bar (the "Steam Enhanced" lockup with the list's
  * total, the hide-list toggle, back to top), the list's edges and resize handle, the search's
  * place in the title bar, and the avatar's status ring.
@@ -7,13 +7,15 @@
 ((SE) => {
   const ns = window.__seNavParts;
   if (!ns) return;
-  const { C } = SE;
+  const { C, t } = SE;
 
   /*
    * Geometry (the list's edges, the title bar's lockup and status buttons, the view toggles) is
    * read only after something that can move it: a watched box resizing, the window resizing, or
    * a different list, title bar or list state. The rail's pass runs on every class change in
-   * the window; the other passes reuse the last reads, so they force no layout.
+   * the window; the other passes reuse the last reads, so they force no layout. The reads come
+   * from the next rendering (SE.rectsOf, requestGeometry) and run the pass again: made in the
+   * pass, after its own writes, they forced a layout of them (~40-50 ms each at startup).
    */
   let geometryDirty = true;
   let geometryKey = [];
@@ -36,10 +38,11 @@
   };
   let listRect = null;
   let titleMetrics = null;
+  let geometryRead = null; // SE.rectsOf's handle while the rects are on their way
 
   // Game list header metrics and collapse toggle
   const LIST_SELECTOR = `.${C.GameListHomeAndSearch_Container}`;
-  const HIDE_KEY = 'se-list-hidden';
+  const HIDE_KEY = SE.columns.list.hiddenKey;
   const VIEW_COUNT_KEY = 'se-view-count';
   /* The game-type menu's last total, mirrored to storage for the next start */
   let lastViewCount = null;
@@ -47,34 +50,37 @@
   let listToggleBtn;
   // Scroll-to-top tile at the list header's right edge, always shown while the list shows.
   let topBtn;
-  let topScroller = null;
+  /*
+   * The game list's scroller: Steam's react-virtualized list (its library's own, stable class names).
+   * Not whatever in the list fires a scroll: its resize watcher (.resize-triggers' expand and
+   * contract boxes, hidden, list-sized) is kept scrolled on purpose, so one of those was taken and
+   * scrolled to the top instead of the list.
+   */
+  const LIST_SCROLLER = '.ReactVirtualized__List';
   /* Until measured: the rail's width, plus the fixed list width (--se-list-w) */
-  let listLeft = 60;
   let listRight = 410;
   /* The game list's header lockup (the Steam button's face while the list shows) */
   let listBrand;
-  let listBrandWidth = -1;
 
   /* The saved choice. Read once; updates go to memory and storage together */
-  let listHidden = (() => {
-    try {
-      return localStorage.getItem(HIDE_KEY) === '1';
-    } catch {
-      return false;
-    }
-  })();
+  let listHidden = SE.run(() => localStorage.getItem(HIDE_KEY)) === '1'; // unreadable storage: shown
 
   /*
    * Small windows (1000 px and under) hide the list (client/shared/window-fold.js). The
    * toggle shows it there until the window crosses the breakpoint; the saved choice is only
    * changed on a big window, and comes back once the window grows again.
    */
-  const LIST_FOLD_AT = 1000;
-  const listFold = SE.windowFold(LIST_FOLD_AT, markGeometry);
+  const listFold = SE.windowFold(SE.columns.list.foldAt, markGeometry);
 
-  const isListHidden = () => (listFold.small ? !listFold.held : listHidden);
+  const isFoldedAway = () => (listFold.small ? !listFold.held : listHidden);
+  // A search's results are the list: it shows while there's a search, whatever the choice
+  const isListHidden = () => isFoldedAway() && !ns.search.showsResults();
 
   const toggleListHidden = () => {
+    if (ns.search.showsResults()) {
+      ns.search.dismissResults();
+      if (isFoldedAway()) return; // it was only out for the search
+    }
     if (listFold.small) {
       listFold.toggle();
       return;
@@ -82,7 +88,7 @@
     listHidden = !listHidden;
     try {
       localStorage.setItem(HIDE_KEY, listHidden ? '1' : '0');
-    } catch {}
+    } catch { /* storage refused (full or blocked): kept in memory only */ }
   };
 
   // The list's width is --se-list-w in CSS; only its edges are tracked here. Its resize handle
@@ -96,39 +102,16 @@
       return;
     }
     listResize ??= SE.columnResize?.({
-      col: 'list',
-      side: 'right',
-      cssVar: '--se-list-w-user',
-      storageKey: 'se-list-w',
-      label: 'Resize game list',
-      min: 260,
-      max: { px: 560, share: 0.4 },
+      ...SE.columns.list,
+      label: t('Resize game list'),
       // The host it sits on now: Steam remounts the list, and the handle moves with it
       measure: () => listResize.handle.parentElement?.getBoundingClientRect().width || 0,
     });
     if (listResize && listResize.handle.parentElement !== host) host.appendChild(listResize.handle);
   };
 
-  // Scroll doesn't bubble, so this listens in the capture phase and takes whichever
-  // tall scroller inside the list fired (the one scroll-to-top scrolls): no hashed class to
-  // chase for the virtual list. Before any scroll the list is at its top, so none is needed.
-  // Each scroller's height is read once: a read per scroll event forced a layout per event
-  // while the virtual list rebuilt its rows.
-  const tallScroller = new WeakMap();
-  const onListScroll = (event) => {
-    const el = event.target;
-    if (!(el instanceof Element) || el === topScroller) return;
-    let tall = tallScroller.get(el);
-    if (tall === undefined) {
-      tall = !!el.closest(LIST_SELECTOR) && el.clientHeight >= 200;
-      tallScroller.set(el, tall);
-    }
-    if (tall) topScroller = el;
-  };
-
   const applyListEdgeVars = () => {
     for (const el of [listToggleBtn, topBtn, document.querySelector('.se-sidebar-icons')]) {
-      SE.cssVar(el, '--se-list-left', `${listLeft}px`);
       SE.cssVar(el, '--se-list-right', `${listRight}px`);
     }
   };
@@ -140,7 +123,7 @@
    * list shows), drawn over
    * Steam's own button, which title-bar.css stretches to the lockup's width so clicks,
    * hover and the Steam menu stay Steam's. Its width (it follows the font) is measured with the
-   * title bar (measureTitleBar) and written only when it changes.
+   * title bar (requestGeometry) and written only when it changes.
    */
   function placeListBrand(topBar, stat = '') {
     if (!topBar) {
@@ -148,8 +131,7 @@
       return;
     }
     if (!listBrand) {
-      listBrand = document.createElement('span');
-      listBrand.className = 'se-list-brand';
+      listBrand = SE.el('span', 'se-list-brand');
       listBrand.setAttribute('aria-hidden', 'true');
       listBrand.innerHTML =
         '<span class="se-list-brand-mark"></span>' +
@@ -173,25 +155,17 @@
     return changed;
   }
 
+  // SE.chromeVars skips a value it already holds
   function writeListBrandWidth(width) {
-    if (!width || width === listBrandWidth) return;
-    listBrandWidth = width;
-    SE.cssVar(document.body, '--se-list-brand-w', `${width}px`);
+    if (!width) return;
+    SE.chromeVars.set('--se-list-brand-w', `${width}px`);
   }
 
   function totalLibraryGameCount() {
     if (Date.now() - countCache.at < 5000) return countCache.count;
     const apps = SE.global('appStore', (store) => Array.isArray(store.allApps))?.allApps;
     const collections = SE.global('collectionStore');
-    const isHidden = (id) => !!SE.run(() => collections.BIsHidden(id));
-    const count = apps
-      ? apps.filter(
-          app =>
-            (app.app_type === 1 || app.app_type === 1073741824) &&
-            app.visible_in_game_list !== false &&
-            !isHidden(app.appid)
-        ).length
-      : null;
+    const count = apps ? apps.filter((app) => SE.isLibraryGame(app, collections)).length : null;
     countCache = { at: Date.now(), count };
     return count;
   }
@@ -223,17 +197,176 @@
       status = 'online';
     }
     SE.attr(account, 'data-se-status', status || null);
-    // Your name under the avatar (nav-rail.css)
-    SE.attr(account, 'data-se-name', persona?.m_strPlayerName || null);
+    // Under the avatar (nav-rail.css, "Under avatar"): your name, your Steam Wallet's balance
+    // (blurred until pointed at), or both, the name on top. Wallet alone shows the name while
+    // Steam has no balance to show.
+    const mode = SE.settings?.get('avatar-name');
+    const wallet = mode === 'wallet' || mode === 'both' ? walletBalance() : '';
+    const name = persona?.m_strPlayerName || '';
+    SE.attr(account, 'data-se-name', (mode === 'wallet' && wallet ? '' : name) || null);
+    SE.attr(account, 'data-se-wallet', wallet || null);
+    if (persona) rememberEntrance(persona, account);
   }
 
-  function syncGameList() {
-    const hidden = isListHidden();
-    document.body.classList.toggle('se-list-hidden', hidden);
+  /*
+   * What the main window's Logo entrance shows on the next start (client/loader.js reads it under
+   * ENTRANCE_KEY before anything of Steam's has loaded): your name and avatar for its greeting,
+   * your library's and online friends' counts for its status line, and those words in your
+   * language. Looked at every ENTRANCE_EVERY_MS at most, written only when it changed.
+   */
+  const ENTRANCE_KEY = 'se-entrance-who'; // client/loader.js reads it (not 'se-entrance': settings.js takes that one over)
+  const ENTRANCE_EVERY_MS = 10000;
+  let entranceAt = 0;
+  let entranceSaved = SE.run(() => localStorage.getItem(ENTRANCE_KEY)) || '';
 
-    const downloadsList = window.__seDownloads?.library;
-    const list = downloadsList || document.querySelector(LIST_SELECTOR);
-    const topBar = document.querySelector(`.${C.TopBar}`);
+  // Your online friends, or null while Steam's friends list isn't there
+  const onlineFriends = () =>
+    SE.run(() => {
+      // Steam's list, as client/friends/list/friends-list.js reads it
+      const friends = SE.global('g_FriendsUIApp', (app) => app.FriendStore)?.FriendStore?.all_friends;
+      if (!friends) return null;
+      let online = 0;
+      for (const friend of friends) if (friend?.persona?.is_online) online++;
+      return online;
+    }) ?? null;
+  function rememberEntrance(persona, account) {
+    const now = Date.now();
+    if (now - entranceAt < ENTRANCE_EVERY_MS) return;
+    entranceAt = now;
+    // What's saved now, read fresh: early in a start Steam hasn't everything yet (the friends
+    // list comes late), and an empty read must never wipe a good one
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(ENTRANCE_KEY));
+    } catch { /* nothing saved, or unreadable */ }
+    if (!saved || typeof saved !== 'object') saved = {};
+    const keep = (value, last) => value ?? last ?? null;
+    const next = JSON.stringify({
+      name: persona?.m_strPlayerName || saved.name || null,
+      avatar: account?.querySelector('img')?.src || saved.avatar || null,
+      games: keep(lastViewCount ?? totalLibraryGameCount(), saved.games),
+      friends: keep(onlineFriends(), saved.friends),
+      words: {
+        morning: t('Good morning'),
+        afternoon: t('Good afternoon'),
+        evening: t('Good evening'),
+        night: t('Up late'),
+        updated: t('Updated to'),
+        games: t('games'),
+        friends: t('friends online'),
+        anniversary: t('Happy Steam anniversary'),
+        yearOnSteam: t('year on Steam'),
+        yearsOnSteam: t('years on Steam'),
+        sale: t('Steam sale'),
+        wishlistSale: t('wishlist games on sale'),
+      },
+    });
+    if (next === entranceSaved) return;
+    entranceSaved = next;
+    try {
+      localStorage.setItem(ENTRANCE_KEY, next);
+    } catch { /* storage refused (full or blocked): the next start greets without it */ }
+  }
+
+  /*
+   * Special days for the Logo entrance's status line (client/loader.js coverWords), kept under
+   * DAYS_KEY for your account: when you joined Steam (your profile's "member since", read once)
+   * and how many of your wishlist's games are discounted (read every DAYS_EVERY_MS, the first
+   * DAYS_DELAY_MS after the theme loads, so it never adds to a start). The wishlist is read in
+   * batches of WISHLIST_BATCH, at most WISHLIST_MAX games. A failed read keeps the last one.
+   */
+  const DAYS_KEY = 'se-entrance-days';
+  const DAYS_EVERY_MS = 6 * 60 * 60 * 1000;
+  const DAYS_DELAY_MS = 30000;
+  const WISHLIST_MAX = 500;
+  const WISHLIST_BATCH = 100;
+  let daysTimer = 0;
+  let daysOn = false;
+  const selfSteamId = () =>
+    SE.run(() => {
+      const id = SE.global('g_FriendsUIApp')?.FriendStore?.self?.steamid ?? resolveSelfPersona()?.m_steamid;
+      return id?.ConvertTo64BitString?.() || null;
+    }) ||
+    SE.run(() => SE.global('App').m_CurrentUser.strSteamID) ||
+    null;
+  const countryCode = () => SE.run(() => SE.global('App').m_CurrentUser.strCountryCode) || 'US';
+  const readDays = () => {
+    try {
+      const days = JSON.parse(localStorage.getItem(DAYS_KEY));
+      return days && typeof days === 'object' ? days : {};
+    } catch {
+      return {};
+    }
+  };
+  // Your profile's "member since" (its XML; your own reads even when private), as a time
+  async function memberSince(id) {
+    const response = await fetch(`https://steamcommunity.com/profiles/${id}/?xml=1`, { credentials: 'include' });
+    if (!response.ok) return null;
+    const xml = new DOMParser().parseFromString(await response.text(), 'text/xml');
+    const at = Date.parse(xml.querySelector('memberSince')?.textContent?.trim() || '');
+    return Number.isFinite(at) ? at : null;
+  }
+  // Your wishlist's games, and how many of them are discounted now
+  async function wishlistSale(id) {
+    const response = await fetch(`https://api.steampowered.com/IWishlistService/GetWishlist/v1/?steamid=${id}`, { credentials: 'omit' });
+    if (!response.ok) return null;
+    const items = (await response.json())?.response?.items || [];
+    const ids = items.map((item) => item?.appid).filter(Number.isFinite).slice(0, WISHLIST_MAX);
+    let count = 0;
+    for (let i = 0; i < ids.length; i += WISHLIST_BATCH) {
+      const input = {
+        ids: ids.slice(i, i + WISHLIST_BATCH).map((appid) => ({ appid })),
+        context: { language: 'english', country_code: countryCode() },
+        data_request: {},
+      };
+      const prices = await fetch(
+        `https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`,
+        { credentials: 'omit' },
+      );
+      if (!prices.ok) return null;
+      for (const item of (await prices.json())?.response?.store_items || []) {
+        if (item?.best_purchase_option?.discount_pct > 0) count++;
+      }
+    }
+    return { count, total: ids.length, at: Date.now() };
+  }
+  async function rememberDays() {
+    const id = selfSteamId();
+    if (!id) return;
+    const days = readDays();
+    if (days.id !== id) {
+      for (const key of Object.keys(days)) delete days[key];
+      days.id = id;
+    }
+    if (!Number.isFinite(days.since)) {
+      const since = await memberSince(id).catch(() => null);
+      if (since) days.since = since;
+    }
+    const sale = await wishlistSale(id).catch(() => null);
+    if (sale) days.sale = sale;
+    try {
+      localStorage.setItem(DAYS_KEY, JSON.stringify(days));
+    } catch { /* storage refused (full or blocked): the next start shows the usual line */ }
+  }
+  function watchDays() {
+    daysOn = true;
+    clearTimeout(daysTimer);
+    const tick = () => {
+      rememberDays().catch(() => {}).finally(() => {
+        if (daysOn) daysTimer = setTimeout(tick, DAYS_EVERY_MS);
+      });
+    };
+    daysTimer = setTimeout(tick, DAYS_DELAY_MS);
+  }
+
+  let offSettings = null;
+
+  // Steam's current user's balance as it writes it ("$12.40"; empty while unknown)
+  const walletBalance = () =>
+    String(SE.run(() => SE.global('App').GetCurrentUser().strAccountBalance) ?? SE.run(() => SE.global('App').m_CurrentUser.strAccountBalance) ?? '');
+
+  // The list's rect, re-read only when the geometry key or a watched size says it moved
+  function readListGeometry(hidden, downloadsList, list, topBar) {
     watchSize(list);
     watchSize(topBar?.querySelector(`.${C.FocusNavigationRoot_TitleBarControls}`));
 
@@ -241,23 +374,47 @@
     if (key.some((part, i) => part !== geometryKey[i])) {
       geometryKey = key;
       geometryDirty = true;
+      // The list hidden or gone: nothing to wait for
+      if (!list || hidden) listRect = null;
     }
-    const measure = geometryDirty;
-    if (measure) listRect = list && !hidden ? list.getBoundingClientRect() : null;
     const rect = listRect;
     const isVisible = !!rect && rect.width > 0 && rect.height > 0;
     if (isVisible) {
-      listLeft = Math.round(rect.left);
       listRight = Math.round(rect.right);
     }
+    return { isVisible };
+  }
 
-    SE.cssVar(document.body, '--se-list-left', null);
-    SE.cssVar(document.body, '--se-list-right', null);
-    syncListHandle(list, isVisible);
-    if (isVisible !== document.body.hasAttribute('data-se-list')) {
-      document.body.toggleAttribute('data-se-list', isVisible);
+  /*
+   * The list's rect and the title bar's (its lockup, Steam's button, the status buttons), from
+   * the next rendering, then the pass again with them. One read in flight; a change meanwhile
+   * asks again once it lands.
+   */
+  function requestGeometry(list, hidden, topBar) {
+    if (geometryRead) return;
+    geometryDirty = false;
+    const brand = listBrand?.isConnected ? listBrand : null;
+    const steam = topBar?.querySelector(`.${C.RootMenuBar}`) || null;
+    const controls = topBar?.querySelector(`.${C.FocusNavigationRoot_TitleBarControls}`) || null;
+    const parts = [list && !hidden ? list : null, brand, steam, controls];
+    const els = parts.filter(Boolean);
+    if (!els.length) {
+      listRect = null;
+      titleMetrics = null;
+      return;
     }
+    geometryRead = SE.rectsOf(els, (rects) => {
+      geometryRead = null;
+      const rectOf = (el) => (el ? rects[els.indexOf(el)] || null : null);
+      const [listBox, brandBox, steamBox, controlsBox] = parts.map(rectOf);
+      listRect = listBox;
+      titleMetrics = topBar ? titleMetricsOf(brandBox, steamBox, controlsBox) : null;
+      ns.schedule();
+    });
+  }
 
+  // The view's game count on the list header's picker; returns the lockup's stat text
+  function syncListCount(list, isVisible, downloadsList) {
     const picker = list?.querySelector(`.${C.MenuHeader}`);
     let statText = '';
     if (picker) {
@@ -268,10 +425,8 @@
       const viewLabel = (picker.querySelector(`.${C.ViewName}`)?.firstChild?.textContent || '').trim();
 
       if (count === null && lastViewCount === null) {
-        try {
-          const cached = localStorage.getItem(VIEW_COUNT_KEY);
-          if (cached) lastViewCount = Number(cached);
-        } catch {}
+        const cached = SE.run(() => localStorage.getItem(VIEW_COUNT_KEY)); // unreadable: the default stands
+        if (cached) lastViewCount = Number(cached);
       }
       if (count === null) count = lastViewCount;
       if (count === null && viewLabel && viewLabel === gamesViewName()) {
@@ -282,14 +437,14 @@
         statText = count.toLocaleString('en');
       }
     }
+    return statText;
+  }
 
-    const onLibraryRoute = /^\/library/.test(ns.currentRoutePath()) || !!list;
+  function placeListToggle(topBar) {
     if (!listToggleBtn) {
       listToggleBtn = document.createElement('button');
       listToggleBtn.type = 'button';
       listToggleBtn.className = 'se-list-toggle se-sidebar-tip';
-      listToggleBtn.innerHTML =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></svg>';
       listToggleBtn.addEventListener('click', () => {
         toggleListHidden();
         ns.schedule();
@@ -303,63 +458,85 @@
     } else {
       listToggleBtn.remove();
     }
+  }
 
+  function placeTopButton(topBar, onLibraryRoute, isVisible) {
     if (!topBtn) {
       topBtn = document.createElement('button');
       topBtn.type = 'button';
       topBtn.className = 'se-list-top se-sidebar-tip';
-      topBtn.setAttribute('aria-label', 'Scroll to top');
+      topBtn.setAttribute('aria-label', t('Scroll to top'));
       topBtn.addEventListener('click', () => {
         const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-        topScroller?.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+        document.querySelector(`${LIST_SELECTOR} ${LIST_SCROLLER}`)?.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
       });
     }
 
     // The list header's last tile, at the list column's right edge (title-bar.css)
     if (topBar && onLibraryRoute && isVisible) {
       if (topBtn.parentElement !== topBar) topBar.appendChild(topBtn);
-      if (!topScroller?.isConnected) topScroller = null;
     } else {
       topBtn.remove();
     }
+  }
 
-    SE.mark(listToggleBtn, 'aria-label', hidden ? 'Show game list' : 'Hide game list');
+  function syncGameList() {
+    const hidden = isListHidden();
+    document.body.classList.toggle('se-list-hidden', hidden);
+
+    const downloadsList = window.__seDownloads?.library;
+    const list = downloadsList || document.querySelector(LIST_SELECTOR);
+    const topBar = document.querySelector(`.${C.TopBar}`);
+    const { isVisible } = readListGeometry(hidden, downloadsList, list, topBar);
+
+    syncListHandle(list, isVisible);
+    if (isVisible !== document.body.hasAttribute('data-se-list')) {
+      document.body.toggleAttribute('data-se-list', isVisible);
+    }
+
+    const statText = syncListCount(list, isVisible, downloadsList);
+
+    const onLibraryRoute = /^\/library/.test(ns.currentRoutePath()) || !!list;
+    placeListToggle(topBar);
+    placeTopButton(topBar, onLibraryRoute, isVisible);
+
+    SE.mark(listToggleBtn, 'aria-label', hidden ? t('Show game list') : t('Hide game list'));
     SE.mark(listToggleBtn, 'aria-pressed', String(hidden));
     applyListEdgeVars();
     // A new total changes the lockup's width
     const restated = placeListBrand(topBar, statText);
     watchSize(listBrand?.isConnected ? listBrand : null);
-    // One read for the title bar, after every write above; what it decides is written after
-    if (measure || restated) titleMetrics = topBar ? measureTitleBar(topBar) : null;
+    // The geometry to read again (a new total changes the lockup's width): from the next
+    // rendering, after every write above; this pass goes on with the last reads
+    if (restated) geometryDirty = true;
+    if (geometryDirty) requestGeometry(list, hidden, topBar);
     const metrics = titleMetrics;
     writeListBrandWidth(metrics?.brandWidth);
     syncTitleBar(metrics, isVisible);
-    // After the search's place is set: the toggles line up with its views slot
+    // The toggles go in the search's views slot (title-bar.css places it); over a Store or Community
+    // page they don't show, and a slot kept for them would hold Ctrl+K away from Filters
     const views = list?.querySelector(`.${C.CheckboxWithImage}`)?.parentElement?.parentElement;
-    ns.search.syncViews(isVisible && !downloadsList ? views : null, measure || restated);
-    geometryDirty = false;
+    ns.search.syncViews(isVisible && !downloadsList && !SE.browserShown() ? views : null);
   }
 
   /*
    * The search's place, measured: the middle of the title bar between what the list header
    * holds (the game list's column, or the Steam button) and the status
-   * buttons, centred when there is room. Written only when it changes, on <body>: the
-   * game-type chip and Steam's Filters panel, inside the list, line up with it.
+   * buttons, centred when there is room. Written only when it changes, for the title bar and
+   * the list's header (SE.chromeVars): the game-type chip and Steam's Filters panel, inside the
+   * list, line up with it.
    */
   const TITLE_GAP = 12;
   const SEARCH_MIN = 240;
   const SEARCH_MAX = 600;
-  let titleKey = '';
 
   /*
-   * The title bar's reads, together: the lockup, and the status buttons. Steam's button sits
-   * under the lockup at its width (title-bar.css), so it's measured only when the lockup isn't
-   * (its width would be the one about to change).
+   * The title bar's measures, from the lockup's, Steam's button's and the status buttons' rects
+   * (requestGeometry). Steam's button sits under the lockup at its width (title-bar.css), so it
+   * counts only when the lockup doesn't.
    */
-  function measureTitleBar(topBar) {
-    const brand = listBrand?.isConnected ? listBrand.getBoundingClientRect() : null;
-    const steam = brand?.width ? null : topBar.querySelector(`.${C.RootMenuBar}`)?.getBoundingClientRect();
-    const controls = topBar.querySelector(`.${C.FocusNavigationRoot_TitleBarControls}`)?.getBoundingClientRect();
+  function titleMetricsOf(brand, steamBox, controls) {
+    const steam = brand?.width ? null : steamBox;
     return {
       brandWidth: brand?.width ? Math.ceil(brand.width) : 0,
       left: brand?.width ? brand.right : steam?.width ? steam.right : 0,
@@ -369,11 +546,8 @@
 
   function syncTitleBar(metrics, listVisible) {
     if (!metrics) {
-      if (titleKey) {
-        titleKey = '';
-        SE.cssVar(document.body, '--se-title-search-x', null);
-        SE.cssVar(document.body, '--se-title-search-w', null);
-      }
+      SE.chromeVars.set('--se-title-search-x', null);
+      SE.chromeVars.set('--se-title-search-w', null);
       return;
     }
     const start = listVisible ? listRight : metrics.left;
@@ -384,11 +558,8 @@
       Math.max(start + TITLE_GAP, Math.min((innerWidth - width) / 2, end - TITLE_GAP - width))
     );
 
-    const key = `${x}|${width}`;
-    if (key === titleKey) return;
-    titleKey = key;
-    SE.cssVar(document.body, '--se-title-search-x', `${x}px`);
-    SE.cssVar(document.body, '--se-title-search-w', `${width}px`);
+    SE.chromeVars.set('--se-title-search-x', `${x}px`);
+    SE.chromeVars.set('--se-title-search-w', `${width}px`);
   }
 
   /* The game-type menu's total, from its rows (client/navigation/title-bar-tips.js) */
@@ -397,20 +568,24 @@
     lastViewCount = total;
     try {
       localStorage.setItem(VIEW_COUNT_KEY, String(total));
-    } catch {}
+    } catch { /* storage refused (full or blocked): kept in memory only */ }
     ns.schedule();
   }
 
   function cleanup() {
     geometryDirty = true;
+    geometryRead?.cancel();
+    geometryRead = null;
     syncTitleBar(null, false);
     placeListBrand(null);
-    listBrandWidth = -1;
-    SE.cssVar(document.body, '--se-list-brand-w', null);
+    SE.chromeVars.set('--se-list-brand-w', null);
     listToggleBtn?.remove();
     topBtn?.remove();
     listResize?.handle.remove();
-    topScroller = null;
+    SE.cssVar(document.querySelector('.se-sidebar-icons'), '--se-list-right', null);
+    const account = document.querySelector(`.${C.FocusNavigationRoot_TitleBarControls} .${C.AccountMenu}`);
+    for (const name of ['data-se-status', 'data-se-name', 'data-se-wallet']) SE.attr(account, name, null);
+    SE.attr(document.querySelector(`${LIST_SELECTOR} .${C.MenuHeader}`), 'data-se-count', null);
     document.body?.classList.remove('se-list-hidden');
     document.body?.removeAttribute('data-se-list');
   }
@@ -423,16 +598,20 @@
     },
     setViewCount,
     cleanup,
-    markGeometry,
     start() {
       addEventListener('resize', markGeometry);
-      document.addEventListener('scroll', onListScroll, { capture: true, passive: true });
+      // "Under avatar" switched (name or wallet): the label changes at once, not on the next pass
+      offSettings ??= SE.settings?.on(() => syncAccountStatus()) || null;
+      if (SE.settings?.get('startup') === 'sparks') watchDays(); // the Logo entrance's status line
     },
     destroy() {
+      offSettings?.();
+      offSettings = null;
+      daysOn = false;
+      clearTimeout(daysTimer);
       sizeObserver?.disconnect();
       watchedSizes.clear();
       removeEventListener('resize', markGeometry);
-      document.removeEventListener('scroll', onListScroll, { capture: true });
       cleanup();
       listFold.destroy();
       listResize?.destroy();

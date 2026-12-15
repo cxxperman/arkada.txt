@@ -1,0 +1,174 @@
+/*
+ * Steam Hardware & Software Survey (/hwsurvey/ and its pages): Steam's tables and charts, the
+ * theme's look.
+ *
+ *   - Page: the theme's page colour, the title in the theme's heading type.
+ *   - Tables: the stats blocks as cards, rows striped in the theme's surfaces, the hovered and
+ *     open rows lit; column headers as labels; rises and falls in the theme's status colours.
+ *   - Charts: their boxes on the theme's surface, captions and legends in the theme's type.
+ *
+ * Classes are Steam's (SteamTracking: store.steampowered.com/public/css/styles_hwsurvey.css).
+ * Rules use html.se-store-hwsurvey:not(#se-none) for ID-level weight over Steam's sheets.
+ */
+
+html.se-store-hwsurvey:not(#se-none) body {
+  background: var(--se-bg);
+}
+
+html.se-store-hwsurvey:not(#se-none) #hws_ctn h1 {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading-lg);
+}
+
+html.se-store-hwsurvey:not(#se-none) p.blurb,
+html.se-store-hwsurvey:not(#se-none) p.blurb2,
+html.se-store-hwsurvey:not(#se-none) .h1subtext {
+  color: var(--se-text-muted);
+  font: var(--se-type-body-lg);
+}
+
+html.se-store-hwsurvey:not(#se-none) #hws_header,
+html.se-store-hwsurvey:not(#se-none) #hws_footer {
+  background: none;
+}
+
+/* ---------- Tables ---------- */
+
+html.se-store-hwsurvey:not(#se-none) #main_stats,
+html.se-store-hwsurvey:not(#se-none) #sub_stats {
+  overflow: hidden;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-hwsurvey:not(#se-none) #main_stats_header {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-store-hwsurvey:not(#se-none) .col_header {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+}
+
+html.se-store-hwsurvey:not(#se-none) .stats_row,
+html.se-store-hwsurvey:not(#se-none) .substats_row {
+  color: var(--se-text-muted);
+}
+
+html.se-store-hwsurvey:not(#se-none) .row_0 {
+  background-color: transparent;
+}
+
+html.se-store-hwsurvey:not(#se-none) .row_1 {
+  background-color: var(--se-surface-2);
+}
+
+html.se-store-hwsurvey:not(#se-none) .stats_row:hover,
+html.se-store-hwsurvey:not(#se-none) .stats_row_on:hover {
+  background-color: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+html.se-store-hwsurvey:not(#se-none) .stats_row_on {
+  background-color: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+/* Steam paints the row's links black (they sit on its light rows of old) */
+html.se-store-hwsurvey:not(#se-none) .stats_row a,
+html.se-store-hwsurvey:not(#se-none) .stats_row_on a {
+  color: inherit;
+}
+
+html.se-store-hwsurvey:not(#se-none) .stats_row_details {
+  border-top: 0;
+  background: var(--se-surface-2);
+}
+
+html.se-store-hwsurvey:not(#se-none) .stats_row_details .stats_col_mid,
+html.se-store-hwsurvey:not(#se-none) .stats_row_details .stats_col_right,
+html.se-store-hwsurvey:not(#se-none) .stats_row_details .stats_col_right2 {
+  border-bottom-color: var(--se-divider);
+}
+
+html.se-store-hwsurvey:not(#se-none) .row_details,
+html.se-store-hwsurvey:not(#se-none) .appdata_row,
+html.se-store-hwsurvey:not(#se-none) #softwareNote {
+  color: var(--se-text-faint);
+}
+
+html.se-store-hwsurvey:not(#se-none) .data_row {
+  color: var(--se-text);
+}
+
+html.se-store-hwsurvey:not(#se-none) .stat_increase {
+  color: var(--se-success);
+}
+
+html.se-store-hwsurvey:not(#se-none) .stat_decrease {
+  color: var(--se-danger);
+}
+
+/* ---------- Charts ---------- */
+
+html.se-store-hwsurvey:not(#se-none) .graph_holder {
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+}
+
+html.se-store-hwsurvey:not(#se-none) .graph_title {
+  border-radius: var(--se-radius-sm);
+  background: none;
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+}
+
+html.se-store-hwsurvey:not(#se-none) .chartdiv {
+  background-color: transparent;
+}
+
+html.se-store-hwsurvey:not(#se-none) .chartCaption {
+  color: var(--se-text-strong);
+  font: var(--se-type-control);
+}
+
+html.se-store-hwsurvey:not(#se-none) .chartRange,
+html.se-store-hwsurvey:not(#se-none) .legendText {
+  color: var(--se-text-faint);
+}
+
+html.se-store-hwsurvey:not(#se-none) .chartInfoLink {
+  color: var(--se-accent);
+}
+
+/* ---------- Back link and platform menu ---------- */
+
+html.se-store-hwsurvey:not(#se-none) a.backLink {
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-type-control);
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-hwsurvey:not(#se-none) a.backLink:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+html.se-store-hwsurvey:not(#se-none) .popup_block {
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+}

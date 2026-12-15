@@ -9,7 +9,8 @@
  *     responsive menu finds its box intact.
  *   - Type chips: each event card gets one ("Purchase", "Review", "Workshop"...). Steam wraps
  *     each event in a per-type panel (.blotter_workshopitempublished...); matched by class
- *     prefix, first match wins, unlisted types get none.
+ *     prefix, first match wins, unlisted types get none. It closes the author row, or a daily
+ *     roll-up's first line.
  *   - Wide art: workshop previews are sized for Steam's 200px thumbnail (?imw=200&imh=150...).
  *     Shown full-width here, they're asked for at feed width instead. Restored on destroy.
  *   - "+N" tiles: the "+2" Steam ends a long purchase with gets [data-se-more] (found by its
@@ -24,21 +25,22 @@
 (() => {
   'use strict';
   const web = window.__seWeb;
+  const { t } = web.dom;
 
   const WIDE = '(min-width: 911px)';
   const ART_WIDTH = 1520; // the feed's width at 2x
   const ART_HEIGHT = 1120;
 
   const KINDS = [
-    ['blotter_gamepurchase', 'purchase', 'Purchase'],
-    ['blotter_recommendation', 'review', 'Review'],
-    ['blotter_screenshot', 'screenshot', 'Screenshot'],
-    ['blotter_video', 'video', 'Video'],
-    ['blotter_workshopitem', 'workshop', 'Workshop'],
-    ['blotter_userstats', 'achievement', 'Achievements'],
-    ['blotter_userstatus', 'status', 'Status'],
-    ['blotter_group', 'group', 'Group'],
-    ['blotter_daily_rollup', 'rollup', 'Activity'],
+    ['blotter_gamepurchase', 'purchase', t('Purchase')],
+    ['blotter_recommendation', 'review', t('Review')],
+    ['blotter_screenshot', 'screenshot', t('Screenshot')],
+    ['blotter_video', 'video', t('Video')],
+    ['blotter_workshopitem', 'workshop', t('Workshop')],
+    ['blotter_userstats', 'achievement', t('Achievements')],
+    ['blotter_userstatus', 'status', t('Status')],
+    ['blotter_group', 'group', t('Group')],
+    ['blotter_daily_rollup', 'rollup', t('Activity')],
   ];
 
   web.define(async (dom) => {
@@ -48,9 +50,9 @@
 
     /* ---------- Rails ---------- */
 
-    const rail = el('aside', { class: 'se-activity-rail', 'aria-label': 'Your shortcuts' });
-    const side = el('aside', { class: 'se-activity-side', 'aria-label': 'Friends and events' });
-    const friends = el('section', { class: 'se-activity-friends', 'aria-label': 'Friends in-game' });
+    const rail = el('aside', { class: 'se-activity-rail', 'aria-label': t('Your shortcuts') });
+    const side = el('aside', { class: 'se-activity-side', 'aria-label': t('Friends and events') });
+    const friends = el('section', { class: 'se-activity-friends', 'aria-label': t('Friends in-game') });
     const moves = []; // [node, comment holding its place], in move order
     const wide = window.matchMedia(WIDE);
 
@@ -116,7 +118,8 @@
         mark(block, 'data-se-kind', kind?.[1] ?? '');
         if (!kind) continue;
         const chip = el('span', { class: 'se-activity-kind', 'data-se-kind': kind[1], text: kind[2] });
-        const author = block.querySelector('.blotter_author_block');
+        // The author row, or a daily roll-up's first line (it has no author row)
+        const author = block.querySelector('.blotter_author_block, .blotter_daily_rollup_line');
         if (author) author.append(chip);
         else block.prepend(chip);
         chips.add(chip);
@@ -194,8 +197,12 @@
     // so it's found by its text.
     const MORE = /^\+\s?\d+$/;
 
+    // Nodes already read: the feed only grows, so each node's text is checked once.
+    const checked = new WeakSet();
     const tagMore = () => {
       for (const node of document.querySelectorAll('.blotter_gamepurchase_content :is(div, span, a):not([data-se-more])')) {
+        if (checked.has(node)) continue;
+        checked.add(node);
         if (node.childElementCount || !MORE.test(node.textContent.trim())) continue;
         mark(node, 'data-se-more');
       }

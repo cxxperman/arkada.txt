@@ -1,0 +1,481 @@
+/*
+ * A bundle's or package's page (/bundle/<id>, /sub/<id>): the name, the header art, the items it
+ * holds, the purchase boxes, the right-column details and features cards, and the recommendations
+ * shelf at the foot. Steam's two-column layout, the theme's look:
+ *
+ *   - Page: the theme's page colour (Steam's generated blurred wash hidden), breadcrumbs quiet
+ *     above the display heading, the header art rounded on a card surface.
+ *   - Left column: the purchase boxes, deal strips and totals (shared/purchase.*,
+ *     compat/augmented-steam/purchase.*); the included games in a card of item rows
+ *     (shared/item-row.css) at native 184×69 capsule size; any bundle description as a card.
+ *   - Right column: aligned to the header art's top edge, each Steam or extension block as a card
+ *     matching a game page's right column (app/side.css): Package Details (aligned label column,
+ *     rating descriptors, link chips) and Features (shared/features.css rows in two columns over
+ *     notices and the package disclaimer).
+ *   - Foot: "More like this" as a shared shelf (shared/rows.*).
+ *
+ * Classes are Steam's (SteamTracking: store.steampowered.com/public/css/v6/game.css, store.css).
+ * Rules use html.se-store-package:not(#se-none) for ID-level weight over Steam's sheets.
+ */
+
+/* ---------- Page ---------- */
+
+/* !important: Steam's own rules (game_gamepad.css, game_mob.css) and inline style on
+   .game_page_background set background-image and display */
+html.se-store-package:not(#se-none) body,
+html.se-store-package:not(#se-none) .game_page_background {
+  background-color: var(--se-bg) !important;
+  background-image: none !important;
+}
+
+html.se-store-package:not(#se-none) .game_page_background_ctn {
+  display: none !important;
+}
+
+html.se-store-package:not(#se-none) .page_title_area {
+  margin: 0 0 var(--se-space-4);
+  padding-top: var(--se-space-4);
+}
+
+html.se-store-package:not(#se-none) .breadcrumbs {
+  margin: 0 0 var(--se-space-1);
+  padding: 0;
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-store-package:not(#se-none) .breadcrumbs a {
+  color: var(--se-text-muted);
+  font: inherit;
+  text-decoration: none;
+  transition: color var(--se-dur);
+}
+
+html.se-store-package:not(#se-none) .breadcrumbs a:hover {
+  color: var(--se-text);
+}
+
+html.se-store-package:not(#se-none) .pageheader,
+html.se-store-package:not(#se-none) .apphub_AppName {
+  margin: 0;
+  color: var(--se-text-strong);
+  font: var(--se-type-heading-lg);
+  letter-spacing: -.01em;
+  text-shadow: none;
+}
+
+html.se-store-package:not(#se-none) .bundle_label {
+  color: var(--se-accent);
+  font: var(--se-type-title);
+}
+
+html.se-store-package:not(#se-none) .bundle_label .bundle_label_tooltip {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+/* ---------- Left column: header art, purchase boxes, included items, totals ---------- */
+
+html.se-store-package:not(#se-none) #package_header_container {
+  margin: 0 0 var(--se-space-4);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  backdrop-filter: none;
+}
+
+html.se-store-package:not(#se-none) img.package_header {
+  display: block;
+}
+
+html.se-store-package:not(#se-none) .game_area_purchase_game:not(:has(+ .se-deal-strip)),
+html.se-store-package:not(#se-none) .game_area_purchase_game_wrapper,
+html.se-store-package:not(#se-none) .se-deal-strip {
+  margin-bottom: var(--se-space-4);
+}
+
+html.se-store-package:not(#se-none) .game_area_purchase_game_wrapper > .game_area_purchase_game,
+html.se-store-package:not(#se-none) .game_area_purchase_game_wrapper > .se-deal-strip {
+  margin-bottom: 0;
+}
+
+/* "Items included in this package" (its type is shared/ui.css's Section titles) */
+html.se-store-package:not(#se-none) .leftcol > h2 {
+  margin: var(--se-space-6) 0 var(--se-space-3);
+}
+
+/* The items list as a card, matching Explore's and the front page's tab lists; standalone
+   .bundle_package_item rows outside a list container get a card each. */
+html.se-store-package:not(#se-none) .package_landing_page_item_list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-1);
+  margin: 0 0 var(--se-space-4);
+  padding: var(--se-space-2);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-package:not(#se-none) :not(.package_landing_page_item_list) > .bundle_package_item {
+  margin: 0 0 var(--se-space-2);
+  padding: var(--se-space-1);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-package:not(#se-none) :not(.package_landing_page_item_list) > .bundle_package_item:not(:has(+ .bundle_package_item)) {
+  margin-bottom: var(--se-space-4);
+}
+
+/* Native 184×69 capsule width: crisp art and room for the "IN LIBRARY" flag without ellipsis */
+html.se-store-package:not(#se-none) .tab_item {
+  --se-item-art-w: 184px;
+}
+
+/* Steam's link lies over the whole row: under the art's "•••" button, over the rest */
+html.se-store-package:not(#se-none) .tab_item_overlay {
+  --se-focus-offset: -2px;
+  z-index: var(--se-z-raised);
+  border-radius: inherit;
+}
+
+html.se-store-package:not(#se-none) .tab_item_overlay img {
+  height: 100%;
+  border: 0;
+}
+
+html.se-store-package:not(#se-none) .tab_item .ds_flag {
+  pointer-events: none; /* above that link */
+}
+
+/* A set's item you already own: struck through, faint */
+html.se-store-package:not(#se-none) .bundle_package_item.complete_the_set .tab_item.ds_owned .discount_final_price {
+  color: var(--se-text-faint);
+}
+
+html.se-store-package:not(#se-none) .package_totals_area {
+  margin: 0 0 var(--se-space-4);
+}
+
+/* "About this bundle" (.game_page_autocollapse_ctn / .bundle_description), as a game page's
+   reading cards (app/about.css) */
+html.se-store-package:not(#se-none) .game_description_column > .game_page_autocollapse_ctn,
+html.se-store-package:not(#se-none) .game_description_column > .game_area_description.bundle_description {
+  position: relative;
+  margin: 0 0 var(--se-space-4);
+  padding: var(--se-space-5) var(--se-card-pad);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-md);
+  line-height: 1.6;
+}
+
+html.se-store-package:not(#se-none) .game_description_column > .game_page_autocollapse_ctn .game_area_description {
+  margin: 0;
+  padding: 0;
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-md);
+  line-height: 1.6;
+}
+
+html.se-store-package:not(#se-none) .game_description_column > .game_page_autocollapse_ctn h2,
+html.se-store-package:not(#se-none) .game_description_column > .game_area_description.bundle_description h2 {
+  margin: 0 0 var(--se-space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--se-white);
+  font: 800 var(--se-fs-xl) / 1.2 var(--se-font);
+  letter-spacing: -.01em;
+  text-transform: none;
+}
+
+html.se-store-package:not(#se-none) .game_description_column > .game_page_autocollapse_ctn > .game_page_autocollapse_fade {
+  position: absolute !important; /* !important: Steam's own band under the section */
+  inset: auto 0 0 !important;
+  display: flex !important;
+  align-items: flex-end;
+  justify-content: center;
+  width: auto !important;
+  height: 120px !important;
+  margin: 0 !important;
+  padding: 0 0 var(--se-space-5) !important;
+  border: 0 !important;
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
+  background: linear-gradient(transparent, var(--se-card-bg) 65%) !important;
+}
+
+html.se-store-package:not(#se-none) .game_description_column > .game_page_autocollapse_ctn:not(.collapsed) > .game_page_autocollapse_fade {
+  display: none !important;
+}
+
+html.se-store-package:not(#se-none) .game_description_column > .game_page_autocollapse_ctn .game_page_autocollapse_readmore {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  height: var(--se-btn-h) !important;
+  margin: 0 !important;
+  padding: var(--se-btn-pad) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg) !important;
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important;
+  font: var(--se-btn-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  cursor: pointer;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-package:not(#se-none) .game_description_column > .game_page_autocollapse_ctn .game_page_autocollapse_readmore:hover {
+  background: var(--se-btn-bg-hover) !important;
+  color: var(--se-btn-color-hover) !important;
+}
+
+/* ---------- Right column: cards (Other sites, Package Details, Features) ---------- */
+
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data {
+  margin-top: 0;
+  overflow: visible;
+}
+
+@media screen and (max-width: 910px) {
+  html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data {
+    margin-top: var(--se-space-4);
+  }
+}
+
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data > .block,
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data > .appPage,
+html.se-store-package:not(#se-none) #responsive_apppage_details_left_ctn > .block,
+html.se-store-package:not(#se-none) #responsive_apppage_details_right_ctn > .block,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .package_info_block {
+  box-sizing: border-box;
+  margin: 0 0 var(--se-space-4);
+  padding: var(--se-space-5) var(--se-card-pad);
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  backdrop-filter: none;
+  color: var(--se-text);
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block_content,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block_content_inner,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .details_block,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .package_info_block_content {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Card headings, matching app/side.css */
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block_header {
+  margin: 0 0 var(--se-space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block_header h4,
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data > .appPage::before,
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data > .block:has(> a.action_btn[href*="steamdb.info"])::before,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right:not(:has(> .block_header))::before {
+  margin: 0;
+  padding: 0;
+  color: var(--se-white);
+  font: 800 var(--se-fs-xl) / 1 var(--se-font);
+  letter-spacing: -.01em;
+  text-transform: none;
+  text-box: trim-both cap alphabetic;
+}
+
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data > .appPage::before,
+html.se-store-package:not(#se-none) .page_content > .rightcol.game_meta_data > .block:has(> a.action_btn[href*="steamdb.info"])::before,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right:not(:has(> .block_header))::before {
+  margin-bottom: var(--se-space-3);
+}
+
+/* ---------- Package Details: Title, Genre, Developer, Publisher, Languages, Content, Links ---------- */
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.game_details .details_block > p {
+  margin: 0;
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-base);
+  line-height: 1.9;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.game_details .details_block b {
+  display: inline-block;
+  min-width: 112px;
+  color: var(--se-text-muted);
+  font-weight: 600;
+  text-transform: none;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.game_details .details_block a:not(.linkbar) {
+  color: var(--se-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.game_details .language_list {
+  display: flex;
+  align-items: baseline;
+  margin-top: var(--se-space-half);
+  line-height: 1.55;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.game_details .language_list > b {
+  flex: 0 0 112px;
+}
+
+/* Age rating and content descriptors (.game_rating_area, gameratingblock.css) */
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .game_rating_area:empty {
+  display: none;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .game_rating_area:has(img, svg, a, p) {
+  margin-top: var(--se-space-4);
+  padding-top: var(--se-space-4);
+  border-top: 1px solid var(--se-divider);
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .game_rating_area .block {
+  margin: 0;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+}
+
+/* !important: Steam hides .ratings_title on desktop or inline (app/side.css) */
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .game_rating_area .ratings_title {
+  display: block !important;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .game_rating_area .ratings_title,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .game_rating_area > div > div:first-child:not(:has(*)) {
+  margin: 0 0 var(--se-space-2);
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+  text-transform: none;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .game_rating_area p {
+  margin: 0;
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-base);
+  line-height: 1.5;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .game_rating_area p:first-child {
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+}
+
+/* Links in the right column (#game_area_media_list a.linkbar, a.action_btn): shared chips */
+html.se-store-package:not(#se-none) #game_area_media_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+  margin: var(--se-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.se-store-package:not(#se-none) #game_area_media_list:empty {
+  display: none;
+}
+
+/* No display on a.linkbar: Augmented Steam hides duplicate .linkbar_steamdb links through it. */
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.linkbar,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.action_btn {
+  height: var(--se-chip-h);
+  margin: 0;
+  padding: var(--se-chip-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim);
+  font: var(--se-chip-font);
+  line-height: var(--se-chip-h);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.action_btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.linkbar:hover,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.action_btn:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+  text-decoration: none;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.action_btn > span {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data a.linkbar img {
+  display: none;
+}
+
+/* ---------- Features (.block.responsive_apppage_details_right; rows in shared/features.css) ---------- */
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right:not(:has(> .block_header))::before {
+  content: var(--se-t-features, "Features");
+  display: block;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right .details_block.game_details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--se-space-half) var(--se-space-3);
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right .DRM_notice,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right .VR_warning,
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right .anticheat_nonkernel_notice {
+  grid-column: 1 / -1;
+  margin-top: var(--se-space-2);
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right .details_block.game_details > br {
+  display: none;
+}
+
+html.se-store-package:not(#se-none) .rightcol.game_meta_data .block.responsive_apppage_details_right .details_block.game_details > i {
+  grid-column: 1 / -1;
+  margin-top: var(--se-space-2);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+  font-style: normal;
+  line-height: 1.45;
+}
+
+/* ---------- Foot: "More like this" shelf (shared/rows.*) ---------- */
+
+html.se-store-package:not(#se-none) .related_items_ctn {
+  margin-top: 0;
+  padding: 0 0 var(--se-space-7);
+}

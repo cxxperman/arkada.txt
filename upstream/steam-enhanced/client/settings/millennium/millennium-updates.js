@@ -58,7 +58,7 @@
     const millCard = cards.find((c) => /^Millennium@/.test(nameOf(c.update?.name)));
     rows.push({
       kind: 'core',
-      label: 'Loads your theme and plugins',
+      label: SE.t('Loads your theme and plugins'),
       name: 'Millennium',
       version: versionText(core?.version),
       update: Boolean(mill?.hasUpdate),
@@ -73,7 +73,7 @@
       const up = themeUpdates.find((t) => t.native === activeNative);
       rows.push({
         kind: 'theme',
-        label: 'Theme in use',
+        label: SE.t('Theme in use'),
         name: active.data?.name || activeNative,
         version: versionText(active.data?.version),
         update: Boolean(up),
@@ -83,7 +83,7 @@
     }
     for (const t of themeUpdates) {
       if (t.native === activeNative) continue;
-      rows.push({ kind: 'theme', label: 'Theme', name: t.name, version: '', update: true, note: t.message, card: byName(t.name) });
+      rows.push({ kind: 'theme', label: SE.t('Theme'), name: t.name, version: '', update: true, note: t.message, card: byName(t.name) });
     }
 
     const pluginUpdates = Array.isArray(ctx?.pluginUpdates) ? ctx.pluginUpdates : [];
@@ -94,7 +94,7 @@
       seen.add(name);
       rows.push({
         kind: 'plugin',
-        label: 'Plugin',
+        label: SE.t('Plugin'),
         name,
         version: '',
         update: Boolean(p.hasUpdate),
@@ -117,18 +117,18 @@
     let action = '';
     const card = r.card;
     if (waiting) {
-      state = '<span class="se-mchip" data-tone="muted">Checking…</span>';
+      state = `<span class="se-mchip" data-tone="muted">${esc(SE.t('Checking…'))}</span>`;
     } else if (card?.disabled) {
-      state = `<span class="se-mchip" data-tone="ok">${icon('check')}Restart to finish</span>`;
+      state = `<span class="se-mchip" data-tone="ok">${icon('check')}${esc(SE.t('Restart to finish'))}</span>`;
     } else if (r.update) {
-      state = `<span class="se-mchip" data-tone="accent">${icon('download')}${r.to ? `${esc(r.to)} available` : 'Update available'}</span>`;
+      state = `<span class="se-mchip" data-tone="accent">${icon('download')}${esc(r.to ? SE.t('{version} available', { version: r.to }) : SE.t('Update available'))}</span>`;
       action = card?.isUpdating
-        ? `<button type="button" class="se-mbtn" data-size="sm" disabled><span class="se-mspin se-spin-arc" aria-hidden="true"></span>${esc(card.statusText || 'Updating…')}</button>`
+        ? `<button type="button" class="se-mbtn" data-size="sm" disabled><span class="se-mspin se-spin-arc" aria-hidden="true"></span>${esc(card.statusText || SE.t('Updating…'))}</button>`
         : card
-          ? `<button type="button" class="se-mbtn" data-size="sm" data-act="download">${icon('download')}Download</button>`
+          ? `<button type="button" class="se-mbtn" data-size="sm" data-act="download">${icon('download')}${esc(SE.t('Download'))}</button>`
           : '';
     } else {
-      state = `<span class="se-mchip" data-tone="ok">${icon('check')}Up to date</span>`;
+      state = `<span class="se-mchip" data-tone="ok">${icon('check')}${esc(SE.t('Up to date'))}</span>`;
     }
     return `<div class="se-upd-row" data-name="${esc(r.name)}">${tile}<div class="se-upd-text">${head}</div>${state}<span class="se-upd-act">${action}</span></div>`;
   }
@@ -141,7 +141,7 @@
       'se-upd',
       '<section class="se-upd-hero"><span class="se-upd-mark"></span><div class="se-upd-hero-text"><b></b><span></span><small></small></div>' +
         '<button type="button" class="se-mbtn" data-act="check"></button></section>' +
-        '<section class="se-upd-list"><header><span class="se-mlabel">What Millennium checks</span><span class="se-upd-count"></span></header><div class="se-upd-rows" role="list"></div></section>'
+        `<section class="se-upd-list"><header><span class="se-mlabel">${esc(SE.t('What Millennium checks'))}</span><span class="se-upd-count"></span></header><div class="se-upd-rows" role="list"></div></section>`
     );
     root.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-act]:not(:disabled)');
@@ -168,7 +168,7 @@
     try {
       await ctx.fetchAvailableUpdates(true);
       checkedAt = Date.now();
-    } catch {}
+    } catch { /* a failed check keeps the last result */ }
     checking = false;
     parts.schedule?.();
   }
@@ -201,10 +201,15 @@
 
     const state = ctx.hasUpdateError && !waiting ? 'error' : waiting ? 'checking' : count ? 'available' : 'current';
     const words = {
-      error: ["Couldn't check for updates", failedDetail || 'Millennium could not reach GitHub.'],
-      checking: ['Checking for updates…', 'Asking GitHub about Millennium, your theme and your plugins.'],
-      available: [count === 1 ? '1 update available' : `${count} updates available`, 'Download each one; Millennium asks to reload Steam when one needs it.'],
-      current: ['You’re up to date', `Millennium, your theme${plugins ? ` and ${plugins === 1 ? 'your plugin' : `your ${plugins} plugins`}` : ''} are on their latest versions.`],
+      error: [SE.t("Couldn't check for updates"), failedDetail || SE.t('Millennium could not reach GitHub.')],
+      checking: [SE.t('Checking for updates…'), SE.t('Asking GitHub about Millennium, your theme and your plugins.')],
+      available: [SE.t.n(count, '{n} update available', '{n} updates available'), SE.t('Download each one; Millennium asks to reload Steam when one needs it.')],
+      current: [
+        SE.t('You’re up to date'),
+        plugins
+          ? SE.t.n(plugins, 'Millennium, your theme and your plugin are on their latest versions.', 'Millennium, your theme and your {n} plugins are on their latest versions.')
+          : SE.t('Millennium and your theme are on their latest versions.'),
+      ],
     }[state];
     setAttr(root, 'data-state', state);
 
@@ -216,34 +221,30 @@
       mark.innerHTML = icon(markIcon);
     }
     const [t, s, small] = hero.querySelector('.se-upd-hero-text').children;
-    if (t.textContent !== words[0]) t.textContent = words[0];
-    if (s.textContent !== words[1]) s.textContent = words[1];
+    SE.setText(t, words[0]);
+    SE.setText(s, words[1]);
     const when = checkedAt
-      ? `Last checked ${new Date(checkedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`
+      ? SE.t('Last checked {time}', { time: new Date(checkedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) })
       : '';
-    if (small.textContent !== when) small.textContent = when;
+    SE.setText(small, when);
 
     const btn = hero.querySelector('[data-act="check"]');
     const btnHtml = waiting
-      ? `<span class="se-mspin se-spin-arc" aria-hidden="true"></span>Checking`
-      : `${icon('refresh')}${state === 'error' ? 'Try again' : state === 'available' ? 'Check again' : 'Check for updates'}`;
-    if (btn.dataset.sig !== btnHtml) {
-      btn.dataset.sig = btnHtml;
-      btn.innerHTML = btnHtml;
-    }
+      ? `<span class="se-mspin se-spin-arc" aria-hidden="true"></span>${esc(SE.t('Checking'))}`
+      : `${icon('refresh')}${esc(state === 'error' ? SE.t('Try again') : state === 'available' ? SE.t('Check again') : SE.t('Check for updates'))}`;
+    parts.html(btn, btnHtml);
     btn.disabled = waiting;
     setAttr(btn, 'data-tone', state === 'current' ? 'primary' : null);
 
-    const countText = waiting ? '' : `${rows.length} ${rows.length === 1 ? 'item' : 'items'} · ${count ? `${count} to update` : 'all current'}`;
+    const countText = waiting
+      ? ''
+      : `${SE.t.n(rows.length, '{n} item', '{n} items')} · ${count ? SE.t('{n} to update', { n: count }) : SE.t('all current')}`;
     const countEl = root.querySelector('.se-upd-count');
-    if (countEl.textContent !== countText) countEl.textContent = countText;
+    SE.setText(countEl, countText);
 
     const list = root.querySelector('.se-upd-rows');
     const html = rows.map((r) => rowHtml(r, waiting)).join('');
-    if (list.dataset.sig !== html) {
-      list.dataset.sig = html;
-      list.innerHTML = html;
-    }
+    parts.html(list, html);
     return true;
   }
 

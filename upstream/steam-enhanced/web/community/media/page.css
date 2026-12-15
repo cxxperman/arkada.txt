@@ -1,0 +1,241 @@
+/*
+ * A profile's media (/id/<name>/screenshots, /images for artwork, /videos, and /myworkshopfiles,
+ * which shares their header): Steam's layout, the theme's look.
+ *
+ *   - Header: the avatar, name and breadcrumbs as a card; the type tabs as chips; the filter row
+ *     (game, view, privacy) as quiet dropdown buttons, their menus the theme's popup panel.
+ *   - Wall: each picture rounded on the page's surface, a hover outline in the accent; its
+ *     caption and comment count a dark strip at the foot. Steam's status outlines stay.
+ *   - Manage: Steam's light grey bar and buttons as a card and the theme's buttons.
+ *
+ * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/profile_sharedfiles.css,
+ * sharedfiles_imagewall.css, profile_videos.css). Buttons, avatars and paging are shared/ui.css.
+ */
+
+/* ---------- Header ---------- */
+
+html.se-community-media .sharedfiles_header_ctn {
+  max-width: var(--se-community-width);
+  margin-top: var(--se-space-6);
+}
+
+html.se-community-media #BG_top_sharedfiles {
+  height: auto;
+  padding: var(--se-space-4) 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-media #HeaderUserAvatar {
+  margin-top: 0;
+}
+
+html.se-community-media #HeaderUserAvatar img {
+  border-radius: var(--se-avatar-radius);
+}
+
+html.se-community-media #HeaderUserBreadcrumbs {
+  border-bottom-color: var(--se-divider);
+  color: var(--se-text-strong);
+  font: var(--se-type-heading);
+}
+
+html.se-community-media .HeaderUserInfoSection,
+html.se-community-media .followStatsBlock {
+  color: var(--se-text-muted);
+  font: var(--se-type-body-lg);
+}
+
+html.se-community-media .separatorArrows {
+  color: var(--se-text-faint);
+}
+
+html.se-community-media .sharedfiles_tabs_ctn,
+html.se-community-media #tabs_basebg,
+html.se-community-media #tabs_basebg_workshop {
+  width: auto;
+  max-width: var(--se-community-width);
+}
+
+/* Type tabs (Screenshots, Artwork, Videos, Workshop...) */
+/* The chips themselves: shared/ui.css */
+html.se-community-media .tabOff,
+html.se-community-media .tabOn {
+  margin-block: var(--se-space-3);
+  margin-inline: 0 var(--se-space-2);
+}
+
+/* ---------- Filters ---------- */
+
+html.se-community-media #FilterContainer,
+html.se-community-media .sharedfiles_usercontrols_label {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-community-media div.sharedfiles_filterselect {
+  padding: var(--se-space-1) var(--se-space-2);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  color: var(--se-text);
+  font: var(--se-type-label);
+  transition: background-color var(--se-dur);
+}
+
+html.se-community-media div.sharedfiles_filterselect:hover,
+html.se-community-media div.sharedfiles_filterselect.focus {
+  border: 0;
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+/* Steam's arrow image: the dropdown chevron (web/shared/select.css's), turned while open */
+html.se-community-media div.sharedfiles_filterselect div.sharedfiles_filterselect_activeoption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  padding-inline-end: 0;
+  background-image: none;
+  color: var(--se-text);
+}
+
+html.se-community-media div.sharedfiles_filterselect .sharedfiles_filterselect_activeoption::after {
+  content: "";
+  flex: none;
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  transition: rotate var(--se-dur) var(--se-ease);
+}
+
+html.se-community-media div.sharedfiles_filterselect.focus .sharedfiles_filterselect_activeoption::after {
+  rotate: 180deg;
+}
+
+html.se-community-media div.sharedfiles_filterselect_options,
+html.se-community-media div#sharedfiles_filterselect_app_filterable {
+  padding: var(--se-menu-pad);
+  border: 0;
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+  backdrop-filter: var(--se-blur-panel);
+  color: var(--se-text-dim);
+}
+
+html.se-community-media div.sharedfiles_filterselect_options div.option {
+  padding: var(--se-menu-item-pad);
+  border-radius: var(--se-menu-item-radius);
+  font: var(--se-menu-item-font);
+}
+
+html.se-community-media div.sharedfiles_filterselect_options div.option:hover,
+html.se-community-media div#sharedfiles_filterselect_app_filterable div.option:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}
+
+html.se-community-media #sharedfiles_filterselect_app_filter {
+  box-sizing: border-box;
+  height: var(--se-field-h);
+  padding: 0 var(--se-space-2);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text);
+  font: var(--se-type-body);
+}
+
+/* ---------- Wall ---------- */
+
+html.se-community-media .imgWallItem {
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background-color: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+  transition: box-shadow var(--se-dur);
+}
+
+html.se-community-media .imgWallItem:hover,
+html.se-community-media .imgWallItemChecked {
+  border: 0;
+  box-shadow: var(--se-edge-accent);
+}
+
+/* Steam's status outlines (incompatible, banned) keep their colour */
+html.se-community-media .imgWallItem.incompatible {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--se-warning);
+}
+
+html.se-community-media .imgWallItem.banned {
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--se-danger);
+}
+
+html.se-community-media .imgWallHoverBottom {
+  overflow: hidden;
+  border-radius: 0 0 var(--se-radius-md) var(--se-radius-md);
+  opacity: 1;
+}
+
+html.se-community-media .imgWallHoverDescription,
+html.se-community-media .imgWallHoverCommentCount {
+  background-color: var(--se-black-60);
+  color: var(--se-text);
+  font: var(--se-type-small);
+}
+
+html.se-community-media .imgWall_GetMoreContent,
+html.se-community-media .imgWall_GetMoreContentWait,
+html.se-community-media #NoItemsContainer {
+  width: auto;
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text-muted);
+  font: var(--se-type-body-lg);
+}
+
+/* Videos */
+html.se-community-media .vid_thumb,
+html.se-community-media .list_vid_thumb {
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+}
+
+html.se-community-media .vid_thumb_duration {
+  border-radius: var(--se-radius-xs);
+  background: var(--se-black-60);
+  color: var(--se-text);
+  font: var(--se-type-caption);
+}
+
+/* ---------- Manage ---------- */
+
+html.se-community-media #ScreenshotManagementControls,
+html.se-community-media #ScreenshotManagementControlsTop {
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-media #ScreenshotManagementInstructions {
+  color: var(--se-text-muted);
+}
+
+/* The buttons themselves: shared/ui.css */
+html.se-community-media a.ScreenshotManagementButtonInactive {
+  opacity: var(--se-btn-disabled-opacity);
+  cursor: default;
+}

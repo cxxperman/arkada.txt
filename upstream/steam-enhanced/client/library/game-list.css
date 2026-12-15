@@ -20,6 +20,9 @@
 
 ._2-O4ZG0KrnSrzISHBKctFQ:is(:hover, ._3cMVyOc-9F9Jvp3uKF7_xj):not(#se-none) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -107,7 +110,7 @@
   box-shadow: none;
   color: var(--se-running);
   opacity: .85;
-  transition: opacity var(--se-dur) ease-out, background-color var(--se-dur) ease-out;
+  transition: opacity var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease);
 }
 
 ._2-O4ZG0KrnSrzISHBKctFQ .cNZ3wORgnf1KSNhI2eE2M::before {
@@ -130,7 +133,8 @@
 /*
  * Row status (.se-gl-status, client/library/game-list.js): icon only, in the same 18 px slot
  * as the friends glyph and after it; hovering shows Steam's words as a tooltip.
- *   downloading: a progress ring (--se-dl-pct) around a down arrow, in the accent
+ *   downloading: a down arrow in the accent, its edge traced by --se-dl-pct (a rounded square,
+ *                as the scroll-to-top button's)
  *   queued:      a clock, in the accent, quieter
  *   running:     a play triangle on a soft green tile that breathes
  */
@@ -160,12 +164,39 @@
   pointer-events: none;
 }
 
-.se-gl-status[data-se-state="downloading"]::before {
+/*
+ * The trace (game-list.js adds it to every icon, shown while downloading, and sets the value's
+ * dash: its share of the edge, the path's pathLength being 100). The id pads beat Steam's row
+ * icons' white colour and grey stroke (`… ._1vO6BoiVslZgs1kqDGdUs8 svg:not(.SVGIcon_FriendIcon)`
+ * and its `path`, steamui's library CSS) and the status column's dimmed svg above.
+ */
+.se-gl-trace:not(#se-none) {
+  display: none;
+  grid-area: 1 / 1;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  background: conic-gradient(currentColor var(--se-dl-pct, 0%), var(--se-white-14) 0);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  overflow: visible;
+  opacity: 1;
+  color: inherit;
+  fill: none;
+  pointer-events: none;
+}
+
+.se-gl-status[data-se-state="downloading"] > .se-gl-trace:not(#se-none) {
+  display: block;
+}
+
+.se-gl-trace path:not(#se-none) {
+  stroke-width: 12;
+}
+
+.se-gl-trace-track:not(#se-none) {
+  stroke: var(--se-white-14);
+}
+
+.se-gl-trace-value:not(#se-none) {
+  stroke: currentColor;
+  stroke-dasharray: 0 100;
 }
 
 .se-gl-status[data-se-state="downloading"]::after {
@@ -198,7 +229,7 @@
   border-radius: inherit;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--se-running) 30%, transparent);
   opacity: 0;
-  animation: se-running-breathe var(--se-dur-breathe) ease-in-out infinite;
+  animation: se-running-breathe var(--se-dur-breathe) var(--se-ease-inout) infinite;
 }
 
 .se-gl-status[data-se-state="running"]::before {
@@ -238,6 +269,9 @@
 ._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none),
 ._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none) {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   box-shadow: none !important;
   color: var(--se-text-strong);
 }
@@ -245,6 +279,20 @@
 ._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none) span,
 ._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none) span {
   color: var(--se-text-strong);
+}
+
+/*
+ * Steam paints whatever is hovered inside the selected row #586f96 (sp.css, `.Selected
+ * .GameListItem :hover`): a blue block over the row's fill, under the palette's or a game's
+ * colours. The row's own fill shows; the friends-playing badge and the status button keep theirs.
+ */
+._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ div:hover:not(.cNZ3wORgnf1KSNhI2eE2M, .se-gl-status, #se-none),
+._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ span:hover:not(.cNZ3wORgnf1KSNhI2eE2M, .se-gl-status, #se-none),
+._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ img:hover:not(#se-none),
+._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ div:hover:not(.cNZ3wORgnf1KSNhI2eE2M, .se-gl-status, #se-none),
+._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ span:hover:not(.cNZ3wORgnf1KSNhI2eE2M, .se-gl-status, #se-none),
+._1UBpAXP408Ez_L_mXhW5Q9 ._2-O4ZG0KrnSrzISHBKctFQ img:hover:not(#se-none) {
+  background-color: transparent;
 }
 
 ._1UBpAXP408Ez_L_mXhW5Q9._2-O4ZG0KrnSrzISHBKctFQ::before,
@@ -255,7 +303,7 @@
   top: 5px;
   bottom: 5px;
   width: 3px;
-  border-radius: 0 3px 3px 0;
+  border-radius: 0 var(--se-radius-xs) var(--se-radius-xs) 0; /* a 3 px bar: rounds to 3 px */
   background: var(--se-accent);
   pointer-events: none;
 }
@@ -263,6 +311,9 @@
 /* Right-click menu open on a row */
 ._3km84Vscc0uS91f0RN_30C._2-O4ZG0KrnSrzISHBKctFQ:not(#se-none) {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._3km84Vscc0uS91f0RN_30C ._1vO6BoiVslZgs1kqDGdUs8:not(#se-none) {
@@ -285,6 +336,9 @@
 
 ._2sYIghGVXJr6tsQVvcryy8:not(#se-none):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 ._2sYIghGVXJr6tsQVvcryy8:is(.sXMOsx8OIRalBMxO9yFY5, ._1dcGFHhye9BeEOg7CkFNQG):not(#se-none) {
@@ -310,7 +364,7 @@
   height: 14px;
   background: currentColor;
   -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
-  transition: transform var(--se-dur) ease-out;
+  transition: transform var(--se-dur) var(--se-ease);
 }
 
 ._2sYIghGVXJr6tsQVvcryy8 ._3SFRZYIb9Y2q7YsVtB3YKb._2hFLgYbxE-5r06ns3QN334::before {
@@ -328,7 +382,13 @@
   color: inherit;
 }
 
+/* A name too long for the list ends in an ellipsis in place, as a game's; Steam's hover copy
+   shows it whole (below) */
 ._2sYIghGVXJr6tsQVvcryy8 ._2mZ8LlvoUiyeEUtIWuTri:not(#se-none) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   height: auto;
   font: var(--se-label-font);
   letter-spacing: var(--se-label-spacing);
@@ -357,7 +417,12 @@
   color: var(--se-text-faint);
 }
 
+/* The number (its ::after) the count's one flex item, centred: on the count's own line box it sat
+   on that line's baseline, high in a row taller than its words (the hover copy's) */
 ._2sYIghGVXJr6tsQVvcryy8 ._29uten9Yy8q-n7woDEOXVF[data-se-count]:not(#se-none) {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
   font-size: 0;
 }
 
@@ -378,6 +443,10 @@
 ._2sYIghGVXJr6tsQVvcryy8:hover ._29uten9Yy8q-n7woDEOXVF:not(#se-none),
 ._2sYIghGVXJr6tsQVvcryy8:hover ._29uten9Yy8q-n7woDEOXVF[data-se-count]::after {
   color: var(--se-text-muted);
+}
+
+._2sYIghGVXJr6tsQVvcryy8.Selected ._29uten9Yy8q-n7woDEOXVF[data-se-count]::after {
+  color: var(--se-text-strong);
 }
 
 ._2sYIghGVXJr6tsQVvcryy8 ._1PxXcZNpN0cCxbnjEoTdYT {
@@ -449,7 +518,7 @@
 }
 
 ._2-O4ZG0KrnSrzISHBKctFQ ._2kzMb_F7UTOEdecAFftN-l svg,
-._2-O4ZG0KrnSrzISHBKctFQ ._1vO6BoiVslZgs1kqDGdUs8 > div:not(._2-J2nMJ1zmDok8-jqXlf1e):has(> .ga1hyw11cdBVodrCAidPF) > svg {
+._2-O4ZG0KrnSrzISHBKctFQ ._1vO6BoiVslZgs1kqDGdUs8 > div:not(._2-J2nMJ1zmDok8-jqXlf1e) > svg:is(.ga1hyw11cdBVodrCAidPF ~ *, :has(~ .ga1hyw11cdBVodrCAidPF), .ga1hyw11cdBVodrCAidPF) {
   display: none !important;
 }
 
@@ -492,7 +561,9 @@
  * box; the row's tint is enough
  */
 ._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1:not(#se-none),
-._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1 :is(._2SXJM0PeFEi3gbC7V3S5pE, ._3uk3F1BmAJQR6rl1TPcaif, span):not(#se-none) {
+._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1 ._2SXJM0PeFEi3gbC7V3S5pE:not(#se-none),
+._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1 ._3uk3F1BmAJQR6rl1TPcaif:not(#se-none),
+._2-O4ZG0KrnSrzISHBKctFQ .-BsLCHlCHg50lwvxnBWt1 span:not(.se-none):not(#se-none) {
   background: transparent !important;
   box-shadow: none !important;
   outline: 0 !important;
@@ -562,11 +633,49 @@
 .Container:is(.Installed, .Uninstalled, .Updating, .Running):hover:not(.Selected),
 .Container.CollapseIconParent:hover:not(.Selected) {
   background-color: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+/*
+ * Steam's hover peek: over a header whose words overflow the list, Steam draws a copy of it
+ * (HoverOverlay, sp.css) to show them whole. The copy isn't :hover itself, so it took the rows'
+ * clear ground and the header under it showed through: the hover colour here, as a game row's
+ * copy (._3cMVyOc-9F9Jvp3uKF7_xj, top of this file), its name whole (the header's own ends in an
+ * ellipsis, above). Out of the list's row (Steam's height: 100% has nothing to fill) it was its
+ * words' 19 px tall and the row's width: the row's 26 px here, as wide as its words, the row's
+ * width at least
+ */
+/* !important: the rows' rules above set background-color with !important */
+.Container.CollapseIconParent._2zGph-MSF37bUmk_Qlu_XG:not(.Selected) {
+  background-color: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+._2sYIghGVXJr6tsQVvcryy8._2zGph-MSF37bUmk_Qlu_XG:not(#se-none) {
+  width: max-content;
+  min-width: calc(100% - 2 * var(--se-space-2));
+  height: 26px;
+}
+
+._2sYIghGVXJr6tsQVvcryy8._2zGph-MSF37bUmk_Qlu_XG ._3cV3O8FnPQqpJO5kIMUlLX:not(#se-none) {
+  flex: 1 0 auto;
+}
+
+._2sYIghGVXJr6tsQVvcryy8._2zGph-MSF37bUmk_Qlu_XG ._2mZ8LlvoUiyeEUtIWuTri:not(#se-none) {
+  overflow: visible;
+  color: var(--se-text-dim);
 }
 
 .Container:is(.Installed, .Uninstalled, .Updating, .Running).Selected,
 .Container.CollapseIconParent.Selected {
   background-color: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   background-image: none !important;
   color: var(--se-text-strong) !important;
 }
@@ -595,7 +704,7 @@
   color: var(--se-text);
 }
 
-/* Collection headers: tracked uppercase label, count as a badge */
+/* Collection headers: tracked uppercase label */
 .SectionHeaderContent {
   display: flex !important;
   align-items: center;
@@ -604,29 +713,4 @@
   padding-inline-end: var(--se-space-1);
   font-weight: 700;
   letter-spacing: .08em;
-}
-
-.SectionHeaderContent [data-se-count] {
-  margin-inline-start: auto !important;
-  font-size: 0 !important;
-}
-
-.SectionHeaderContent [data-se-count]::after {
-  content: attr(data-se-count);
-  display: inline-block;
-  margin-inline-start: 0;
-  padding: 0 var(--se-space-2);
-  border-radius: var(--se-radius-pill);
-  background: var(--se-surface-2);
-  color: var(--se-text-dim);
-  font-size: var(--se-fs-2xs);
-  font-weight: 700;
-  line-height: 17px;
-  letter-spacing: 0;
-  vertical-align: 1px;
-}
-
-.Container.CollapseIconParent.Selected [data-se-count]::after {
-  background: var(--se-white-14);
-  color: var(--se-text-strong);
 }

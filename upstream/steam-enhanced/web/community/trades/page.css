@@ -1,0 +1,182 @@
+/*
+ * Trade offers (/id/<name>/tradeoffers and its lists: sent, history, privacy): Steam's layout,
+ * the theme's look.
+ *
+ *   - Each offer a card: the partner's avatar beside it, its header in the title type, the two
+ *     sides' items as rounded tiles (Steam's item colours stay, they name the item's quality), a
+ *     missing item dashed; the state banner (accepted, on hold) a quiet strip in its status
+ *     colour; the footer muted.
+ *   - Side column: the big links (Incoming, Sent...) and the small ones as list rows, the open
+ *     one selected; Steam's bitmap highlight out.
+ *   - The privacy box and the empty page as cards.
+ *
+ * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/profile_tradeoffers.css).
+ * Buttons, avatars and the header card are shared/ui.css and shared/small-header.css.
+ */
+
+/* ---------- Offers ---------- */
+
+html.se-community-trades .tradeoffer_header {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}
+
+html.se-community-trades .tradeoffer_items_ctn {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  transition: box-shadow var(--se-dur), background-color var(--se-dur);
+}
+
+html.se-community-trades .tradeoffer_items_ctn.active {
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge-accent);
+}
+
+html.se-community-trades .tradeoffer_items_ctn:has(> .link_overlay):hover {
+  box-shadow: var(--se-edge-lift);
+}
+
+html.se-community-trades .tradeoffer_items_header {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+  line-height: 26px;
+}
+
+html.se-community-trades .tradeoffer_rule {
+  border: 0;
+  background: var(--se-divider);
+}
+
+/* Steam's arrows between the two sides */
+html.se-community-trades .tradeoffer_items_rule {
+  height: var(--se-space-3);
+  background: none;
+}
+
+html.se-community-trades .tradeoffer_item_list .trade_item {
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background-color: var(--se-surface-2);
+}
+
+html.se-community-trades .trade_item.missing {
+  border-style: dashed;
+}
+
+html.se-community-trades .tradeoffer_items_banner {
+  margin-bottom: var(--se-space-3);
+  border-radius: var(--se-radius-md) var(--se-radius-md) 0 0;
+  background: var(--se-surface-2);
+  box-shadow: none;
+  color: var(--se-text);
+  font: var(--se-type-control);
+}
+
+html.se-community-trades .tradeoffer_items_banner.accepted {
+  background: color-mix(in srgb, var(--se-success) 22%, var(--se-surface));
+}
+
+html.se-community-trades .tradeoffer_items_banner.in_escrow,
+html.se-community-trades .trade_offers_escrow_explanation .title {
+  background: color-mix(in srgb, var(--se-warning) 22%, var(--se-surface));
+  color: var(--se-text-strong);
+}
+
+html.se-community-trades .tradeoffer_footer {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+  line-height: 24px;
+}
+
+html.se-community-trades .tradeoffer_message .quote {
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  color: var(--se-text);
+  font: var(--se-type-body);
+}
+
+/* ---------- Side column ---------- */
+
+html.se-community-trades .right_controls_large_block_active_bg,
+html.se-community-trades .right_controls_secondary_active_bg {
+  display: none;
+}
+
+html.se-community-trades a.right_controls_large_block,
+html.se-community-trades .right_controls_secondary_link {
+  padding: var(--se-space-2) var(--se-space-3);
+  border-radius: var(--se-radius-md);
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-community-trades a.right_controls_large_block:hover,
+html.se-community-trades .right_controls_secondary_link:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+/* The open list: Steam marks it by drawing its highlight bitmap inside the link */
+html.se-community-trades a.right_controls_large_block:has(> .right_controls_large_block_active_bg),
+html.se-community-trades .right_controls_secondary_link.active {
+  background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-community-trades .right_controls_large_block div.title {
+  color: var(--se-text);
+  font: var(--se-type-title);
+}
+
+html.se-community-trades .right_controls_large_block div.secondary {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-community-trades .right_controls_large_block div.secondary b {
+  color: var(--se-accent);
+}
+
+html.se-community-trades .right_controls_secondary_link {
+  color: var(--se-text-muted);
+  font: var(--se-type-control);
+}
+
+html.se-community-trades .right_controls_secondary_link.active,
+html.se-community-trades .right_controls_secondary_link:hover {
+  color: var(--se-text-strong);
+}
+
+/* ---------- Privacy, escrow and the empty page ---------- */
+
+html.se-community-trades .tradeoffer_privacy_box,
+html.se-community-trades .tradeoffer_welcome_ctn,
+html.se-community-trades .trade_offers_escrow_explanation {
+  overflow: hidden;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text-muted);
+}
+
+html.se-community-trades .tradeoffer_privacy_box h2,
+html.se-community-trades .tradeoffer_welcome_ctn h2 {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+}
+
+html.se-community-trades .tradeoffer_privacy_box p.tradeoffer_privacy_note,
+html.se-community-trades .tradeoffer_privacy_secondary {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-community-trades div.gray_bevel.newurl_updated {
+  border-color: var(--se-accent);
+}

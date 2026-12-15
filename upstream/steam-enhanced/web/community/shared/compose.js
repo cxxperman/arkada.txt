@@ -19,6 +19,7 @@
 (() => {
   'use strict';
   const web = window.__seWeb;
+  const { t } = web.dom;
 
   const ENTRY = '.commentthread_entry';
   const FIELD = '.commentthread_entry_quotebox textarea';
@@ -26,26 +27,26 @@
   /** open/close: the tag pair; block: on lines of its own; select: the part to leave selected. */
   const TOOLS = [
     [
-      { id: 'b', label: 'Bold', text: 'B', open: '[b]', close: '[/b]', key: 'b' },
-      { id: 'i', label: 'Italic', text: 'I', open: '[i]', close: '[/i]', key: 'i' },
-      { id: 'u', label: 'Underline', text: 'U', open: '[u]', close: '[/u]', key: 'u' },
-      { id: 'strike', label: 'Strikethrough', text: 'S', open: '[strike]', close: '[/strike]' },
+      { id: 'b', label: t('Bold'), text: 'B', open: '[b]', close: '[/b]', key: 'b' },
+      { id: 'i', label: t('Italic'), text: 'I', open: '[i]', close: '[/i]', key: 'i' },
+      { id: 'u', label: t('Underline'), text: 'U', open: '[u]', close: '[/u]', key: 'u' },
+      { id: 'strike', label: t('Strikethrough'), text: 'S', open: '[strike]', close: '[/strike]' },
     ],
     [
-      { id: 'h1', label: 'Heading 1', text: 'H1', open: '[h1]', close: '[/h1]', block: true },
-      { id: 'h2', label: 'Heading 2', text: 'H2', open: '[h2]', close: '[/h2]', block: true },
-      { id: 'h3', label: 'Heading 3', text: 'H3', open: '[h3]', close: '[/h3]', block: true },
+      { id: 'h1', label: t('Heading 1'), text: 'H1', open: '[h1]', close: '[/h1]', block: true },
+      { id: 'h2', label: t('Heading 2'), text: 'H2', open: '[h2]', close: '[/h2]', block: true },
+      { id: 'h3', label: t('Heading 3'), text: 'H3', open: '[h3]', close: '[/h3]', block: true },
     ],
     [
-      { id: 'link', label: 'Link', icon: true, open: '[url=https://]', close: '[/url]', select: 'url' },
-      { id: 'quote', label: 'Quote', icon: true, open: '[quote]', close: '[/quote]', block: true },
-      { id: 'code', label: 'Code', icon: true, open: '[code]', close: '[/code]', block: true },
-      { id: 'spoiler', label: 'Spoiler', icon: true, open: '[spoiler]', close: '[/spoiler]' },
+      { id: 'link', label: t('Link'), icon: true, open: '[url=https://]', close: '[/url]', select: 'url' },
+      { id: 'quote', label: t('Quote'), icon: true, open: '[quote]', close: '[/quote]', block: true },
+      { id: 'code', label: t('Code'), icon: true, open: '[code]', close: '[/code]', block: true },
+      { id: 'spoiler', label: t('Spoiler'), icon: true, open: '[spoiler]', close: '[/spoiler]' },
     ],
     [
-      { id: 'list', label: 'Bulleted list', icon: true, open: '[list]\n[*]', close: '\n[/list]', block: true, item: true },
-      { id: 'olist', label: 'Numbered list', icon: true, open: '[olist]\n[*]', close: '\n[/olist]', block: true, item: true },
-      { id: 'rule', label: 'Horizontal rule', icon: true, open: '[hr][/hr]', close: '', block: true },
+      { id: 'list', label: t('Bulleted list'), icon: true, open: '[list]\n[*]', close: '\n[/list]', block: true, item: true },
+      { id: 'olist', label: t('Numbered list'), icon: true, open: '[olist]\n[*]', close: '\n[/olist]', block: true, item: true },
+      { id: 'rule', label: t('Horizontal rule'), icon: true, open: '[hr][/hr]', close: '', block: true },
     ],
   ];
   const BY_KEY = new Map(TOOLS.flat().filter((tool) => tool.key).map((tool) => [tool.key, tool]));
@@ -104,7 +105,7 @@
         class: tool.icon ? 'se-compose-tool se-compose-tool--icon' : 'se-compose-tool',
         type: 'button',
         text: tool.icon ? null : tool.text,
-        'data-tooltip-text': tool.key ? `${tool.label} (Ctrl+${tool.key.toUpperCase()})` : tool.label,
+        'data-tooltip-text': tool.key ? t('{label} (Ctrl+{key})', { label: tool.label, key: tool.key.toUpperCase() }) : tool.label,
         'aria-label': tool.label,
         'data-se-tool': tool.id,
       });
@@ -116,7 +117,7 @@
       built.add(entry);
 
       const groups = TOOLS.map((group) => el('div', { class: 'se-compose-group' }, group.map(toolButton)));
-      const row = $.owned(el('div', { class: 'se-compose-tools', role: 'toolbar', 'aria-label': 'Formatting' }, groups));
+      const row = $.owned(el('div', { class: 'se-compose-tools', role: 'toolbar', 'aria-label': t('Formatting') }, groups));
       bar.prepend(row);
 
       // Steam's help link: a "?" beside the emoticons (placed by CSS order)
@@ -124,6 +125,17 @@
       if (help) {
         $.mark(help, 'data-se-compose-help');
         $.mark(help, 'data-tooltip-text', dom.squash(help.textContent));
+        // Steam's own link: the tooltip bound here goes with the theme (tooltip.js binds under
+        // .tooltip and keeps its state in data), unless Steam had given it one first
+        if (!help.hasAttribute('title')) $.add(() => help.removeAttribute('title')); // tip()'s fallback
+        const $J = window.$J;
+        if ($J && !$J(help).data('tooltip.settings')) {
+          $.add(() => {
+            try {
+              $J(help).unbind('.tooltip').removeData(['tooltip.settings', 'tooltip.id', 'tooltip.element']);
+            } catch { /* Steam's jQuery gone or changed: the link keeps a tip with no text */ }
+          });
+        }
       }
       tip([...row.querySelectorAll('[data-tooltip-text]'), help].filter(Boolean));
 

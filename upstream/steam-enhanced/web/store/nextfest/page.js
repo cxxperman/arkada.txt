@@ -8,15 +8,13 @@
  *  - a live countdown to the start (10:00 Pacific, when every Next Fest opens), then to the
  *    end while the fest runs ("Live now"); it is removed once the fest is over.
  * When it doesn't parse (another language, a new wording), Steam's line stays as it is.
- *
- * It also lines the reminder's pop-up up with the page's button (see "Reminder menu").
  */
 (() => {
   'use strict';
   const web = window.__seWeb;
 
   web.define((dom) => {
-    const { el, setText, setVar, scope } = dom;
+    const { el, setText, scope, t } = dom;
     const life = scope();
 
     const DATE_LINE = '.SaleOuterContainer .text_section .SaleTextCtn .SaveDate';
@@ -81,7 +79,7 @@
 
     const buildHeading = (range) =>
       el('div', { 'data-se-nf-heading': true }, [
-        el('span', { 'data-se-nf-eyebrow': true, text: 'Save the dates' }),
+        el('span', { 'data-se-nf-eyebrow': true, text: t('Save the dates') }),
         el('time', { 'data-se-nf-range': true, dateTime: new Date(range.start).toISOString(), text: formatRange(range) }),
       ]);
 
@@ -104,7 +102,7 @@
         if (now >= range.end) return false;
         const live = now >= range.start;
         node.toggleAttribute('data-se-nf-live', live);
-        setText(status, live ? 'Live now · ends in' : 'Starts in');
+        setText(status, live ? t('Live now · ends in') : t('Starts in'));
         let rest = Math.max(0, Math.floor(((live ? range.end : range.start) - now) / 1000));
         for (const { unit, size, value, label } of values) {
           const amount = Math.floor(rest / size);
@@ -158,7 +156,8 @@
       line.setAttribute('data-se-nf-parsed', '');
       line.after(state.heading, state.countdown.node);
       tick();
-      // Aligned to the second, so the seconds tile turns over with the clock. One id for the
+      // Aligned to the second, so the seconds tile turns over with the clock (a clock: no change
+      // event to wait on, and a hidden page's timers are slowed by Chromium already). One id for the
       // lead-in and the interval (they share a pool), so stopTimer() stops either.
       timer = setTimeout(() => {
         tick();
@@ -166,52 +165,8 @@
       }, 1000 - (Date.now() % 1000));
     };
 
-    /* ---------- Reminder menu ---------- */
-
-    /*
-     * "Set a reminder" opens a pop-up on <body> that starts with its own copy of the button,
-     * meant to cover the page's button exactly, with the menu under it. Steam places it from its
-     * stock button height, so with the theme's taller pill the copy lands below the real one. The
-     * pop-up is moved by the difference (--se-nf-menu-x / -y, read by nextfest/page.css),
-     * measured from where the copy is now, so it settles in one pass.
-     */
-    const MENU = '._8D33ZtA7ymg-';
-    const BUTTON = '.RemindMeWidget';
-
-    const alignMenu = () => {
-      const menu = [...document.querySelectorAll(MENU)].find((node) => node.querySelector(BUTTON));
-      const anchor = document.querySelector(`.SaleOuterContainer ${BUTTON}`);
-      if (!menu || !anchor) return;
-      const target = anchor.getBoundingClientRect();
-      const current = menu.querySelector(BUTTON).getBoundingClientRect();
-      if (!target.width || !current.width) return;
-      const dx = target.left + target.width / 2 - (current.left + current.width / 2);
-      const dy = target.top - current.top;
-      const x = parseFloat(menu.style.getPropertyValue('--se-nf-menu-x')) || 0;
-      const y = parseFloat(menu.style.getPropertyValue('--se-nf-menu-y')) || 0;
-      if (Math.abs(dx) > 0.5) setVar(menu, '--se-nf-menu-x', `${Math.round(x + dx)}px`);
-      if (Math.abs(dy) > 0.5) setVar(menu, '--se-nf-menu-y', `${Math.round(y + dy)}px`);
-    };
-    life.add(() => {
-      for (const menu of document.querySelectorAll(MENU)) {
-        menu.style.removeProperty('--se-nf-menu-x');
-        menu.style.removeProperty('--se-nf-menu-y');
-      }
-    });
-
-    const sync = () => {
-      attach();
-      alignMenu();
-    };
-
-    // Steam opens the pop-up with classes ("visible ready") and may restyle it as it settles;
-    // only the pop-up's own class/style changes matter.
-    life.observe(sync, {
-      attributes: ['class', 'style'],
-      filter: (record) => record.type !== 'attributes' || record.target.matches?.(MENU),
-    });
-    life.listen(window, 'resize', dom.perFrame(alignMenu));
-    sync();
+    life.observe(attach);
+    attach();
 
     return () => life.destroy();
   });

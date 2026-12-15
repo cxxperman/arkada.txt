@@ -1,0 +1,360 @@
+/*
+ * Badges (/id/<name>/badges, a badge's page /badges/<id>, a game's cards /gamecards/<appid>, the
+ * Booster Pack Creator /tradingcards/boostercreator): Steam's layout, the theme's look.
+ *
+ *   - Header: the title as a page heading, the sort links as chips, the level and XP as a card
+ *     with the accent bar.
+ *   - Badge rows and a game's card page: cards (Steam's bevel and gradients out), the title rule
+ *     a divider, counts in the accent.
+ *   - Cards: a missing card or badge slot as a dashed outline; Craft Badge as the primary button.
+ *   - Card drop info and task tooltips: the theme's panel and bar.
+ *   - Crafting reveal: the new badge and its rewards as cards in the accent's glow.
+ *
+ * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/badges.css,
+ * gamecard_crafting.css). Buttons,
+ * avatars and paging are shared/ui.css; the header card shared/small-header.css.
+ */
+
+/* ---------- Header ---------- */
+
+html.se-community-badges .profile_badges_header_title {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading);
+}
+
+/* The chips themselves: shared/ui.css */
+html.se-community-badges .badge_sort_option {
+  margin: 0;
+  margin-inline-start: var(--se-space-1);
+}
+
+/* Level and XP */
+html.se-community-badges .profile_xp_block {
+  padding: var(--se-space-5);
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-badges .profile_xp_block_level,
+html.se-community-badges .profile_xp_block_xp {
+  color: var(--se-text);
+  font: var(--se-type-title);
+}
+
+html.se-community-badges .profile_xp_block_remaining {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+/* Steam sizes the fill by an inline width: only its colours change */
+html.se-community-badges .profile_xp_block_remaining_bar,
+html.se-community-badges .card_drop_info_progress_bar_ctn {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-track);
+  box-shadow: none;
+}
+
+html.se-community-badges .profile_xp_block_remaining_bar_progress,
+html.se-community-badges .card_drop_info_progress_bar {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--se-accent);
+}
+
+/* ---------- Badge rows, and a game's card page ---------- */
+
+html.se-community-badges .badge_row {
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  transition: box-shadow var(--se-dur), background-color var(--se-dur);
+}
+
+html.se-community-badges .badge_row.is_link:hover,
+html.se-community-badges .badge_row.depressed {
+  border: 0;
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge-lift);
+}
+
+html.se-community-badges .badge_row_inner,
+html.se-community-badges .badge_row.is_link:hover .badge_row_inner {
+  border-radius: inherit;
+  background: none;
+}
+
+html.se-community-badges .badge_row_overlay {
+  border-radius: inherit;
+}
+
+html.se-community-badges .badge_title {
+  color: var(--se-text-strong);
+  font: var(--se-type-title-lg);
+  line-height: 32px;
+}
+
+html.se-community-badges .badge_title_stats {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-community-badges .badge_view_details {
+  color: var(--se-accent);
+  font: var(--se-type-label);
+}
+
+html.se-community-badges .badge_title_rule {
+  height: 1px;
+  margin: 0 var(--se-space-3);
+  border: 0;
+  background: var(--se-divider);
+}
+
+html.se-community-badges .badge_progress_info .progress_info_bold,
+html.se-community-badges .badge_title_stats .progress_info_bold,
+html.se-community-badges .gamecard_badge_progress_label.bold,
+html.se-community-badges .badge_progress_right_collected,
+html.se-community-badges .card_drop_info_progress {
+  color: var(--se-accent);
+}
+
+html.se-community-badges .badge_progress_info {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-community-badges .badge_info_title,
+html.se-community-badges .badge_upgradable_name {
+  color: var(--se-text);
+}
+
+html.se-community-badges .badge_info_unlocked,
+html.se-community-badges .badge_empty_name,
+html.se-community-badges .badge_upgrade_text,
+html.se-community-badges .badge_card_set_text,
+html.se-community-badges .badge_card_to_collect_header {
+  color: var(--se-text-faint);
+}
+
+/* A badge's box on a game's page, and the level slots on a badge's page */
+html.se-community-badges .gamecard_details .badge_info,
+html.se-community-badges .badge_active,
+html.se-community-badges .badge_active_craftable {
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+}
+
+html.se-community-badges .badge_active_craftable,
+html.se-community-badges .badge_empty_craftable {
+  box-shadow: var(--se-edge-accent);
+}
+
+html.se-community-badges .badge_empty_craftable {
+  border: 0;
+  border-radius: var(--se-radius-md);
+}
+
+html.se-community-badges .badge_craft_block {
+  border-radius: 0 0 var(--se-radius-md) var(--se-radius-md);
+  background: var(--se-btn-primary-bg);
+  color: var(--se-btn-primary-color);
+}
+
+/* Missing cards and badges: a dashed outline, the art faint inside it */
+html.se-community-badges .badge_empty,
+html.se-community-badges .badge_progress_card.unowned,
+html.se-community-badges .game_card_unowned_border {
+  border: 1px dashed var(--se-hairline);
+  border-radius: var(--se-radius-sm);
+  background: none;
+}
+
+html.se-community-badges .badge_empty_circle {
+  border-color: var(--se-hairline);
+}
+
+html.se-community-badges .badge_progress_card img,
+html.se-community-badges .badge_card_set_card img.gamecard {
+  border-radius: var(--se-radius-sm);
+}
+
+/* Craft Badge: the page's one primary action */
+html.se-community-badges .badge_craft_button {
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-primary-bg);
+  color: var(--se-btn-primary-color);
+  font: var(--se-type-control-lg);
+  text-shadow: none;
+  transition: background-color var(--se-dur);
+}
+
+html.se-community-badges .badge_craft_button:hover {
+  background: var(--se-btn-primary-bg-hover);
+}
+
+html.se-community-badges .badge_craft_button:focus-visible {
+  outline: var(--se-focus-outline);
+}
+
+/* A game's card set */
+html.se-community-badges .badge_card_set_section {
+  border-top: 1px solid var(--se-divider);
+  background: none;
+}
+
+html.se-community-badges .badge_detail_tasks {
+  background-image: none;
+}
+
+html.se-community-badges .badge_friendwithgamecard_msg {
+  color: var(--se-text-muted);
+}
+
+/* ---------- Card drops and tasks ---------- */
+
+html.se-community-badges .card_drop_info_header {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}
+
+html.se-community-badges .card_drop_info_header.disabled,
+html.se-community-badges .card_drop_info_header_secondary {
+  color: var(--se-text-faint);
+}
+
+html.se-community-badges .card_drop_info_subarea {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-badges .badge_task_tooltip {
+  border: 0;
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+}
+
+/* ---------- Booster Pack Creator ---------- */
+
+html.se-community-badges .booster_creator_page h3.goo_display,
+html.se-community-badges .booster_goo_cost,
+html.se-community-badges .goo_untradable_note strong {
+  color: var(--se-accent);
+}
+
+html.se-community-badges .booster_creator_goostatus {
+  border-top-color: var(--se-divider);
+}
+
+html.se-community-badges .booster_creator_area,
+html.se-community-badges .goo_untradable_note {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-badges .booster_creator_page select {
+  height: var(--se-field-h);
+  padding: 0 var(--se-space-2);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text);
+  font: var(--se-type-body);
+}
+
+/* ---------- Crafting reveal (the dialog after Craft Badge) ----------
+ * Steam's spinning cards stay; around them, its blue glow takes the accent, the new badge sits
+ * on a card, and each reward (level, emoticon, background, coupon) is a card under an accent
+ * label. Classes: gamecard_crafting.css.
+ */
+
+html.se-community-badges .newmodal.badge_craft_modal .newmodal_content {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--se-accent) 45%, transparent), transparent 48%);
+}
+
+html.se-community-badges .badge_craft_header_step {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading);
+  line-height: 93px;
+}
+
+html.se-community-badges .completed_badge_animation_ctn {
+  border-radius: var(--se-card-radius);
+  box-shadow: var(--se-shadow-lg);
+}
+
+html.se-community-badges .completed_badge_ctn {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+}
+
+html.se-community-badges .completed_badge_inner {
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+}
+
+html.se-community-badges .completed_badge_title {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}
+
+html.se-community-badges .completed_badge_xp {
+  color: var(--se-text-muted);
+}
+
+html.se-community-badges .completed_badge_unlock,
+html.se-community-badges .completed_badge_game {
+  color: var(--se-text-faint);
+}
+
+html.se-community-badges .badge_rewards_rule {
+  height: 1px;
+  background: var(--se-divider);
+}
+
+html.se-community-badges .badge_reward_level,
+html.se-community-badges .badge_reward_title {
+  color: var(--se-text);
+}
+
+html.se-community-badges .badge_reward_ctn {
+  overflow: hidden;
+  padding: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-edge-accent);
+}
+
+html.se-community-badges .badge_reward_label {
+  background: var(--se-accent-surface);
+  color: var(--se-accent);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+  line-height: 24px;
+  text-transform: uppercase;
+}
+
+html.se-community-badges .badge_reward {
+  border-radius: 0;
+  background: none;
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}

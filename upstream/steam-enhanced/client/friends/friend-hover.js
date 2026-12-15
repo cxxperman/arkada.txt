@@ -25,7 +25,9 @@
     'data-se-fh-host',
     'data-se-fh-row',
     'data-se-fh-av',
+    'data-se-fh-avbox',
     'data-se-fh-name',
+    'data-se-fh-text',
     'data-se-fh-game',
     'data-se-fh-deco',
   ];
@@ -45,7 +47,7 @@
       const exp = [mod, mod?.default].find(e => typeof e?.FriendStatusHover === 'string');
       hover = firstClass(exp?.FriendStatusHover);
       row = firstClass(exp?.FriendStatusHoverRow);
-    } catch {}
+    } catch { /* a module or window that throws when read is skipped */ }
     hover ||= readHash(src, 'FriendStatusHover');
     row ||= readHash(src, 'FriendStatusHoverRow');
     if (!hover || !row) return null;
@@ -76,10 +78,15 @@
     SE.mark(row, 'data-se-fh-row');
     const avatar = row.querySelector('img');
     if (avatar) SE.mark(avatar, 'data-se-fh-av');
+    // The boxes around the picture and the text, for friend-hover.css (as :has() rules, tried on
+    // every element of every window)
+    if (avatar && avatar.parentElement !== row) SE.mark(avatar.parentElement, 'data-se-fh-avbox');
 
     const [name, game] = textHolders(row);
     if (name) SE.mark(name, 'data-se-fh-name');
     if (game) SE.mark(game, 'data-se-fh-game');
+    const textBox = name && [...row.children].find((child) => child !== name && child.contains(name));
+    if (textBox) SE.mark(textBox, 'data-se-fh-text');
 
     /* Steam's status stripe, avatar frames and other empty leaves */
     for (const el of row.querySelectorAll('*')) {
@@ -91,12 +98,23 @@
 
   /*
    * The popup has a window to itself when nothing else of the client is drawn in it. A popup
-   * layer window (client/shared/popup-layer.js) holds a copy at its own size: the card keeps its look.
+   * layer window (client/shared/popups/popup-layer.js) holds a copy at its own size: the card keeps its look.
    */
+  // Each popup measured once it has a width, not on every observer pass; again once Steam sizes
+  // its window (innerWidth changed since)
+  const wide = new WeakMap(); // hover → { at: innerWidth when measured, wide: fills most of it }
+  const isWide = (hover) => {
+    const known = wide.get(hover);
+    if (known?.at === innerWidth) return known.wide;
+    const width = hover.getBoundingClientRect().width;
+    if (!width) return false;
+    wide.set(hover, { at: innerWidth, wide: width >= innerWidth * 0.6 });
+    return wide.get(hover).wide;
+  };
   const ownsWindow = (hover) =>
     !document.documentElement.classList.contains('se-layer-document') &&
     !document.querySelector(CLIENT_CHROME) &&
-    hover.getBoundingClientRect().width >= innerWidth * 0.6;
+    isWide(hover);
 
   const findHovers = () => {
     const found = [...document.querySelectorAll(GLOBAL_HOVER)];

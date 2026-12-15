@@ -1,0 +1,46 @@
+/*
+ * Continues layout.css: a page too narrow for the band's columns (under 1500 px, layout.js marks
+ * the grid data-se-gp-narrow; the game list and the Friends dock count). The band keeps the cover, at
+ * its own 2:3, and the facts, description and How Long To Beat beside it; the
+ * achievements lead the side cards under it, at a height of their own (they add none: contain:
+ * size), with the short cards one under the other (layout.js: data-se-solo).
+ * The mark is doubled and tripled to outrank the band's rules for a game without achievements;
+ * !important: those are.
+ */
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow] {
+  --se-gp-cover: clamp(150px, 24%, 300px);
+  grid-template-columns:
+    var(--se-gp-cover)
+    minmax(0, .2fr)
+    minmax(0, 1fr)
+    minmax(0, .2fr)
+    clamp(118px, 13%, 158px)
+    clamp(118px, 13%, 158px);
+}
+
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow] ._1Id6ZFEUVa5PKEMIvSg4nE:not(#se-none) {
+  /* Portrait: the cover */
+  align-self: start;
+  aspect-ratio: 2 / 3;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow] ._3cntzF30xAuwn1ARWJjvCb:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow] ._2AMl0koRXkR77BaY7Sa3Ie:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow] .nkIX48cHLbjc0eaP5CNmM:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow] .se-gp-facts:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow] [data-se-sec="hltb"]:not(#se-none) {
+  /* Stats, Description, FeaturesList, more facts, How Long To Beat */
+  grid-column: 2 / -1 !important;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-narrow][data-se-gp-narrow][data-se-gp-narrow] [data-se-sec="achievements"]:not(#se-none) {
+  grid-column: 5 / -1 !important;
+  /* From the first row under the band, or a game without How Long To Beat left it a row of the band's */
+  grid-row: 8 / span var(--se-span, 1) !important;
+  align-self: start;
+  height: 560px; /* layout.js: NARROW_ACH */
+  box-sizing: content-box;
+  margin-bottom: var(--se-space-4) !important;
+  padding-top: var(--se-space-5);
+  box-shadow: var(--se-rule-top);
+}

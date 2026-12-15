@@ -1,0 +1,52 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Logo place, Free. A game page's logo sits where you
+ * put it (client/game-page/logo-free.js: --se-logo-x / -y, its centre, and -w, its width, all in %
+ * of the art), by default centred near the art's foot; trimmed to its drawn part (--se-logo-crop,
+ * client/game-page/play-bar.js). Steam's two place rows go from the art's menu: the theme's Move
+ * the logo stands in for them (client/library/home-menus.js).
+ */
+
+/* BoxSizerContainer: the whole art, so the logo's % are the art's (Steam insets it 16 / 26 px) */
+._2gZXhRmKUk68pA28-5ZmGQ .A14yd24JRjhFI-Q1ae6tN {
+  inset: 0;
+}
+
+/*
+ * BoxSizer: the centred logo's shape (760 × 225, logo-centred.css), the logo fitted inside, so a
+ * tall logo shrinks rather than running off the art; logo-free.js keeps its LOGO_RATIO. By default
+ * centred near the art's foot. !important beats Steam's inline place (the saved logo position).
+ */
+._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 {
+  left: var(--se-logo-x, 50%) !important;
+  top: var(--se-logo-y, 78%) !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: var(--se-logo-w, 40%) !important;
+  height: auto !important;
+  aspect-ratio: 760 / 225;
+  transform: translate(-50%, -50%);
+}
+
+/* TitleLogo: fitted in the box, at its foot; !important beats Steam's place rules for it */
+._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 img._3NBxSLAZLbbbnul8KfDFjw {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+  object-position: bottom center !important;
+  object-view-box: var(--se-logo-crop, none) !important;
+}
+
+/*
+ * The hero menu's Move and size the logo and Back to where Steam puts it, with their slots.
+ * :root…:not(#se-none) and !important: the row rule's display: grid (client/library/game-menu.css).
+ */
+:root [data-se-lib-menu] [data-se-gm="logoedit"]:not(#se-none),
+:root [data-se-lib-menu] [data-se-gm="logoreset"]:not(#se-none),
+:root [data-se-lib-menu] [data-se-gm-list] > [data-se-gm-slot="logoedit"]:not(#se-none),
+:root [data-se-lib-menu] [data-se-gm-list] > [data-se-gm-slot="logoreset"]:not(#se-none) {
+  display: none !important;
+}

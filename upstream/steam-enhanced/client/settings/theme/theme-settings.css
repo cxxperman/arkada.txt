@@ -1,0 +1,907 @@
+/*
+ * The theme's settings window (theme-settings.js): a sidebar (the theme's name and version, a
+ * search, a tab per group) beside the tab's page. Appearance: the colour presets and Custom as
+ * swatch tiles by mood (--se-ts-p-*, set per tile), Custom's colour editor, then rows. Every
+ * other setting is a row: a segmented control (client/shared/segmented.css), picture tiles for a
+ * visual one, chips for a multi one. Fills the popup under Steam's title bar (--se-ts-top, read
+ * once as it mounts).
+ *
+ * Parts: colour-picker.css (Custom colours' picker), theme-settings-pictures.css (the picture
+ * tiles' drawings).
+ */
+.se-ts {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  height: calc(100vh - var(--se-ts-top, 0px));
+  background: var(--se-bg);
+  color: var(--se-text);
+  font: var(--se-type-body);
+}
+
+/* ---------- Sidebar ---------- */
+
+.se-ts-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-4);
+  min-height: 0;
+  padding: var(--se-space-5) var(--se-space-3);
+  background: var(--se-sidebar);
+  box-shadow: inset -1px 0 0 var(--se-hairline);
+}
+
+.se-ts-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  padding: 0 var(--se-space-2);
+}
+
+/* The mark as the title bar's lockup draws it: the theme's icon (written by dev/brand.py, as
+   client/navigation/nav-rail.css's) as a mask in the name's strong tone */
+.se-ts-mark {
+  --se-brand-icon: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2266 66 380 380%22%3E%3Cdefs%3E%3Cmask id=%22h%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22302%22 cy=%22212%22 r=%2233%22 fill=%22%23000%22/%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(247.00 157.00) scale(1.10)%22/%3E%3Ccircle cx=%22218%22 cy=%22304%22 r=%2234.3%22 fill=%22%23000%22/%3E%3Cpath d=%22M 218 304 L 106 257%22 stroke=%22%23000%22 stroke-width=%2260.3%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M 218 304 L 106 257%22 stroke=%22%23fff%22 stroke-width=%2235%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%22218%22 cy=%22304%22 r=%2218.5%22 fill=%22%23fff%22/%3E%3C/mask%3E%3Cmask id=%22p%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Cg transform=%22translate(255 252) scale(1.15) translate(-229 -250)%22%3E%3Cpath d=%22M 189.2 282.4 L 262.1 178.4 A 52 52 0 1 1 335.6 251.9 L 241.6 330.8 A 36 36 0 1 1 189.2 282.4 Z%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%2227.54%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M 218 304 L 106 257%22 stroke=%22%23000%22 stroke-width=%2262.54%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(247.00 157.00) scale(1.10)%22/%3E%3C/g%3E%3C/mask%3E%3Cmask id=%22f%22 maskUnits=%22userSpaceOnUse%22 x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22%3E%3Crect x=%2266%22 y=%2266%22 width=%22380%22 height=%22380%22 fill=%22%23fff%22/%3E%3Crect x=%22176%22 y=%22120%22 width=%22160%22 height=%22232%22 rx=%2224%22 fill=%22%23000%22 stroke=%22%23000%22 stroke-width=%2234%22/%3E%3C/mask%3E%3C/defs%3E%3Cg transform=%22translate(6 2)%22%3E%3Cg mask=%22url(%23p)%22%3E%3Cg mask=%22url(%23f)%22%3E%3Cg transform=%22rotate(-11 166 236)%22%3E%3Crect x=%22112%22 y=%22156%22 width=%22108%22 height=%22160%22 rx=%2220%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2216%22/%3E%3Crect x=%22126%22 y=%22170%22 width=%2280%22 height=%2278%22 rx=%2210%22 fill=%22%23000%22 fill-opacity=%220.4%22/%3E%3Crect x=%22126%22 y=%22262%22 width=%2254%22 height=%229%22 rx=%224.5%22 fill=%22%23000%22 fill-opacity=%220.6%22/%3E%3C/g%3E%3Cg transform=%22rotate(11 346 236)%22%3E%3Crect x=%22292%22 y=%22156%22 width=%22108%22 height=%22160%22 rx=%2220%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2216%22/%3E%3Crect x=%22306%22 y=%22170%22 width=%2280%22 height=%2278%22 rx=%2210%22 fill=%22%23000%22 fill-opacity=%220.4%22/%3E%3Crect x=%22306%22 y=%22262%22 width=%2254%22 height=%229%22 rx=%224.5%22 fill=%22%23000%22 fill-opacity=%220.6%22/%3E%3C/g%3E%3C/g%3E%3Crect x=%22176%22 y=%22120%22 width=%22160%22 height=%22232%22 rx=%2224%22 fill=%22%23000%22 fill-opacity=%220.32%22 stroke=%22%23000%22 stroke-width=%2216%22/%3E%3Crect x=%22192%22 y=%22136%22 width=%22128%22 height=%22118%22 rx=%2212%22 fill=%22%23000%22 fill-opacity=%220.5%22/%3E%3Crect x=%22192%22 y=%22268%22 width=%2292%22 height=%2212%22 rx=%226%22 fill=%22%23000%22 fill-opacity=%220.7%22/%3E%3Crect x=%22192%22 y=%22290%22 width=%2260%22 height=%228%22 rx=%224%22 fill=%22%23000%22 fill-opacity=%220.4%22/%3E%3Crect x=%22192%22 y=%22312%22 width=%2258%22 height=%2224%22 rx=%2212%22 fill=%22%23000%22 fill-opacity=%220.9%22/%3E%3Ccircle cx=%22290%22 cy=%22324%22 r=%228%22 fill=%22%23000%22 fill-opacity=%22.45%22/%3E%3Ccircle cx=%22312%22 cy=%22324%22 r=%228%22 fill=%22%23000%22 fill-opacity=%22.45%22/%3E%3Crect x=%22150%22 y=%22370%22 width=%22212%22 height=%2210%22 rx=%225%22 fill=%22%23000%22 fill-opacity=%220.35%22/%3E%3C/g%3E%3Cg transform=%22translate(255 252) scale(1.15) translate(-229 -250)%22%3E%3Cg mask=%22url(%23h)%22%3E%3Cpath d=%22M 189.2 282.4 L 262.1 178.4 A 52 52 0 1 1 335.6 251.9 L 241.6 330.8 A 36 36 0 1 1 189.2 282.4 Z%22 fill=%22%23000%22/%3E%3Cpath d=%22M 218 304 L 106 257%22 stroke=%22%23000%22 stroke-width=%2235%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(257.00 167.00) scale(0.90)%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --se-brand-spark: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2266 66 380 380%22%3E%3Cg transform=%22translate(6 2)%22%3E%3Cg transform=%22translate(255 252) scale(1.15) translate(-229 -250)%22%3E%3Cpath d=%22M50 0 C53 32 68 47 100 50 C68 53 53 68 50 100 C47 68 32 53 0 50 C32 47 47 32 50 0 Z%22 fill=%22%23000%22 transform=%22translate(257.00 167.00) scale(0.90)%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  position: relative;
+  flex: none;
+  width: 48px; /* as tall as the name and version beside it */
+  height: 48px;
+  background: var(--se-text-strong);
+  -webkit-mask: var(--se-brand-icon) center / contain no-repeat;
+}
+
+/* Its spark in gold, over the mask (--se-brand-spark: the spark alone, in the mark's view; dev/brand.py) */
+.se-ts-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--se-gold);
+  -webkit-mask: var(--se-brand-spark) center / contain no-repeat;
+}
+
+
+/* "Steam" quiet, "Enhanced" strong, as the lockup and the Logo entrance set it */
+.se-ts-name {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}
+
+.se-ts-name span {
+  color: var(--se-text-muted);
+  font-weight: 500;
+}
+
+/* The version: a quiet text button opening the changelog dialog (theme-settings.js) */
+.se-ts-version {
+  position: relative;
+  display: block;
+  margin-top: var(--se-space-half);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--se-dur) var(--se-ease);
+  /* Under Steam's title bar (TitleBar: the popup's top 64 px, clear, z 2, its drag strip), which
+     takes the pointer: above it, out of the drag */
+  z-index: var(--se-z-over-steam);
+  -webkit-app-region: no-drag;
+}
+
+/* The hit area grows to --se-hit tall around the line */
+.se-ts-version::before {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--se-hit)) / 2) 0;
+}
+
+.se-ts-version:hover {
+  color: var(--se-accent);
+}
+
+.se-ts-version:focus-visible {
+  border-radius: var(--se-radius-xs);
+}
+
+.se-ts-search,
+.se-ts-input {
+  display: flex;
+  align-items: center;
+  gap: var(--se-search-gap);
+  height: var(--se-search-h);
+  padding: 0 var(--se-search-pad);
+  border-radius: var(--se-search-radius);
+  background: var(--se-search-bg);
+  box-shadow: var(--se-search-edge);
+  color: var(--se-search-icon-color);
+  cursor: text;
+}
+
+.se-ts-input {
+  width: 220px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.se-ts-search:hover,
+.se-ts-input:hover {
+  box-shadow: var(--se-search-edge-hover);
+}
+
+.se-ts-search:focus-within,
+.se-ts-input:focus-within {
+  box-shadow: var(--se-search-edge-focus);
+}
+
+.se-ts-search input,
+.se-ts-input input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  color: var(--se-search-text);
+  font: var(--se-search-font);
+}
+
+.se-ts-search input::placeholder,
+.se-ts-input input::placeholder {
+  color: var(--se-search-placeholder);
+}
+
+.se-ts-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* Padded out past the sidebar's edge, so the current tab's accent bar at the column edge isn't
+   clipped by the list's scrolling (as Steam Settings' page list, client/settings/dialog/layout.css) */
+.se-ts-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+  margin: 0 calc(-1 * var(--se-space-3));
+  padding: 0 var(--se-space-3);
+  overflow-y: auto;
+}
+
+/* A tab: its icon (--se-ts-icon, a duotone mask token) and name; its states those of Steam
+   Settings' sidebar (client/settings/dialog/layout.css, game-properties.css) */
+.se-ts-tab {
+  all: unset;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  height: var(--se-ctl);
+  padding: 0 var(--se-space-3);
+  border-radius: var(--se-radius-control);
+  color: var(--se-text-muted);
+  font: var(--se-type-control-lg);
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-ts-tab::before {
+  content: '';
+  flex: none;
+  width: var(--se-icon-glyph);
+  height: var(--se-icon-glyph);
+  background: currentColor;
+  -webkit-mask: var(--se-ts-icon) center / contain no-repeat;
+  mask: var(--se-ts-icon) center / contain no-repeat;
+}
+
+.se-ts-tab:hover:not([aria-selected="true"]) {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+.se-ts-tab[aria-selected="true"] {
+  background: var(--se-accent-tint);
+  color: var(--se-text);
+  font-weight: 600;
+}
+
+.se-ts-tab[aria-selected="true"]::before {
+  background: var(--se-accent);
+}
+
+/* The current tab's accent bar: game-properties.css, with Settings' pages' */
+
+.se-ts-tab:focus-visible {
+  --se-ring-offset: calc(-1 * var(--se-focus-offset)); /* the ring inside (core/motion.css) */
+}
+
+/* ---------- Page ---------- */
+
+.se-ts-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The title and its line stay; only the content under them scrolls */
+.se-ts-page-head {
+  flex: none;
+  padding: var(--se-space-6) var(--se-space-6) var(--se-space-4);
+}
+
+.se-ts-page-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-4);
+  min-height: 0;
+  padding: 0 var(--se-space-6) var(--se-space-5);
+  overflow-y: auto;
+}
+
+.se-ts-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--se-space-4);
+}
+
+/*
+ * Back to the defaults (theme-settings.js): quiet, for the page beside its title, for everything at
+ * the sidebar's foot; asking (data-armed), the danger button's look
+ */
+.se-ts-reset {
+  all: unset;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-control-h);
+  padding: 0 var(--se-space-3);
+  border-radius: var(--se-radius-control);
+  color: var(--se-text-muted);
+  font: var(--se-type-control-lg);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-ts-reset[hidden] {
+  display: none;
+}
+
+.se-ts-reset::before {
+  content: '';
+  flex: none;
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-restore) center / contain no-repeat;
+  mask: var(--se-icon-restore) center / contain no-repeat;
+}
+
+.se-ts-reset:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+.se-ts-reset[data-armed] {
+  background: var(--se-danger-btn-bg);
+  color: var(--se-danger-btn-fg);
+}
+
+.se-ts-reset[data-armed]:hover {
+  background: var(--se-danger-btn-bg-hover);
+  color: var(--se-danger-btn-fg-hover);
+}
+
+.se-ts-reset:active {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-ts-reset:focus-visible {
+  --se-ring-offset: calc(-1 * var(--se-focus-offset)); /* the ring inside (core/motion.css) */
+}
+
+/* The page's: under Steam's title bar, as the version (.se-ts-version) */
+.se-ts-head .se-ts-reset {
+  position: relative;
+  z-index: var(--se-z-over-steam);
+  -webkit-app-region: no-drag;
+}
+
+/* Developer › Debug report's Copy report: the theme's button (Web components' tokens) */
+.se-ts-action {
+  all: unset;
+  flex: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--se-btn-gap);
+  height: var(--se-btn-h);
+  min-width: 128px;
+  padding: var(--se-btn-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+  font: var(--se-btn-font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-ts-action::before {
+  content: '';
+  flex: none;
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-copy) center / contain no-repeat;
+  mask: var(--se-icon-copy) center / contain no-repeat;
+}
+
+.se-ts-action[data-se-record]::before {
+  -webkit-mask-image: var(--se-icon-record);
+  mask-image: var(--se-icon-record);
+}
+
+.se-ts-action:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+.se-ts-action:active {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-ts-action:disabled {
+  color: var(--se-text-faint);
+  opacity: .5; /* as segmented.css's disabled choice */
+  cursor: default;
+  transform: none;
+}
+
+.se-ts-reset-all {
+  margin-top: auto;
+}
+
+.se-ts-title {
+  margin: 0;
+  color: var(--se-text-strong);
+  font: var(--se-type-heading-lg);
+}
+
+.se-ts-intro {
+  margin: var(--se-space-1) 0 0;
+  color: var(--se-text-muted);
+  font: var(--se-type-body-lg);
+}
+
+.se-ts-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--se-space-4);
+  margin-top: var(--se-space-3);
+}
+
+.se-ts-eyebrow {
+  margin: 0;
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+.se-ts-label {
+  color: var(--se-text);
+  font: var(--se-type-control-lg);
+}
+
+.se-ts-hint {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+.se-ts-label + .se-ts-hint {
+  margin-top: var(--se-space-1);
+}
+
+/* Rows: a card of them, as Steam Settings' (client/settings/dialog/controls.css), each an icon tile, a
+   name and a line, then a segmented control; a hairline between rows */
+.se-ts-rows {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--se-space-5);
+  border-radius: var(--se-radius-card);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+}
+
+.se-ts-row {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-4);
+  padding: var(--se-space-4) 0;
+}
+
+.se-ts-row + .se-ts-row {
+  box-shadow: inset 0 1px 0 var(--se-hairline);
+}
+
+.se-ts-row-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  color: var(--se-text-muted);
+}
+
+.se-ts-row-icon::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: var(--se-ts-icon) center / contain no-repeat;
+  mask: var(--se-ts-icon) center / contain no-repeat;
+}
+
+.se-ts-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.se-ts-row-tab {
+  margin-bottom: var(--se-space-1);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+.se-ts-row > .se-seg {
+  flex: none;
+}
+
+/* A picker's button (client/shared/popups/picker.css): a long collection name stops at half the row */
+.se-ts-row > .se-pick-btn {
+  max-width: 50%;
+}
+
+/* A setting that doesn't apply with the others as set (its requires), and a section left with
+   none of its rows: gone (theme-settings.js) */
+.se-ts-row-gone {
+  display: none !important; /* !important: the rows' and headings' own display (this file) */
+}
+
+/* A row or section coming back (theme-settings.js): it fades in, settling from just above, as a
+   menu opens; going, it fades and lifts as a menu closes, a little quicker, then hides
+   (core/motion.css) */
+[data-se-ts-appear] {
+  animation: se-menu-in var(--se-dur-mid) var(--se-ease);
+}
+
+[data-se-ts-leave] {
+  animation: se-menu-out var(--se-dur) var(--se-ease-in) forwards;
+}
+
+/* A row of toggles (a multi setting) goes under its text, lined up with it */
+.se-ts-row-wide {
+  flex-wrap: wrap;
+  row-gap: var(--se-space-3);
+}
+
+.se-ts-row-wide > .se-ts-text {
+  flex-basis: calc(100% - 34px - var(--se-space-4)); /* fills its line: the toggles go under */
+}
+
+.se-ts-row-wide > .se-ts-chips,
+.se-ts-row-wide > .se-seg,
+.se-ts-row-wide > .se-ts-picks {
+  margin-inline-start: calc(34px + var(--se-space-4)); /* past the icon tile and its gap */
+}
+
+/* A multi setting's chips: each its icon and name; on, lit in the accent; off, a faint outline */
+.se-ts-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+}
+
+.se-ts-chip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-ctl);
+  padding: 0 var(--se-space-3) 0 var(--se-space-2);
+  border-radius: var(--se-radius-control);
+  box-shadow: inset 0 0 0 1px var(--se-divider);
+  color: var(--se-text-faint);
+  font: var(--se-chip-font);
+  cursor: pointer;
+  transition: background var(--se-dur) var(--se-ease), box-shadow var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-ts-chip::before {
+  content: '';
+  flex: none;
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  background: currentColor;
+  -webkit-mask: var(--se-ts-icon) center / contain no-repeat;
+  mask: var(--se-ts-icon) center / contain no-repeat;
+}
+
+.se-ts-chip:hover {
+  box-shadow: var(--se-edge-lift);
+  color: var(--se-text-dim);
+}
+
+.se-ts-chip[aria-pressed="true"] {
+  background: var(--se-chip-bg-on);
+  box-shadow: var(--se-chip-edge-on);
+  color: var(--se-text-strong);
+}
+
+.se-ts-chip[aria-pressed="true"]::before {
+  background: var(--se-accent);
+}
+
+.se-ts-chip:active {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-ts-empty {
+  margin: 0;
+  padding: var(--se-space-4) 0;
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+/* ---------- Colours: swatch tiles by mood, each in its own palette, in a card ---------- */
+
+.se-ts-palettes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-3);
+  padding: var(--se-space-4) var(--se-space-5);
+  border-radius: var(--se-radius-card);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+}
+
+.se-ts-palette-group {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr); /* the longest mood's width ("Нейтральный") */
+  gap: var(--se-space-3);
+}
+
+/* The mood, level with the swatches' middle (their 60 px height) */
+.se-ts-palette-mood {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  color: var(--se-text-muted);
+  font: var(--se-type-label);
+}
+
+.se-ts-palette-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--se-space-3);
+}
+
+.se-ts-palette {
+  /* The tile's palette, set per tile (theme-settings.js); the one in use until then */
+  --se-ts-p-bg: var(--se-bg);
+  --se-ts-p-surface2: var(--se-surface-2);
+  --se-ts-p-text: var(--se-text);
+  --se-ts-p-accent: var(--se-accent);
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  cursor: pointer;
+}
+
+/* The swatch: a heading, a line, a raised panel and an accent bar on its background */
+.se-ts-palette-art {
+  height: 60px;
+  border-radius: var(--se-radius-md);
+  background:
+    linear-gradient(var(--se-ts-p-text), var(--se-ts-p-text)) 9px 10px / 42% 5px no-repeat,
+    linear-gradient(color-mix(in srgb, var(--se-ts-p-text) 45%, transparent), color-mix(in srgb, var(--se-ts-p-text) 45%, transparent)) 9px 20px / 60% 3px no-repeat,
+    linear-gradient(var(--se-ts-p-surface2), var(--se-ts-p-surface2)) 9px 29px / calc(100% - 18px) 13px no-repeat,
+    linear-gradient(var(--se-ts-p-accent), var(--se-ts-p-accent)) right 9px bottom 6px / 24px 8px no-repeat,
+    var(--se-ts-p-bg);
+  box-shadow: inset 0 0 0 1px var(--se-white-07);
+  transition: box-shadow var(--se-dur) var(--se-ease);
+}
+
+.se-ts-palette:hover .se-ts-palette-art {
+  box-shadow: inset 0 0 0 1px var(--se-white-18);
+}
+
+/* Chosen: a ring in the palette's own accent, clear of the swatch (the card's colour between) */
+.se-ts-palette[aria-checked="true"] .se-ts-palette-art {
+  box-shadow: 0 0 0 2px var(--se-surface), 0 0 0 4px var(--se-ts-p-accent);
+}
+
+.se-ts-palette:active .se-ts-palette-art {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-ts-palette:focus-visible .se-ts-palette-art {
+  outline: var(--se-focus-outline);
+  outline-offset: 5px;
+}
+
+.se-ts-palette-name {
+  color: var(--se-text-dim);
+  font: var(--se-type-label);
+}
+
+.se-ts-palette[aria-checked="true"] .se-ts-palette-name {
+  color: var(--se-text-strong);
+}
+
+/* Custom: a dashed tile with a pencil, not a palette of its own */
+.se-ts-palette-custom .se-ts-palette-art {
+  display: grid;
+  place-items: center;
+  background: none;
+  box-shadow: none;
+  outline: 1.5px dashed var(--se-border-strong);
+  outline-offset: -1.5px;
+  color: var(--se-text-muted);
+}
+
+.se-ts-palette-custom .se-ts-palette-art::before {
+  content: '';
+  width: var(--se-icon-glyph);
+  height: var(--se-icon-glyph);
+  background: currentColor;
+  -webkit-mask: var(--se-icon-edit) center / contain no-repeat;
+  mask: var(--se-icon-edit) center / contain no-repeat;
+}
+
+.se-ts-palette-custom:hover .se-ts-palette-art {
+  box-shadow: none;
+  color: var(--se-text-strong);
+}
+
+.se-ts-palette-custom[aria-checked="true"] .se-ts-palette-art {
+  outline: 2px solid var(--se-accent);
+  outline-offset: 2px;
+  color: var(--se-text-strong);
+}
+
+/* ---------- Custom's colours ---------- */
+
+.se-ts-custom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-4);
+  padding: var(--se-space-4) var(--se-space-5);
+  border-radius: var(--se-radius-card);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+}
+
+.se-ts-custom-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--se-space-4);
+}
+
+.se-ts-starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--se-space-1);
+}
+
+.se-ts-start {
+  all: unset;
+  box-sizing: border-box;
+  height: var(--se-control-h-sm);
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-control-inner);
+  background: var(--se-pill);
+  color: var(--se-text-muted);
+  font: var(--se-type-label);
+  cursor: pointer;
+}
+
+.se-ts-start:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+.se-ts-custom-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--se-space-5);
+}
+
+.se-ts-custom-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+}
+
+.se-ts-colour {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 176px; /* wide enough for an rgba() line */
+  align-items: center;
+  gap: var(--se-space-2);
+}
+
+/* A button: it opens the colour picker (colour-picker.js) */
+.se-ts-colour-swatch {
+  all: unset;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-ts-swatch);
+  box-shadow: inset 0 0 0 1px var(--se-white-18);
+  cursor: pointer;
+}
+
+/* Its hit target, --se-hit across */
+.se-ts-colour-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+.se-ts-colour-swatch:hover,
+.se-ts-colour-swatch[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--se-text-strong);
+}
+
+.se-ts-colour-name {
+  overflow: hidden;
+  color: var(--se-text);
+  font: var(--se-type-small);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Text below 4.5:1 on what it sits on */
+.se-ts-aa {
+  margin-inline-start: var(--se-space-1);
+  color: var(--se-warning);
+  font: var(--se-type-badge);
+}
+
+.se-ts-hex {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--se-control-h-sm);
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-control-inner);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text);
+  font: 500 var(--se-fs-sm) / 1 var(--se-font-mono);
+}
+
+.se-ts-hex:hover {
+  box-shadow: var(--se-field-edge-hover);
+}
+
+.se-ts-hex:focus {
+  box-shadow: var(--se-field-edge-focus);
+}
+
+/* ---------- Picture tiles: a visual setting's choices, each a drawing of itself ---------- */
+
+.se-ts-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 112px);
+  gap: var(--se-space-3);
+}
+
+/* In its row, under the text: the row's width past the icon tile, or the grid shrinks to a column */
+.se-ts-row-wide > .se-ts-picks {
+  flex: 1 0 calc(100% - 34px - var(--se-space-4));
+}
+
+.se-ts-pick {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  cursor: pointer;
+}
+
+/* The drawing: a small screen in the window's own colours (the drawings below), framed */
+.se-ts-pick-art {
+  position: relative;
+  height: 60px;
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background-color: var(--se-bg-ink);
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px var(--se-white-07);
+  transition: box-shadow var(--se-dur) var(--se-ease);
+}
+
+.se-ts-pick:hover .se-ts-pick-art {
+  box-shadow: inset 0 0 0 1px var(--se-white-18);
+}
+
+/* Chosen: an accent ring, clear of the drawing (the card's colour between) */
+.se-ts-pick[aria-checked="true"] .se-ts-pick-art {
+  box-shadow: 0 0 0 2px var(--se-surface), 0 0 0 4px var(--se-accent);
+}
+
+.se-ts-pick:active .se-ts-pick-art {
+  transform: scale(var(--se-press-scale));
+}
+
+.se-ts-pick:focus-visible .se-ts-pick-art {
+  outline: var(--se-focus-outline);
+  outline-offset: 5px;
+}
+
+.se-ts-pick-name {
+  color: var(--se-text-dim);
+  font: var(--se-type-label);
+}
+
+.se-ts-pick[aria-checked="true"] .se-ts-pick-name {
+  color: var(--se-text-strong);
+}
+
+/* ---------- Overlay and Page (Theme settings open in, theme-settings.js) ----------
+ * In the main window: Overlay, a box in Steam's dialog frame, the window's size shrunk to fit a
+ * small client; Page, a panel over Steam's page area (its inset measured from the content frame;
+ * beside the rail until then), the page's top corners, no shadow, Steam not dimmed. The settings
+ * fill the box, which draws the close button Millennium's overlay does (millennium-window.css).
+ */
+.se-ts-box {
+  position: relative;
+  overflow: hidden;
+  background: var(--se-bg);
+}
+
+.se-ts-box[data-se-ts-how="overlay"] {
+  width: min(1120px, calc(100vw - 2 * var(--se-space-7)));
+  height: min(820px, calc(100vh - 2 * var(--se-space-7)));
+  border-radius: var(--se-radius-xl);
+  box-shadow: var(--se-shadow-pop);
+}
+
+.se-ts-box[data-se-ts-how="page"] {
+  position: fixed;
+  inset: var(--se-rail-bar, 48px) 0 0 var(--se-rail-width, 60px);
+  z-index: var(--se-z-dropdown);
+  border-radius: var(--se-radius-lg) var(--se-radius-lg) 0 0;
+}
+
+.se-ts-box > .se-ts {
+  height: 100%; /* the box's, not the popup window's under its title bar */
+}

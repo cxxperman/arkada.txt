@@ -1,0 +1,109 @@
+/*
+ * Achievements and stats (a player's /id/<name>/stats/<game>/achievements and its comparisons,
+ * the global /stats/<game>/achievements): Steam's layout, the theme's look.
+ *
+ *   - Each achievement is a card row: its icon, name and description; the global page's share
+ *     of players as a soft accent fill behind the row, the percent in the accent.
+ *   - The summary box and the stats tabs: a card and chips; Steam's bitmap backgrounds out.
+ *
+ * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/game_achievements.css).
+ * Buttons, avatars and paging are shared/ui.css; the header card shared/small-header.css.
+ */
+
+/* ---------- Frame ---------- */
+
+/* Steam's fixed-width bitmap column (bg_bottom2.gif) */
+html.se-community-achievements #BG_bottom {
+  background-image: none;
+}
+
+html.se-community-achievements .profile_subpage_column h1,
+html.se-community-achievements .achieveHeader {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading);
+}
+
+html.se-community-achievements .profile_subpage_column h2 {
+  color: var(--se-accent);
+  font: var(--se-type-heading);
+}
+
+/* Summary: unlocked count, playtime, the compare avatars */
+html.se-community-achievements #headerContent {
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text-muted);
+  font: var(--se-type-body);
+}
+
+html.se-community-achievements #headerTop,
+html.se-community-achievements #headerBottom {
+  background: none;
+}
+
+html.se-community-achievements .wt {
+  color: var(--se-text);
+}
+
+/* ---------- Tabs (Achievements, Stats, Leaderboards...) as chips ---------- */
+
+html.se-community-achievements #subtabs {
+  height: auto;
+  padding: var(--se-space-2) 0;
+  background: none;
+}
+
+/* The chips themselves: shared/ui.css */
+html.se-community-achievements .tabOff,
+html.se-community-achievements .tabOn {
+  margin-inline-end: var(--se-space-2);
+}
+
+/* ---------- Achievement rows ---------- */
+
+html.se-community-achievements .achieveRow {
+  margin-bottom: var(--se-space-2);
+}
+
+html.se-community-achievements .achieveImgHolder img,
+html.se-community-achievements .CachieveImgHolder img {
+  border-radius: var(--se-radius-sm);
+}
+
+html.se-community-achievements .achieveTxtHolder {
+  border: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+/* The global page's share of players: Steam sizes it by an inline width, only its colour changes */
+html.se-community-achievements .achieveFill {
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-start-start-radius: var(--se-radius-md);
+  border-end-start-radius: var(--se-radius-md);
+  background: var(--se-accent-tint);
+}
+
+html.se-community-achievements .achieveSurround,
+html.se-community-achievements .achieveFillCover {
+  background: none;
+}
+
+html.se-community-achievements .achieveTxt h3 {
+  color: var(--se-text);
+  font: var(--se-type-title);
+}
+
+html.se-community-achievements .achieveTxt h5 {
+  color: var(--se-text-muted);
+  font: var(--se-type-small);
+}
+
+html.se-community-achievements .achievePercent {
+  color: var(--se-accent);
+  font: var(--se-type-label);
+  font-variant-numeric: tabular-nums;
+}

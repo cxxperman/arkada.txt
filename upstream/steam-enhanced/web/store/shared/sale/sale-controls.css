@@ -6,15 +6,18 @@
 /*
  * Carousel scroll bar under the rows (carouselarrows.css .Udbg33O1Kjs-: a 1px track with a
  * grey thumb and two invisible click halves): a slim rounded track with a light pill thumb,
- * brighter on hover. The click halves stay as they are.
+ * brighter on hover. The click halves stay as they are. The News Hub's carousels take it too
+ * (web/store/news/page.css).
  */
-html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- {
+html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs-,
+html.se-store-news:not(#se-none) .EventTileCarouselCtn .Udbg33O1Kjs- {
   height: 28px;
   margin: var(--se-space-3) var(--se-space-2) 0;
 }
 
 /* !important: inset can come inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- .IxjyotVSZiA- {
+html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- .IxjyotVSZiA-,
+html.se-store-news:not(#se-none) .EventTileCarouselCtn .Udbg33O1Kjs- .IxjyotVSZiA- {
   inset: 12px 0 !important;
   height: 4px;
   border-radius: var(--se-radius-control);
@@ -23,7 +26,8 @@ html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- .IxjyotVSZiA- {
 
 /* !important: another rule in this file sets background with !important; bottom, top can come
    inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- .cD9zjaueru0- {
+html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- .cD9zjaueru0-,
+html.se-store-news:not(#se-none) .EventTileCarouselCtn .Udbg33O1Kjs- .cD9zjaueru0- {
   top: 12px !important;
   bottom: auto !important;
   height: 4px;
@@ -33,11 +37,13 @@ html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- .cD9zjaueru0- {
 }
 
 /* !important: another rule in this file sets background with !important */
-html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs-:hover .cD9zjaueru0- {
+html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs-:hover .cD9zjaueru0-,
+html.se-store-news:not(#se-none) .EventTileCarouselCtn .Udbg33O1Kjs-:hover .cD9zjaueru0- {
   background: var(--se-white-55) !important;
 }
 
-html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- .-LFP33ltPBY- {
+html.se-store:not(#se-none) .SaleOuterContainer .Udbg33O1Kjs- .-LFP33ltPBY-,
+html.se-store-news:not(#se-none) .EventTileCarouselCtn .Udbg33O1Kjs- .-LFP33ltPBY- {
   background: none;
   border: 0;
   cursor: pointer;
@@ -128,7 +134,6 @@ html.se-store:not(#se-none) .SaleOuterContainer .footer_default_social_share > :
 html.se-store:not(#se-none) .SaleOuterContainer .footer_default_social_share > :first-child {
   padding: 0 !important;
   color: var(--se-text-muted);
-  font-family: inherit;
   font-size: var(--se-fs-md);
   font-weight: 600;
   letter-spacing: 0;
@@ -151,12 +156,13 @@ html.se-store:not(#se-none) .SaleOuterContainer .footer_default_social_share > :
    and the tabs jumped. One mode, the same box, pinned or not. */
 /* !important: left, margin, max-width, padding, position, right, top, transform, translate, width,
    z-index can come inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .i8Nz35tfmTA- {
+html.se-store:not(#se-none) .i8Nz35tfmTA-,
+html.se-store:not(#se-none) .AcHzmR1IR4s- {
   position: sticky !important;
   /* Below the floating store bar: its 46px capsule (--se-nav-h, shared/nav.css) in a strip
      with 6px above and below, then a 12px gap. Steam's own offset variable stays 0 here,
      since the theme's bar replaces the menu that set it; the larger of the two wins. */
-  top: calc(max(var(--store-menu-floating-height, 0px), var(--se-nav-h, 46px) + 12px) + 12px) !important;
+  top: calc(max(var(--store-menu-floating-height, 0px), var(--se-nav-h, 46px) + var(--se-nav-gap, 0px) + 12px) + 12px) !important;
   left: auto !important;
   right: auto !important;
   z-index: 150 !important;
@@ -173,7 +179,8 @@ html.se-store:not(#se-none) .i8Nz35tfmTA- {
 }
 
 /* !important: display, margin, padding, width can come inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .i8Nz35tfmTA- .nVdaSJgIKUI- {
+html.se-store:not(#se-none) .i8Nz35tfmTA- .nVdaSJgIKUI-,
+html.se-store:not(#se-none) .AcHzmR1IR4s- .o8J4U4-0GSY- {
   display: flex !important;
   /* safe: when the tabs overflow, the row scrolls from its start instead of clipping it. */
   justify-content: safe center;
@@ -185,7 +192,8 @@ html.se-store:not(#se-none) .i8Nz35tfmTA- .nVdaSJgIKUI- {
 
 /* !important: display, margin, max-width, padding, width can come inline from Steam's markup or
    scripts */
-html.se-store:not(#se-none) .i8Nz35tfmTA- .N0K1kaLyXQ0- {
+html.se-store:not(#se-none) .i8Nz35tfmTA- .N0K1kaLyXQ0-,
+html.se-store:not(#se-none) .AcHzmR1IR4s- .HuTGLn5ZtYo- {
   flex: none;
   /* Sized to its tabs (some hubs stretch it across the page, leaving the tabs at its start). */
   width: max-content !important;
@@ -204,19 +212,22 @@ html.se-store:not(#se-none) .i8Nz35tfmTA- .N0K1kaLyXQ0- {
 
 /* Steam spaces its tabs with margins and stretches them; the track's gap does the spacing. */
 /* !important: margin can come inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .i8Nz35tfmTA- .N0K1kaLyXQ0- > * {
+html.se-store:not(#se-none) .i8Nz35tfmTA- .N0K1kaLyXQ0- > *,
+html.se-store:not(#se-none) .AcHzmR1IR4s- .HuTGLn5ZtYo- > * {
   flex: none;
   margin: 0 !important;
 }
 
 /* !important: padding can come inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .i8Nz35tfmTA- .N0K1kaLyXQ0- > :not(.lCddIzY8s9c-) {
+html.se-store:not(#se-none) .i8Nz35tfmTA- .N0K1kaLyXQ0- > :not(.lCddIzY8s9c-),
+html.se-store:not(#se-none) .AcHzmR1IR4s- .HuTGLn5ZtYo- > :not(.mjvoyO5dJhY-) {
   padding: 0 !important;
 }
 
 /* !important: another rule in this file sets color, display, font-weight with !important; height,
    margin, min-width, padding, width can come inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c- {
+html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-,
+html.se-store:not(#se-none) .AcHzmR1IR4s- .mjvoyO5dJhY- {
   box-sizing: border-box;
   display: inline-flex !important;
   align-items: center;
@@ -228,7 +239,6 @@ html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c- {
   padding: 0 var(--se-space-4) !important;
   border-radius: var(--se-radius-control);
   color: var(--se-text-dim) !important;
-  font-family: inherit;
   font-size: var(--se-fs-base);
   font-weight: 600 !important;
   letter-spacing: 0;
@@ -240,19 +250,25 @@ html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c- {
 
 /* Steam's underline. */
 /* !important: another rule in this file sets display with !important */
-html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-::after {
+html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-::after,
+html.se-store:not(#se-none) .AcHzmR1IR4s- .mjvoyO5dJhY-::after {
   display: none !important;
 }
 
 /* !important: another rule in this file sets color with !important */
-html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-:not(.f1tg24vfjWA-):hover {
+html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-:not(.f1tg24vfjWA-):hover,
+html.se-store:not(#se-none) .AcHzmR1IR4s- .mjvoyO5dJhY-:not(.NlLylsVWbrQ-):hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text) !important;
 }
 
 /* The current tab: the accent pill, the one strong mark in the track. */
 /* !important: another rule in this file sets color, font-weight with !important */
-html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-.f1tg24vfjWA- {
+html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-.f1tg24vfjWA-,
+html.se-store:not(#se-none) .AcHzmR1IR4s- .mjvoyO5dJhY-.NlLylsVWbrQ- {
   background: var(--se-accent);
   box-shadow: none;
   color: var(--se-on-accent) !important;
@@ -271,31 +287,55 @@ html.se-store:not(#se-none) .i8Nz35tfmTA- .lCddIzY8s9c-.f1tg24vfjWA- {
    web/store/account/page.css, web/store/account/parental/page.css) set display with !important */
 html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- > a,
 html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- > a > div:not(.CapsuleBottomBar),
-html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- > a > div:not(.CapsuleBottomBar) > .Panel {
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- > a > div:not(.CapsuleBottomBar) > .Panel,
+html.se-store:not(#se-none) .SaleOuterContainer .hAT7-qU1HuU- > a,
+html.se-store:not(#se-none) .SaleOuterContainer .hAT7-qU1HuU- > a > div:not(.CapsuleBottomBar),
+html.se-store:not(#se-none) .SaleOuterContainer .hAT7-qU1HuU- > a > div:not(.CapsuleBottomBar) > .Panel {
   display: flex !important;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
 }
 
-html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- > a > div:not(.CapsuleBottomBar) > .Panel {
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- > a > div:not(.CapsuleBottomBar) > .Panel,
+html.se-store:not(#se-none) .SaleOuterContainer .hAT7-qU1HuU- > a > div:not(.CapsuleBottomBar) > .Panel {
   position: relative;
 }
 
-html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- :is(.HeroCapsuleImageContainer, .CapsuleImageCtn) {
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- .HeroCapsuleImageContainer,
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- .CapsuleImageCtn,
+html.se-store:not(#se-none) .SaleOuterContainer .hAT7-qU1HuU- .HeroCapsuleImageContainer,
+html.se-store:not(#se-none) .SaleOuterContainer .hAT7-qU1HuU- .CapsuleImageCtn {
   flex: 1 1 auto;
 }
 
 /* !important: Steam's own rules (contenthub.css, home.css, news.css) set height at equal or higher
    weight; the theme's shared rules (web/store/account/redeem/page.css, web/store/agecheck/page.css,
    web/store/awards/archive.css) set height with !important */
-html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- :is(.HeroCapsuleImageContainer, .CapsuleImageCtn) > img:not([src*="/capsule_dlc"]) {
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- :is(.HeroCapsuleImageContainer, .CapsuleImageCtn) > img:not([src*="/capsule_dlc"]),
+html.se-store:not(#se-none) .SaleOuterContainer .hAT7-qU1HuU- :is(.HeroCapsuleImageContainer, .CapsuleImageCtn) > img:not([src*="/capsule_dlc"]) {
   height: 100% !important;
   object-fit: cover;
 }
 
-html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- .CapsuleBottomBar {
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- .CapsuleBottomBar,
+html.se-store:not(#se-none) .SaleOuterContainer .hAT7-qU1HuU- .CapsuleBottomBar {
   flex: none;
+}
+
+/* A tier tile's price on the art's corner: its bar lies over the art's foot (no strip of its own,
+   sale-sections.css), so the art above fills the whole tile; the flags keep the top corner */
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- > a {
+  position: relative;
+}
+
+/* !important: sale-sections.css's bar sets background, padding with it */
+html.se-store:not(#se-none) .SaleOuterContainer .iwrzh-mg8hE- .CapsuleBottomBar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: var(--se-z-raised);
+  padding: var(--se-space-3) !important;
+  background: none !important;
 }
 
 /*
@@ -310,7 +350,11 @@ html.se-store:not(#se-none) body:has(.ContentHubSalePage) {
   background: var(--se-bg) !important;
 }
 
-/* !important: another rule in this file sets background-color, background-image with !important */
+/* With the landing wrapper around the hub and its inner box: Steam paints the page a slate blue
+   there, from under the store bar down.
+   !important: another rule in this file sets background-color, background-image with !important */
+html.se-store:not(#se-none) .react_landing_background:has(.ContentHubSalePage),
+html.se-store:not(#se-none) .react_landing_background > div:has(> .ContentHubSalePage),
 html.se-store:not(#se-none) .ContentHubSalePage,
 html.se-store:not(#se-none) .ContentHubSalePage .SaleBackground {
   background-color: transparent !important;
@@ -341,7 +385,6 @@ html.se-store:not(#se-none) .ContentHubSalePage .ContentHubTitle {
   margin: 0 !important;
   padding: 0 !important;
   color: var(--se-text);
-  font-family: inherit;
   font-size: var(--se-fs-display);
   font-weight: 800;
   letter-spacing: -.02em;
@@ -371,7 +414,8 @@ html.se-store:not(#se-none) .contenthubmaincarousel .tYEw8zCMszM- {
    Discounts & Events); they sit on the page colour like the rest of the hub. */
 /* !important: the theme's shared rules (web/store/awards/archive.css, web/store/nextfest/page.css) set
    background-color, background-image with !important */
-html.se-store:not(#se-none) .ContentHubSalePage :is(.SaleSectionCtn, .SaleSectionForCustomCSS) {
+html.se-store:not(#se-none) .ContentHubSalePage .SaleSectionCtn,
+html.se-store:not(#se-none) .ContentHubSalePage .SaleSectionForCustomCSS {
   background-color: transparent !important;
   background-image: none !important;
 }

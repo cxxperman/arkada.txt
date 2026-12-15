@@ -1,12 +1,12 @@
 /*
  * HowLongToBeat data and progress card for the Steam library game page.
  */
-(() => {
+((SE) => {
   const LOCAL_PLUGIN = 'hltb-for-steam';
   const STORE_PLUGIN = 'hltb-for-millennium';
   const WIDGET = `#${LOCAL_PLUGIN}, #${STORE_PLUGIN}`;
 
-  function createCard({ C, esc, mark, unmark, fromProps, appIdOf, appStore, own, drop, schedule }) {
+  function createCard({ C, esc, fromProps, appIdOf, appStore, own, drop, schedule }) {
     const STAT = `.${C.InPage} .${C.GameStat}`;
 
     function playtimeText(c) {
@@ -17,57 +17,103 @@
       return el?.querySelector(`.${C.PlayBarDetailLabel}`)?.textContent || '';
     }
 
+    // Steam's play time text ("1,234.5 hours"): its thousands separators go, then a comma is the decimal point
     function hours(text) {
-      const t = String(text || '').replace(/½/g, '.5').replace(',', '.');
+      const t = String(text || '').replace(/½/g, '.5').replace(/(\d)[.,\s](?=\d{3}(?!\d))/g, '$1').replace(',', '.');
       const n = parseFloat((t.match(/\d+(?:\.\d+)?/) || [])[0]);
       if (!isFinite(n)) return NaN;
       return /min/i.test(t) ? n / 60 : n;
     }
 
+    const { t } = SE;
     const fmt = (n) => (n >= 1000 ? n.toFixed(0) : n.toFixed(1)).replace(/\.0$/, '');
-    const shortLabel = (l) => l.replace(/^main story$/i, 'Main').replace(/^main \+ extras?$/i, 'Main + extras');
+    const hrs = (n) => t('{h} h', { h: fmt(n) });
+    // A stage's words by its kind (times[i][1]): its segment's label, its full name
+    const STAGE = () => ({ main: t('Main'), plus: t('+ Extras'), all: t('Completionist') });
+    const FULL = () => ({ main: t('Main story'), plus: t('Main + extras'), all: t('Completionist') });
     const TICK =
-      '<svg class="se-hltb-tick" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/><path d="M4.5 8.2l2.3 2.3 4.7-4.9"/></svg>';
+      '<svg class="se-hltb-tick" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="4"/><path d="M4.5 8.2l2.3 2.3 4.7-4.9"/></svg>';
 
-    function hltbHtml(times, vals, played) {
+    /*
+     * The big line, then a segment per stage. The big line: your hours against the next stage's
+     * time and the hours left to it; before you play, the first stage's length; past the last,
+     * your hours in gold and how far past it you are. A segment's width follows its stage's
+     * length on a square-root scale (a 150 h stage doesn't crowd out a 2 h one; a label never
+     * shrinks, so each stays on one line). The stage you're in is lit and fills as you get
+     * through it; passed ones are full, muted and ticked; ahead ones empty and faint.
+     */
+    function hltbHtml(times, vals, played, link) {
       const you = isFinite(played) && played > 0;
       const last = vals[vals.length - 1];
-      const stageName = (i) => {
-        const n = shortLabel(times[i][1]);
-        return /^main \+ extras$/i.test(n) ? '+ Extras' : n;
-      };
-      const goalName = (i) => {
-        const n = shortLabel(times[i][1]);
-        return /^main$/i.test(n) ? 'the main story' : n.toLowerCase();
-      };
-      let prev = 0;
-      let bars = '';
-      let labs = '';
-      vals.forEach((v, i) => {
-        const f = you ? Math.max(0, Math.min(1, (played - prev) / Math.max(0.01, v - prev))) : 0;
-        const st = f >= 1 ? 'done' : f > 0 ? 'now' : 'next';
-        const w = `${(f * 100).toFixed(1)}%`;
-        bars += `<span class="se-hltb-seg" data-st="${st}"><span style="width:${w}"></span>${st === 'now' ? `<i style="left:${w}"></i>` : ''}</span>`;
-        labs += `<span class="se-hltb-stage"><span class="se-hltb-val">${fmt(v)}h${you && played >= v ? TICK : ''}</span><span class="se-hltb-lab">${esc(stageName(i))}</span></span>`;
-        prev = v;
-      });
-      let foot = '';
-      if (you) {
-        const k = vals.findIndex((v) => played < v);
-        foot =
-          k >= 0
-            ? `<b>${fmt(vals[k] - played)} h</b> to ${esc(goalName(k))}`
-            : `<b>${(played / last).toFixed(1).replace(/\.0$/, '')}×</b> the ${esc(goalName(vals.length - 1))} time`;
+      const beyond = you && played >= last;
+      const k = you ? vals.findIndex((v) => played < v) : 0;
+      const stage = STAGE();
+      const stageName = (i) => stage[times[i][1]];
+      const toGoal = (i, h) =>
+        ({
+          main: t('{h} h to the main story', { h }),
+          plus: t('{h} h to main + extras', { h }),
+          all: t('{h} h to completionist', { h }),
+        })[times[i][1]];
+      let big;
+      let sub;
+      if (!you) {
+        big = `<b>${esc(hrs(vals[0]))}</b><span class="se-hltb-of">${esc(t('to beat'))}</span>`;
+        sub = esc(t('{name} · not played yet', { name: FULL()[times[0][1]] }));
+      } else if (beyond) {
+        big = `<b>${esc(hrs(played))}</b>`;
+        sub = esc(t('{stage} +{h} h', { stage: stageName(vals.length - 1), h: fmt(played - last) }));
+      } else {
+        big = `<b>${esc(hrs(played))}</b><span class="se-hltb-of">/ ${esc(hrs(vals[k]))}</span>`;
+        sub = esc(toGoal(k, fmt(vals[k] - played)));
       }
+      let prev = 0;
+      const stages = vals
+        .map((v, i) => {
+          const len = v - prev;
+          const fill = you ? Math.max(0, Math.min(1, (played - prev) / len)) : 0;
+          prev = v;
+          const state = you && played >= v ? 'passed' : i === k ? 'current' : 'ahead';
+          return (
+            `<div class="se-hltb-stage" data-state="${state}" style="flex-grow: ${Math.sqrt(len).toFixed(3)}">` +
+            `<span class="se-hltb-bar">${state === 'current' ? `<span class="se-hltb-fill" style="--se-fill: ${fill.toFixed(4)}"></span>` : ''}</span>` +
+            `<span class="se-hltb-label"><span class="se-hltb-lab">${esc(stageName(i))}</span>` +
+            `<span class="se-hltb-val">${esc(hrs(v))}${state === 'passed' ? TICK : ''}</span></span></div>`
+          );
+        })
+        .join('');
       return (
-        `<div class="se-hltb-head"><span class="se-hltb-title">How long to beat</span>${you ? `<span class="se-hltb-you">You: ${fmt(played)} h</span>` : ''}</div>` +
-        `<div class="se-hltb-bars"${you && played >= last ? ' data-all' : ''}>${bars}</div><div class="se-hltb-stages">${labs}</div>` +
-        (foot ? `<div class="se-hltb-foot">${foot}</div>` : '')
+        `<div class="se-hltb-head"><span class="se-hltb-title">${esc(t('How long to beat'))}</span>` +
+        (link ? `<button type="button" class="se-hltb-link" aria-label="${esc(t('View all times on HowLongToBeat'))}">${esc(t('View all times'))}</button>` : '') +
+        '</div>' +
+        `<div class="se-hltb-row"${beyond ? ' data-beyond' : ''}>` +
+        `<div class="se-hltb-big"><span class="se-hltb-hours">${big}</span><span class="se-hltb-sub">${sub}</span></div>` +
+        `<div class="se-hltb-stages">${stages}</div></div>`
       );
     }
 
+    // A stage's tip: its time, and what it adds to the stage before it
+    function stageTip(times, vals, i) {
+      const vars = { name: FULL()[times[i][1]], h: fmt(vals[i]), more: i ? fmt(vals[i] - vals[i - 1]) : '' };
+      if (!i) return t('{name}: {h} h', vars);
+      return times[i - 1][1] === 'main'
+        ? t('{name}: {h} h, {more} h after the main story', vars)
+        : t('{name}: {h} h, {more} h after main + extras', vars);
+    }
+
+    const tips = SE.nativeTips?.({ direction: 'top' });
+    const tipBucket = [];
+
+    // The card's one listener: its link opens the game's HowLongToBeat page
+    function onCardClick(event) {
+      const card = event.currentTarget;
+      if (event.target.closest('.se-hltb-link') && card.dataset.seHltbGame) {
+        SE.openPage(`https://howlongtobeat.com/game/${card.dataset.seHltbGame}`);
+      }
+    }
+
     const hltbResults = new Map();
-    const hltbRequests = new Map();
+    const hltbRequests = new Set(); // appids asked for, until their answer
     let destroyed = false;
     let activePlugin;
 
@@ -97,7 +143,8 @@
 
     function loadHltb(appid, name) {
       if (hltbRequests.has(appid)) return;
-      const request = (async () => {
+      hltbRequests.add(appid);
+      (async () => {
         try {
           const backend = await findHltbBackend(appid, name);
           if (destroyed || !backend) return;
@@ -122,11 +169,6 @@
           if (!destroyed) schedule();
         }
       })();
-      hltbRequests.set(appid, request);
-    }
-
-    function restoreWidget() {
-      for (const source of document.querySelectorAll(WIDGET)) unmark(source, 'data-se-copied');
     }
 
     function placeHltb(c) {
@@ -134,38 +176,48 @@
       let card = c.querySelector(':scope > .se-hltb-card');
       if (!Number.isSafeInteger(appid) || appid <= 0) {
         drop(card);
-        restoreWidget();
         return;
       }
       const cached = hltbResults.get(appid);
+      const overview = appStore?.()?.GetAppOverviewByAppID(appid);
       if ((!cached || cached.expires <= Date.now()) && window.__sePluginRpc) {
-        const name = appStore?.()?.GetAppOverviewByAppID(appid)?.display_name ||
+        const name = overview?.display_name ||
           fromProps(c, 120, (p) => p.overview?.display_name || p.appOverview?.display_name);
         loadHltb(appid, name);
       }
+      // Each stage builds on the one before: a time not above it (HLTB's averages can dip) would
+      // draw a negative stage, so it goes
+      let floor = 0;
       const times = [
-        [cached?.data?.comp_main, 'Main Story'],
-        [cached?.data?.comp_plus, 'Main + Extras'],
-        [cached?.data?.comp_100, 'Completionist'],
-      ].filter(([value]) => typeof value === 'number' && isFinite(value) && value > 0);
+        [cached?.data?.comp_main, 'main'],
+        [cached?.data?.comp_plus, 'plus'],
+        [cached?.data?.comp_100, 'all'],
+      ].filter(([value]) => typeof value === 'number' && isFinite(value) && value > floor && (floor = value));
       if (!times.length) {
         drop(card);
-        restoreWidget();
         return;
       }
       const vals = times.map(([value]) => value);
-      const played = hours(playtimeText(c));
+      // The overview's minutes; a non-Steam game's stay 0, so its time is read from the play bar
+      const minutes = overview?.minutes_playtime_forever;
+      const played = minutes > 0 ? minutes / 60 : hours(playtimeText(c));
       if (!card) {
         card = own('div', 'se-hltb-card');
         card.dataset.seSec = 'hltb';
+        card.addEventListener('click', onCardClick);
       }
-      const sig = JSON.stringify([appid, times, played]);
+      const game = Number(cached.data.game_id);
+      const link = Number.isSafeInteger(game) && game > 0;
+      const sig = JSON.stringify([appid, times, played, link && game]);
       if (card.dataset.sig !== sig) {
         card.dataset.sig = sig;
-        card.innerHTML = hltbHtml(times, vals, played);
+        if (link) card.dataset.seHltbGame = String(game);
+        else delete card.dataset.seHltbGame;
+        card.innerHTML = hltbHtml(times, vals, played, link);
+        tips?.drop(tipBucket);
+        card.querySelectorAll('.se-hltb-stage').forEach((stage, i) => tips?.tip(stage, stageTip(times, vals, i), { bucket: tipBucket }));
       }
       if (card.parentElement !== c) c.appendChild(card);
-      for (const source of document.querySelectorAll(WIDGET)) mark(source, 'data-se-copied');
     }
 
     addEventListener('se-plugin-rpc-ready', schedule);
@@ -174,14 +226,15 @@
       place: placeHltb,
       destroy() {
         destroyed = true;
+        tips?.destroy();
         hltbResults.clear();
         hltbRequests.clear();
         removeEventListener('se-plugin-rpc-ready', schedule);
-        restoreWidget();
       },
     };
   }
 
-  window.__seHltb = { createCard, widgetSelector: WIDGET };
+  // Parts the game page reads (client/game-page/layout.js, play-bar.js); the card it makes has its own destroy()
+  window.__seHltbParts = { createCard, widgetSelector: WIDGET };
   dispatchEvent(new Event('se-hltb-ready'));
-})();
+})(window.__se);

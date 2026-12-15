@@ -16,9 +16,12 @@
  */
 ((SE) => {
   window.__seExitGame?.destroy();
+  const { t } = SE;
 
   const OURS = 'se-exitgame';
   const ROOT = 'data-se-exitgame';
+  // The overlay's Exit game? is a popup window of its own, the dialog's size
+  const WINDOW = 'data-se-exitgame-window';
   // The dialog sits under Steam's modal layers (position, focus, portal): its props are far up
   const MAX_DEPTH = 40;
 
@@ -28,7 +31,6 @@
   const readAppId = (node) =>
     SE.fromProps(node, MAX_DEPTH, (p) => ('gameid' in p && Number(p.appid) > 0 ? Number(p.appid) : undefined)) || 0;
 
-  const nameOf = (appid) => attempt(() => SE.appStore()?.GetAppOverviewByAppID(appid)?.display_name, '') || '';
 
   const createView = (marked) => {
     const root = marked.closest('.DialogContent') || marked.querySelector('.DialogContent');
@@ -37,7 +39,7 @@
 
     const nodes = [];
     const header = root.querySelector('.DialogHeader');
-    const name = SE.el('div', `${OURS} ${OURS}-name`, nameOf(appid));
+    const name = SE.el('div', `${OURS} ${OURS}-name se-dialog-name`, SE.gameName(appid));
     if (header && name.textContent) {
       header.after(name);
       nodes.push(name);
@@ -47,16 +49,24 @@
     // CSS draws the buttons' words over Steam's Confirm and Cancel: one name each for screen readers
     const ok = root.querySelector('.DialogFooter .DialogButton.Primary');
     const cancel = root.querySelector('.DialogFooter .DialogButton:not(.Primary)');
-    SE.attr(ok, 'aria-label', 'Exit game');
-    SE.attr(cancel, 'aria-label', 'Keep playing');
+    SE.attr(ok, 'aria-label', t('Exit game'));
+    SE.attr(cancel, 'aria-label', t('Keep playing'));
+    const rows = SE.dialogArt.buttonBoxes(ok, cancel);
+    // From the overlay it opens in its own window, sized to Steam's smaller dialog; that window's
+    // body clears so the card's rounded corners show the overlay (exit-game.css)
+    const unfit = SE.dialogArt.fitWindow(root);
+    const html = document.documentElement;
+    if (html.classList.contains('ModalDialogPopup')) SE.attr(html, WINDOW, '');
 
     return {
       root,
       destroy() {
+        unfit();
         for (const node of nodes) node?.remove();
         SE.unmark(root, ROOT);
         SE.unmark(ok, 'aria-label');
         SE.unmark(cancel, 'aria-label');
+        for (const row of rows) SE.unmark(row, 'data-se-dlg-buttons');
       },
     };
   };
@@ -74,6 +84,8 @@
   window.__seExitGame = {
     destroy() {
       mounted.destroy();
+      // Here alone: cleared as the dialog closes, the window's corners turned black on its way out
+      SE.attr(document.documentElement, WINDOW, null);
       delete window.__seExitGame;
     },
   };

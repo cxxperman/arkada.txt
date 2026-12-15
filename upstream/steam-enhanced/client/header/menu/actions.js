@@ -1,7 +1,7 @@
 /*
  * The Steam menu, in the Settings menu's language (client/header/steam-menu.css): groups under
  * headings, each row an icon, a name and a hint.
- *   Steam:  About Steam, Check for Updates
+ *   Steam:  About Steam, Check for Updates, Theme settings
  *   Client: Big Picture Mode, Restart Steam, Reload UI
  *   Help:   Steam Support, System Information, System Report, Legal (Privacy Policy, Legal
  *           Information, Steam Subscriber Agreement)
@@ -13,7 +13,8 @@
 ((SE) => {
   const ns = window.__seSteamMenuParts;
   if (!ns) return;
-  const { configurations, movedGroups } = ns;
+  const { configurations, heading } = ns;
+  const { t } = SE;
   const { live } = ns;
 
   const h = (...args) => live.api.React.createElement(...args);
@@ -23,20 +24,46 @@
     return typeof text === 'string' && text && !text.startsWith('#') ? text : fallback;
   };
 
+  /*
+   * Steam's boxes around a row, marked as the row mounts (steam-menu.css keys its rules by these):
+   * its item (data-se-sm-item, "plain" for a one-line row, "sub" for Legal's), Legal's label box
+   * and arrow, and the list of plain rows. As :has() rules on the row they were tried on every
+   * element of every window.
+   */
+  const markBoxes = (kind) => (el) => {
+    const box = el?.parentElement;
+    if (!box) return;
+    if (kind !== 'sub') {
+      box.setAttribute('data-se-sm-item', kind);
+      if (kind === 'plain') box.parentElement?.setAttribute('data-se-sm-list', '');
+      return;
+    }
+    box.setAttribute('data-se-sm-label', '');
+    const item = box.parentElement;
+    if (!item) return;
+    item.setAttribute('data-se-sm-item', 'sub');
+    for (const child of item.children) if (child !== box) child.setAttribute('data-se-sm-arrow', '');
+  };
+  const MARK = { row: markBoxes(''), plain: markBoxes('plain'), sub: markBoxes('sub') };
+
   // A Steam item drawn as the theme's row: its icon (a mask token), its name, a hint and its shortcut
   const row = (item, { label, hint, icon, keys }) => ({
     ...item,
     children: h(
       'span',
       // se-sm-plain: one line, no hint (Legal's rows), a plain row's height
-      { className: hint ? 'se-sm-row' : 'se-sm-row se-sm-plain', style: { '--se-sm-mask': `var(${icon})` } },
+      {
+        className: hint ? 'se-sm-row' : 'se-sm-row se-sm-plain',
+        style: { '--se-sm-mask': `var(${icon})` },
+        ref: hint ? MARK.row : MARK.plain,
+      },
       h(
         'span',
         { className: 'se-sm-text' },
         h('span', { className: 'se-sm-label' }, label || localized(item.name, item.name)),
         hint && h('span', { className: 'se-sm-hint' }, hint)
       ),
-      keys && h('kbd', { className: 'se-sm-keys' }, keys)
+      keys && h('kbd', { className: 'se-menu-keys' }, keys)
     ),
   });
 
@@ -47,39 +74,43 @@
   let lists = null;
   const itemLists = () => (lists ??= {
     steam: [
-      row({ name: '#Menu_About', dialog: 'AboutSteam' }, { hint: 'Version and credits', icon: '--se-icon-info' }),
+      row({ name: '#Menu_About', dialog: 'AboutSteam' }, { hint: t('Version and credits'), icon: '--se-icon-info' }),
       row(
         { name: '#Menu_CheckForSteamUpdates', dialog: 'CheckForUpdates' },
-        { label: 'Check for Updates', hint: 'Get the latest client', icon: '--se-icon-install' }
+        { label: t('Check for Updates'), hint: t('Get the latest client'), icon: '--se-icon-install' }
+      ),
+      row(
+        // The theme's settings window (client/settings/theme/), as the rail's Settings menu opens it
+        { name: 'se-theme-settings', onClick: () => window.__seThemeSettings?.open() },
+        { label: t('Theme settings'), hint: t('Look, startup, toasts, web pages'), icon: '--se-icon-sliders', keys: 'Ctrl+Shift+`' }
       ),
     ],
     client: [
       row(
         { name: '#Menu_BigPictureMode', steamURL: 'steam://open/bigpicture' },
-        { label: 'Big Picture Mode', hint: 'TV and controller mode', icon: '--se-icon-tv' }
+        { label: t('Big Picture Mode'), hint: t('TV and controller mode'), icon: '--se-icon-tv' }
       ),
       row(
-        // false: a plain restart, as Steam's own Restart buttons make it
-        { name: 'se-restart', onClick: () => SE.steamCall('User', 'StartRestart', false) },
-        // Its shortcut and Reload UI's: client/header/header-actions.js
-        { label: 'Restart Steam', hint: 'Close and reopen Steam', icon: '--se-icon-restart', keys: 'Ctrl+Shift+R' }
+        // The action and its shortcut, and Reload UI's: client/header/header-shortcuts.js
+        { name: 'se-restart', onClick: () => SE.restartSteam() },
+        { label: t('Restart Steam'), hint: t('Close and reopen Steam'), icon: '--se-icon-restart', keys: 'Ctrl+Shift+R' }
       ),
       row(
-        { name: 'se-reload', onClick: () => SE.steamCall('Browser', 'RestartJSContext') },
-        { label: 'Reload UI', hint: 'Refresh the interface', icon: '--se-icon-refresh', keys: 'Ctrl+R' }
+        { name: 'se-reload', onClick: () => SE.reloadUI() },
+        { label: t('Reload UI'), hint: t('Refresh the interface'), icon: '--se-icon-refresh', keys: 'Ctrl+R' }
       ),
     ],
     exit: [
-      row({ name: '#Menu_Exit', steamURL: 'steam://exit' }, { hint: 'Quit Steam', icon: '--se-icon-power' }),
+      row({ name: '#Menu_Exit', steamURL: 'steam://exit' }, { hint: t('Quit Steam'), icon: '--se-icon-power' }),
     ],
   });
 
   // Help's rows, from Steam's own Help items (their names, dialogs and which ones show)
   const HELP_ROWS = {
-    '#Menu_Support': { hint: 'Get help with an issue', icon: '--se-icon-help' },
-    '#Menu_SystemInfo': { hint: "Your PC's hardware", icon: '--se-icon-cpu' },
-    '#Menu_SystemReport': { hint: 'Logs for troubleshooting', icon: '--se-icon-report' },
-    '#Menu_SRSI_Diagnostics': { hint: 'Runtime diagnostics', icon: '--se-icon-cpu' },
+    '#Menu_Support': { hint: t('Get help with an issue'), icon: '--se-icon-help' },
+    '#Menu_SystemInfo': { hint: t("Your PC's hardware"), icon: '--se-icon-cpu' },
+    '#Menu_SystemReport': { hint: t('Logs for troubleshooting'), icon: '--se-icon-report' },
+    '#Menu_SRSI_Diagnostics': { hint: t('Runtime diagnostics'), icon: '--se-icon-cpu' },
   };
   // Legal's rows: one line each (an icon and Steam's name), in the submenu's own window
   const LEGAL_ROWS = {
@@ -88,9 +119,6 @@
     '#Menu_SSA': { icon: '--se-icon-report' },
     '#Menu_SSA_China': { icon: '--se-icon-report' },
   };
-
-  const heading = (text, divided) =>
-    h('div', { className: divided ? 'se-acct-heading se-acct-heading-divided' : 'se-acct-heading', role: 'presentation' }, text);
 
   function SteamMenu() {
     if (!live.api) return null;
@@ -110,9 +138,9 @@
       { 'data-se-steam-menu': '', style: { display: 'contents' } },
       heading('Steam'),
       h(live.api.MenuItems, { menuItems: steam }),
-      heading('Client', true),
+      heading(t('Client'), true),
       h(live.api.MenuItems, { menuItems: client }),
-      heading('Help', true),
+      heading(t('Help'), true),
       h(live.api.MenuItems, { menuItems: helpItems }),
       legalItems.length > 0 &&
         live.api.SubMenu &&
@@ -121,12 +149,12 @@
           label: h(
             'span',
             // se-sm-sub: a submenu row, its arrow drawn at the row's end (Steam's is hidden)
-            { className: 'se-sm-row se-sm-sub', style: { '--se-sm-mask': 'var(--se-icon-scale)' } },
+            { className: 'se-sm-row se-sm-sub', style: { '--se-sm-mask': 'var(--se-icon-scale)' }, ref: MARK.sub },
             h(
               'span',
               { className: 'se-sm-text' },
-              h('span', { className: 'se-sm-label' }, 'Legal'),
-              h('span', { className: 'se-sm-hint' }, 'Privacy, terms, agreement')
+              h('span', { className: 'se-sm-label' }, t('Legal')),
+              h('span', { className: 'se-sm-hint' }, t('Privacy, terms, agreement'))
             )
           ),
           children: h(live.api.MenuItems, { menuItems: legalItems }),
@@ -136,23 +164,5 @@
     );
   }
 
-  /*
-   * Once the menu is drawn: every row of Steam's own is hidden, leaving the theme's section
-   * (rows Steam or a plugin adds later are hidden too). Remembered so restorePopups()
-   * (client/header/menu/popups.js) shows them again.
-   */
-  function placeGroup(doc) {
-    const section = doc.querySelector('[data-se-steam-menu]');
-    const parent = section?.parentElement;
-    if (!parent) return;
-    if (!movedGroups.has(parent)) movedGroups.set(parent, { hidden: [] });
-    const saved = movedGroups.get(parent);
-    for (const node of parent.children) {
-      if (node === section || node.style.display === 'none') continue;
-      saved.hidden.push([node, node.style.display]);
-      node.style.display = 'none';
-    }
-  }
-
-  Object.assign(ns, { SteamMenu, placeGroup });
+  Object.assign(ns, { SteamMenu });
 })(window.__se);

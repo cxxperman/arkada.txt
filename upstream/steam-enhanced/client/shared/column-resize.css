@@ -1,7 +1,8 @@
 /*
  * Column resize handle (client/shared/column-resize.js): a full-height grab strip on a column's
  * edge. Hidden here; a column's "Adjustable" setting file shows its own
- * (options/library/game-list-adjustable.css, options/friends/dock-adjustable.css). The strip
+ * (options/library/game-list-adjustable.css, options/friends/dock-adjustable.css), and Home's board
+ * its panels' dividers (client/home/stage/board-resize.js). The strip
  * straddles the edge so it never covers the column's scrollbar.
  *
  * Nothing shows at rest. On hover (after the hover delay) the accent seam draws out along the

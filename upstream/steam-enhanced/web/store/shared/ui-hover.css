@@ -1,17 +1,12 @@
 /*
- * Continues ui.css (in order, see web/store/loader.js): Game hover card; Steam's game hover
- * card; Game hover card; Theme-made parts shared across pages.
+ * Continues ui.css (in order, see web/store/loader.js): Game hover card; the newer store build's
+ * game hover; Theme-made parts shared across pages.
  */
 
 /* ==========================================================================
- * Game hover card
- * ========================================================================== */
-/*
- * Steam's game hover card (store.css .game_hover_box: the popup beside a hovered capsule) as a
+ * Game hover card: Steam's (store.css .game_hover_box, the popup beside a hovered capsule) as a
  * dark theme card, on every store page.
- */
-
-/* ---------- Game hover card (store.css .game_hover_box) ---------- */
+ * ========================================================================== */
 
 html.se-store:not(#se-none) .game_hover_box {
   width: 320px;
@@ -25,7 +20,8 @@ html.se-store:not(#se-none) .game_hover_box .content {
   padding: var(--se-space-4);
 }
 
-html.se-store:not(#se-none) .game_hover :is(.hover_arrow_left, .hover_arrow_right) {
+html.se-store:not(#se-none) .game_hover .hover_arrow_left,
+html.se-store:not(#se-none) .game_hover .hover_arrow_right {
   display: none;
 }
 
@@ -52,8 +48,17 @@ html.se-store:not(#se-none) .game_hover_box .hover_screenshots {
   border-radius: var(--se-radius-md);
 }
 
-/* Blocks (reviews, friends who recommend): theme wells. */
-html.se-store:not(#se-none) .game_hover_box :is(.hover_review_summary, .hover_details_block_full, .hover_details_block) {
+/* The review summary: only the shared review chip it holds (shared/review.js). */
+html.se-store:not(#se-none) .game_hover_box .hover_review_summary {
+  height: auto;
+  margin: var(--se-space-3) 0;
+  padding: 0;
+  background: none;
+}
+
+/* Blocks (friends who recommend): theme wells. */
+html.se-store:not(#se-none) .game_hover_box .hover_details_block_full,
+html.se-store:not(#se-none) .game_hover_box .hover_details_block {
   height: auto;
   margin: var(--se-space-3) 0;
   padding: var(--se-space-2) var(--se-space-3);
@@ -75,8 +80,8 @@ html.se-store:not(#se-none) .game_hover_box .hover_category_icon {
   margin: 0 var(--se-space-2) 0 0;
   vertical-align: -3px;
   background: var(--se-accent);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10.5v9.5M7 10.5l3.6-6.4a1.8 1.8 0 0 1 3.3 1.2L13.2 9.5h5a2 2 0 0 1 2 2.3l-1.2 6.5a2 2 0 0 1-2 1.7H7m0-9.5H4.5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1H7' fill='black' fill-opacity='.32' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10.5v9.5M7 10.5l3.6-6.4a1.8 1.8 0 0 1 3.3 1.2L13.2 9.5h5a2 2 0 0 1 2 2.3l-1.2 6.5a2 2 0 0 1-2 1.7H7m0-9.5H4.5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1H7' fill='black' fill-opacity='.32' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-thumb) center / contain no-repeat;
+  mask: var(--se-icon-thumb) center / contain no-repeat;
 }
 
 html.se-store:not(#se-none) .game_hover_box .hover_category_icon img {
@@ -89,29 +94,16 @@ html.se-store:not(#se-none) .game_hover_box .hover_details_block {
   margin-inline-end: var(--se-space-2);
 }
 
-html.se-store:not(#se-none) .game_hover_box .hover_review_summary .game_review_summary {
-  font-weight: 700;
-}
 
-html.se-store:not(#se-none) .game_hover_box .hover_body .positive {
-  color: var(--se-accent);
-}
-
-/* User tags: pills. */
+/* User tags: the shared chips (ui.css). */
 html.se-store:not(#se-none) .game_hover_box .hover_tag_row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--se-space-2);
   height: auto;
-  max-height: 56px;
+  max-height: calc(2 * var(--se-chip-h) + var(--se-space-2)); /* two whole rows of tags, never a cut one */
+  overflow: hidden;
   margin-top: var(--se-space-2);
-}
-
-/* !important: the theme's shared rules (web/store/shared/modals.css) set background with !important */
-html.se-store:not(#se-none) .game_hover_box .hover_tag_row .app_tag {
-  background: var(--se-surface-2) !important;
-  box-shadow: var(--se-edge);
-  line-height: 24px;
 }
 
 /* Friends who own it: rounded avatars. */
@@ -120,20 +112,233 @@ html.se-store:not(#se-none) .game_hover_box .friend_blocks_row img {
   border-radius: var(--se-radius-sm);
 }
 
-html.se-store:not(#se-none) .game_hover_box :is(.playerAvatar, .friend_block_holder) {
-  border-radius: var(--se-radius-md);
+html.se-store:not(#se-none) .game_hover_box .playerAvatar,
+html.se-store:not(#se-none) .game_hover_box .friend_block_holder {
+  border-radius: var(--se-avatar-shape, var(--se-radius-md));
   overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.se-store-rows:not(#se-none) [data-se-tile] .broadcast_live_stream_icon::before {
+  html.se-store-rows:not(#se-none) [data-se-tile] .broadcast_live_stream_icon::before,
+  html.se-store-curators:not(#se-none) .store_capsule > .broadcast_live_stream_icon::before {
     animation: none;
   }
 
-  html.se-store-rows:not(#se-none) :is([data-se-tile], [data-se-tile-art] img, img[data-se-tile-art], [data-se-price-bar],
-    [data-se-arrow], .mzAzU7-I6qg- img, .nHdn-Ea4zSg- .e217oOT2n-w-) {
+  html.se-store-rows:not(#se-none) [data-se-tile]:not(.se-none),
+  html.se-store-rows:not(#se-none) [data-se-tile-art] img:not(.se-none),
+  html.se-store-rows:not(#se-none) img[data-se-tile-art]:not(.se-none),
+  html.se-store-rows:not(#se-none) [data-se-price-bar]:not(.se-none),
+  html.se-store-rows:not(#se-none) [data-se-arrow]:not(.se-none),
+  html.se-store-rows:not(#se-none) .mzAzU7-I6qg- img:not(.se-none),
+  html.se-store-rows:not(#se-none) .nHdn-Ea4zSg- .e217oOT2n-w- {
     transition: none;
   }
+}
+
+/* ==========================================================================
+ * The newer store build's game hover (BTK10mOu.css .tWdu3iqQbcE-, first seen on Your Personal
+ * Calendar): Steam's card grown over a hovered capsule (a screenshot, the capsule laid over its foot,
+ * the price, then name, description, tags, reviews, platforms and date) as a theme card.
+ * ========================================================================== */
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- {
+  overflow: hidden;
+  border-radius: var(--se-radius-card);
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-pop);
+  color: var(--se-text);
+}
+
+/* The capsule Steam lays over the screenshot's foot: the name under it says which game */
+html.se-store:not(#se-none) .tWdu3iqQbcE- .paMIcy5ZYKQ- {
+  display: none;
+}
+
+/* The row it shared with the price: no height of its own, at the screenshot's foot, the price hanging
+   up from it into the screenshot's corner, 10px in from its right and its foot as the corner chips
+   are from the top (below), whatever the price's height; not a strip of its own under the screenshot */
+html.se-store:not(#se-none) .tWdu3iqQbcE- .K8E3-d-usmQ- {
+  display: flex;
+  position: relative;
+  top: -10px; /* on the row: the price chip's own margin is 0 !important (ui-price.css) */
+  z-index: var(--se-z-raised);
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: 0;
+  min-height: 0;
+  /* Out of the panel's padding (.XYegsy7Crd8- below: 8px over it, 16px each side), so its top is the
+     screenshot's foot and its right the card's edge */
+  margin: calc(-1 * var(--se-space-2)) calc(-1 * var(--se-space-4)) 0;
+  padding: 0 10px;
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- .K8E3-d-usmQ- > * {
+  flex: none;
+  margin: 0;
+}
+
+/* Steam's blurred gradient panel under the screenshot: the card's own surface */
+html.se-store:not(#se-none) .tWdu3iqQbcE- .XYegsy7Crd8- {
+  gap: var(--se-space-2);
+  padding: var(--se-space-2) var(--se-space-4) var(--se-space-4);
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._2tJ15BcsjnE- {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  padding: 0;
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- .Mqd3yjra1cQ- {
+  max-height: none;
+  padding: 0;
+  color: var(--se-text);
+  font-size: var(--se-fs-xl);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- .MqX-UEo7sDI- {
+  padding: 0;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-base);
+  line-height: 1.5;
+}
+
+/* Tags: Steam caps their row at 20px, which cut a line of them in half (inside the Discovery Queue
+   its box cut the second line too): one whole line of tags, the rest hidden */
+html.se-store:not(#se-none) .tWdu3iqQbcE- .-I7YBQirCO0-,
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._02Fcj6JP-KA- {
+  max-height: none;
+  padding: 0;
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._02Fcj6JP-KA- {
+  gap: var(--se-space-1);
+  max-height: var(--se-chip-h);
+  overflow: hidden;
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- .sWBwy-DWHc0- {
+  box-sizing: border-box;
+  height: var(--se-chip-h);
+  margin: 0;
+  padding: var(--se-chip-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-muted);
+  font: var(--se-chip-font);
+  line-height: var(--se-chip-h);
+}
+
+/* Reviews, then platforms and release date: one muted line each */
+html.se-store:not(#se-none) .tWdu3iqQbcE- .Y3mMej4B0DQ-,
+html.se-store:not(#se-none) .tWdu3iqQbcE- .VCMhY-z6stE- {
+  margin: 0;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-base);
+}
+
+/* The review line is the theme's review chip (shared/review.js, ui.css .se-review); Steam's words
+   stay hidden under it as its source */
+html.se-store:not(#se-none) .tWdu3iqQbcE- .VCMhY-z6stE- .CMAk-Lj-B-c- {
+  color: var(--se-text-faint);
+}
+
+/* The platform icons' box (.h4I2XLB3R1g-.Y8-xMgjFr6A-): Steam indents it 8px and dims it, so it
+   started right of the text above */
+html.se-store:not(#se-none) .tWdu3iqQbcE- .Y8-xMgjFr6A- {
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+}
+
+/* The duotone platform icons (ui.css), one size: Steam sizes its logos 15px and 16px */
+html.se-store:not(#se-none) .tWdu3iqQbcE- .h4I2XLB3R1g- svg {
+  width: var(--se-icon-md);
+  height: var(--se-icon-md);
+  color: var(--se-text-muted);
+}
+
+/* Ignore (top left) and Wishlist (top right) on the screenshot: the theme's glass buttons, their
+   label still sliding out on hover */
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._4t0KfdpWxTA-,
+html.se-store:not(#se-none) .tWdu3iqQbcE- .vlV-ugrnJq4- {
+  border-radius: var(--se-radius-control);
+  background: var(--se-glass-btn);
+  backdrop-filter: var(--se-blur-chip);
+  box-shadow: inset 0 0 0 1px var(--se-glass-btn-line), var(--se-glass-btn-shadow);
+  transition: background-color var(--se-dur) var(--se-ease);
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._4t0KfdpWxTA-:hover,
+html.se-store:not(#se-none) .tWdu3iqQbcE- .vlV-ugrnJq4-:hover {
+  background: var(--se-glass-btn-hover);
+}
+
+/* Their glyphs, the store's own for each (an eye struck out, as the game page's Ignore; the
+   wishlist heart): Steam's SVG gives way to a duotone mask in its place, the same 24px box */
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._4t0KfdpWxTA- svg,
+html.se-store:not(#se-none) .tWdu3iqQbcE- .vlV-ugrnJq4- svg {
+  display: none;
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._4t0KfdpWxTA-::before,
+html.se-store:not(#se-none) .tWdu3iqQbcE- .vlV-ugrnJq4-::before {
+  content: "";
+  flex: none;
+  width: var(--se-corner-h);
+  height: var(--se-corner-h);
+  background: var(--se-white);
+  -webkit-mask: var(--se-hover-btn-icon) center / var(--se-icon-sm) no-repeat;
+  mask: var(--se-hover-btn-icon) center / var(--se-icon-sm) no-repeat;
+}
+
+/* The size and place of every chip on a capsule's corners (the flags: 28px, 10px in,
+   sale-tiers.css), the label Steam slides out centred beside the icon */
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._4t0KfdpWxTA-,
+html.se-store:not(#se-none) .tWdu3iqQbcE- .vlV-ugrnJq4- {
+  top: 10px;
+  align-items: center;
+  height: var(--se-corner-h);
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._4t0KfdpWxTA- {
+  inset-inline-start: 10px;
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- .vlV-ugrnJq4- {
+  inset-inline-end: 10px;
+}
+
+/* Steam's label: 7px above and below its words, taller than the chip; on the chip's line instead */
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._2D6GN6p-OdU-,
+html.se-store:not(#se-none) .tWdu3iqQbcE- .dbXwRg0gpXw- {
+  padding-block: 0;
+  line-height: var(--se-corner-h);
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- ._4t0KfdpWxTA- {
+  --se-hover-btn-icon: var(--se-icon-eye-off);
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- .vlV-ugrnJq4- {
+  --se-hover-btn-icon: var(--se-icon-heart);
+}
+
+/* On the wishlist: the solid heart. The card is drawn inside its capsule, which then carries
+   Steam's wishlist flag (.vpJFPf5ue1U- without the reason banners' .YQgxN5IHWtE-, ui-flags.css);
+   Steam's button keeps the same look either way */
+html.se-store:not(#se-none) .hAT7-qU1HuU-:has(._9DedsTyq-hk- > .vpJFPf5ue1U-:not(.YQgxN5IHWtE-)) .tWdu3iqQbcE- .vlV-ugrnJq4- {
+  --se-hover-btn-icon: var(--se-icon-heart-fill);
+}
+
+html.se-store:not(#se-none) .tWdu3iqQbcE- .vlV-ugrnJq4-::before {
+  background: var(--se-wish);
 }
 
 /* ==========================================================================
@@ -150,7 +355,7 @@ html.se-store:not(#se-none) .se-chips {
   overflow: hidden;
 }
 
-/* !important: another rule in this file sets font-size, padding with !important */
+/* !important: the shared chips (web/store/shared/ui.css) set font-size, padding with !important */
 html.se-store:not(#se-none) .se-chip-tag {
   height: 22px;
   padding: 0 var(--se-space-2) !important;

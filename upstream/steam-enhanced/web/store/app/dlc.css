@@ -1,0 +1,430 @@
+/*
+ * Game page: the DLC section as a card (app/dlc.js marks #gameAreaDLCSection [data-se-dlc-card]):
+ * its heading in the cards' style with Browse all at its end, a row per DLC (art, name and Steam's
+ * highlight reason, price, checkbox), then a foot: Steam's pager, Augmented Steam's select options
+ * as quiet buttons, Add selected and Add all (one of them the card's filled button).
+ * Steam's own rules style the section's heading, rows and buttons; !important where they or the
+ * theme's shared rules (shared/ui.css, shared/ui-buttons.css) set them with !important or inline.
+ */
+
+html.se-store-app {
+  --se-dlc-art-w: 92px; /* a header's shape (460×215), half the Buy card's */
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--se-space-3);
+  margin: 0 0 var(--se-space-4) !important; /* !important: Steam's 60px above it (game.css) */
+  padding: var(--se-space-5) var(--se-card-pad);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] > .game_area_dlc_list {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Head: the title, Browse all ---------- */
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] > h2 {
+  display: flex !important;
+  align-items: baseline;
+  gap: var(--se-space-3);
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--se-white) !important;
+  font: 800 var(--se-fs-xl) / 1 var(--se-font) !important;
+  letter-spacing: -.01em !important;
+  text-transform: none !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] > h2 > .note {
+  float: none !important;
+  margin-inline-start: auto;
+  font: var(--se-btn-font) !important;
+  letter-spacing: 0 !important;
+}
+
+html.se-store-app:not(#se-none) #gameAreaDLCSection[data-se-dlc-card] > h2 > .note,
+html.se-store-app:not(#se-none) #gameAreaDLCSection[data-se-dlc-card] > h2 > .note a {
+  padding: 0 !important;
+  border: 0 !important; /* !important: Steam's boxed link (game.css h2 .note a) */
+  background: none !important;
+  color: var(--se-accent) !important;
+  text-decoration: none !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] > h2 > .note em {
+  color: var(--se-text-muted);
+  font-style: normal;
+}
+
+/* Augmented Steam's select options: in the foot after the pager (app/dlc.js moves them there),
+   beside Add selected, the controls of one selection together. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #es_dlc_option_panel {
+  grid-column: 2;
+  justify-self: start;
+  display: flex !important;
+  gap: var(--se-space-1);
+  margin: var(--se-space-3) 0 0 var(--se-space-2) !important;
+  padding: 0 !important;
+  border: 0 !important; /* !important: Augmented Steam's underline under the options */
+  background: none !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .es_dlc_option {
+  display: inline-flex !important;
+  align-items: center;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 var(--se-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-control) !important;
+  background: none !important;
+  color: var(--se-text-dim) !important;
+  font: var(--se-btn-font) !important;
+  font-size: var(--se-fs-sm) !important;
+  cursor: pointer;
+  transition: background var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .es_dlc_option:hover {
+  background: var(--se-btn-bg) !important;
+  color: var(--se-text) !important;
+}
+
+/* ---------- Rows ---------- */
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .game_area_dlc_list,
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .game_area_dlc_list > form {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+/* The rows and the two buttons share one grid: the rows across it, the buttons in the foot. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .tableView {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto; /* foot: pager, select options, Add selected, Add all */
+  grid-auto-flow: row dense;
+  align-items: center;
+  gap: var(--se-space-half) 0; /* no column gap: an empty last column (Add all hidden) would still keep it */
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .gameDlcBlocks {
+  display: contents;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row {
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: center;
+  gap: var(--se-space-3);
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 calc(-1 * var(--se-space-2)) !important; /* its hover reaches past the content, so its art and checkbox sit on the card's edges (the title's, the buttons') */
+  padding: var(--se-space-1) var(--se-space-2) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-md) !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--se-text) !important;
+  text-decoration: none !important;
+  transition: background var(--se-dur);
+}
+
+/* A hairline between rows, as the Buy card's, straight (a background line short of the rounded
+   corners); gone on the hovered row and the one under it. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row + a.game_area_dlc_row:not(:hover) {
+  background: linear-gradient(var(--se-hairline), var(--se-hairline)) center top / calc(100% - 2 * var(--se-radius-md)) 1px no-repeat !important; /* !important: the rows' own none above */
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row:hover + a.game_area_dlc_row {
+  background: none !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row:hover {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+/* Augmented Steam's checkbox at the row's end, after the price, so every row starts at its art;
+   a row without one (owned or not for sale: it puts none there) keeps its place, so the prices
+   line up. !important: Augmented Steam's own spacing (FDLCCheckboxes.css). */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row > .es_dlc_label {
+  flex: none;
+  order: 2;
+  display: grid !important;
+  place-items: center;
+  width: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card]:has(.es_dlc_label) a.game_area_dlc_row:not(:has(> .es_dlc_label))::after {
+  content: "";
+  order: 2;
+  flex: none;
+  width: 20px;
+}
+
+/* The checkbox as the theme's: a field-like box, the accent with a check when ticked.
+   !important: Augmented Steam's own box (FDLCCheckboxes.css). */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .es_dlc_label > input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-xs) !important;
+  background: var(--se-field-bg) !important;
+  box-shadow: var(--se-field-edge-hover); /* an empty box you can see: the field's edge at its hover strength */
+  cursor: pointer;
+  transition: background var(--se-dur), box-shadow var(--se-dur);
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .es_dlc_label > input:hover {
+  box-shadow: inset 0 0 0 1px var(--se-accent-line);
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .es_dlc_label > input:checked {
+  background: var(--se-accent) !important;
+  box-shadow: none;
+}
+
+/* Placed outright: a checkbox's pseudo-element ignores its box's grid centring. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .es_dlc_label > input:checked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 12px;
+  height: 12px;
+  background: var(--se-on-accent);
+  -webkit-mask: var(--se-icon-check) center / contain no-repeat;
+  mask: var(--se-icon-check) center / contain no-repeat;
+}
+
+/* Steam's capsule (a highlighted DLC's) and its flags: the art stands for them. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row > .capsule_container,
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row > .ds_flag {
+  display: none !important; /* !important: the shared flag rules (shared/ui-flags.css) show flags */
+}
+
+.se-dlc-art {
+  flex: none;
+  order: -1; /* drawn first; app/dlc.js appends it */
+  width: var(--se-dlc-art-w);
+  aspect-ratio: 460 / 215;
+}
+
+.se-dlc-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.se-dlc-art > img:not([src]) {
+  visibility: hidden;
+}
+
+/* An owned DLC steps back. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row.ds_owned > .se-dlc-art,
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row.ds_owned > .game_area_dlc_name,
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row.ds_owned > .game_area_dlc_price {
+  opacity: .55;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .game_area_dlc_name {
+  flex: 1;
+  min-width: 0;
+  float: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  color: var(--se-text) !important;
+  font-size: var(--se-fs-md) !important;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .dlc_highlight_reason_container {
+  margin-top: var(--se-space-half);
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .dlc_highlight_reason {
+  display: inline-block;
+  padding: 0 !important;
+  background: none !important;
+  color: var(--se-accent) !important;
+  font-size: var(--se-fs-xs) !important;
+  font-weight: 700;
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-transform: uppercase;
+}
+
+/* Steam's "•••" (the store's item options): on the art's top corner, as on the store's covers,
+   so the row's end is its checkbox, level with the card's other right-hand edges.
+   !important: Steam's rule (store.css .ds_options) places it at the row's corner. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] a.game_area_dlc_row > .ds_options {
+  position: absolute !important;
+  top: calc(var(--se-space-1) + 2px) !important;
+  inset-inline-start: calc(var(--se-space-2) + var(--se-dlc-art-w) - 28px - 2px) !important;
+  inset-inline-end: auto !important;
+}
+
+/* The price: the store's chip (app/dlc.js tags it), on sale or not, words ("Free", "N/A") too,
+   theirs muted. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .game_area_dlc_price {
+  flex: none;
+  float: none !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+/* A sale's price holds its chip (the discount block): no pad of Steam's around it, so its chip ends
+   where the others do. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .game_area_dlc_price:not([data-se-price]) {
+  padding: 0 !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] .game_area_dlc_price[data-se-dlc-words] {
+  color: var(--se-text-muted) !important; /* !important: the chip's own colour (shared/ui-price.css) */
+  font-weight: 500;
+}
+
+/* ---------- Foot: Add selected, then the total and Add all ---------- */
+
+/* Whether they show is the scripts' own; only how, a row, is ours. Augmented Steam starts Add
+   selected hidden (its stylesheet) and sets an inline block or none as the selection changes
+   (FDLCCheckboxes.ts); Steam hides Add all inline until See All. !important: over the inline
+   block, only while it shows. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #es_selected_btn[style*="block"],
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_purchase_action:not([style*="none"]) {
+  display: inline-flex !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #es_selected_btn,
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_purchase_action {
+  position: static !important;
+  align-items: center;
+  gap: var(--se-space-2); /* the price chip to its button, as in the Buy card (shared/purchase.css) */
+  height: auto !important;
+  margin: var(--se-space-3) 0 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #es_selected_btn {
+  grid-column: 3;
+  justify-self: end;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_purchase_action {
+  grid-column: 4;
+  margin-inline-start: var(--se-space-2) !important; /* the gap after Add selected, only while shown */
+}
+
+/* Add selected: the secondary button while Add all shows, so that's the card's one filled one;
+   while Steam hides Add all (a long list, until See All), Add selected stays filled. */
+html.se-store-app:not(#se-none) #gameAreaDLCSection[data-se-dlc-card]:has(#dlc_purchase_action:not([style*="none"])) #es_selected_btn .btn_addtocart > a {
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+}
+
+html.se-store-app:not(#se-none) #gameAreaDLCSection[data-se-dlc-card]:has(#dlc_purchase_action:not([style*="none"])) #es_selected_btn .btn_addtocart > a:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+/* ---------- More than Steam shows at first ----------
+ * Steam's pager (#dlc_footer: "Showing 1 – 5 of 196", then See All, which hides the pager, shows
+ * #game_area_dlc_expanded's rows and fades in Add all): in the foot's first column, See All as a
+ * quiet button with its chevron, the count muted after it. The rows it shows take the list's width
+ * with its spacing. */
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_footer {
+  grid-column: 1;
+  display: flex !important;
+  align-items: center;
+  gap: var(--se-space-3);
+  margin: var(--se-space-3) 0 0 calc(-1 * var(--se-space-3)) !important; /* See All's words start on the card's edge, its hover past it */
+  padding: 0 !important;
+  background: none !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_footer .dlc_footer_element {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  color: var(--se-text-muted) !important;
+  font-size: var(--se-fs-sm) !important;
+  text-transform: none !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_footer #dlc_show_all_link {
+  order: -1;
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: 28px; /* a quiet text button, as the select options beside it */
+  padding: 0 var(--se-space-3) !important;
+  border-radius: var(--se-radius-control) !important;
+  background: none !important; /* !important: Steam's blue gradient (game.css .dlc_footer_element) */
+  color: var(--se-text-dim) !important;
+  font: var(--se-btn-font) !important;
+  font-size: var(--se-fs-sm) !important;
+  cursor: pointer;
+  transition: background var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_footer #dlc_show_all_link:hover {
+  background: var(--se-btn-bg) !important;
+  color: var(--se-text) !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_show_all_link > .pulldown {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important; /* !important: Steam's arrow sprite; the chevron below stands for it */
+  font: inherit !important;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #dlc_show_all_link::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #game_area_dlc_expanded {
+  grid-column: 1 / -1;
+}
+
+html.se-store-app #gameAreaDLCSection[data-se-dlc-card] #game_area_dlc_expanded a.game_area_dlc_row {
+  margin-top: var(--se-space-half) !important; /* !important: the rows' own margin above */
+}
+
+
+html.se-store-app:not(#se-none) #gameAreaDLCSection[data-se-dlc-card] > h2 > .note a:is(:hover, :focus-visible) {
+  color: var(--se-text-strong) !important;
+  text-decoration: underline !important; /* the client's text-link hover (client/game-page/achievements.css .se-ach-view) */
+  text-underline-offset: 3px;
+}

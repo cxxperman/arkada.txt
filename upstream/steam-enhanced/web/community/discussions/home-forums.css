@@ -141,11 +141,11 @@ html.se-community-discussions-home .discussions_forumlist_icon img {
   object-fit: contain;
 }
 
-html.se-community-discussions-home .discussions_forumlist_icon:has(> .se-dsc-mono) {
+html.se-community-discussions-home .discussions_forumlist_icon[data-se-dsc-mono] {
   box-shadow: var(--se-edge);
 }
 
-html.se-community-discussions-home .discussions_forumlist_icon:has(> .se-dsc-mono) img {
+html.se-community-discussions-home .discussions_forumlist_icon[data-se-dsc-mono] img {
   display: none !important;
 }
 
@@ -158,10 +158,14 @@ html.se-community-discussions-home .se-dsc-mono {
   text-transform: uppercase;
 }
 
-html.se-community-discussions-home .se-dsc-mono svg {
+/* The tiles' icon (home.js): a core mask (--se-icon-*, named by --se-dsc-line on the element) */
+html.se-community-discussions-home .se-dsc-line {
   display: block;
   width: 22px;
   height: 22px;
+  background: currentColor;
+  -webkit-mask: var(--se-dsc-line) center / contain no-repeat;
+  mask: var(--se-dsc-line) center / contain no-repeat;
 }
 
 html.se-community-discussions-home .discussions_forum_row:hover .se-dsc-mono {
@@ -313,7 +317,7 @@ html.se-community-discussions-home a.quasi_official_group .playerAvatar img {
 }
 
 /* The theme's icon (home.js) in place of Steam's group picture */
-html.se-community-discussions-home a.quasi_official_group .playerAvatar:has(> .se-dsc-glyph) img {
+html.se-community-discussions-home a.quasi_official_group .playerAvatar[data-se-dsc-glyph] img {
   display: none !important;
 }
 
@@ -324,12 +328,6 @@ html.se-community-discussions-home .se-dsc-glyph {
   font: 800 var(--se-fs-xl)/1 var(--se-font);
   text-transform: uppercase;
   transition: color var(--se-dur);
-}
-
-html.se-community-discussions-home .se-dsc-glyph svg {
-  display: block;
-  width: 22px;
-  height: 22px;
 }
 
 html.se-community-discussions-home a.quasi_official_group:hover .se-dsc-glyph {

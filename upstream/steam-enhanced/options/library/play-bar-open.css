@@ -1,0 +1,14 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Play bar, Open. The game page's play bar
+ * (PLAY, the stats, the buttons) without its frosted card: open on the art under the logo. The
+ * compact bar that follows the page as it scrolls keeps its ground (layout.css).
+ *
+ * In-page PlayBar ._3fLo166MlaNqP8r8tTyRz (client/game-page/play-bar.css draws the card).
+ * !important: play-bar.css's own, which beat Steam's PlayBar (sp.css).
+ */
+._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- ._3fLo166MlaNqP8r8tTyRz:not(#se-none) {
+  background: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none !important;
+}

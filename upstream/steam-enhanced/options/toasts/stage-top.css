@@ -1,0 +1,7 @@
+/* Theme setting (client/shared/settings/settings.js): Stage position, Top. The Stage card at the top
+   centre: client/toasts/placement.js moves its window there; a window covering the work area
+   (Steam's, in some setups) holds the tray `lift` under its top instead of above its foot. */
+#se-tst {
+  top: var(--se-tst-bottom, 24px);
+  bottom: auto;
+}

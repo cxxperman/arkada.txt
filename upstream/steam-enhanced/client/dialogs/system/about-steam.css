@@ -1,0 +1,688 @@
+/*
+ * About Steam, as built by client/dialogs/system/about-steam.js: a centred stage with the theme credit,
+ * Steam's version, the update status pill and four fact tiles, over a footer with Report an
+ * issue, the latest patch notes, Copy all and Steam's own Close. Applies only once the script has built the
+ * layout ([data-se-about]), normally on the dialog's first frame; until then dialogs-rebuilt.css gives
+ * the stock dialog the theme's type.
+ *
+ * Grid on DialogContent_InnerWidth (500 × 300 window):
+ *   [ credit ................................ ]
+ *   [ hero .................................. ]
+ *   [ status pill ........................... ]
+ *   [ tiles ................................. ]
+ *   [ (space) ............................... ]
+ *   [ tools ][ ............ ][ copy all ][ Close ]
+ * AboutSteamDialog FFIKUQ7BGKw6vO1voazlr, DialogHeader _3QhXBKJwISpG-AmpbOQgLQ,
+ * DialogBodyText _32eeZuly3nnz3cMXdSgyj9.
+ */
+:root {
+  --se-brand-logo: url("data:image/png;base64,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");
+}
+
+/* Steam centres the dialog's content (display: flex; align-items: center): fill the window instead */
+.DialogContent.FFIKUQ7BGKw6vO1voazlr[data-se-about]:not(#se-none) {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+[data-se-about] > .DialogContent_InnerWidth:not(#se-none) {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  column-gap: var(--se-space-2);
+  justify-items: center;
+  padding: var(--se-space-3) var(--se-space-4) var(--se-space-3);
+  background:
+    radial-gradient(300px 150px at 50% 30%, var(--se-accent-tint), transparent 72%),
+    var(--se-surface);
+}
+
+[data-se-about] ._3QhXBKJwISpG-AmpbOQgLQ:not(#se-none),
+[data-se-about] ._32eeZuly3nnz3cMXdSgyj9:not(#se-none) {
+  display: none !important;
+}
+
+.se-about-credit,
+.se-about-hero,
+.se-about-status,
+.se-about-tiles {
+  grid-column: 1 / -1;
+}
+
+/* Credit */
+.se-about-credit {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: 26px;
+  font: 700 var(--se-fs-sm)/15px var(--se-font);
+  color: var(--se-text);
+  white-space: nowrap;
+}
+
+.se-about-logo {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  background: var(--se-brand-logo) center / contain no-repeat;
+}
+
+.se-about-credit-steam {
+  font-weight: 600;
+  color: var(--se-text-muted);
+}
+
+.se-about-theme-version {
+  margin-left: calc(-1 * var(--se-space-1));
+  font-weight: 600;
+  color: var(--se-accent);
+}
+
+.se-about-credit-by {
+  margin-left: calc(-1 * var(--se-space-1));
+  font-weight: 500;
+  color: var(--se-text-faint);
+}
+
+/* Buttons share a reset */
+.se-about-hero,
+.se-about-refresh,
+.se-about-restart-chip,
+.se-about-tile,
+.se-about-tool,
+.se-about-copyall {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--se-dur) var(--se-ease),
+    box-shadow var(--se-dur) var(--se-ease),
+    color var(--se-dur) var(--se-ease);
+}
+
+/* Steam's title strip is a native drag region; every control here must still take clicks */
+button.se-about,
+.se-about button,
+.se-about a {
+  -webkit-app-region: no-drag;
+}
+
+.se-about[hidden],
+.se-about [hidden] {
+  display: none !important;
+}
+
+/* Core's icons (core/icons-*.css) as masks, in currentColor (about-steam.js icon) */
+.se-about-icon {
+  display: block;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--se-about-icon) center / contain no-repeat;
+  mask: var(--se-about-icon) center / contain no-repeat;
+}
+
+.se-about-icon[data-icon="calendar"] { --se-about-icon: var(--se-icon-calendar); }
+.se-about-icon[data-icon="globe"] { --se-about-icon: var(--se-icon-globe); }
+.se-about-icon[data-icon="code"] { --se-about-icon: var(--se-icon-code); }
+.se-about-icon[data-icon="copy"] { --se-about-icon: var(--se-icon-copy); }
+.se-about-icon[data-icon="flag"] { --se-about-icon: var(--se-icon-flag); }
+.se-about-icon[data-icon="refresh"] { --se-about-icon: var(--se-icon-refresh); }
+.se-about-icon[data-icon="external"] { --se-about-icon: var(--se-icon-external); }
+.se-about-icon[data-icon="branch"] { --se-about-icon: var(--se-icon-branch); }
+.se-about-icon[data-icon="notes"] { --se-about-icon: var(--se-icon-report); }
+.se-about-icon[data-icon="back"] { --se-about-icon: var(--se-icon-chevron); rotate: 90deg; }
+
+/* Hero: Steam's version */
+.se-about-hero {
+  grid-row: 2;
+  margin-top: var(--se-space-1);
+  padding: 0 var(--se-space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border-radius: var(--se-radius-md);
+  background: none;
+  color: var(--se-text);
+}
+
+.se-about-hero-label {
+  font: 600 var(--se-fs-2xs)/11px var(--se-font);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--se-text-muted);
+}
+
+.se-about-hero[data-copied] .se-about-hero-label {
+  color: var(--se-accent);
+}
+
+.se-about-hero-value {
+  font: 800 36px/42px var(--se-font);
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--se-accent) 25%, transparent);
+  transition: text-shadow var(--se-dur) var(--se-ease);
+}
+
+.se-about-hero:hover .se-about-hero-value {
+  text-shadow: 0 0 26px color-mix(in srgb, var(--se-accent) 50%, transparent);
+}
+
+/* Update status pill */
+.se-about-status {
+  grid-row: 3;
+  margin-top: var(--se-space-1);
+  height: 28px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  padding: 0 var(--se-space-half) 0 var(--se-space-3);
+  border-radius: var(--se-radius-pill);
+  background: color-mix(in srgb, var(--se-bg) 75%, transparent);
+  box-shadow: inset 0 0 0 1px var(--se-white-07);
+  white-space: nowrap;
+}
+
+.se-about-status-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--se-text-faint);
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.se-about-status[data-state="current"] .se-about-status-dot {
+  color: var(--se-running);
+}
+
+.se-about-status[data-state="checking"] .se-about-status-dot {
+  color: var(--se-accent);
+}
+
+.se-about-status:is([data-state="pending"], [data-state="ready"]) .se-about-status-dot {
+  color: var(--se-warning);
+}
+
+.se-about-status-label {
+  font: 600 var(--se-fs-xs)/14px var(--se-font);
+  color: var(--se-text);
+}
+
+.se-about-status-when {
+  font-weight: 500;
+  color: var(--se-text-faint);
+}
+
+.se-about-status-when:empty {
+  display: none;
+}
+
+/* Refresh and Restart: their hit areas grow to --se-hit around the 22px buttons; the look stays */
+.se-about-refresh,
+.se-about-restart-chip {
+  position: relative;
+}
+
+.se-about-refresh::after,
+.se-about-restart-chip::after {
+  content: '';
+  position: absolute;
+  inset: calc((22px - var(--se-hit)) / 2) 0;
+}
+
+.se-about-refresh::after {
+  inset-inline: calc((22px - var(--se-hit)) / 2);
+}
+
+.se-about-refresh {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--se-white-07);
+  color: var(--se-text-dim);
+}
+
+.se-about-refresh .se-about-icon {
+  width: 11px;
+  height: 11px;
+}
+
+.se-about-refresh:hover:not(:disabled) {
+  background: var(--se-white-14);
+  color: var(--se-text-strong);
+}
+
+.se-about-refresh:disabled {
+  cursor: default;
+}
+
+.se-about-status[data-state="checking"] .se-about-refresh .se-about-icon {
+  animation: se-turn var(--se-dur-busy) linear infinite;
+}
+
+.se-about-restart-chip {
+  height: 22px;
+  padding: 0 var(--se-space-2);
+  border-radius: var(--se-radius-pill);
+  background: var(--se-gold-surface);
+  color: var(--se-gold-text);
+  font: 600 var(--se-fs-2xs)/1 var(--se-font);
+}
+
+.se-about-restart-chip:hover,
+.se-about-restart-chip[data-armed] {
+  background: color-mix(in srgb, var(--se-gold) 26%, transparent);
+}
+
+/* Fact tiles */
+.se-about-tiles {
+  grid-row: 4;
+  justify-self: stretch;
+  margin-top: var(--se-space-3);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--se-space-1) var(--se-space-2);
+}
+
+.se-about-tile {
+  height: 40px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  padding: 0 var(--se-space-2) 0 var(--se-space-2);
+  border-radius: var(--se-radius-ml);
+  background: var(--se-bg);
+  box-shadow: var(--se-edge);
+  color: var(--se-text);
+  text-align: left;
+}
+
+.se-about-tile:hover {
+  background: var(--se-field);
+  box-shadow: var(--se-edge-accent);
+}
+
+.se-about-tile-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-hairline);
+  color: var(--se-text-muted);
+}
+
+.se-about-tile-icon .se-about-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.se-about-tile-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+}
+
+.se-about-tile-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 var(--se-fs-2xs)/12px var(--se-font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--se-text-faint);
+}
+
+.se-about-tile-value {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 var(--se-fs-sm)/15px var(--se-font);
+}
+
+.se-about-tile-sub {
+  flex: none;
+  font: 500 var(--se-fs-2xs)/11px var(--se-font);
+  color: var(--se-text-muted);
+  white-space: nowrap;
+}
+
+.se-about-tile[data-copied] .se-about-tile-sub {
+  color: var(--se-accent);
+}
+
+/* Footer: tools on the left */
+.se-about-tools {
+  grid-column: 1;
+  grid-row: 6;
+  justify-self: start;
+  display: flex;
+  gap: var(--se-space-2);
+}
+
+.se-about-tool {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  color: var(--se-text-dim);
+}
+
+.se-about-tool .se-about-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.se-about-tool:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+/*
+ * Patch notes panel, over the dialog's content. Steam's title area (the drag strip and the
+ * window's close button) stays above it, so z-index stays low. That strip is a native drag
+ * region, which takes clicks whatever is painted on top: the bar's buttons opt out (no-drag)
+ * and the rest of the bar still moves the window.
+ */
+.se-about-notes {
+  --se-notes-row: var(--se-wc-size, 30px);
+  --se-notes-edge: 4px; /* caption buttons' inset from the window edge */
+  --se-notes-column: calc(var(--se-notes-edge) + var(--se-notes-row) + 10px);
+  position: absolute;
+  inset: 0;
+  z-index: var(--se-z-raised);
+  display: flex;
+  flex-direction: column;
+  background: var(--se-surface);
+}
+
+/* While the notes are open, Steam's title strip lets clicks through to the bar below it */
+[data-se-about-notes] .title-area:not(#se-none) {
+  pointer-events: none;
+}
+
+[data-se-about-notes] .title-area .title-bar-actions:not(#se-none) {
+  pointer-events: auto;
+}
+
+/*
+ * The bar shares one 30px row with the window's caption buttons (window-controls.css): Back,
+ * Open in Steam and the title's first line centre on the close button's line, and the date
+ * hangs below it. Open in Steam sits beside the close button with the same 2px gap and 30px
+ * size. The title starts the column the notes are read in.
+ */
+.se-about-notes-bar {
+  -webkit-app-region: drag;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--se-space-2);
+  padding: 0 calc(var(--se-notes-edge) + var(--se-notes-row) + 2px) var(--se-space-2) var(--se-notes-edge);
+  box-shadow: var(--se-rule-bottom);
+}
+
+.se-about-notes-bar .se-about-tool {
+  width: var(--se-notes-row);
+  height: var(--se-notes-row);
+  background: none;
+}
+
+.se-about-notes-bar .se-about-tool:hover {
+  background: var(--se-surface-2);
+}
+
+.se-about-notes-back {
+  appearance: none;
+  width: var(--se-notes-row);
+  height: var(--se-notes-row);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: none;
+  color: var(--se-text-dim);
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+.se-about-notes-back .se-about-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.se-about-notes-back:hover {
+  background: var(--se-surface-2);
+  color: var(--se-text-strong);
+}
+
+.se-about-notes-heading {
+  --se-notes-title-lh: 17px;
+  flex: 1;
+  min-width: 0;
+  padding-top: calc((var(--se-notes-row) - var(--se-notes-title-lh)) / 2);
+  display: flex;
+  flex-direction: column;
+}
+
+.se-about-notes-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 var(--se-fs-base)/var(--se-notes-title-lh) var(--se-font);
+  color: var(--se-text-strong);
+}
+
+.se-about-notes-date {
+  font: 500 var(--se-fs-2xs)/13px var(--se-font);
+  color: var(--se-text-faint);
+}
+
+.se-about-notes-date:empty {
+  display: none;
+}
+
+.se-about-notes-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--se-space-3) var(--se-space-4) var(--se-space-4) var(--se-notes-column);
+  font: 500 var(--se-fs-sm)/18px var(--se-font);
+  color: var(--se-text-dim);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.se-about-notes-message {
+  margin: 0;
+  color: var(--se-text-muted);
+}
+
+.se-about-notes-body h3,
+.se-about-notes-body h4,
+.se-about-notes-body h5 {
+  margin: var(--se-space-3) 0 var(--se-space-1);
+  color: var(--se-text-strong);
+}
+
+.se-about-notes-body > :first-child {
+  margin-top: 0;
+}
+
+.se-about-notes-body h3 {
+  font-size: var(--se-fs-lg);
+  line-height: 20px;
+  font-weight: 800;
+}
+
+.se-about-notes-body h4 {
+  font-size: var(--se-fs-base);
+  line-height: 18px;
+  font-weight: 700;
+}
+
+.se-about-notes-body h5 {
+  font-size: var(--se-fs-2xs);
+  line-height: 14px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--se-text-muted);
+}
+
+.se-about-notes-body p {
+  margin: 0 0 var(--se-space-2);
+}
+
+.se-about-notes-body ul:not(#se-none),
+.se-about-notes-body ol:not(#se-none) {
+  margin: var(--se-space-1) 0 var(--se-space-2);
+  padding-left: var(--se-space-3);
+  /* Steam's own list style puts the marker inside the text; outside keeps wrapped lines aligned */
+  list-style-position: outside;
+}
+
+.se-about-notes-body li:not(#se-none) {
+  display: list-item;
+  margin: var(--se-space-half) 0;
+  padding: 0;
+  text-indent: 0;
+}
+
+.se-about-notes-body li::marker {
+  color: var(--se-text-faint);
+}
+
+.se-about-notes-body strong {
+  color: var(--se-text);
+}
+
+.se-about-notes-body a {
+  color: var(--se-accent);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.se-about-notes-body a:hover {
+  text-decoration: underline;
+}
+
+.se-about-notes-body code {
+  padding: 1px var(--se-space-1);
+  border-radius: var(--se-radius-xs);
+  background: var(--se-bg);
+  font-size: var(--se-fs-xs);
+}
+
+.se-about-notes-body blockquote {
+  margin: var(--se-space-1) 0 var(--se-space-2);
+  padding: var(--se-space-2) var(--se-space-3);
+  border-radius: var(--se-radius-md);
+  background: var(--se-bg);
+}
+
+.se-about-notes-body hr {
+  height: 1px;
+  margin: var(--se-space-3) 0;
+  border: 0;
+  background: var(--se-hairline);
+}
+
+/* Copy all, beside Steam's own Close */
+.se-about-copyall {
+  grid-column: 2;
+  grid-row: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  height: 32px;
+  padding: 0 var(--se-space-3);
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  color: var(--se-text);
+  font: 600 var(--se-fs-sm)/1 var(--se-font);
+}
+
+.se-about-copyall .se-about-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.se-about-copyall:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+[data-se-about] .DialogFooter:not(#se-none) {
+  grid-column: 3;
+  grid-row: 6;
+  align-self: center;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+[data-se-about] button.DialogButton:not(#se-none) {
+  height: 32px !important;
+  min-height: 32px !important;
+  line-height: 32px !important;
+}
+
+/* The patch notes' links: the theme's buttons here get core/motion.css's ring */
+.se-about-notes-body a:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-about-hero,
+  .se-about-hero-value,
+  .se-about-tile,
+  .se-about-tool,
+  .se-about-copyall {
+    transition: none;
+  }
+
+  .se-about-status[data-state="checking"] .se-about-refresh .se-about-icon {
+    animation: none;
+  }
+}

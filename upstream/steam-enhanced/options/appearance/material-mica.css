@@ -1,0 +1,6 @@
+/* Theme setting (client/shared/settings/settings.js): Material, Mica. Windows tints
+   Mica dark itself, so the page's ink over it is light; Acrylic tint is hidden then. Tripled :root
+   outranks see-through-light.css and see-through-strong.css, whatever their order. */
+:root:root:root {
+  --se-see-through: color-mix(in srgb, var(--se-bg-ink) 15%, transparent);
+}

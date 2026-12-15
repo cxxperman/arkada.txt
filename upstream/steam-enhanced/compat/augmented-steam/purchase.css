@@ -1,0 +1,217 @@
+/*
+ * Augmented Steam on a game or package page's purchase boxes (compat/augmented-steam/purchase.js):
+ * IsThereAnyDeal's prices and SteamDB's sub ID as a strip joined under the box; their own blocks
+ * hidden; the regional prices shown on a price's hover in the store's panel (its surface is in
+ * web/store/shared/ui.css's pop-up panels).
+ */
+
+/* The box and its strip read as one card: the box's foot squared off. A box outside a wrapper
+   (a demo's, or a package page's top box) keeps Steam's 28px below it (game.css
+   .game_area_purchase_game): the strip takes it. */
+/* !important: the theme's shared rules (web/store/shared/ui.css) set border-radius with !important */
+html:is(.se-store-app, .se-store-package):not(#se-none) .game_area_purchase_game:has(+ .se-deal-strip) {
+  margin-bottom: 0;
+  border-end-start-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
+
+html:is(.se-store-app, .se-store-package) .game_area_purchase_game_wrapper > .se-deal-strip {
+  margin-bottom: 0; /* the wrapper keeps Steam's 28px */
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--se-space-1) var(--se-space-5); /* the deals' own: the dots sit midway */
+  margin-bottom: 28px; /* the box's own, which it gives up (above) */
+  padding: var(--se-space-3) var(--se-space-4);
+  border-radius: 0 0 var(--se-radius-card) var(--se-radius-card);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+  line-height: 1.4;
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip__part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--se-space-1) var(--se-space-5);
+  min-width: 0;
+}
+
+/* A deal: muted words, its price the one bright thing; a dot between the two. */
+html:is(.se-store-app, .se-store-package) .se-deal-strip__chip {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--se-space-1);
+  white-space: nowrap;
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip__chip + .se-deal-strip__chip::before {
+  content: "·";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--se-space-5) / 2 - .25em);
+  color: var(--se-text-faint);
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip a {
+  border-radius: var(--se-radius-xs);
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--se-dur);
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip a:is(:hover, :focus-visible) {
+  color: var(--se-text-strong) !important;
+  text-decoration: underline !important; /* the client's text-link hover (client/game-page/achievements.css .se-ach-view) */
+  text-underline-offset: 3px;
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip__price {
+  color: var(--se-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Steam's price now is the lowest ever: the line in the store's green. */
+html:is(.se-store-app, .se-store-package) .se-deal-strip__chip[data-se-at-low],
+html:is(.se-store-app, .se-store-package) .se-deal-strip__chip[data-se-at-low] .se-deal-strip__price {
+  color: var(--se-cart);
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip__chip[data-se-at-low] .se-deal-strip__label {
+  font-weight: 700;
+}
+
+/* SteamDB's tags: at the line's end, set as a deal (muted words, the number bright), a dot
+   between two. */
+html:is(.se-store-app, .se-store-package) .se-deal-strip__ids {
+  display: flex;
+  gap: var(--se-space-5);
+  margin-inline-start: auto;
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip__sub {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  --se-copy-size: 20px;
+  --se-copy-icon: 13px;
+}
+
+/* Taller than the line: its room comes out of the strip's padding */
+html:is(.se-store-app, .se-store-package) .se-deal-strip__sub > .se-copy:not(#se-none) {
+  margin-block: calc(-1 * var(--se-space-half));
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip__sub + .se-deal-strip__sub::before {
+  content: "·";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--se-space-5) / 2 - .25em);
+  color: var(--se-text-faint);
+}
+
+html:is(.se-store-app, .se-store-package) .se-deal-strip__id {
+  color: var(--se-text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The extensions' own blocks, now in the strip. */
+html:is(.se-store-app, .se-store-package) .itad-pricing[data-se-folded],
+html:is(.se-store-app, .se-store-package) a.steamdb_link[data-se-folded] {
+  display: none;
+}
+
+/* ---------- Regional prices on a price's hover ----------
+ * .es_regional--onmouse, on <body>, placed by Augmented Steam beside the price: a row per region
+ * (.es-regprice: its flag, the local price, .es-converted in your currency, .es-perc against
+ * yours), the store's green under yours and red over it, its arrow gone. The price's globe
+ * (.es_regional_icon, a background) is already covered by the price chip's own background.
+ */
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse {
+  padding: var(--se-space-2);
+  border: 0;
+  color: var(--se-text);
+}
+
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es_regional_arrow {
+  display: none;
+}
+
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es-regprice {
+  align-items: center;
+  gap: var(--se-space-3);
+  padding: var(--se-space-1) var(--se-space-2);
+  font-size: var(--se-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es-converted,
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es-none {
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-xs);
+}
+
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es-perc {
+  font-size: var(--se-fs-xs);
+  font-weight: 700;
+}
+
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es-perc::after {
+  display: none;
+}
+
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es-perc--higher {
+  color: var(--se-danger);
+}
+
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es-perc--lower {
+  color: var(--se-cart);
+}
+
+html:is(.se-store-app, .se-store-package) .es_regional--onmouse .es-perc--equal {
+  color: var(--se-text-muted);
+}
+
+/* ---------- Its DRM warning (.drm_warning, above the purchase boxes) ----------
+ * Its red band as the game page's notices (web/store/app/summary-details.css
+ * .se-app-summary__notice: Steam's gold), led by the warning glyph. Its own Svelte rule
+ * (display: table, width 100%, a gradient, padding) outweighs a class pair: the area's id beats it. */
+html.se-store-app #game_area_purchase .drm_warning,
+html.se-store-package:not(#se-none) .game_area_purchase .drm_warning {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  width: auto;
+  min-height: 0;
+  padding: var(--se-space-3) var(--se-space-4);
+  border-radius: var(--se-radius-md);
+  background: var(--se-gold-surface);
+  color: var(--se-text);
+  font-size: var(--se-fs-sm);
+  line-height: 1.45;
+}
+
+html.se-store-app #game_area_purchase .drm_warning::before,
+html.se-store-package:not(#se-none) .game_area_purchase .drm_warning::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: var(--se-gold);
+  -webkit-mask: var(--se-icon-warning) center / contain no-repeat;
+  mask: var(--se-icon-warning) center / contain no-repeat;
+}
+
+html.se-store-app #game_area_purchase .drm_warning span,
+html.se-store-package:not(#se-none) .game_area_purchase .drm_warning span {
+  display: inline;
+  padding: 0;
+}

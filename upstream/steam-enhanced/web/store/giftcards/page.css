@@ -1,0 +1,130 @@
+/*
+ * Steam gift cards (/digitalgiftcards/ and its pages: choose an amount, pick a friend): Steam's
+ * layout, the theme's look.
+ *
+ *   - Page: the theme's page colour, the titles in the theme's heading type.
+ *   - The digital and physical cards on the home page as cards (Steam's tinted gradients out).
+ *   - Amounts: each a card with its price on an accent face, filled in the accent on hover.
+ *   - Questions: each question in the theme's title type, its answer muted.
+ *
+ * Classes are Steam's (SteamTracking: store.steampowered.com/public/css/v6/digitalgiftcards.css).
+ * Rules use html.se-store-giftcards:not(#se-none) for ID-level weight over Steam's sheets.
+ */
+
+html.se-store-giftcards:not(#se-none) body {
+  background: var(--se-bg);
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_title,
+html.se-store-giftcards:not(#se-none) .giftcard_title_inner {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading-lg);
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_available,
+html.se-store-giftcards:not(#se-none) .giftcard_subtitle_inner,
+html.se-store-giftcards:not(#se-none) .card_header {
+  color: var(--se-text);
+  font: var(--se-type-title-lg);
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_howwork,
+html.se-store-giftcards:not(#se-none) .giftcard_text_inner,
+html.se-store-giftcards:not(#se-none) .giftcard_description,
+html.se-store-giftcards:not(#se-none) .card_desc_text,
+html.se-store-giftcards:not(#se-none) .faq_item p {
+  color: var(--se-text-muted);
+  font: var(--se-type-body-lg);
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_subtext_inner {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+/* The digital and physical cards */
+html.se-store-giftcards:not(#se-none) .giftcard_home_cont {
+  overflow: hidden;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_home_cont_digital,
+html.se-store-giftcards:not(#se-none) .giftcard_home_cont_physical {
+  background-image: none;
+}
+
+/* ---------- Amounts ---------- */
+
+html.se-store-giftcards:not(#se-none) .giftcard_amounts,
+html.se-store-giftcards:not(#se-none) .accountInfoBlock .block_content {
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_selectamount {
+  color: var(--se-accent);
+  font: var(--se-type-title);
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_border,
+html.se-store-giftcards:not(#se-none) .giftcard_border:hover {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--se-radius-md);
+  box-shadow: var(--se-edge);
+  transition: box-shadow var(--se-dur);
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_border:hover {
+  box-shadow: var(--se-edge-accent);
+}
+
+/* !important: Steam's own rules (digitalgiftcards.css) set color with !important */
+html.se-store-giftcards:not(#se-none) .giftcard_style {
+  background: var(--se-accent-surface);
+  color: var(--se-accent) !important;
+  font: var(--se-type-control-lg);
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+/* !important: Steam's own rules (digitalgiftcards.css) set color with !important */
+html.se-store-giftcards:not(#se-none) .giftcard_border:hover .giftcard_style {
+  background: var(--se-btn-primary-bg);
+  color: var(--se-btn-primary-color) !important;
+}
+
+html.se-store-giftcards:not(#se-none) .giftcard_gradient {
+  background: linear-gradient(to bottom, transparent, var(--se-black-60));
+}
+
+/* ---------- Side blocks and questions ---------- */
+
+html.se-store-giftcards:not(#se-none) .block .block_header {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: .08em;
+}
+
+html.se-store-giftcards:not(#se-none) .block .block_sub_header {
+  color: var(--se-accent);
+  font: var(--se-type-title);
+}
+
+html.se-store-giftcards:not(#se-none) .block .block_title {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-store-giftcards:not(#se-none) .block_content {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-giftcards:not(#se-none) .faq_question {
+  color: var(--se-text-strong);
+  font: var(--se-type-title);
+}

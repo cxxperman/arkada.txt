@@ -19,12 +19,18 @@
  * Steam's classic markup (shared_global.css): .newmodal_background (the scrim), dialog.newmodal >
  * .modal_top_bar, .newmodal_header_border > .newmodal_header > .newmodal_close + .title_text,
  * .newmodal_content_border > .newmodal_content > (content) + .newmodal_buttons > .btn_*_steamui.
+ * Augmented Steam's dialogs (its Svelte markup, store pages: body > .container > .bg (the scrim) +
+ * .modal > .top-bar, .header > button + .title, .content) take the same card, and so does
+ * Steam Achievement Guide's filters (dialog.stg-filter-dialog; its inside is
+ * compat/achievement-guide/wishlist.css).
  * Rules use :not(#se-none) for ID-level weight.
  */
 
 /* ---------- Scrim ---------- */
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal_background {
+html:is(.se-store, .se-community):not(#se-none) .newmodal_background,
+html.se-store:not(#se-none) body > .container > .bg,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog::backdrop {
   background: var(--se-black-60) !important;
   opacity: 1 !important;
   backdrop-filter: var(--se-blur-scrim);
@@ -32,7 +38,9 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal_background {
 
 /* ---------- Frame ---------- */
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal {
+html:is(.se-store, .se-community):not(#se-none) .newmodal,
+html.se-store:not(#se-none) body > .container > .modal,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog {
   overflow: hidden;
   padding: 0 !important;
   border: 0 !important;
@@ -43,18 +51,32 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal {
   font: var(--se-type-body-lg) !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .modal_top_bar {
+/* Augmented Steam's dialog fills its layer's width: a dialog's width instead, centred; its
+   title is centred by its own stylesheet. */
+html.se-store:not(#se-none) body > .container > .modal {
+  width: min(100vw - 2 * var(--se-space-6), 48rem);
+  margin: auto;
+}
+
+html.se-store:not(#se-none) body > .container > .modal .header > .title {
+  text-align: start;
+}
+
+html:is(.se-store, .se-community):not(#se-none) .newmodal .modal_top_bar,
+html.se-store:not(#se-none) body > .container > .modal > .top-bar {
   display: none !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.newmodal_header_border, .newmodal_content_border) {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_header_border,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_content_border {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
   background: none !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_header {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_header,
+html.se-store:not(#se-none) body > .container > .modal .header {
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
@@ -66,7 +88,8 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_header {
   background: none !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .title_text {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .title_text,
+html.se-store:not(#se-none) body > .container > .modal .header > .title {
   flex: 1;
   min-width: 0;
   margin: 0 !important;
@@ -78,13 +101,18 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .title_text {
   white-space: normal !important;
 }
 
-/* Close: a round button with the theme's × */
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close {
+/* Close: a square button (the theme's rounded corners) with the theme's ×; the Discovery Queue's
+   (._9hedOZJts3E-) too */
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close,
+html.se-store:not(#se-none) body > .container > .modal .header > button,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-close,
+html.se-store:not(#se-none) ._9hedOZJts3E- > .BxLuFJsRaUQ- {
   position: static !important;
   flex: none;
   width: 34px !important;
   height: 34px !important;
   margin: 0 !important;
+  padding: 0;
   border-radius: var(--se-radius-control);
   background: var(--se-btn-bg) !important;
   box-shadow: var(--se-btn-edge);
@@ -92,25 +120,41 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close {
   transition: background-color var(--se-dur);
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close::before {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close::before,
+html.se-store:not(#se-none) body > .container > .modal .header > button::before,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-close::before,
+html.se-store:not(#se-none) ._9hedOZJts3E- > .BxLuFJsRaUQ-::before {
   content: "";
   display: block;
   width: 100%;
   height: 100%;
   background: var(--se-btn-color);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  -webkit-mask: var(--se-icon-close-sm) center / 16px 16px no-repeat;
+  mask: var(--se-icon-close-sm) center / 16px 16px no-repeat;
   transition: background-color var(--se-dur);
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close:hover {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close:hover,
+html.se-store:not(#se-none) body > .container > .modal .header > button:hover,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-close:hover,
+html.se-store:not(#se-none) ._9hedOZJts3E- > .BxLuFJsRaUQ-:hover {
   background: var(--se-btn-bg-hover) !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close:hover::before {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_close:hover::before,
+html.se-store:not(#se-none) body > .container > .modal .header > button:hover::before,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-close:hover::before,
+html.se-store:not(#se-none) ._9hedOZJts3E- > .BxLuFJsRaUQ-:hover::before {
   background: var(--se-btn-color-hover);
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_content {
+/* Steam's own × gives way to the theme's */
+html.se-store:not(#se-none) ._9hedOZJts3E- > .BxLuFJsRaUQ- svg {
+  display: none;
+}
+
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_content,
+html.se-store:not(#se-none) body > .container > .modal > .content {
   margin: 0 !important;
   padding: var(--se-space-4) var(--se-space-5) var(--se-space-5) !important;
   border: 0 !important;
@@ -129,9 +173,16 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_content a:no
   text-decoration: none !important;
 }
 
-/* ---------- Buttons: the green one is the dialog's action ---------- */
+/* ---------- Buttons: the green one is the dialog's action ----------
+ * A blue one is the action only when it comes first (Steam lists OK first): beside a green OK it
+ * is the secondary choice (ShowConfirmDialog's), a quiet button.
+ * Augmented Steam's: .primary the action, .secondary and .cancel quiet. Steam Achievement Guide's
+ * filters: Done the action, Clear filters quiet.
+ */
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons,
+html.se-store:not(#se-none) body > .container > .modal .buttons,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-actions {
   display: flex;
   flex-direction: row-reverse; /* Steam lists OK first; the action sits on the right */
   justify-content: flex-start;
@@ -142,7 +193,9 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons {
   text-align: right;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > [class*="btn_"] {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > [class*="btn_"],
+html.se-store:not(#se-none) body > .container > .modal .buttons > button,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-actions > button {
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
@@ -158,29 +211,55 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > [c
   transition: background-color var(--se-dur);
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > [class*="btn_"] > span {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > [class*="btn_"] > span,
+html.se-store:not(#se-none) body > .container > .modal .buttons > button > span {
   padding: 0 var(--se-space-5) !important;
   border: 0 !important;
   background: none !important;
   color: inherit !important;
   font: var(--se-btn-font) !important;
   text-shadow: none !important;
+  box-shadow: none; /* Steam's label shadow (2px 2px 15px) drew faint lines inside the button */
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > [class*="btn_"]:hover {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > [class*="btn_"]:hover,
+html.se-store:not(#se-none) body > .container > .modal .buttons > button:hover,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-actions > button:hover {
   background: var(--se-btn-bg-hover) !important;
   color: var(--se-btn-color-hover) !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > :is(.btn_green_steamui, .btn_green_white_innerfade, .btnv6_green_white_innerfade, .btn_blue_steamui) {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_green_steamui,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_green_white_innerfade,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btnv6_green_white_innerfade,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_blue_steamui:first-child,
+html.se-store:not(#se-none) body > .container > .modal .buttons > button.primary,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-actions > .stg-filter-done {
   background: var(--se-btn-primary-bg) !important;
   box-shadow: none;
   color: var(--se-btn-primary-color) !important;
 }
 
-html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > :is(.btn_green_steamui, .btn_green_white_innerfade, .btnv6_green_white_innerfade, .btn_blue_steamui):hover {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_green_steamui:hover,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_green_white_innerfade:hover,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btnv6_green_white_innerfade:hover,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .newmodal_buttons > .btn_blue_steamui:first-child:hover,
+html.se-store:not(#se-none) body > .container > .modal .buttons > button.primary:hover,
+html.se-store-wishlist:not(#se-none) dialog.stg-filter-dialog .stg-filter-actions > .stg-filter-done:hover {
   background: var(--se-btn-primary-bg-hover) !important;
   color: var(--se-btn-primary-color) !important;
+}
+
+/* Augmented Steam's Empty wishlist confirm: its OK is the danger button
+   (compat/augmented-steam/wishlist.js marks it). */
+html.se-store:not(#se-none) body > .container > .modal .buttons > button.primary[data-se-danger] {
+  background: var(--se-danger-btn-bg) !important; /* the dialog's primary rule is !important */
+  color: var(--se-danger-btn-fg) !important;
+}
+
+html.se-store:not(#se-none) body > .container > .modal .buttons > button.primary[data-se-danger]:hover {
+  background: var(--se-danger-btn-bg-hover) !important;
+  color: var(--se-danger-btn-fg-hover) !important;
 }
 
 /* ---------- Focus ----------
@@ -196,7 +275,8 @@ html:is(.se-store, .se-community):not(#se-none) :is(dialog, div).newmodal:focus-
  * theme's larger spinner off: the row sizes to the spinner instead.
  */
 /* !important: height, line-height can come inline from Steam's markup or scripts */
-html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) {
+html:is(.se-store, .se-community):not(#se-none) .newmodal .waiting_dialog_container,
+html:is(.se-store, .se-community):not(#se-none) .newmodal .waiting_dialog_centered {
   display: flex;
   align-items: center;
   gap: var(--se-space-4);
@@ -207,7 +287,10 @@ html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_co
 }
 
 /* !important: height, margin, width can come inline from Steam's markup or scripts */
-html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) :is(.waiting_dialog_throbber, .LoadingThrobber, .throbber, img) {
+html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) .waiting_dialog_throbber,
+html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) .LoadingThrobber,
+html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) .throbber,
+html:is(.se-store, .se-community):not(#se-none) .newmodal :is(.waiting_dialog_container, .waiting_dialog_centered) img:not(.se-none) {
   flex: none;
   width: var(--se-tile-lg) !important;
   height: var(--se-tile-lg) !important;
@@ -231,7 +314,9 @@ html:is(.se-store, .se-community):not(#se-none) #modalBG {
    anything taller than its own layout */
 /* !important: Steam's own rules set background, border, padding at equal or higher weight; height
    comes inline from Steam's scripts */
-html:is(.se-store, .se-community):not(#se-none) :is(.modal_frame, .modal_frame .modal_box, .modal_frame .modal_box_ctn) {
+html:is(.se-store, .se-community):not(#se-none) .modal_frame:not(.se-none),
+html:is(.se-store, .se-community):not(#se-none) .modal_frame .modal_box,
+html:is(.se-store, .se-community):not(#se-none) .modal_frame .modal_box_ctn {
   height: auto !important;
 }
 
@@ -353,6 +438,9 @@ html:is(.se-store, .se-community):not(#se-none) #modalContentDismiss img {
 /* !important: another rule in this file sets background with !important */
 html:is(.se-store, .se-community):not(#se-none) #modalContentDismiss:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 

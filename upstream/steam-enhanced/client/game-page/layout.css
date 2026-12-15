@@ -1,36 +1,34 @@
 /*
  * Game Details page layout and component styles.
  *
- * Dissolves Steam's nested two-column wrappers (`display: contents`) into a
- * unified CSS Grid where left-column cards (dock width) and right-column sections
- * stack independently via measured `--se-span` row spans. Styles the hero
- * banner, floating play bar, link pills, game
- * info summary, achievements, Friends Who Play tabs, left-column grids (DLC,
- * trading cards, screenshots, Workshop), and the activity feed. Paired with
+ * Dissolves Steam's nested two-column wrappers (`display: contents`) into one CSS Grid: under
+ * the hero and the play bar, a band that fits the first screen (the cover, the facts, the
+ * description, How Long To Beat and the achievements), then the side cards (dock width) and the
+ * sections, stacking independently via measured `--se-span` row spans. Paired with
  * `client/game-page/main.js` and its parts.
  *
- * This file: the banner, the logo and the page grid. Game page styles load in order:
- * layout, play-bar, overview, achievements, friends, cards, activity.
+ * This file: the banner, the logo and the page grid; continued by layout-play.css (the play
+ * panel), layout-missing.css (a band with parts missing) and layout-narrow.css (a narrow page). Game page styles load in
+ * client/loader.js's order.
  */
 /*
  * Banner
- * A taller banner, the game's logo centered near its
- * bottom, the play bar floating over its lower edge, the art fading into the page.
+ * A taller banner, the game's logo centered near its bottom, the art fading into the page and
+ * the play bar under it, clear of the art and the logo.
  */
-:root {
-  --se-gp-overlap: 52px;
-  /* How far the play bar rises into the banner */
-}
 
 ._2gZXhRmKUk68pA28-5ZmGQ {
   /* Header */
   container-type: inline-size;
   position: relative;
+  /* Above the content's background, painted after it: the logo's drop shadow falls past the
+     art's foot, and was cut there in a line (the play bar, z 3 in the content, stays on top) */
+  z-index: var(--se-z-raised);
 }
 
 ._2gZXhRmKUk68pA28-5ZmGQ .NZMJ6g2iVnFsOOp-lDmIP.NZMJ6g2iVnFsOOp-lDmIP:not(._1amMH3zqcKV3WYkLKNId8R) {
-  /* TopCapsule (not NoArt) */
-  --header-height: calc(100cqw * 620 / 1920) !important;
+  /* TopCapsule (not NoArt). --se-gp-hero-fit: the room the band under it leaves, or lacks (layout.js) */
+  --header-height: calc(100cqw * 620 / 1920 + var(--se-gp-hero-fit, 0px)) !important;
   height: var(--header-height) !important;
   min-height: var(--header-height) !important;
   max-height: none !important;
@@ -66,22 +64,126 @@
   background-position: center top !important;
 }
 
-/* Paint above the artwork and below the logo (z-index: 2). */
-._2gZXhRmKUk68pA28-5ZmGQ::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  /* Overlap the page edge to hide gaps at fractional scroll offsets. */
-  bottom: -2px;
-  height: calc(62% + 2px);
-  z-index: var(--se-z-raised);
-  pointer-events: none;
-  background: linear-gradient(0deg,
-      var(--se-bg) 2px,
-      color-mix(in srgb, var(--se-bg) 78%, transparent) 28%,
-      color-mix(in srgb, var(--se-bg) 32%, transparent) 62%,
-      transparent 100%);
+/*
+ * The page in steps (client/game-page/page-reveal.js): the art held until it's loaded, the logo
+ * until it's loaded and trimmed, the play bar until both show, the band and what follows it until
+ * the band can be laid out whole too (its fade a step after the bar's); each then fades in.
+ * Their room is kept (opacity, not display), so the band is measured while held. The band's
+ * boxes are held one by one: their holders are display: contents (below), and the container also
+ * holds the play bar, which shows at once.
+ */
+._2gZXhRmKUk68pA28-5ZmGQ ._1IX7FPSY9Jb82KhBVBSkZa,
+._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66,
+._27RcNu8aXKBpYkHcNNrt-X > ._1U7LKpx70kEsz3jJwAFOi-,
+._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > ._37mmOlZM_8n5yJAG5CHiW7 > *,
+._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > [data-se-sec],
+._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > ._2aor4XVOYzN1PBSREk0UbO > *,
+._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > ._1sZgBDTw5NH-yuVDZK1SUU > *,
+._27RcNu8aXKBpYkHcNNrt-X > .se-hltb-card,
+._27RcNu8aXKBpYkHcNNrt-X > .se-news,
+._27RcNu8aXKBpYkHcNNrt-X > div:not(._1U7LKpx70kEsz3jJwAFOi-, ._3-V8vjmrwuJM6Ws3tsjFJj),
+._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > div:not(._2aor4XVOYzN1PBSREk0UbO, ._1sZgBDTw5NH-yuVDZK1SUU) {
+  /* HeaderBackgroundImage (the art), BoxSizer (the logo), the play bar (InPage); the info card's
+     pieces, its notes, both columns' cards (RightColumn, LeftColumn), How Long To Beat, News, and any
+     card Steam puts straight in the page or its column holder (the review prompt, the post-game
+     summary), but the play bar (InPage) and its links row (LinksSection) */
+  transition: opacity var(--se-dur-mid) var(--se-ease-standard);
+}
+
+/* Let go together, each a step after the one before: the logo, the play bar, the band. Without the
+   step where there's nothing to follow (page-reveal.js: data-se-quick) */
+._27RcNu8aXKBpYkHcNNrt-X > ._1U7LKpx70kEsz3jJwAFOi- {
+  transition-delay: var(--se-dur-mid);
+}
+
+._27RcNu8aXKBpYkHcNNrt-X > ._1U7LKpx70kEsz3jJwAFOi-[data-se-quick] {
+  transition-delay: 0s;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X[data-se-quick] {
+  --se-gp-step: 0s;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > ._37mmOlZM_8n5yJAG5CHiW7 > *,
+._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > [data-se-sec],
+._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > ._2aor4XVOYzN1PBSREk0UbO > *,
+._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > ._1sZgBDTw5NH-yuVDZK1SUU > *,
+._27RcNu8aXKBpYkHcNNrt-X > .se-hltb-card,
+._27RcNu8aXKBpYkHcNNrt-X > .se-news,
+._27RcNu8aXKBpYkHcNNrt-X > div:not(._1U7LKpx70kEsz3jJwAFOi-, ._3-V8vjmrwuJM6Ws3tsjFJj),
+._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > div:not(._2aor4XVOYzN1PBSREk0UbO, ._1sZgBDTw5NH-yuVDZK1SUU) {
+  transition-delay: var(--se-gp-step, var(--se-dur-long));
+}
+
+/*
+ * The logo drawn once page-reveal.js has it loaded (data-se-logo-in), not at Steam's Loaded class
+ * (sp.css TitleLogo display: none until then): on a revisit Steam's load handler runs ~0.3 s later
+ */
+._2gZXhRmKUk68pA28-5ZmGQ img._3NBxSLAZLbbbnul8KfDFjw[data-se-logo-in] {
+  /* AppDetailsOverviewPanel_Header TitleLogo */
+  display: inline-block;
+}
+
+._2gZXhRmKUk68pA28-5ZmGQ[data-se-art-wait] ._1IX7FPSY9Jb82KhBVBSkZa,
+._2gZXhRmKUk68pA28-5ZmGQ[data-se-logo-wait] ._2Eh7Soh97QONu_grMi2m66,
+._27RcNu8aXKBpYkHcNNrt-X > ._1U7LKpx70kEsz3jJwAFOi-[data-se-bar-wait],
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-wait] > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > ._37mmOlZM_8n5yJAG5CHiW7 > *,
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-wait] > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > [data-se-sec],
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-wait] > .OhSdLYuggDtBcWjYP0j_9 > ._2aor4XVOYzN1PBSREk0UbO > *,
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-wait] > .OhSdLYuggDtBcWjYP0j_9 > ._1sZgBDTw5NH-yuVDZK1SUU > *,
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-wait] > .se-hltb-card,
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-wait] > .se-news,
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-wait] > div:not(._1U7LKpx70kEsz3jJwAFOi-, ._3-V8vjmrwuJM6Ws3tsjFJj),
+._27RcNu8aXKBpYkHcNNrt-X[data-se-gp-wait] > .OhSdLYuggDtBcWjYP0j_9 > div:not(._2aor4XVOYzN1PBSREk0UbO, ._1sZgBDTw5NH-yuVDZK1SUU) {
+  opacity: 0;
+  transition: none;
+}
+
+/*
+ * A game seen before (page-reveal.js): the info card's box keeps last visit's height while Steam
+ * loads its text, which fades in there (the cover, its first piece, already shows)
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-info-room] {
+  min-height: var(--se-gp-info-h);
+}
+
+._27RcNu8aXKBpYkHcNNrt-X [data-se-info-late] > div:not(:first-child) {
+  animation: se-fade-in var(--se-dur-mid) var(--se-ease-standard);
+}
+
+/*
+ * Steam's blurred copies of the art (ImgBlur, an img or a canvas: the one behind it, 130% tall,
+ * and the flipped reflection, ImgBlurBackdrop) hang below the art into the page. The art fills
+ * its box and fades out itself (below), so they only drew a band under it, kept from the game
+ * shown before.
+ */
+._2gZXhRmKUk68pA28-5ZmGQ .HNbe3eZf6H7dtJ042x1vM.HSQWw9HUAP6jtA2OZjS-u {
+  display: none;
+}
+
+/*
+ * One page colour behind the hero and the content: Steam's Glassy body (a lighter gradient, sp.css)
+ * showed behind the art, then the content's --se-bg started under it in a hard line.
+ */
+._2Nq6ov7A1hGcHXVOXNt_OE ._3lDczhulqraStjCitLYJ1K._3FmxxjyWNHU1PrBGnBe6tm {
+  /* AppDetailsMain Body (Glassy) */
+  background: var(--se-bg);
+}
+
+/*
+ * The pages' holder (AppDetailsTransitionGroup): Steam's own #22242a (sp.css) showed for a frame
+ * or two of every switch, before the next page's body covered it, off the game's colours.
+ */
+._2Dd4T78PcCTUVgOtDGFY5j:not(.se-none) {
+  background: var(--se-bg);
+}
+
+/*
+ * No parallax: HighPerfMode (sp.css, div.HighPerfMode HeaderBackgroundImage) sets the art back in
+ * 3D so it scrolls at half speed; scrolled, its faded foot slid down under the content, cut off.
+ */
+._2gZXhRmKUk68pA28-5ZmGQ .NZMJ6g2iVnFsOOp-lDmIP ._1IX7FPSY9Jb82KhBVBSkZa {
+  transform: none;
 }
 
 /* Steam caps the artwork container at 320px and its image at 1660px. */
@@ -101,66 +203,86 @@
   height: 100% !important;
   max-width: none !important;
   object-fit: contain !important;
+  /*
+   * The art fades into the page itself, from a third down, easing out to nothing: a straight fade
+   * ending in flat colour reads as a line. The page shows through (its body is --se-bg, above).
+   * Steam's own mask (test_hero_image_mask.png) also faded the sides, onto its blurred copy.
+   */
+  -webkit-mask: linear-gradient(#000 34%, rgb(0 0 0 / .86) 46%, rgb(0 0 0 / .66) 57%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .13) 84%, rgb(0 0 0 / .05) 91%, rgb(0 0 0 / .01) 96%, transparent);
+  mask: linear-gradient(#000 34%, rgb(0 0 0 / .86) 46%, rgb(0 0 0 / .66) 57%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .13) 84%, rgb(0 0 0 / .05) 91%, rgb(0 0 0 / .01) 96%, transparent);
 }
 
 /*
- * Center the game logo above the play bar. Steam's logo editor draws its own box.
+ * An ultrawide window: at its full shape the art is taller than the first screen's most (3440 x 1440:
+ * 1090 px), so it stops at 60% of the window's height and fills that, cropped top and bottom. A 16:9
+ * window's art never gets there. !important and the weight: the rules above.
+ */
+@media (min-aspect-ratio: 2 / 1) {
+  ._2gZXhRmKUk68pA28-5ZmGQ .NZMJ6g2iVnFsOOp-lDmIP.NZMJ6g2iVnFsOOp-lDmIP:not(._1amMH3zqcKV3WYkLKNId8R) {
+    --header-height: calc(min(100cqw * 620 / 1920, 60vh) + var(--se-gp-hero-fit, 0px)) !important;
+  }
+
+  ._2gZXhRmKUk68pA28-5ZmGQ .NZMJ6g2iVnFsOOp-lDmIP:not(._1amMH3zqcKV3WYkLKNId8R) .QlR9EFwTdUNm_J5vx54_Z > img.HNbe3eZf6H7dtJ042x1vM:not(._3NBxSLAZLbbbnul8KfDFjw):not(._2Eh7Soh97QONu_grMi2m66 img) {
+    object-fit: cover !important;
+    object-position: center 30% !important;
+  }
+}
+
+/* A hero taller or shorter than its art's shape, fitted to the band (layout.js): filled the same way */
+._2gZXhRmKUk68pA28-5ZmGQ[data-se-hero-fit] .NZMJ6g2iVnFsOOp-lDmIP:not(._1amMH3zqcKV3WYkLKNId8R) .QlR9EFwTdUNm_J5vx54_Z > img.HNbe3eZf6H7dtJ042x1vM:not(._3NBxSLAZLbbbnul8KfDFjw):not(._2Eh7Soh97QONu_grMi2m66 img) {
+  object-fit: cover !important;
+  object-position: center 30% !important;
+}
+
+/*
+ * The game logo (BoxSizer) above the art. Where it sits is the Logo place setting: centred
+ * above the play bar (options/library/logo-centred.css) or where Steam puts it.
  */
 ._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 {
-  /* BoxSizer */
-  left: 50% !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: calc(var(--se-gp-overlap) + 2px) !important;
-  transform: translateX(-50%);
   z-index: var(--se-z-raised-2);
 }
 
-._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 ._2DVdg_N1qLNDdnxJqN-RBX {
-  /* TitleImageContainer */
-  justify-content: center !important;
-  align-items: flex-end !important;
-}
-
+/* TitleLogo */
 ._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 ._3NBxSLAZLbbbnul8KfDFjw {
-  /* TitleLogo */
-  left: 50% !important;
-  right: auto !important;
-  top: auto !important;
-  bottom: 0 !important;
-  margin: 0 !important;
-  transform: translateX(-50%);
-  object-position: bottom center !important;
   filter: drop-shadow(0 6px 24px var(--se-black-60));
 }
 
-/* Fit logo artwork into a common box, shrinking it on narrow game pages. */
-._2gZXhRmKUk68pA28-5ZmGQ ._2Eh7Soh97QONu_grMi2m66 img._3NBxSLAZLbbbnul8KfDFjw {
-  width: min(580px, 78cqw) !important;
-  height: min(172px, 23cqw) !important;
-  max-width: none !important;
-  max-height: none !important;
-  object-view-box: var(--se-logo-crop, none) !important;
-  object-fit: contain !important;
-}
-
 /*
- * Two-column CSS Grid layout.
+ * The page grid.
  * Dissolves AppGameInfoContainer, ColumnContainer, LeftColumn, and
  * RightColumn via `display: contents` so child cards participate in a single
- * grid and stack independently using `--se-span` row spans.
+ * grid. Rows 1-2: the play bar and the links. Rows 3-7, the first screen under the hero, one
+ * band: the cover (column 1) as tall as the band, beside it the facts, the description, the
+ * features, more facts and How Long To Beat (columns 2-3) and the achievements (columns 4-6). Under the band, the sections (columns 1-4) and the side cards (columns 5-6) stack
+ * independently by their measured `--se-span` row spans.
  */
 ._27RcNu8aXKBpYkHcNNrt-X {
   /* Container */
+  /*
+   * The cover as wide as a 2:3 cover the band's height (layout.js, --se-gp-band): no cap, which
+   * would crop the art off its ratio
+   */
+  --se-gp-cover: calc(var(--se-gp-band, 252px) * 2 / 3);
+  --se-gp-side: clamp(220px, 26%, var(--se-col-w));
+  /* What the achievements take in the band past the side cards' columns */
+  --se-gp-wide: clamp(240px, 16%, 300px);
   display: grid !important;
   /*
-   * Left column: the default column width (--se-col-w), not a dragged one, so resizing the
-   * game list or the Friends dock never reflows the page. It gives way to the content early,
-   * a quarter of the page (from about 1300 px of page down), to 220px at about 850, so the
-   * right-hand sections keep room to read.
+   * Columns 1-2 together: the default column width (--se-col-w), not a dragged one, so
+   * resizing the game list or the Friends dock never reflows the page. It gives way to the content
+   * early, a quarter of the page (from about 1300 px of page down), to 220px at about 850, so the
+   * sections keep room to read. Column 1 is the band's cover; column 2 the rest of the side.
+   * Columns 4-6 are the achievements. Under the band 4 is the feed's and 5 and 6 are the side
+   * cards' two halves: the short ones share a row (Controller and Notes…), the rest span both.
    */
-  grid-template-columns: clamp(220px, 26%, var(--se-col-w)) minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto auto;
+  grid-template-columns:
+    var(--se-gp-cover)
+    minmax(0, calc(var(--se-gp-side) - var(--se-gp-cover) - var(--se-space-5)))
+    minmax(0, 1fr)
+    var(--se-gp-wide)
+    minmax(0, .625fr)
+    minmax(0, .625fr);
+  grid-template-rows: repeat(7, auto);
   grid-auto-rows: 1px;
   grid-auto-flow: row dense;
   column-gap: var(--se-space-5);
@@ -172,8 +294,12 @@
   transform-style: flat !important;
 }
 
-:where(._27RcNu8aXKBpYkHcNNrt-X > *, ._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > ._37mmOlZM_8n5yJAG5CHiW7 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > :is(._2aor4XVOYzN1PBSREk0UbO, ._1sZgBDTw5NH-yuVDZK1SUU) > *) {
-  grid-column: 2 / -1;
+/*
+ * Under the band: the feed and the rest from the cover's left edge to the side cards
+ * (columns 1-4); those under the achievements (columns 5-6, below)
+ */
+:where(._27RcNu8aXKBpYkHcNNrt-X > *, ._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > *, ._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > ._37mmOlZM_8n5yJAG5CHiW7 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > *, ._27RcNu8aXKBpYkHcNNrt-X > .OhSdLYuggDtBcWjYP0j_9 > :is(._2aor4XVOYzN1PBSREk0UbO, ._1sZgBDTw5NH-yuVDZK1SUU) > *) {
+  grid-column: 1 / 5;
   grid-row-end: span var(--se-span, 1);
   min-width: 0;
   order: 60;
@@ -204,7 +330,7 @@
   grid-column: 1 !important;
   align-self: start;
   order: 0;
-  margin-top: calc(-1 * var(--se-gp-overlap, 52px)) !important;
+  margin-top: 0 !important;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X > ._3Yf8b2v5oOD8Wqsxu04ar._1U7LKpx70kEsz3jJwAFOi- {
@@ -220,8 +346,8 @@
   inset: auto !important;
   translate: none !important;
   margin-inline: auto !important;
-  margin-top: calc(-1 * var(--se-gp-overlap, 52px)) !important;
-  margin-bottom: var(--se-space-1) !important;
+  margin-top: 0 !important;
+  margin-bottom: var(--se-space-5) !important;
 }
 
 /* LinksSection */
@@ -232,51 +358,234 @@
   margin: 0 0 var(--se-space-5) !important;
 }
 
-/* Left column: Portrait (the cover), then Stats (the facts) */
-._27RcNu8aXKBpYkHcNNrt-X ._1Id6ZFEUVa5PKEMIvSg4nE {
+/*
+ * The band (rows 3-7). Each piece names its row: auto-placed, the facts, description and features
+ * stacked by span would leave the achievements beside only the first of them. The cover adds no
+ * height of its own (contain: size) and stretches to the band's: its foot lines up with How Long
+ * To Beat's. The band fills the first screen: layout.js measures the room from its top to the
+ * window's foot (--se-gp-band, which sizes the cover's column). The facts, description and
+ * features sit together at the top; what they and How Long To Beat leave of it goes above How Long
+ * To Beat (--se-gp-gap), so it ends at the band's foot with the cover, and what follows starts past
+ * the window's foot. The achievements add no height either (contain:
+ * size); their icons are sized to fill it.
+ */
+._27RcNu8aXKBpYkHcNNrt-X ._1Id6ZFEUVa5PKEMIvSg4nE:not(#se-none) {
+  /* Portrait: the cover */
   grid-column: 1 !important;
-  order: 10;
+  grid-row: 3 / 8 !important;
+  align-self: stretch;
+  height: auto !important;
+  contain: size;
+  margin: 0 0 var(--se-space-6) !important;
 }
 
-._27RcNu8aXKBpYkHcNNrt-X ._3cntzF30xAuwn1ARWJjvCb {
-  grid-column: 1 !important;
-  order: 11;
+._27RcNu8aXKBpYkHcNNrt-X ._3cntzF30xAuwn1ARWJjvCb:not(#se-none) {
+  /* Stats: Developer · Publisher · Released */
+  grid-column: 2 / 4 !important;
+  grid-row: 3 !important;
 }
 
-/* How Long To Beat, then Friends who play, then My review */
-._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="hltb"] {
-  grid-column: 1 !important;
-  order: 12;
+._27RcNu8aXKBpYkHcNNrt-X ._2AMl0koRXkR77BaY7Sa3Ie:not(#se-none) {
+  /* Description */
+  grid-column: 2 / 4 !important;
+  grid-row: 4 !important;
+  margin-bottom: var(--se-space-4) !important;
+}
+
+/* The description cut to the band's room (layout.js), its last line fading under More */
+._27RcNu8aXKBpYkHcNNrt-X ._2AMl0koRXkR77BaY7Sa3Ie[data-se-desc-cut] {
+  max-height: var(--se-gp-desc-h);
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 calc(100% - 1lh), transparent);
+  mask: linear-gradient(#000 calc(100% - 1lh), transparent);
+}
+
+/* More / Less at the description's foot, its end (friends.css: the look); its hit area 32 px */
+._27RcNu8aXKBpYkHcNNrt-X .se-gp-desc-more {
+  position: relative;
+  grid-column: 2 / 4;
+  grid-row: 4;
+  justify-self: end;
+  align-self: end;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X .se-gp-desc-more::before {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X .nkIX48cHLbjc0eaP5CNmM:not(#se-none) {
+  /* FeaturesList */
+  grid-column: 2 / 4 !important;
+  grid-row: 5 !important;
+  margin-bottom: var(--se-gp-gap, var(--se-space-5)) !important;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X .nkIX48cHLbjc0eaP5CNmM:has(+ .se-gp-facts):not(#se-none) {
+  /* FeaturesList, with more facts after it: the spare room goes under those */
+  margin-bottom: var(--se-space-4) !important;
+}
+
+/* More facts (client/game-page/facts.js): reviews, Metacritic, in library since… */
+._27RcNu8aXKBpYkHcNNrt-X .se-gp-facts {
+  grid-column: 2 / 4;
+  grid-row: 6;
+  /* !important: the grid's pieces take a 16 px foot margin !important (the :where() rule above) */
+  margin-bottom: var(--se-gp-gap, var(--se-space-5)) !important;
+}
+
+/* How Long To Beat: the middle's foot, beside the achievements */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="hltb"]:not(#se-none) {
+  grid-column: 2 / 4 !important;
+  grid-row: 7 !important;
+  margin-bottom: var(--se-space-6) !important;
+  /* The band's foot, set off from the text above it */
+  padding-top: var(--se-space-4);
+  box-shadow: var(--se-rule-top);
+}
+
+/*
+ * The achievements: the band's last columns, past a hairline. Their own height doesn't size the
+ * band (contain: size): achievements.js counts the icon rows to fit.
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"]:not(#se-none) {
+  grid-column: 4 / -1 !important;
+  grid-row: 3 / 8 !important;
+  align-self: stretch;
+  contain: size;
+  margin-bottom: var(--se-space-6) !important;
+  padding-left: var(--se-space-5);
+  box-shadow: inset 1px 0 var(--se-hairline);
+}
+
+/*
+ * Under the band, the side cards (Friends who play, My review, Controller, Notes, DLC, add-ons, trading cards,
+ * screenshots, Workshop) in columns 5-6, under the achievements, the feed beside them
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="friends"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="review"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="controller"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="mastersubincluded"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="dlc"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="additionalcontent"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="cards"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="screenshots"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"] {
+  grid-column: 5 / -1;
+  /* Past the divider beside the feed (below), so the headings line up; the hairline over
+     each runs the column's whole width, as the band's foot does */
+  padding-left: var(--se-space-5);
+  box-shadow: var(--se-rule-top);
+  /* 32 px before the next hairline with the grid's 16 px foot margin, twice the heading's gap: a
+     section reads as one block. Padding, inside the box: its span (layout.js) counts it */
+  padding-bottom: var(--se-space-4);
+  position: relative; /* for the divider, below */
+}
+
+/*
+ * The divider between the feed and the side cards: each card's left edge, from its heading to its
+ * last line, clear of the hairlines between cards (as the pairs' divider, below). The right half
+ * of a pair draws the pair's own divider instead.
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="friends"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="review"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="controller"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="mastersubincluded"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="dlc"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="additionalcontent"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="cards"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="screenshots"]::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"]::after {
+  content: "";
+  position: absolute;
+  top: var(--se-space-5);
+  bottom: var(--se-space-4);
+  left: 0;
+  width: 1px;
+  background: var(--se-hairline);
+  pointer-events: none;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"]:not([data-se-solo])::after,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"]:not([data-se-solo])::after {
+  content: none;
+}
+
+/*
+ * The short ones share a row (layout.js gives a pair one span): Controller and Notes, Additional
+ * content and Steam Workshop (moved up beside it), the left in column 5, the right in 6. Each half
+ * reaches into the column gap to its middle, so one hairline runs over the pair, and a divider
+ * stands there as in the band, as tall as the taller half's content (--se-pair-h, layout.js;
+ * absolute, so it sizes nothing). One without its partner (data-se-solo) keeps the whole width.
+ * !important margins: the grid's pieces take theirs !important (the :where() rule above).
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="controller"]:not([data-se-solo]),
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="additionalcontent"]:not([data-se-solo]) {
+  grid-column: 5;
+  margin-right: calc(-1 * var(--se-space-3)) !important;
+  padding-right: var(--se-space-3);
+}
+
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"]:not([data-se-solo]),
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"]:not([data-se-solo]) {
+  grid-column: 6;
+  margin-left: calc(-1 * var(--se-space-3)) !important;
+  padding-left: var(--se-space-3);
+}
+
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"]:not([data-se-solo])::before,
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"]:not([data-se-solo])::before {
+  content: "";
+  position: absolute;
+  /* From the headings to the taller half's last line, clear of the hairlines above and below */
+  top: var(--se-space-5);
+  left: 0;
+  width: 1px;
+  height: calc(var(--se-pair-h, 100%) - var(--se-space-5) - var(--se-space-4));
+  background: var(--se-hairline);
+  pointer-events: none;
+}
+
+/* A card Steam renders empty on some games (layout.js): no blank band between two hairlines */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-blank]:not(#se-none) {
+  display: none !important; /* !important: the band's grid places (above) */
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="friends"] {
-  grid-column: 1 !important;
   order: 13;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="review"] {
-  grid-column: 1 !important;
   order: 14;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="controller"] {
-  grid-column: 1 !important;
   order: 15;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notes"] {
-  grid-column: 1 !important;
   order: 16;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="mastersubincluded"] {
-  grid-column: 1 !important;
   order: 17;
 }
 
 /* Right column, full width */
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="notice"] {
   order: 19;
+}
+
+/* Steam's notes beside the info card (layout.js tags them notice): a shortcut's explanation, Steam
+   Play's tool on Linux (CompatToolContainer, white-space: pre in Steam's rule), wrapped */
+._27RcNu8aXKBpYkHcNNrt-X > ._25oBZpa3dUcMw8QAsa2u67 > ._2jPMy2QZr8bWi6yrk5ZzHA > [data-se-sec="notice"] {
+  white-space: normal;
+  font-size: var(--se-fs-sm);
+  line-height: 1.5;
+  color: var(--se-text-muted);
 }
 
 /* Description */
@@ -287,6 +596,15 @@
 /* FeaturesList: chips */
 ._27RcNu8aXKBpYkHcNNrt-X .nkIX48cHLbjc0eaP5CNmM {
   order: 21;
+}
+
+/* The news carousel (news.js), on top of the feed: over Spotlights and the activity; it and the
+   activity each past a hairline, as the side cards are (padding, inside the box: its span counts it) */
+._27RcNu8aXKBpYkHcNNrt-X > .se-news {
+  order: 21;
+  padding-top: var(--se-space-5);
+  padding-bottom: var(--se-space-4); /* 32 px before the next, with the grid's 16: the side cards' */
+  box-shadow: var(--se-rule-top);
 }
 
 /* Spotlights (spotlights.css styles the cards themselves) */
@@ -308,42 +626,94 @@
   order: 24;
 }
 
+/*
+ * Hidden while it has no banner of the theme's (achievements.js; one whose data never comes is
+ * marked data-se-ach-ready after 0.7 s, 4 while it's still asked for): Steam's plain card showed for a moment as the page built,
+ * and on a return to the page, when Steam renders its insides anew. Its room is kept.
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="achievements"]:not([data-se-ach-ready], :has(.se-ach-banner)) {
+  opacity: 0;
+}
+
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="activityrollup"] {
   order: 27;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="activity"] {
-  order: 28;
+  order: 29;
+  padding-top: var(--se-space-5);
+  padding-bottom: var(--se-space-4);
+  box-shadow: var(--se-rule-top);
 }
 
-/* DLC, add-ons, cards, screenshots and Workshop in the left column, under Notes */
+/*
+ * The review prompt (page.js, drawn as your entry in overview.css) first under Activity's heading,
+ * and the Post-Game Summary (summary.js, your entries a day) with it, or alone when there's no
+ * prompt. Steam puts both in Spotlights: that piece (layout.js marks it) moves to just before the feed, takes
+ * its hairline and heading (Steam's text) and puts the prompt first; the feed steps up under it
+ * without its own
+ */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="reviewask"]:not(#se-none) {
+  order: 28;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--se-space-5) !important; /* !important: Spotlights' padding: 0 !important (above) */
+  box-shadow: var(--se-rule-top);
+}
+
+/* First, without the 20 px Steam puts before every spotlight but the first (sp.css) */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="reviewask"] > [data-se-rv-slot]:not(#se-none) {
+  order: -1;
+  margin-top: 0;
+}
+
+/* A spotlight that was first now follows the prompt: the room Steam gives the others */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="reviewask"][data-se-rv-prompt] > :first-child:not([data-se-rv-slot]) {
+  margin-top: var(--se-space-5);
+}
+
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="reviewask"][data-se-heading]::before {
+  content: attr(data-se-heading);
+  order: -2;
+  display: block;
+  /* As the feed's own heading (cards.css) */
+  margin-bottom: var(--se-space-4);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-text-dim);
+}
+
+._27RcNu8aXKBpYkHcNNrt-X[data-se-rv-ask] [data-se-sec="activity"]:not(#se-none) {
+  padding-top: 0;
+  box-shadow: none;
+}
+
+._27RcNu8aXKBpYkHcNNrt-X[data-se-rv-ask] [data-se-sec="activity"] ._1Q2q_tQ9_Eq8YdEHNAHS3F:not(#se-none) {
+  display: none !important; /* !important: the heading's display: block !important (cards.css) */
+}
+
+/* Under the heading, as the post box is: no room of its own above it (overview.css --se-rv-pad) */
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="reviewask"] ._3LE-6w1ItIAB4CKJFCa3Od:not(#se-none) {
+  --se-rv-pad: 0px;
+}
+
+/* DLC, add-ons, cards, screenshots and Workshop, under Notes */
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="dlc"] {
-  grid-column: 1 !important;
   order: 18;
 }
 
-._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="additionalcontent"] {
-  grid-column: 1 !important;
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="additionalcontent"],
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"] {
   order: 19;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="cards"] {
-  grid-column: 1 !important;
   order: 20;
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="screenshots"] {
-  grid-column: 1 !important;
   order: 21;
-}
-
-._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="workshop"] {
-  grid-column: 1 !important;
-  order: 22;
-}
-
-._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="community"] {
-  order: 40;
 }
 
 ._1sZgBDTw5NH-yuVDZK1SUU ._3yTl3RiWfo-Itg-xp967wP {
@@ -357,9 +727,9 @@
   margin: 0 !important;
 }
 
-/* The feed and community are not boxed: their entries are cards of their own */
+/* The feed and its summary are not boxed: open on the page, like the band */
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="activity"] > ._2r4TK4BAuU-J4FuF_O7v_5 > ._31ptFGGMZrSQc5BCX1e5lm:not(#se-none),
-._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="community"] > ._2r4TK4BAuU-J4FuF_O7v_5 > ._31ptFGGMZrSQc5BCX1e5lm:not(#se-none) {
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="activityrollup"] > ._2r4TK4BAuU-J4FuF_O7v_5 > ._31ptFGGMZrSQc5BCX1e5lm:not(#se-none) {
   background: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
@@ -367,7 +737,7 @@
 }
 
 ._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="activity"] > ._2r4TK4BAuU-J4FuF_O7v_5 > ._31ptFGGMZrSQc5BCX1e5lm > ._5uvIN6jXDXzzck59F-nhv:not(#se-none),
-._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="community"] > ._2r4TK4BAuU-J4FuF_O7v_5 > ._31ptFGGMZrSQc5BCX1e5lm > ._5uvIN6jXDXzzck59F-nhv:not(#se-none) {
+._27RcNu8aXKBpYkHcNNrt-X [data-se-sec="activityrollup"] > ._2r4TK4BAuU-J4FuF_O7v_5 > ._31ptFGGMZrSQc5BCX1e5lm > ._5uvIN6jXDXzzck59F-nhv:not(#se-none) {
   padding: 0 !important;
 }
 
@@ -383,10 +753,18 @@
   box-shadow: 0 18px 36px -14px var(--se-black-90);
 }
 
-._27RcNu8aXKBpYkHcNNrt-X ._1Id6ZFEUVa5PKEMIvSg4nE ._3JzkHhrsBKThuVrwsu3Q7T:not(#se-none) {
+/*
+ * BoxArt (an img, or a box holding one): fills the cover, 2:3 like it (cover: a rounding pixel).
+ * No padding: Steam's box keeps its 2:3 shape with padding-top: 150%, which on top of the full
+ * height made it twice the cover's height and the art, cropped to the cover, twice as large.
+ */
+._27RcNu8aXKBpYkHcNNrt-X ._1Id6ZFEUVa5PKEMIvSg4nE ._3JzkHhrsBKThuVrwsu3Q7T:not(#se-none),
+._27RcNu8aXKBpYkHcNNrt-X ._1Id6ZFEUVa5PKEMIvSg4nE ._3JzkHhrsBKThuVrwsu3Q7T img:not(#se-none) {
   display: block;
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
+  padding: 0;
+  object-fit: cover;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
@@ -396,37 +774,35 @@
   display: none !important;
 }
 
-/* Stats: Developer · Publisher · Franchise · Released, one under another */
+/* Stats: Developer · Publisher · Franchise · Released, one line */
 ._27RcNu8aXKBpYkHcNNrt-X ._3cntzF30xAuwn1ARWJjvCb:not(#se-none) {
   display: flex !important;
-  flex-direction: column !important;
-  flex-wrap: wrap;
-  gap: var(--se-space-3) !important;
+  /* Four long facts (two developers, a franchise) are wider than the column: the last ones go to a
+     second line, never cut off at the edge */
+  flex-flow: row wrap !important;
+  gap: var(--se-space-3) var(--se-space-5) !important;
+  min-width: 0;
   max-height: none !important;
-  padding: 0 var(--se-space-half) !important;
+  overflow: hidden;
+  margin-bottom: var(--se-space-5) !important;
+  padding: 0 !important;
 }
 
+._27RcNu8aXKBpYkHcNNrt-X ._3cntzF30xAuwn1ARWJjvCb > * {
+  flex: none;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Description: five lines, the rest a click away on the Store */
 ._27RcNu8aXKBpYkHcNNrt-X ._2AMl0koRXkR77BaY7Sa3Ie ._3GkV1NVDKuXYTLyRt2Uirz:not(#se-none) {
-  font-size: var(--se-fs-lg) !important;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  font-size: var(--se-fs-md) !important;
   line-height: 1.6 !important;
   color: var(--se-text-dim) !important;
-}
-
-/*
- * The game info pieces carry grid-area names from Steam's card layout (the card itself is
- * dissolved by display: contents above): placed here instead.
- */
-._27RcNu8aXKBpYkHcNNrt-X :is(._1Id6ZFEUVa5PKEMIvSg4nE, ._3cntzF30xAuwn1ARWJjvCb):not(#se-none) {
-  grid-row: auto / span var(--se-span, 1) !important;
-}
-
-._27RcNu8aXKBpYkHcNNrt-X :is(._2AMl0koRXkR77BaY7Sa3Ie, .nkIX48cHLbjc0eaP5CNmM):not(#se-none) {
-  grid-row: auto / span var(--se-span, 1) !important;
-  grid-column: 2 / -1 !important;
-}
-
-._27RcNu8aXKBpYkHcNNrt-X .nkIX48cHLbjc0eaP5CNmM:not(#se-none) {
-  margin-top: calc(-1 * var(--se-space-1)) !important;
 }
 
 /* Narrow windows: tighter page edges (the left column shrinks on its own) */
@@ -435,253 +811,4 @@
     padding: 0 var(--se-space-4) var(--se-space-6) !important;
     column-gap: var(--se-space-4);
   }
-}
-
-/* Play panel. Sticky copy at the top when scrolling: solid, full width */
-._39RheXihcN6H2k2muQTjkI ._3fLo166MlaNqP8r8tTyRz {
-  background: var(--se-sidebar) !important;
-  box-shadow: var(--se-shadow-card) !important;
-}
-
-._3Yf8b2v5oOD8Wqsxu04ar ._9EHg918wH6CQCQlD5PWOO {
-  /* Row */
-  align-items: center;
-  gap: var(--se-space-2);
-}
-
-/* PLAY / INSTALL / STOP */
-._1FnJ6dPuknQFQ2RTpKTI16 {
-  /* PlayButtonContainer */
-  border-radius: var(--se-radius-lg) !important;
-  overflow: hidden;
-}
-
-._1U7LKpx70kEsz3jJwAFOi- ._1FnJ6dPuknQFQ2RTpKTI16 {
-  height: 52px !important;
-}
-
-._1FnJ6dPuknQFQ2RTpKTI16 ._3ydigb6zZAjJ0JCDgHwSYA {
-  /* PlayButton */
-  border-radius: var(--se-radius-lg) !important;
-  padding: 0 var(--se-space-6) !important;
-  font-weight: 800 !important;
-  letter-spacing: .05em;
-}
-
-/*
- * The launch-target arrow beside Play (streaming, launch options) is hidden: one
- * clean button. Launch options stay under Manage (the gear).
- */
-._1FnJ6dPuknQFQ2RTpKTI16 ._2q-gZ3XJzlvSGHSF-GvSmi {
-  /* StreamingSelector */
-  display: none !important;
-}
-
-._1FnJ6dPuknQFQ2RTpKTI16._1hhB2Wf7iExA15zh_lDQ_y {
-  /* ShowingStreaming: no room kept for it */
-  min-width: 0 !important;
-}
-
-._1FnJ6dPuknQFQ2RTpKTI16._3cI5TXsFX3bvpR-7EBOtxq {
-  /* Green (Play) */
-  box-shadow: 0 8px 24px -10px rgba(80, 180, 50, .75);
-}
-
-._1FnJ6dPuknQFQ2RTpKTI16._3cI5TXsFX3bvpR-7EBOtxq ._3ydigb6zZAjJ0JCDgHwSYA {
-  background: var(--se-play) !important;
-}
-
-/* Stats: one tile each */
-._1YbtIWcfkQJOysLXQbwzRf {
-  /* StatusAndStats */
-  flex: 1 1 auto !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: var(--se-space-1);
-  min-width: 0;
-  max-height: none !important;
-  overflow: visible !important;
-}
-
-/* Cloud status, download progress…: one more tile in the row, not a row of its own */
-._1YbtIWcfkQJOysLXQbwzRf ._1dg8hJMsAYISbeQUxcCJcv {
-  /* DetailsSection */
-  height: auto !important;
-  flex: none;
-  padding: var(--se-space-2) var(--se-space-3) !important;
-  border-radius: var(--se-radius-md);
-  background: var(--se-surface-2);
-}
-
-._1YbtIWcfkQJOysLXQbwzRf ._1dg8hJMsAYISbeQUxcCJcv:empty {
-  display: none;
-}
-
-/*
- * Cloud status is five tiles stacked in one cell, one per sync state; Steam shows the
- * current one and gives the others height 0, which tile padding would undo.
- */
-._1nxYsdQLxAV_i8JIm-f64w:not(._2sKVnd_AUg44QSdoAp8Lne) {
-  /* SuperimposedGridItems, not Visible */
-  display: none !important;
-}
-
-._1YbtIWcfkQJOysLXQbwzRf .zjtAIAWI6HE0oCtJzw6Qt {
-  /* StatusNameContainer */
-  gap: var(--se-space-1);
-  align-items: center !important;
-  height: auto !important;
-}
-
-._2cRYms-zZc4misk9tj3bt8 {
-  /* PlayBarCloudStatusContainer */
-  align-self: center;
-}
-
-/*
- * Player Count plugin: its tile matches the others, without the people icon. The
- * plugin forces the icon's display inline, so it is collapsed to nothing instead.
- */
-[data-player-count-icon],
-#playercount-badge svg {
-  position: absolute !important;
-  width: 0 !important;
-  height: 0 !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  overflow: hidden !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-#playercount-badge {
-  position: relative;
-}
-
-._1YbtIWcfkQJOysLXQbwzRf ._1mDAVT4sTzFRwJtlKCw2Ws {
-  /* GameStatsSection: Steam makes it full width */
-  width: auto !important;
-  flex: 0 1 auto;
-  gap: var(--se-space-1);
-  align-items: center;
-}
-
-._1kiZKVbDe-9Ikootk57kpA {
-  /* GameStat */
-  margin: 0 !important;
-  padding: var(--se-space-2) var(--se-space-3) !important;
-  border-radius: var(--se-radius-md) !important;
-  background: var(--se-surface-2) !important;
-}
-
-._39RheXihcN6H2k2muQTjkI ._1kiZKVbDe-9Ikootk57kpA ._1tIg-QIrwMNtCm7NcYADyi,
-._39RheXihcN6H2k2muQTjkI ._1kiZKVbDe-9Ikootk57kpA ._3bkqc-SsCg0b3FTEuewlK8 {
-  /* GameStatIcon(Forced), sticky bar */
-  display: none !important;
-}
-
-._1kiZKVbDe-9Ikootk57kpA ._3m_zjRTQBqcfzCjXLXUHcR {
-  /* GameStatRight */
-  padding: 0 !important;
-  gap: var(--se-space-half);
-}
-
-._1kiZKVbDe-9Ikootk57kpA ._34lrt5-Fc3usZU6trA1P0- {
-  /* PlayBarLabel: the section-label style a size down, to fit the bar */
-  white-space: nowrap;
-  text-transform: uppercase;
-  font: 700 var(--se-fs-2xs)/14px var(--se-font) !important;
-  letter-spacing: var(--se-label-spacing) !important;
-  color: var(--se-label-color) !important;
-}
-
-._1kiZKVbDe-9Ikootk57kpA ._2TYVGoD27ZMfjRirKQNLfk {
-  /* PlayBarDetailLabel */
-  font-size: var(--se-fs-md) !important;
-  font-weight: 600 !important;
-  color: var(--se-text) !important;
-}
-
-/* Right-side play bar controls */
-._3Yf8b2v5oOD8Wqsxu04ar ._1EAxK56o5a9Nieu5HYkJ4k {
-  /* RightControls */
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: var(--se-space-3);
-  margin-inline-start: auto;
-}
-
-.lO1IF132jJ1gc9yz2HYvV {
-  /* AppButtonsContainer */
-  display: flex !important;
-  align-items: center;
-  gap: var(--se-space-1) !important;
-  padding-left: var(--se-space-2);
-  border-left: 1px solid var(--se-hairline);
-}
-
-/* Favorite first, Manage second, then everything else */
-.lO1IF132jJ1gc9yz2HYvV > * {
-  order: 3;
-  align-self: center;
-  margin: 0 !important;
-}
-
-.lO1IF132jJ1gc9yz2HYvV > ._21hXW2oDD7zvNsoOaW7Yob,
-.lO1IF132jJ1gc9yz2HYvV > :has(._21hXW2oDD7zvNsoOaW7Yob) {
-  order: 1;
-}
-
-.lO1IF132jJ1gc9yz2HYvV > ._3oddBTkj_FjknCgBnPqcmQ {
-  /* MenuButtonContainer (Manage) */
-  order: 2;
-  display: flex !important;
-  width: auto !important;
-  padding: 0 !important;
-}
-
-.lO1IF132jJ1gc9yz2HYvV ._3qDWQGB0rtwM3qpXTb11Q-,
-.lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob {
-  /* MenuButton, FavoriteButton */
-  box-sizing: border-box !important;
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  padding: var(--se-space-3) !important;
-  margin: 0 !important;
-  /* Steam adds 10px after each MenuButton */
-  border: 0 !important;
-  border-radius: var(--se-radius-md) !important;
-  background: var(--se-surface-2) !important;
-  color: var(--se-text) !important;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-}
-
-.lO1IF132jJ1gc9yz2HYvV ._3qDWQGB0rtwM3qpXTb11Q-:hover,
-.lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob:hover {
-  background: var(--se-hover) !important;
-  color: var(--se-text-strong) !important;
-}
-
-.lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob._2WaHZuAetbqENmqDthu3nl {
-  /* Favorited */
-  background: var(--se-accent-surface) !important;
-  color: var(--se-accent) !important;
-}
-
-.lO1IF132jJ1gc9yz2HYvV ._3qDWQGB0rtwM3qpXTb11Q- svg,
-.lO1IF132jJ1gc9yz2HYvV ._21hXW2oDD7zvNsoOaW7Yob svg {
-  width: 18px !important;
-  height: 18px !important;
-  max-width: 18px;
-  max-height: 18px;
-  flex: none;
 }

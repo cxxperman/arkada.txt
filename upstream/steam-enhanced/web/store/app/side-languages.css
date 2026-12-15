@@ -1,0 +1,105 @@
+/*
+ * Continues web/store/app/side.css: Languages.
+ * Steam's table as the cards' grid: its column heads small and muted, a hairline under each row,
+ * a check where a language is supported and a faint dot where it isn't; Steam's "See all N
+ * supported languages" a chip under it (Steam still shows and hides the rows).
+ */
+
+/* Steam's ":" after "Languages", for its phone layout. */
+html.se-store-app #LanguagesHeader > .responsive_hidden {
+  display: none;
+}
+
+html.se-store-app #languageTable {
+  margin: 0;
+}
+
+html.se-store-app #languageTable table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: var(--se-fs-sm);
+}
+
+html.se-store-app #languageTable tr > th,
+html.se-store-app #languageTable tr > td {
+  height: 28px;
+  padding: 0 var(--se-space-2);
+  border: 0;
+  border-bottom: 1px solid var(--se-hairline);
+  background: none;
+}
+
+html.se-store-app #languageTable th {
+  height: 24px;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-xs);
+  font-weight: 600;
+  text-align: center;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+html.se-store-app #languageTable tr > :first-child {
+  padding-inline-start: 0;
+}
+
+/* Long names ("Portuguese - Brazil") wrap rather than cut off. */
+html.se-store-app #languageTable td.ellipsis {
+  width: 100%;
+  padding-block: var(--se-space-1);
+  color: var(--se-text);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html.se-store-app #languageTable td.checkcol {
+  width: 1%;
+  text-align: center;
+}
+
+html.se-store-app #languageTable td.checkcol > span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin-inline: auto;
+  font-size: 0;
+  background: var(--se-text-dim);
+  -webkit-mask: var(--se-icon-check-circle) center / contain no-repeat;
+  mask: var(--se-icon-check-circle) center / contain no-repeat;
+}
+
+html.se-store-app #languageTable td.checkcol:not(:has(span))::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: var(--se-text-faint);
+}
+
+html.se-store-app #languageTable a.all_languages {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin-top: var(--se-space-3);
+  padding: 0 var(--se-space-3);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app #languageTable a.all_languages:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
+}

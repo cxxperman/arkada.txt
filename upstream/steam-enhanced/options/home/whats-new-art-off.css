@@ -1,0 +1,33 @@
+/* Theme setting (client/shared/settings/settings.js): What's New, Pictures, Off. News cards without their art
+   (the kind, the summary and the ⋯ go with it; a right-click still opens a card's menu): the
+   title, the game and the date on a plain card (client/home/whats-new.css lays them out). */
+._3YO5BpDmZERh_G8kaWbaSJ .B-vCdL38RiJlhfSRgZv78 {
+  /* PartnerEventRowCapsule_Container: the art and what sits on it */
+  display: none !important;
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:not(:empty) {
+  padding: var(--se-space-3) var(--se-space-4) !important;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+  transition: transform var(--se-dur) var(--se-ease), background-color var(--se-dur) var(--se-ease);
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:not(:empty):is(:hover, .gpfocus) {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ:not(:empty):focus-visible {
+  /* the ring lived on the art */
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+._3YO5BpDmZERh_G8kaWbaSJ .aqYQCF7Ny9x3EKcjCOTRY {
+  /* PartnerEventRowCapsule_TextCtn: no art above it */
+  padding-top: 0 !important;
+}

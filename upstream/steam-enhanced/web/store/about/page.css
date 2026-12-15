@@ -1,0 +1,59 @@
+/*
+ * About Steam (/about/): the download page. Steam's layout, the theme's look: the theme's page
+ * colour behind Steam's art, the titles in the theme's heading type, the boxes as cards, the
+ * online and in-game counts in the theme's status colours.
+ *
+ * Classes are Steam's (SteamTracking: store.steampowered.com/public/css/styles_aboutv5.css).
+ * Rules use html.se-store-about:not(#se-none) for ID-level weight over Steam's sheets.
+ */
+
+html.se-store-about:not(#se-none) body {
+  background-color: var(--se-bg);
+}
+
+html.se-store-about:not(#se-none) .main_title {
+  color: var(--se-text-strong);
+  font: var(--se-type-heading-lg);
+}
+
+html.se-store-about:not(#se-none) .main_subtitle,
+html.se-store-about:not(#se-none) .about_features h3 {
+  color: var(--se-text);
+  font: var(--se-type-title-lg);
+}
+
+html.se-store-about:not(#se-none) .about_features p,
+html.se-store-about:not(#se-none) .about_boxes_box_text_ctn .subhead,
+html.se-store-about:not(#se-none) #about_install_steam_desc {
+  color: var(--se-text-muted);
+}
+
+html.se-store-about:not(#se-none) .about_rule {
+  background: var(--se-divider);
+}
+
+html.se-store-about:not(#se-none) .about_box_wide,
+html.se-store-about:not(#se-none) .about_install_ctn {
+  border: 0;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-about:not(#se-none) .about_box_wide.linux a,
+html.se-store-about:not(#se-none) .about_boxes_link > a {
+  color: var(--se-accent);
+}
+
+html.se-store-about:not(#se-none) .about_install_ctn .about_install_footer {
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-store-about:not(#se-none) #about_boxes_community_gamers_online {
+  color: var(--se-online);
+}
+
+html.se-store-about:not(#se-none) #about_boxes_community_gamers_in_game {
+  color: var(--se-running);
+}

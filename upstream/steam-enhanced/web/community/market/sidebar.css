@@ -25,7 +25,8 @@ html.se-community-market:not(#se-none) #sideBar {
   }
 }
 
-html.se-community-market:not(#se-none) :is(#findItems, #moreInfo) {
+html.se-community-market:not(#se-none) #findItems,
+html.se-community-market:not(#se-none) #moreInfo {
   width: auto !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -104,7 +105,8 @@ html.se-community-market .market_search_sidebar_search_box div {
 }
 
 /* Steam's React box sizes its wrappers in px (259px): every wrapper around the input fills the card */
-html.se-community-market:not(#se-none) .market_search_sidebar_search_box :is(div:has(input), input) {
+html.se-community-market:not(#se-none) .market_search_sidebar_search_box div:has(input),
+html.se-community-market:not(#se-none) .market_search_sidebar_search_box input:not(se-none) {
   box-sizing: border-box;
   width: 100% !important;
   max-width: none !important;
@@ -150,7 +152,8 @@ html.se-community-market:not(#se-none) .market_search_advanced_button .btn_detai
   height: 12px !important;
   margin: 0 !important;
   background: currentColor !important;
-  -webkit-mask: var(--se-mkt-icon-chevron) center / contain no-repeat;
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
   position: static !important; /* Steam floats it outside the button */
   float: none !important;
   opacity: .7;
@@ -186,7 +189,8 @@ html.se-community-market .se-mkt-filter-none[hidden] {
 }
 
 /* While filtering: every list open, the matches only, no "Show more" */
-html.se-community-market [data-se-mkt-filtering] :is(.market_more_games, .market_unvetted_games) {
+html.se-community-market [data-se-mkt-filtering] .market_more_games,
+html.se-community-market [data-se-mkt-filtering] .market_unvetted_games {
   display: block !important;
 }
 
@@ -230,6 +234,9 @@ html.se-community-market:not(#se-none) a.game_button {
 
 html.se-community-market:not(#se-none) a.game_button:hover {
   background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white) !important;
 }
 
@@ -260,7 +267,7 @@ html.se-community-market:not(#se-none) .game_button_game_icon {
   margin: 0 !important;
   padding: 0 !important;
   position: relative;
-  border-radius: 7px;
+  border-radius: var(--se-radius-sm);
   background: var(--se-white-04) !important;
   overflow: hidden;
 }
@@ -349,10 +356,6 @@ html.se-community-market:not(#se-none) #moreInfo a:hover {
 }
 
 @media (max-width: 910px) {
-  html.se-community-market .se-mkt-stats {
-    padding-left: 0;
-  }
-
   html.se-community-market .se-mkt-art {
     display: none;
   }

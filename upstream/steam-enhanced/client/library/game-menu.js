@@ -3,14 +3,14 @@
  * (client/library/game-menu.css): a bar of the quick actions on top, an icon over a short word
  * each (Play, Install or Stop tinted as the game page's button; Favorite; Files; Hide;
  * Uninstall in red), then rows with an icon, Steam's name and a hint (Collections, shortcut,
- * back up, private, other rows and plugins' rows), Properties last.
+ * back up, private, CD keys, other rows and plugins' rows), Properties last.
  *
  * Steam's rows stay Steam's (its library context menu: their clicks, plugins' rows) and are told
  * apart by their key or what they run (their onSelected), never by their words. Manage's rows are
  * drawn in the menu itself: the menu class's BuildManageSubmenu hands back its rows, not the
  * submenu. React owns Steam's rows, so they are never moved: the panel is a grid and each row's
  * place is its CSS `order`. Add to › and Remove from › are hidden: Collections opens the
- * theme's picker (SE.picker, client/shared/picker.js) in the menu's place: every collection
+ * theme's picker (SE.picker, client/shared/popups/picker.js) in the menu's place: every collection
  * ticked or not, a search, and a row making a new one; its ‹ shows the menu again. The theme's
  * row and dividers are plain nodes put among Steam's rows (React never owns them).
  *
@@ -28,35 +28,41 @@
 ((SE) => {
   const ns = window.__seSteamMenuParts;
   if (!ns) return;
-  const { C, run } = SE;
+  const { C, run, t } = SE;
   const { live } = ns;
 
   // The rows' hint lines (the bar's buttons have none)
   const HINTS = {
-    shortcut: 'Launch it from the desktop',
-    unlist: 'Its files stay on your PC',
-    backup: 'Save a copy to restore later',
-    private: 'Friends won’t see it',
-    manage: 'Shortcuts, hide, uninstall',
-    dismiss: 'Stop suggesting it',
-    properties: 'Updates, launch options, DLC',
+    shortcut: t('Launch it from the desktop'),
+    unlist: t('Its files stay on your PC'),
+    backup: t('Save a copy to restore later'),
+    private: t('Friends won’t see it'),
+    cdkeys: t('Activation keys to copy'),
+    manage: t('Shortcuts, hide, uninstall'),
+    dismiss: t('Stop suggesting it'),
+    properties: t('Updates, launch options, DLC'),
+    controller: t('Buttons and sticks for this game'),
+    dlremove: t('Off the download list'),
+    library: t('Its page in the Library'),
+    patchnotes: t('What this update changes'),
+    workshop: t('Its updated Workshop items'),
   };
   // A non-Steam game's Properties has no updates or DLC
-  const SHORTCUT_PROPERTIES = 'Target, launch options, controller';
+  const SHORTCUT_PROPERTIES = t('Target, launch options, controller');
   // Set or Clear custom artwork, by whether the game has its own art now
-  const ARTWORK = { set: 'Your own cover, hero and logo', clear: 'Back to Steam’s art' };
+  const ARTWORK = { set: t('Your own cover, hero and logo'), clear: t('Back to Steam’s art') };
 
   // The bar's buttons, by kind, with their word under the icon (Play's comes from actionOf)
   const BAR = {
     primary: null,
-    favorite: 'Favorite',
-    unfavorite: 'Unfavorite',
-    browse: 'Files',
-    hide: 'Hide',
-    unhide: 'Unhide',
-    uninstall: 'Uninstall',
+    favorite: t('Favorite'),
+    unfavorite: t('Unfavorite'),
+    browse: t('Files'),
+    hide: t('Hide'),
+    unhide: t('Unhide'),
+    uninstall: t('Uninstall'),
   };
-  const ACTION_WORD = { play: 'Play', install: 'Install', stop: 'Stop' };
+  const ACTION_WORD = { play: t('Play'), install: t('Install'), stop: t('Stop') };
 
   /*
    * Manage's rows Steam gives a key: their onSelected is one shared closure (the action's name
@@ -68,9 +74,16 @@
     RemoveShortcut: 'unlist',
     BackupFiles: 'backup',
     Uninstall: 'uninstall',
+    // The Downloads page's own rows (its row menu, sp.js)
+    'remove-from-downloadlist': 'dlremove',
+    'view-in-library': 'library',
+    'patch-notes': 'patchnotes',
+    'workshop-items': 'workshop',
+    'launch-on-complete': 'launchdone',
+    'suspend-throttle': 'throttle',
   };
 
-  /** instance -> { own, getter, overview } */
+  /** instance -> { own, getter, props, closer } */
   const patched = new Map();
   /** menu panel -> its MutationObserver */
   const observers = new Map();
@@ -106,9 +119,16 @@
     return findElement(props.children, test, depth + 1);
   }
 
-  // The game menu's props (Steam's LibraryContextMenu: { overview, ... })
-  const isGameMenu = (props) =>
-    typeof props.overview?.appid === 'number' && typeof props.overview.BIsModOrShortcut === 'function';
+  /*
+   * The game a menu is for: Steam's LibraryContextMenu's { overview }, or the Downloads page's
+   * wrapper around it ({ app, item }: a row's menu, sp.js), which builds the menu inside its own
+   * render, out of reach of the element tree searched here
+   */
+  const menuApp = (props) => props.overview ?? (props.item ? props.app : undefined);
+  const isGameMenu = (props) => {
+    const app = menuApp(props);
+    return typeof app?.appid === 'number' && typeof app.BIsModOrShortcut === 'function';
+  };
 
   /* ---------- Steam's rows ---------- */
 
@@ -171,6 +191,23 @@
     return null;
   }
 
+  // A row's kind by its words: Steam's localized text for one of names' tokens ({ token: kind })
+  function kindByName(text, names) {
+    if (typeof text !== 'string' || !text) return null;
+    for (const [token, kind] of Object.entries(names)) {
+      if (text === run(() => live.api?.localize(token))) return kind;
+    }
+    return null;
+  }
+
+  // Rows whose onSelected tells nothing (a shared closure, a bound method): told by their words
+  const NAMED = {
+    '#GameAction_BrowseLocalFiles': 'browse', // the main action's shared closure
+    '#GameAction_DismissPlayNext': 'dismiss',
+    '#GameAction_ViewCDKeys': 'cdkeys',
+    '#GameAction_ControllerConfiguration': 'controller',
+  };
+
   /*
    * What a Steam row is, from the nearest props that say: a row's key or onSelected, or a
    * submenu's label and rows. Stops at the first such props, so it never reads the menu's own.
@@ -180,10 +217,8 @@
       const props = f.memoizedProps;
       if (!props || typeof props !== 'object') continue;
       if ('onSelected' in props) {
-        // Browse local files runs the same shared closure as the main action: told by Steam's own (localized) name
-        if (props.children && props.children === run(() => live.api?.localize('#GameAction_BrowseLocalFiles'))) return 'browse';
-        // Dismiss from Play Next runs a bound method (no source): told by its localized name
-        if (props.children && props.children === run(() => live.api?.localize('#GameAction_DismissPlayNext'))) return 'dismiss';
+        const named = kindByName(props.children, NAMED);
+        if (named) return named;
         if (!props.onSelected) {
           const kind = disabledKind(f);
           if (kind) disabledRows.add(row);
@@ -206,7 +241,8 @@
         break;
       }
     }
-    const overview = patched.get(instance)?.props?.overview;
+    const props = patched.get(instance)?.props;
+    const overview = props && menuApp(props);
     return overview ? [overview] : [];
   }
 
@@ -228,7 +264,7 @@
     const minutes = apps.length === 1 ? apps[0].minutes_playtime_forever || 0 : 0;
     if (!minutes) return null;
     const h = minutes / 60;
-    return `${h < 10 ? h.toFixed(1) : Math.round(h).toLocaleString()} h`;
+    return t('{h} h', { h: h < 10 ? h.toFixed(1) : Math.round(h).toLocaleString() });
   }
 
   /* ---------- Layout ---------- */
@@ -240,8 +276,9 @@
    * A row of the theme's, in Steam's row classes (hover, press) so it looks like its neighbours.
    * Pointing at it closes an open submenu (a plugin's), as pointing at Steam's own rows does:
    * through the menu's HideSubMenu, never the submenu's own Hide (that hides its parent too).
+   * { chevron: false } for a row that runs at once (Collections opens a picker).
    */
-  function ownRow(doc, kind, label, instance, onClick) {
+  function ownRow(doc, kind, label, instance, onClick, { chevron = true } = {}) {
     const node = doc.createElement('button');
     node.type = 'button';
     node.className = [live.api?.menuStyles?.MenuItem, C.contextMenuItem, 'contextMenuItem'].filter(Boolean).join(' ');
@@ -249,9 +286,11 @@
     node.setAttribute('data-se-gm', kind);
     node.setAttribute('data-se-gm-slot', kind);
     node.append(label);
-    const chevron = doc.createElement('span');
-    chevron.className = 'se-gm-chevron';
-    node.append(chevron);
+    if (chevron) {
+      const arrow = doc.createElement('span');
+      arrow.className = 'se-gm-chevron';
+      node.append(arrow);
+    }
     node.addEventListener('mouseenter', () => run(() => instance.HideSubMenu?.()));
     node.addEventListener('click', (event) => {
       event.preventDefault();
@@ -292,8 +331,8 @@
   }
 
   /*
-   * The library menus' shared layout (this menu, client/library/collection-menu.js): every Steam
-   * row marked by its kind (spec.kindOf); kinds in spec.bar become bar buttons with a word under
+   * The library menus' shared layout (this menu and those added through ns.libraryMenus): every
+   * Steam row marked by its kind (spec.kindOf); kinds in spec.bar become bar buttons with a word under
    * their icon (spec.word) and Steam's whole name as their tooltip (spec.title, else the name);
    * the rest are rows with a hint (spec.hints); kinds in spec.danger are red. Sets the bar's
    * columns and its divider, there only when rows follow the bar. A bar needs MIN_BAR buttons:
@@ -336,9 +375,7 @@
       found[kind] ||= row;
     }
     // The bar's columns (the grid in game-menu.css)
-    if (container.style.getPropertyValue('--se-gm-bar') !== String(barCount || 1)) {
-      container.style.setProperty('--se-gm-bar', String(barCount || 1));
-    }
+    SE.cssVar(container, '--se-gm-bar', barCount || 1);
     const follows = rows.some((row) => {
       const kind = row.getAttribute('data-se-gm');
       return row.getAttribute('data-se-gm-place') !== 'bar' && !spec.skip?.includes(kind) && !row.hasAttribute('data-se-gm-off');
@@ -377,7 +414,7 @@
     // Collections: the next part's (game-menu-collections.js)
     const picker = ns.gameMenuCollections;
     if (picker) {
-      const coll = own(panel, 'collections', (doc) => ownRow(doc, 'collections', 'Collections', instance, () => picker.open(panel, instance)));
+      const coll = own(panel, 'collections', (doc) => ownRow(doc, 'collections', t('Collections'), instance, () => picker.open(panel, instance)));
       SE.attr(coll, 'data-se-gm-hint', picker.hint(apps));
       keep(coll, container, true);
     }
@@ -385,11 +422,27 @@
   }
 
   // The menu's panel ([data-se-lib-menu] = its kind), laid out now and again whenever Steam redraws its rows
+  /*
+   * A library menu in a window of its own (over a Store or Community page, client/header/menu/
+   * shared.js) keeps the friend menu's room for its shadow ([data-se-gm-popup], friend-menu.css)
+   * and settles as it does (ns.popMenuRoom, friend-menu.js): the window's edge would cut the
+   * shadow. Drawn in the opener's page, as usual, it has no room.
+   */
+  function popRoom(panel, instance) {
+    const inPage = (run(() => instance.m_position.element.ownerDocument) || document) === panel.ownerDocument;
+    SE.attr(panel, 'data-se-gm-popup', inPage ? null : '');
+    if (inPage || !ns.popMenuRoom) return;
+    run(ns.popMenuRoom.make, instance);
+    run(ns.popMenuRoom.settle, panel, instance);
+  }
+
   function arrange(marker, instance, kind) {
     const panel = marker.closest(`.${C.contextMenuContents}`) || marker.parentElement;
     if (!panel) return;
     SE.attr(panel, 'data-se-lib-menu', kind.name);
     kind.layout(panel, instance);
+    // The friends list's menus make their own room (friend-menu.js, group-menus.js)
+    if (!kind.name.startsWith('friend')) popRoom(panel, instance);
     if (observers.has(panel)) return;
     // Gone with the panel (a menu's panel is never reused)
     panel.addEventListener('keydown', menuKeys, true);
@@ -508,7 +561,7 @@
     if (!kind) return;
     run(() => kind.patched?.(menu, instance));
     // The game it was opened on, for dialogs its rows open with several games (Mark as Private)
-    if (isGameMenu(menu.props)) SE.noteMenuApp(menu.props.overview.appid);
+    if (isGameMenu(menu.props)) SE.noteMenuApp(menuApp(menu.props).appid);
 
     const { React } = live.api;
     // Runs inside Steam's render: nothing it throws may reach React (a throw there takes the page down)
@@ -587,6 +640,7 @@
     if (!proto) return false;
     const original = proto.CreateContextMenuInstance;
     const wrapped = function (...args) {
+      ns.menuOptions(args);
       const instance = original.apply(this, args);
       run(patchLibraryMenu, instance);
       return instance;
@@ -607,12 +661,15 @@
 
   /*
    * The library's menus, each { name, test(props), layout(panel, instance), patched(element, instance) }:
-   * the game menu here; others (client/library/collection-menu.js, client/friends/friend-menu.js,
-   * listed after this file) through ns.libraryMenus.add, with this file's layoutRows, source and
-   * its own / divider / keep for the theme's nodes among Steam's rows
+   * the game menu here; others (client/library/collection-menu.js, home-menus.js;
+   * client/friends/friend-menu.js, group-menus.js; client/shared/popups/text-menu.js, all listed after
+   * this file) through ns.libraryMenus.add, with this file's layoutRows, source and its own /
+   * divider / keep for the theme's nodes among Steam's rows
    */
   kinds.push({ name: 'game', test: isGameMenu, layout, patched: () => flattenManage(menuClass()?.prototype) });
-  ns.libraryMenus = { add: (kind) => kinds.push(kind), layoutRows, source, targetApps, patchLibraryMenu, own, divider, keep };
+  ns.libraryMenus = {
+    add: (kind) => kinds.push(kind), layoutRows, source, kindByName, targetApps, patchLibraryMenu, own, ownRow, divider, keep,
+  };
 
   ns.createHooks.push(patchLibraryMenu);
   ns.cleanups.push(() => {

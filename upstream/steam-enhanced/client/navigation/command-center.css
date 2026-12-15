@@ -1,0 +1,206 @@
+/*
+ * The command center: the panel under the title bar's search (client/navigation/command-center.js),
+ * in the main window or, over a Store or Community page, a popup window. The menus' surface; one
+ * list in groups, the lit row's the one Enter opens.
+ */
+.se-cmd {
+  position: fixed;
+  box-sizing: border-box;
+  width: var(--se-cmd-w);
+  max-height: var(--se-cmd-h);
+  padding: var(--se-space-1);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: var(--se-radius-menu);
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-pop);
+  font-family: var(--se-font);
+  color: var(--se-text-dim);
+  cursor: default;
+  user-select: none;
+  -webkit-app-region: no-drag;
+  animation: se-menu-in var(--se-dur) var(--se-ease);
+}
+
+.se-cmd-group + .se-cmd-group {
+  margin-top: var(--se-space-1);
+  padding-top: var(--se-space-1);
+  border-top: 1px solid var(--se-divider);
+}
+
+.se-cmd-title {
+  padding: var(--se-space-1) var(--se-space-2);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-label-color);
+}
+
+.se-cmd-row {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  min-height: 40px;
+  padding: var(--se-space-half) var(--se-space-2);
+  box-sizing: border-box;
+  border-radius: var(--se-radius-sm);
+  cursor: pointer;
+}
+
+.se-cmd-row[data-se-active] {
+  background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+/* A game's icon, a friend's face or a glyph */
+.se-cmd-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--se-radius-xs);
+  color: var(--se-text-muted);
+}
+
+.se-cmd-tile[data-glyph] {
+  background: var(--se-surface-2);
+}
+
+.se-cmd-tile[data-glyph]::before {
+  content: "";
+  width: var(--se-icon-glyph);
+  height: var(--se-icon-glyph);
+  background: currentColor;
+  -webkit-mask: var(--se-cmd-icon) center / contain no-repeat;
+  mask: var(--se-cmd-icon) center / contain no-repeat;
+}
+
+.se-cmd-row[data-se-active] .se-cmd-tile {
+  color: var(--se-accent);
+}
+
+.se-cmd-tile > img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.se-cmd-tile[data-state] {
+  border-radius: var(--se-avatar-radius);
+  background: var(--se-initials-bg);
+  box-shadow: 0 0 0 2px var(--se-cmd-ring, transparent);
+}
+
+.se-cmd-tile[data-state="online"] {
+  --se-cmd-ring: var(--se-online);
+}
+
+.se-cmd-tile[data-state="away"] {
+  --se-cmd-ring: var(--se-away);
+}
+
+.se-cmd-tile[data-state="ingame"] {
+  --se-cmd-ring: var(--se-running);
+}
+
+.se-cmd-tile > b {
+  font: var(--se-initials-weight) var(--se-fs-xs) / 1 var(--se-font);
+  letter-spacing: var(--se-initials-spacing);
+  color: var(--se-initials-ink);
+}
+
+.se-cmd-words {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--se-space-2);
+  min-width: 0;
+}
+
+.se-cmd-name,
+.se-cmd-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.se-cmd-name {
+  flex: 0 1 auto;
+  font: 600 var(--se-fs-base) / 1.4 var(--se-font);
+}
+
+.se-cmd-name > mark {
+  background: none;
+  color: var(--se-accent);
+}
+
+.se-cmd-sub {
+  flex: 1 1 0;
+  font: 500 var(--se-fs-sm) / 1.4 var(--se-font);
+  color: var(--se-text-faint);
+}
+
+/* What a row does besides opening: a button (Play, Install), or the word for its click (Chat) */
+.se-cmd-action,
+.se-cmd-verb {
+  flex: none;
+  font: 600 var(--se-fs-sm) / 1 var(--se-font);
+  color: var(--se-text-faint);
+}
+
+.se-cmd-action {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 0 var(--se-space-3);
+  border-radius: var(--se-radius-sm);
+}
+
+.se-cmd-row[data-se-active] .se-cmd-action {
+  background: var(--se-accent-tint);
+  color: var(--se-accent);
+}
+
+.se-cmd-action:hover {
+  box-shadow: inset 0 0 0 1px var(--se-accent);
+}
+
+.se-cmd-key {
+  visibility: hidden; /* its place kept: Play doesn't move as a row lights up */
+  flex: none;
+  padding: var(--se-space-1) var(--se-space-2);
+  border-radius: var(--se-radius-xs);
+  background: var(--se-surface-2);
+  font: 600 var(--se-fs-xs) / 1 var(--se-font);
+  color: var(--se-text-muted);
+}
+
+.se-cmd-row[data-se-active] .se-cmd-key {
+  visibility: visible;
+}
+
+/* The field's key at its end: Ctrl+K to come here, Esc while in it */
+.se-title-keys {
+  flex: none;
+  margin: 0 var(--se-space-2);
+  font: 600 var(--se-fs-xs) / 1 var(--se-font);
+  color: var(--se-text-faint);
+  pointer-events: none;
+}
+
+.se-title-keys::before {
+  content: "Ctrl+K";
+}
+
+.se-title-search:focus-within .se-title-keys::before {
+  content: "Esc";
+}
+
+.se-title-keys[hidden] {
+  display: none;
+}

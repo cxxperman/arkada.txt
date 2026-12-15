@@ -1,0 +1,216 @@
+/*
+ * Game page: an owned game's banner (app/owned.js), first card in the right column:
+ * "In library", the hours played, then your review and its buttons. Tokens: core/tokens.css.
+ */
+
+html.se-store-app .page_content.middle_page > .rightcol.game_meta_data:has(> .se-app-banner) {
+  display: flex;
+  flex-direction: column;
+}
+
+.se-app-banner {
+  order: -99;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 var(--se-space-4);
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+  color: var(--se-text);
+}
+
+.se-app-banner__body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--se-space-4);
+  padding: var(--se-space-5) var(--se-card-pad);
+}
+
+.se-app-banner__play {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--se-space-1);
+  padding-bottom: var(--se-space-4);
+  border-bottom: 1px solid var(--se-hairline);
+}
+
+.se-app-banner__flag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-chip-h);
+  margin-bottom: var(--se-space-1);
+  padding: var(--se-chip-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-accent-tint);
+  box-shadow: inset 0 0 0 1px var(--se-accent-line);
+  color: var(--se-accent) !important; /* !important: Steam's link colour on the page */
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
+  text-decoration: none !important;
+  text-transform: uppercase;
+}
+
+.se-app-banner__flag::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-library) center / contain no-repeat;
+  mask: var(--se-icon-library) center / contain no-repeat;
+}
+
+.se-app-banner__flag:hover {
+  background: var(--se-accent-surface);
+}
+
+.se-app-banner__hours {
+  color: var(--se-white);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.se-app-banner__line {
+  color: var(--se-text);
+  font-size: var(--se-fs-lg);
+  font-weight: 600;
+}
+
+.se-app-banner__sub {
+  color: var(--se-text-dim);
+  font-size: var(--se-fs-base);
+  line-height: 1.4;
+}
+
+.se-app-banner__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-1) var(--se-space-4);
+  margin-top: var(--se-space-1);
+}
+
+.se-app-banner__link {
+  color: var(--se-accent) !important; /* !important: Steam's link colour on the page */
+  font-size: var(--se-fs-base);
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.se-app-banner__link:is(:hover, :focus-visible) {
+  color: var(--se-text-strong) !important;
+  text-decoration: underline !important; /* the client's text-link hover (client/game-page/achievements.css .se-ach-view) */
+  text-underline-offset: 3px;
+}
+
+/* Your review: the thumb as a badge, then what Steam says of it. */
+.se-app-banner__review {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--se-space-3);
+  min-width: 0;
+}
+
+.se-app-banner__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--se-radius-control);
+  background: var(--se-accent-tint);
+  box-shadow: inset 0 0 0 1px var(--se-accent-line);
+  color: var(--se-accent);
+}
+
+.se-app-banner__thumb::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-thumb) center / contain no-repeat;
+  mask: var(--se-icon-thumb) center / contain no-repeat;
+}
+
+.se-app-banner__thumb[data-se-down] {
+  background: color-mix(in srgb, var(--se-danger) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-danger) 30%, transparent);
+  color: var(--se-danger);
+}
+
+.se-app-banner__thumb[data-se-down]::before {
+  transform: rotate(180deg);
+}
+
+.se-app-banner__said {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-half);
+  min-width: 0;
+}
+
+.se-app-banner__verdict {
+  color: var(--se-white);
+  font-size: var(--se-fs-xl);
+  font-weight: 700;
+}
+
+.se-app-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+}
+
+.se-app-banner__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--se-btn-gap);
+  box-sizing: border-box;
+  height: var(--se-btn-h);
+  padding: var(--se-btn-pad);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color) !important; /* !important: Steam's link colour on the page */
+  font: var(--se-btn-font);
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--se-dur), color var(--se-dur);
+}
+
+.se-app-banner__btn:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover) !important;
+}
+
+.se-app-banner__btn[data-se-primary] {
+  background: var(--se-btn-primary-bg);
+  box-shadow: none;
+  color: var(--se-btn-primary-color) !important;
+}
+
+.se-app-banner__btn[data-se-primary]:hover {
+  background: var(--se-btn-primary-bg-hover);
+  color: var(--se-btn-primary-color) !important;
+}
+
+/* Steam's parts the banner replaces: the library bar, the stats row, the posted review and the
+   stats card holding #review_container (app/review.js moves the form to the dialog while open). */
+html.se-app-banner-on [data-se-in-banner],
+html.se-app-banner-on .game_area_play_stats {
+  display: none !important; /* !important: Steam's block and the owned parts' card (summary.css) */
+}
+
+/* Not reviewed yet: the thumb quiet until reviewed (app/owned.js). */
+.se-app-banner__thumb[data-se-none] {
+  background: var(--se-surface-2);
+  box-shadow: var(--se-edge);
+  color: var(--se-text-muted);
+}

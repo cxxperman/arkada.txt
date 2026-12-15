@@ -1,0 +1,472 @@
+/* Continues page.css (in order, see web/community/loader.js): Topic list; two lines per topic;
+   pinned topics as cards; More discussions. */
+
+/* ---------- Topic list ----------
+ * A row: [icon] title (with its label chip) over the author, then Steam's details group
+ * (replies, awards, last post) on the right, as the Discussions home's game cards show it; a
+ * forum's list redraws it below. Moved topics have no author or details.
+ */
+
+html.se-community-discussions .forum_topics_container {
+  width: auto !important;
+  padding: var(--se-space-2) !important;
+  border: 0 !important;
+  border-radius: var(--se-card-radius);
+  background: var(--se-card-bg) !important;
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-community-discussions .forum_topics {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+}
+
+html.se-community-discussions .forum_topic {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon name details"
+    "icon op   details";
+  align-items: center;
+  column-gap: var(--se-space-4);
+  row-gap: var(--se-space-half);
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: var(--se-space-3) var(--se-space-4) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-md);
+  background: none !important;
+  transition: background-color var(--se-dur);
+}
+
+html.se-community-discussions .forum_topic + .forum_topic::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: var(--se-divider);
+}
+
+html.se-community-discussions .forum_topic:hover {
+  background: var(--se-hover) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-community-discussions .forum_topic:hover::before,
+html.se-community-discussions .forum_topic:hover + .forum_topic::before {
+  opacity: 0;
+}
+
+html.se-community-discussions .forum_topic > * {
+  float: none !important;
+  margin: 0 !important;
+  position: static !important;
+  width: auto !important;
+}
+
+html.se-community-discussions .forum_topic > div:not([class]):empty {
+  display: none;
+}
+
+html.se-community-discussions .forum_topic > .forum_topic_overlay {
+  position: absolute !important;
+  inset: 0;
+  z-index: var(--se-z-raised);
+  border-radius: inherit;
+}
+
+/* Icon: the starter's avatar, or Steam's pinned / locked / moved icon */
+html.se-community-discussions .forum_topic_icon {
+  grid-area: icon;
+  position: relative !important;
+  z-index: var(--se-z-raised-2);
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-pill);
+  overflow: hidden;
+}
+
+html.se-community-discussions .forum_topic_icon img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+html.se-community-discussions .forum_topic_icon > a,
+html.se-community-discussions .forum_topic_icon > a img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+
+/* A block, not a flex row: a long title's ellipsis needs it as an inline line (an anonymous flex
+   item is clipped without one) */
+html.se-community-discussions .forum_topic_name {
+  grid-area: name;
+  display: block !important;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--se-text-muted) !important;
+  font: var(--se-type-body-lg) !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.se-community-discussions .forum_topic_name.op_hidden {
+  grid-row: 1 / -1;
+}
+
+/* Unread: bright and bold; read topics stay muted. Hover brightens either. */
+html.se-community-discussions .forum_topic.unread .forum_topic_name,
+html.se-community-discussions .forum_topic:hover .forum_topic_name {
+  color: var(--se-white) !important;
+}
+
+html.se-community-discussions .forum_topic.unread .forum_topic_name {
+  font-weight: 700 !important;
+}
+
+html.se-community-discussions .forum_topic_op {
+  grid-area: op;
+  overflow: hidden;
+  color: var(--se-text-faint) !important;
+  font: var(--se-type-small) !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Details: reply and award chips, then the last post time */
+html.se-community-discussions .forum_topic_details {
+  grid-area: details;
+  display: flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: auto !important;
+}
+
+html.se-community-discussions .forum_topic_details > * {
+  float: none !important;
+  margin: 0 !important;
+  position: static !important;
+}
+
+html.se-community-discussions .forum_topic_reply_count,
+html.se-community-discussions .forum_topic_award_count {
+  display: inline-flex !important;
+  align-items: center;
+  gap: var(--se-space-2);
+  width: auto !important;
+  height: auto !important;
+  padding: var(--se-space-1) var(--se-space-3) !important;
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg) !important;
+  color: var(--se-text-muted) !important;
+  font: var(--se-type-caption) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Steam's images (a grey bubble, a blue award ribbon): the theme's duotone icons in the chip's
+   own colour */
+html.se-community-discussions :is(.forum_topic_reply_count, .forum_topic_award_count) img {
+  display: none !important;
+}
+
+html.se-community-discussions .forum_topic_reply_count::before,
+html.se-community-discussions .forum_topic_award_count::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--se-dsc-chip-icon) center / contain no-repeat;
+  mask: var(--se-dsc-chip-icon) center / contain no-repeat;
+}
+
+html.se-community-discussions .forum_topic_reply_count { --se-dsc-chip-icon: var(--se-icon-bubble); }
+html.se-community-discussions .forum_topic_award_count { --se-dsc-chip-icon: var(--se-icon-badge); }
+
+/* padding: Steam's forums.css pads it 28px at the end, 2px when the row has awards
+   (.forum_topic_details.has_reactions, 0,3,0): :not(.se-none) outweighs it */
+html.se-community-discussions .forum_topic_lastpost:not(.se-none) {
+  width: auto !important;
+  padding: 0;
+  color: var(--se-text-faint) !important;
+  font: var(--se-type-small) !important;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Pinned / moved / locked labels as chips (page.js drops Steam's trailing colon) */
+html.se-community-discussions .forum_topic_label {
+  display: inline-block;
+  margin: 0 !important;
+  margin-inline-end: var(--se-space-2) !important;
+  padding: var(--se-space-half) var(--se-space-2) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg) !important;
+  color: var(--se-text-muted) !important;
+  font: var(--se-type-caption) !important;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+html.se-community-discussions .forum_topic_label.sticky_label {
+  background: color-mix(in srgb, var(--se-gold) 16%, transparent) !important;
+  color: var(--se-gold) !important;
+}
+
+html.se-community-discussions .forum_topic.sticky {
+  background: color-mix(in srgb, var(--se-gold) 4%, transparent) !important;
+}
+
+html.se-community-discussions .forum_topic.moved .forum_topic_name {
+  color: var(--se-text-muted) !important;
+  font-weight: 500 !important;
+}
+
+/* ---------- Topic lists: two lines per topic ---------- */
+
+/* A forum's list (not the Discussions home's game cards, home-games.css, which keep the rows
+   above): the reply count as the row's tile over both lines; the title on the first; the author,
+   the last post's time and the awards on the second. Steam's details box lets its parts into the row (display: contents), so each takes
+   its own place */
+/* !important: the rows' rules above set display, padding and width with !important */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic {
+  grid-template-columns: 64px auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "tile name name name"
+    "tile op   time award";
+  column-gap: var(--se-space-3);
+  row-gap: var(--se-space-1);
+  padding: var(--se-space-2) var(--se-space-3) !important;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_details {
+  display: contents !important;
+}
+
+/* The tile: the reply count, Steam's icon (the envelope, the lock) only where there is none (a
+   moved topic). Bright in the accent while the topic is unread */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic:has(.forum_topic_reply_count) > .forum_topic_icon {
+  display: none !important;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_icon,
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_reply_count {
+  grid-area: tile;
+  box-sizing: border-box;
+  /* Steam's forums.css pads the icon unevenly (12px 12px 16px 6px), off-centring the arrow; the
+     reply count sets its own below */
+  padding: 0;
+  width: 64px !important;
+  height: 40px !important;
+  border-radius: var(--se-radius-sm);
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_reply_count {
+  justify-content: center;
+  gap: var(--se-space-1);
+  padding: 0 var(--se-space-2) !important;
+  background: var(--se-pill) !important;
+  color: var(--se-text-muted) !important;
+  font: 700 var(--se-fs-sm)/1 var(--se-font) !important;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.unread .forum_topic_reply_count {
+  background: var(--se-accent-tint) !important;
+  color: var(--se-accent) !important;
+}
+
+/* padding: Steam's forums.css pads the title 20px at its end */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_name {
+  grid-area: name;
+  padding: 0;
+}
+
+/* A topic without its author (a moved one): the title alone, centred on the tile */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_name.op_hidden {
+  grid-row: 1 / -1;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_op {
+  grid-area: op;
+  max-width: 280px;
+}
+
+/* The time after the author, after a dot; the awards after it */
+/* !important: the time's own rule above sets width with !important */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_lastpost {
+  grid-area: time;
+  width: auto !important;
+  text-align: start;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_award_count {
+  grid-area: award;
+  justify-self: start;
+  gap: var(--se-space-1);
+  padding: 0 !important;
+  background: none !important;
+  color: var(--se-gold) !important;
+  font: var(--se-type-small) !important;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_lastpost::before {
+  content: "·";
+  margin-inline-end: var(--se-space-3);
+}
+
+/* A moved topic is only a pointer elsewhere: its tile bare, the theme's arrow for Steam's
+   (squeezed into the tile), its title faint */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.moved .forum_topic_icon {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--se-divider);
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.moved .forum_topic_icon > * {
+  display: none !important;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.moved .forum_topic_icon::before {
+  content: "";
+  width: var(--se-icon-sm);
+  height: var(--se-icon-sm);
+  background: var(--se-text-faint);
+  -webkit-mask: var(--se-icon-arrow-right) center / contain no-repeat;
+  mask: var(--se-icon-arrow-right) center / contain no-repeat;
+}
+
+/* !important: the moved rule above sets color with !important */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.moved .forum_topic_name {
+  color: var(--se-text-faint) !important;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.moved:hover .forum_topic_name {
+  color: var(--se-text-muted) !important;
+}
+
+/* A locked topic: a lock (the tile holds its reply count), inside its label chip after the word
+   ("PINNED"), in the chip's colour; before the title when it has no label */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.locked .forum_topic_name:not(:has(.forum_topic_label))::before,
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.locked .forum_topic_label::after {
+  content: "";
+  display: inline-block;
+  width: var(--se-icon-xs);
+  height: var(--se-icon-xs);
+  vertical-align: -2px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-lock) center / contain no-repeat;
+  mask: var(--se-icon-lock) center / contain no-repeat;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.locked .forum_topic_name:not(:has(.forum_topic_label))::before {
+  margin-inline-end: var(--se-space-2);
+  background: var(--se-text-faint);
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.locked .forum_topic_label::after {
+  margin-inline-start: var(--se-space-1);
+}
+
+/* ---------- Topic lists: pinned topics as cards ---------- */
+
+/* Steam lists a forum's pinned topics first (.sticky, on its first page): the list is a grid of
+   three columns, so they flow into a row of cards (more wrap to the next), and every other topic
+   spans the whole width under them, as does anything else of Steam's in the list (keyed under
+   .forum_topics, so the :not() runs only inside it) */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--se-space-2);
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topics > :not(.sticky) {
+  grid-column: 1 / -1;
+}
+
+/* A card: the title over two lines, then the author and the time, the reply count and awards at
+   its end, on the card's last line whatever the title's length, so a row of cards lines up */
+/* !important: the rows' rules above set margin, padding and the tile's size with !important */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.sticky {
+  grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "name name name name  name"
+    "op   time .    award tile";
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: var(--se-space-2);
+  margin-bottom: var(--se-space-3) !important;
+  padding: var(--se-space-3) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--se-gold) 24%, transparent);
+}
+
+/* The rows' dividers: none on a card, nor over the first row after them */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.sticky::before,
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.sticky + .forum_topic:not(.sticky)::before {
+  display: none;
+}
+
+/* !important: the title's rules above set display, white-space with !important */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.sticky .forum_topic_name {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  align-self: start;
+  white-space: normal !important;
+  line-height: 1.35;
+}
+
+/* The reply count as a chip, not the rows' tile */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.sticky .forum_topic_reply_count {
+  width: auto !important;
+  height: auto !important;
+  padding: var(--se-space-1) var(--se-space-2) !important;
+  font: var(--se-type-caption) !important;
+}
+
+/* ---------- More discussions (a topic's side column) ---------- */
+
+/* Steam's mini rows: the reply count's tile smaller, the title (one line) beside it */
+/* !important: the rows' rules above set padding and the tile's size with !important */
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic.forum_topic_mini {
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-areas: "tile name";
+  padding: var(--se-space-2) 0 !important;
+}
+
+/* Its title over a divider, as Your Forum Account's (a rule under its heading) */
+/* !important: the side column's heading rule (page.css) sets margin, padding, border with
+   !important */
+html.se-community-discussions .rightSectionTopTitle {
+  margin-bottom: var(--se-space-1) !important;
+  padding-bottom: var(--se-space-3) !important;
+  border-bottom: 1px solid var(--se-divider) !important;
+}
+
+/* The card's padding is the rows' edge: their dividers run its full width */
+html.se-community-discussions .forum_topic_mini + .forum_topic_mini::before {
+  left: 0;
+  right: 0;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_mini .forum_topic_reply_count {
+  width: 48px !important;
+  height: 32px !important;
+}
+
+html.se-community-discussions:not(.se-community-discussions-home) .forum_topic_mini .forum_topic_name {
+  font: var(--se-type-body) !important;
+}

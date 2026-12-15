@@ -5,7 +5,7 @@
 
 /* ---------- Favorite Game ----------
  * Straight on the showcase card: the game's large capsule (616x353, profile/page.js) on the left,
- * the title and stat tiles beside it, the achievement bar (profile/page.js) under both.
+ * the title and stat tiles beside it, the achievements tile (profile/page.js) under the stats.
  */
 
 /* No inner box: the art, title and stats sit straight on the showcase card */
@@ -21,16 +21,18 @@ html.se-community-profile .favoritegame_showcase {
    beside the game box, not in it): the grid is the box around both, the game box joins it */
 html.se-community-profile .favoritegame_showcase .showcase_content_bg {
   display: grid !important;
-  grid-template-columns: minmax(240px, 340px) auto minmax(0, 1fr);
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
   /* Spacer rows above and below take the art's extra height, so the title and tiles stay their
-     own size, centred beside it */
-  grid-template-rows: 1fr auto auto 1fr;
+     own size, centred beside it. The achievements tile under the stats, the column's width: beside
+     them it was squeezed (its count cut off) and stretched the stat tiles to its height */
+  grid-template-rows: 1fr auto auto auto 1fr;
   grid-template-areas:
-    "cap . ."
-    "cap title title"
-    "cap stats ach"
-    "cap . .";
-  gap: 0 var(--se-space-2);
+    "cap ."
+    "cap title"
+    "cap stats"
+    "cap ach"
+    "cap .";
+  gap: var(--se-space-2) 0;
   height: auto !important;
   padding: 0 !important;
   background: none !important;
@@ -104,13 +106,11 @@ html.se-community-profile .favoritegame_showcase .favoritegame_showcase_game > :
 
 html.se-community-profile .favoritegame_showcase .showcase_stats_row {
   grid-area: stats;
-  align-self: stretch;
 }
 
-/* Achievements (moved in by profile/page.js): one more tile in the stats row */
+/* Achievements (moved in by profile/page.js): a tile of its own under the stats */
 html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats {
   grid-area: ach;
-  align-self: stretch;
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -131,7 +131,9 @@ html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_in
 }
 
 /* Steam's wrappers inside it carry their own height and spacing: the tile sizes to its content */
-html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats :is(.game_info_achievements_only_ctn, .game_info_achievements, .game_info_achievements_badge) {
+html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats .game_info_achievements_only_ctn,
+html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats .game_info_achievements,
+html.se-community-profile .favoritegame_showcase .showcase_content_bg > .game_info_stats .game_info_achievements_badge {
   min-height: 0 !important;
   height: auto !important;
   margin: 0 !important;
@@ -237,7 +239,8 @@ html.se-community-profile .favoritegroup_showcase_group .favoritegroup_avatar {
   box-shadow: var(--se-shadow-md);
 }
 
-html.se-community-profile .favoritegroup_showcase_group .favoritegroup_avatar :is(a, img) {
+html.se-community-profile .favoritegroup_showcase_group .favoritegroup_avatar a,
+html.se-community-profile .favoritegroup_showcase_group .favoritegroup_avatar img {
   display: block;
   width: 100% !important;
   height: 100% !important;
@@ -312,7 +315,8 @@ html.se-community-profile .showcase_stats_row[data-se-summary] {
 }
 
 /* Every box Steam wraps the games in: no panel behind the grid */
-html.se-community-profile :is(.showcase_content_bg:has(.showcase_achievementscompletionist_slots), .showcase_achievementscompletionist_slots) {
+html.se-community-profile .showcase_content_bg:has(.showcase_achievementscompletionist_slots),
+html.se-community-profile .showcase_achievementscompletionist_slots:not(.se-none) {
   padding: 0 !important;
   border: 0 !important;
   background: none !important;
@@ -395,7 +399,7 @@ html.se-community-profile .showcase_achievementscompletionist_game_bar {
   height: auto !important;
   margin: 0 !important;
   padding: var(--se-space-7) var(--se-space-4) var(--se-space-3) !important;
-  background: linear-gradient(180deg, transparent, rgba(10, 12, 16, .88)) !important;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--se-bg-ink) 88%, transparent)) !important;
   pointer-events: none;
 }
 
@@ -424,7 +428,8 @@ html.se-community-profile .showcase_achievementscompletionist_game_counts {
   text-align: right;
 }
 
-html.se-community-profile .showcase_achievementscompletionist_game_counts :is(.num_achievements, .group_name) {
+html.se-community-profile .showcase_achievementscompletionist_game_counts .num_achievements,
+html.se-community-profile .showcase_achievementscompletionist_game_counts .group_name {
   color: var(--se-white) !important;
   font: var(--se-type-control-lg) !important;
   text-shadow: 0 1px 6px var(--se-black-60);
@@ -435,6 +440,82 @@ html.se-community-profile .showcase_achievementscompletionist_game_counts .subti
   font: var(--se-type-badge) !important;
   letter-spacing: .06em;
   text-transform: uppercase;
+}
+
+/* ---------- Achievement and badge showcases ----------
+ * Achievement Showcase, Rarest Achievement Showcase and Badge Collector: the icons in an even
+ * grid. Steam floats them and drops the left margin of every 7th achievement (every 6th badge),
+ * sized for its own narrower column: in the theme's, one more fitted a row, so each row started
+ * at another place and the last icons overlapped the next row's. !important: Steam's float,
+ * margins and percent widths (profilev2.css .showcase_achievement, .showcase_badges_icons).
+ */
+html.se-community-profile .showcase_content_bg:has(> .showcase_achievement),
+html.se-community-profile .showcase_badges_icons {
+  display: grid !important;
+  justify-items: center;
+  align-items: center;
+  gap: var(--se-space-3);
+}
+
+html.se-community-profile .showcase_content_bg:has(> .showcase_achievement) {
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+}
+
+html.se-community-profile .showcase_badges_icons {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+}
+
+/* Clearfix nodes Steam leaves between the icons would take a cell each */
+html.se-community-profile .showcase_content_bg > :empty:not(.showcase_achievement):is(.showcase_achievement ~ *, :has(~ .showcase_achievement)),
+html.se-community-profile .showcase_badges_icons > :empty:not(.showcase_badge) {
+  display: none !important;
+}
+
+html.se-community-profile .showcase_content_bg:has(> .showcase_achievement)::after,
+html.se-community-profile .showcase_badges_icons::after {
+  content: none !important;
+}
+
+html.se-community-profile .showcase_achievement:not(se-none),
+html.se-community-profile .showcase_badges_icons .showcase_badge:not(se-none) {
+  float: none !important;
+  margin: 0 !important;
+  line-height: 0 !important;
+}
+
+html.se-community-profile .showcase_achievement:not(se-none) {
+  width: 56px !important;
+  height: 56px !important;
+}
+
+html.se-community-profile .showcase_achievement:not(se-none) img {
+  display: block;
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: var(--se-radius-sm);
+}
+
+html.se-community-profile .showcase_achievement.plus_more:not(se-none) {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 0 !important;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-pill) !important;
+  box-shadow: none !important;
+  color: var(--se-text-muted) !important;
+  font: var(--se-type-badge) !important;
+}
+
+html.se-community-profile .showcase_badges_icons .showcase_badge:not(se-none),
+html.se-community-profile .showcase_badges_icons .showcase_badge:not(se-none) img {
+  width: 72px !important;
+  height: 72px !important;
+}
+
+html.se-community-profile .showcase_badges_icons .showcase_badge:not(se-none) img {
+  display: block;
+  object-fit: contain;
 }
 
 /* ---------- Game Collector ---------- */
@@ -517,7 +598,8 @@ html.se-community-profile .showcase_gamecollector_game.openslot {
 }
 
 /* Custom text: straight on the showcase card, like the other showcases */
-html.se-community-profile :is(.customtext_showcase, .showcase_notes) {
+html.se-community-profile .customtext_showcase,
+html.se-community-profile .showcase_notes {
   padding: 0 !important;
   border: 0 !important;
   background: none !important;
@@ -530,7 +612,9 @@ html.se-community-profile .showcase_notes {
 }
 
 html.se-community-profile .profile_customization :is(.screenshot_showcase_screenshot, .favorite_game_cap, .game_capsule, .showcase_slot, .item_showcase_item, .workshop_showcase_item_image) img,
-html.se-community-profile .profile_customization :is(.screenshot_showcase_screenshot, .showcase_slot, .item_showcase_item) {
+html.se-community-profile .profile_customization .screenshot_showcase_screenshot,
+html.se-community-profile .profile_customization .showcase_slot,
+html.se-community-profile .profile_customization .item_showcase_item {
   border-radius: var(--se-radius-sm);
 }
 
@@ -573,6 +657,9 @@ html.se-community-profile .showcase_stat {
 
 html.se-community-profile a.showcase_stat:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 html.se-community-profile .showcase_stat .value {

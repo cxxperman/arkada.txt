@@ -1,0 +1,141 @@
+/*
+ * Continues web/store/app/side.css: "Is this game relevant to you?".
+ * Each reason a line under the theme's tone icon (check, cross, info) where Steam draws its own;
+ * Steam's rules between them go (the lines are spaced); friends' and curators' pictures and the
+ * similar games' capsules indented under their line.
+ */
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.recommendation_reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-3);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons > hr {
+  display: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons p.reason {
+  position: relative;
+  margin: 0;
+  padding-inline-start: calc(18px + var(--se-space-3)); /* clear of the 18 px icon and its gap */
+  color: var(--se-text);
+  font-size: var(--se-fs-base);
+  line-height: 1.5;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons p.reason::before {
+  --se-ico: var(--se-icon-info);
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 2px; /* centred on the first line */
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  background: var(--se-text-dim);
+  -webkit-mask: var(--se-ico) center / contain no-repeat;
+  mask: var(--se-ico) center / contain no-repeat;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons p.reason.for::before { --se-ico: var(--se-icon-check-circle); }
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons p.reason.against::before { --se-ico: var(--se-icon-cross-circle); }
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons a {
+  color: var(--se-accent);
+}
+
+/* A reason's pictures, under its words: one row, as Steam shows (the rest cut off), and room
+   for the status rings, which Steam's 40px-tall rows clip. Steam holds them in more than one box
+   (.friend_blocks_grid, the friends who recommend it…): each box holding friends. */
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons div:has(> .friend_block_holder),
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .similar_recent_apps_container {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--se-space-1);
+  height: auto;
+  margin: 0;
+  padding: 0 0 0 calc(18px + var(--se-space-3)); /* under the words, clear of the 18 px icon */
+  overflow: hidden;
+}
+
+/* A similar game: its capsule, its hours under it (Steam's <br> between them made an empty line). */
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .similar_recent_apps_container > a {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--se-space-1);
+  margin: 0;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-xs);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .similar_recent_apps_container > a br {
+  display: none;
+}
+
+/* A friend or curator: the theme's avatar, a rounded square (--se-avatar-radius) in Steam's 40px
+   place, its status a ring 2px out (grey offline, as everywhere) where Steam draws a bitmap frame
+   (iconholder_*.jpg, styles_storev5.css). */
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .friend_block_holder {
+  display: grid !important; /* !important: Steam's inline display: inline-block on the friends who recommend it (page markup) */
+  flex: none;
+  float: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  overflow: visible;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .friend_block_avatar,
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .friend_block_holder.curator > img {
+  position: static;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--se-avatar-radius);
+  background: var(--se-surface-2);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .friend_block_avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0; /* shared_global.css pads it 1px over a status gradient */
+  background: none;
+  object-fit: cover;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .friend_block_avatar {
+  outline: 2px solid var(--se-offline);
+  outline-offset: 2px;
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .friend_status_online .friend_block_avatar {
+  outline-color: var(--se-online);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .friend_status_in-game .friend_block_avatar {
+  outline-color: var(--se-running);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .recommendation_reasons .similar_recent_apps_container img {
+  display: block;
+  width: 92px;
+  height: auto;
+  margin: 0;
+  border-radius: var(--se-radius-sm);
+}
+
+html.se-store-app .page_content > .rightcol.game_meta_data > .block.recommendation_noinfo {
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-base);
+  line-height: 1.5;
+}

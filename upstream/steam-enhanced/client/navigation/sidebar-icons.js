@@ -5,11 +5,12 @@
  * Recent and Ready to play can be joined by more toggles in their row: Steam's Linux-games
  * toggle (Tux, Linux only) and plugin buttons (ProtonDB Library Badges' dots). The row's tile
  * count goes to --se-view-n on <html> so this toolbar lays out a slot for each; Steam's own
- * extra toggle is marked for its icon. While the list shows, the whole row sits in the title-bar
- * search (client/navigation/nav-rail.js measures it).
+ * toggles are marked by what they are, for their icons. While the list shows, the whole row sits
+ * in the title-bar search's views slot (client/navigation/title-bar-search.js sizes it,
+ * title-bar.css places it).
  */
 ((SE) => {
-  const { C } = SE;
+  const { C, t } = SE;
   window.__seSidebarIcons?.destroy();
 
   const roots = new Map();
@@ -17,23 +18,26 @@
 
   const ROOT = document.documentElement;
   const VIEW_N = '--se-view-n';
-  const VIEW = 'data-se-view';
-  // Steam shows the OS toggle only on its own platform; it is drawn with the Linux icon only there.
-  const OS_VIEW = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? 'linux' : null;
-
+  const VIEW = 'data-se-view-toggle'; // not data-se-view: collections.js marks its pages with that
   /*
-   * Recent and Ready to play are the row's first two children. A native toggle after them is
-   * Steam's OS toggle; a plugin's is wrapped (ProtonDB's .pdb-dots-toggle), so not marked.
+   * Steam's own toggles, in its order: off Windows its OS toggle comes first (Linux games, Mac
+   * games), then Recent and Ready to play. The Mac one has no theme icon, so it stays unmarked.
+   * A plugin's toggle is wrapped (ProtonDB's .pdb-dots-toggle), so never counted.
    */
+  const UA = navigator.userAgent;
+  const OS_VIEW = /Windows/.test(UA) ? [] : [/Linux/.test(UA) && !/Android/.test(UA) ? 'linux' : null];
+  const VIEWS = [...OS_VIEW, 'recent', 'ready'];
+
   const syncViewToggles = (root) => {
     const bar = root.querySelector(`.${C.CheckboxWithImage}`)?.parentElement;
     if (!bar) return;
     const toggles = [...bar.children];
     SE.cssVar(ROOT, VIEW_N, toggles.length > 2 ? String(toggles.length) : null);
-    toggles.forEach((node, i) => {
-      const native = i > 1 && node.classList.contains(C.CheckboxWithImage);
-      SE.attr(node, VIEW, native ? OS_VIEW : null);
-    });
+    let native = 0;
+    for (const node of toggles) {
+      const view = node.classList.contains(C.CheckboxWithImage) ? VIEWS[native++] : null;
+      SE.attr(node, VIEW, view ?? null);
+    }
   };
 
   function restoreRoot(root, entry) {
@@ -55,7 +59,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'se-sidebar-search se-sidebar-tip';
-    button.setAttribute('aria-label', 'Search games');
+    button.setAttribute('aria-label', t('Search games'));
     button.setAttribute('aria-expanded', 'false');
     const entry = { button, search, labels: new Map() };
 
@@ -124,11 +128,12 @@
       summary.append(SE.el('span', 'se-type-summary-title'), SE.el('span', 'se-type-summary-line'));
     }
     if (menu.firstElementChild !== summary) menu.prepend(summary);
-    SE.setText(summary.firstElementChild, `Showing ${shown.toLocaleString('en')}`);
+    SE.setText(summary.firstElementChild, t('Showing {n}', { n: shown.toLocaleString('en') }));
     SE.setText(
       summary.lastElementChild,
-      (ticked.length ? `${ticked.length} of ${types.length} types` : 'Games, by default') +
-        (grouped ? ' · grouped' : '')
+      [ticked.length ? t('{ticked} of {total} types', { ticked: ticked.length, total: types.length }) : t('Games, by default'), grouped && t('grouped')]
+        .filter(Boolean)
+        .join(' · ')
     );
   }
 
@@ -138,7 +143,7 @@
       const box = row.querySelector('.DialogCheckbox');
       const count = row.querySelector(`.${C.AppCount}`);
       const name =
-        row.querySelector(`.${C.ViewName}`) || row.querySelector(`.${C.className_className4} > span`);
+        row.querySelector(`.${C.ViewName}`) || row.querySelector('.DialogToggle_Label > span');
       SE.attr(box, PART, 'box');
       SE.attr(name, PART, 'name');
       SE.attr(count, PART, 'count');
@@ -169,9 +174,9 @@
 
       const entry = roots.get(root) || mount(root, search);
       for (const [node, label] of [
-        [home, home.textContent.trim() || 'Home'],
+        [home, home.textContent.trim() || t('Home')],
         // The tip names the control and what it shows now: "Game type: Games"
-        [games, `Game type: ${games.textContent.trim() || 'Games'}`],
+        [games, t('Game type: {type}', { type: games.textContent.trim() || t('Games') })],
       ]) {
         if (!entry.labels.has(node)) entry.labels.set(node, node.getAttribute('aria-label'));
         node.classList.add('se-sidebar-tip');
@@ -187,7 +192,12 @@
   const start = () => {
     // React can rewrite the root's className; a menu row's state is its box's class and its
     // aria-checked
-    observer = SE.watch(update, { attributes: ['class', 'aria-checked'] });
+    // aria-checked. Only in the list's header and Steam's dropdowns: watched window-wide, every
+    // hover in the window ran the pass
+    observer = SE.watch(update, {
+      attributes: ['class', 'aria-checked'],
+      changesIn: `.${C.GameListHomeAndSearch_Container}, .${C.DropDown}`,
+    });
     update();
   };
 

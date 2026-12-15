@@ -1,0 +1,475 @@
+/*
+ * Interactive Recommender (/recommender/): Steam's layout in the theme's look. Scoped under
+ * html.se-store-recommender (web/store/loader.js).
+ *
+ * A React page of the newer store build: its own CSS module is DYNqLLOG.css (read through the
+ * picker's Page CSS), its buttons the build's (D_C9uAOB.css .D8IENuW8Q7w-, colours through
+ * variables), its price the build's newer widget (B95xLloG.css, tagged for the shared chip by page.js). The
+ * Exclude Wishlisted / Only Discounted checkboxes are the shared switch (web/shared/switch.css).
+ *
+ * Rules use html.se-store-recommender:not(#se-none) for ID-level weight over Steam's page CSS.
+ */
+
+/* ---------- Page ---------- */
+
+/* Steam caps its column at 1200px: the store bar's width. Its page keeps Steam's fixed 4300px: the
+   result rows are placed by script out of the flow (absolute), so the list takes no height of its
+   own, and an auto height let them run over the footer */
+html.se-store-recommender:not(#se-none) .jJc8HOWfyXU- {
+  padding: var(--se-space-6) 0 var(--se-space-7);
+}
+
+html.se-store-recommender:not(#se-none) .GaOdHiAbhqo- {
+  box-sizing: border-box;
+  width: var(--se-page-width);
+  max-width: none;
+}
+
+/* ---------- Heading ---------- */
+
+html.se-store-recommender:not(#se-none) ._1ONWYIHq9Ow- {
+  margin-bottom: var(--se-space-6);
+}
+
+html.se-store-recommender:not(#se-none) ._1ONWYIHq9Ow- .XNwMyjvrhvE- {
+  margin-bottom: var(--se-space-2);
+  color: var(--se-text);
+  font-size: var(--se-fs-display);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  text-transform: none;
+}
+
+html.se-store-recommender:not(#se-none) .AiEQy8JSPLw- {
+  max-width: 80ch;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-md);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* The two columns' titles: Your Relevant Playtime, Recommendations for You */
+html.se-store-recommender:not(#se-none) .hLqGK-Ij-6k- {
+  gap: var(--se-space-6);
+}
+
+html.se-store-recommender:not(#se-none) .hLqGK-Ij-6k- .XNwMyjvrhvE- {
+  margin-bottom: var(--se-space-4);
+  color: var(--se-text);
+  font-size: var(--se-fs-xl);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------- Your playtime: the side column ---------- */
+
+html.se-store-recommender:not(#se-none) ._0hbfivY1A24- {
+  flex: none;
+}
+
+html.se-store-recommender:not(#se-none) .R4LZaE2RsaQ- {
+  align-items: center;
+  margin: 0 0 var(--se-space-1);
+  padding: var(--se-space-1);
+  border-radius: var(--se-radius-md);
+  transition: background-color var(--se-dur) var(--se-ease);
+}
+
+/* Steam's hover blurs the row (filter: blur()): the theme's row hover instead */
+html.se-store-recommender:not(#se-none) .R4LZaE2RsaQ-:hover {
+  filter: none;
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-store-recommender:not(#se-none) .R4LZaE2RsaQ- ._2mktfHBOBJM- {
+  margin: 0 var(--se-space-3) 0 0;
+  border-radius: var(--se-radius-xs);
+  background: var(--se-surface);
+  object-fit: cover;
+}
+
+html.se-store-recommender:not(#se-none) .R4LZaE2RsaQ- .L-jxJHRzXD0-,
+html.se-store-recommender:not(#se-none) .R4LZaE2RsaQ- .BZzyUz30i8E- {
+  color: var(--se-text);
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+}
+
+html.se-store-recommender:not(#se-none) .R4LZaE2RsaQ- .d6Ylbb8mR9w- {
+  color: var(--se-text-faint);
+  font-size: var(--se-fs-xs);
+}
+
+/* Exclude: the theme's small button (Steam opens its height on the row's hover) */
+html.se-store-recommender:not(#se-none) .R4LZaE2RsaQ- .R-NjnRGx9PY- {
+  border-radius: var(--se-radius-xs);
+  background: var(--se-btn-bg);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-xs);
+  font-weight: 600;
+}
+
+html.se-store-recommender:not(#se-none) .R4LZaE2RsaQ- .R-NjnRGx9PY-:hover {
+  background: var(--se-btn-bg-hover);
+  color: var(--se-btn-color-hover);
+}
+
+/* ---------- Settings: the sliders, tag fields and toggles ---------- */
+
+/* One toolbar card, as the calendar's filter bar: the sliders' row on top, the fields' and toggles'
+   under it, both from the start (Steam centres the one and spreads the other, space-around) */
+html.se-store-recommender:not(#se-none) .ZiTJfgZHT1w- {
+  margin: 0;
+  padding: var(--se-space-4) var(--se-space-5) var(--se-space-3);
+  border-radius: var(--se-card-radius) var(--se-card-radius) 0 0;
+  background: var(--se-card-bg);
+}
+
+html.se-store-recommender:not(#se-none) .yX-jUm7G-iw- {
+  justify-content: flex-start;
+  column-gap: var(--se-space-7);
+}
+
+/* Each row fills the card: the two sliders share the top one half and half (their tracks full
+   width), the tag fields the bottom one before the toggles */
+html.se-store-recommender:not(#se-none) .JUSZCPbsfb0- {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+html.se-store-recommender:not(#se-none) .JUSZCPbsfb0- input[type="range"] {
+  width: 100%;
+}
+
+html.se-store-recommender:not(#se-none) .h2bI2YcXpk4- > .IMvXhuWNDnU- {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+html.se-store-recommender:not(#se-none) .IMvXhuWNDnU- .jj84PVz-aow- {
+  width: 100%;
+}
+
+html.se-store-recommender:not(#se-none) .JUSZCPbsfb0- .BRR-BlM1aUY- {
+  margin-top: var(--se-space-1);
+}
+
+html.se-store-recommender:not(#se-none) .JUSZCPbsfb0- .BZzyUz30i8E-,
+html.se-store-recommender:not(#se-none) ._4-sBIsjse0Q- {
+  margin-bottom: var(--se-space-2);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+html.se-store-recommender:not(#se-none) .JUSZCPbsfb0- .E-Tvz531oe0- {
+  color: var(--se-text-faint);
+  font-size: var(--se-fs-xs);
+}
+
+html.se-store-recommender:not(#se-none) .JUSZCPbsfb0- .BRR-BlM1aUY- {
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-base);
+}
+
+/* The sliders: the wishlist column's (wishlist/column.css), a muted track and a light thumb */
+html.se-store-recommender:not(#se-none) .jJc8HOWfyXU- input[type="range"] {
+  max-height: none;
+  height: var(--se-space-4);
+  margin: var(--se-space-1) 0;
+}
+
+html.se-store-recommender:not(#se-none) .jJc8HOWfyXU- input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--se-space-1);
+  border-radius: var(--se-radius-xs);
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  box-shadow: none;
+}
+
+html.se-store-recommender:not(#se-none) .jJc8HOWfyXU- input[type="range"]:focus::-webkit-slider-runnable-track {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-store-recommender:not(#se-none) .jJc8HOWfyXU- input[type="range"]::-webkit-slider-thumb {
+  width: var(--se-icon-sm);
+  height: var(--se-icon-sm);
+  margin-top: calc((var(--se-space-1) - var(--se-icon-sm)) / 2);
+  border-radius: 50%;
+  background: var(--se-text-strong);
+  box-shadow: 0 0 0 var(--se-space-1) var(--se-accent-line);
+  transition: transform var(--se-dur) var(--se-ease);
+}
+
+html.se-store-recommender:not(#se-none) .jJc8HOWfyXU- input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+html.se-store-recommender:not(#se-none) .jJc8HOWfyXU- input[type="range"]:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+  border-radius: var(--se-radius-xs);
+}
+
+html.se-store-recommender:not(#se-none) .h2bI2YcXpk4- {
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: var(--se-space-5) var(--se-space-6);
+  margin-bottom: var(--se-space-6);
+  padding: var(--se-space-3) var(--se-space-5) var(--se-space-4);
+  border-radius: 0 0 var(--se-card-radius) var(--se-card-radius);
+  background: var(--se-card-bg);
+}
+
+/* A tag field's group: what its suggestions' min-width: 100% (below) is measured against, else a
+   page-wide box and the list ran across the whole filter row */
+html.se-store-recommender:not(#se-none) .IMvXhuWNDnU- {
+  position: relative;
+  margin: 0;
+}
+
+/* The tag fields: the theme's text field */
+html.se-store-recommender:not(#se-none) .jj84PVz-aow- {
+  box-sizing: border-box;
+  height: var(--se-ctl);
+  margin: 0;
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text);
+  font-size: var(--se-fs-base);
+  transition: box-shadow var(--se-dur) var(--se-ease);
+}
+
+html.se-store-recommender:not(#se-none) .jj84PVz-aow-:hover {
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge-hover);
+}
+
+html.se-store-recommender:not(#se-none) .jj84PVz-aow-:focus {
+  outline: none;
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge-focus);
+}
+
+html.se-store-recommender:not(#se-none) .jj84PVz-aow-::placeholder {
+  color: var(--se-text-faint);
+}
+
+/* A tag field's suggestions (react-autosuggest, open only while it has some): the theme's dropdown
+   list (web/shared/select.css .se-select__list); Steam fixes it at 150px under the field */
+html.se-store-recommender:not(#se-none) .xZ1wrYelcdM- {
+  z-index: var(--se-z-raised-3);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  max-height: var(--se-menu-max-h);
+  margin-top: var(--se-space-1);
+  padding: var(--se-menu-pad);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--se-menu-radius);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+  backdrop-filter: var(--se-blur-panel);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.se-store-recommender:not(#se-none) .xZ1wrYelcdM- {
+    animation: se-drop-in var(--se-dur) var(--se-ease);
+  }
+}
+
+html.se-store-recommender:not(#se-none) .xZ1wrYelcdM- .no41XCSeF8s- {
+  margin: 0;
+}
+
+html.se-store-recommender:not(#se-none) .xZ1wrYelcdM- .no41XCSeF8s- .Odlw2GyGOnM- {
+  padding: var(--se-menu-item-pad);
+  border-radius: var(--se-menu-item-radius);
+  color: var(--se-text-dim);
+  font: var(--se-menu-item-font);
+  white-space: nowrap;
+}
+
+/* Hovered, or reached with the arrow keys (react-autosuggest marks it aria-selected) */
+html.se-store-recommender:not(#se-none) .xZ1wrYelcdM- .no41XCSeF8s- .Odlw2GyGOnM-:hover,
+html.se-store-recommender:not(#se-none) .xZ1wrYelcdM- .no41XCSeF8s- .Odlw2GyGOnM-[aria-selected="true"] {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}
+
+/* A chosen tag under its field: the theme's chip, its × shown on hover as Steam does */
+html.se-store-recommender:not(#se-none) .IMvXhuWNDnU- .BtFXtvDA-EY- {
+  align-items: center;
+  gap: var(--se-space-2);
+  margin: var(--se-space-1) 0;
+  padding: var(--se-space-half) var(--se-space-2);
+  border-radius: var(--se-radius-xs);
+  background: var(--se-chip-bg);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-xs);
+  font-weight: 600;
+  transition: background-color var(--se-dur) var(--se-ease);
+}
+
+html.se-store-recommender:not(#se-none) .IMvXhuWNDnU- .BtFXtvDA-EY-:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
+}
+
+html.se-store-recommender:not(#se-none) .IMvXhuWNDnU- .BtFXtvDA-EY- .CUCBfxUFSzM- {
+  color: var(--se-danger);
+  transition: transform var(--se-dur) var(--se-ease);
+}
+
+/* The toggles' labels (the switch itself: web/shared/switch.css) */
+html.se-store-recommender:not(#se-none) .iIs9LpqEoTk- {
+  gap: var(--se-space-3);
+  width: auto;
+  height: var(--se-ctl);
+  margin: 0;
+  color: var(--se-text);
+  font-size: var(--se-fs-base);
+}
+
+/* ---------- Recommendations: Steam's rows (placed by its script), as theme cards ---------- */
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- {
+  padding: var(--se-space-1);
+  border-radius: var(--se-radius-ml);
+  background: var(--se-card-bg);
+  box-shadow: var(--se-card-edge);
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs-:hover {
+  background: var(--se-surface-2);
+  box-shadow: var(--se-shadow-lift);
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- ._2mktfHBOBJM-,
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .TqV3CTMkdfs- {
+  border-radius: var(--se-radius-sm);
+  object-fit: cover;
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- ._93tMKh3Vhxs- {
+  color: var(--se-text);
+  font-size: var(--se-fs-xl);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .l6xnsbpPnFQ- {
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+}
+
+/* The match bar: an accent fill on a muted track */
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .mx34DIPgjfo- {
+  height: var(--se-space-1);
+  margin: var(--se-space-2) 0 var(--se-space-3);
+  border-radius: var(--se-radius-control);
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .PryOzZThxkI- {
+  height: 100%;
+  margin: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-accent);
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .CynnUImxqho- {
+  gap: var(--se-space-1);
+  margin: 0;
+}
+
+/* Tags: the theme's chips */
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- ._8Fpr5ITOxu4- {
+  margin: 0;
+  padding: var(--se-space-half) var(--se-space-2);
+  border-radius: var(--se-radius-xs);
+  background: var(--se-chip-bg);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-xs);
+  font-weight: 600;
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .rK5hZfJ8Bh4- {
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-base);
+  line-height: 1.45;
+}
+
+/* The price's box on the hover's buttons row: clear (its widget stays Steam's) */
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .J1qM0ekmakE- {
+  gap: var(--se-space-2);
+  padding: 0;
+  background: none;
+}
+
+/* The buttons (the build's, coloured through its variables): the theme's primary and plain */
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .D8IENuW8Q7w- {
+  --control-radius: var(--se-radius-control);
+  height: var(--se-btn-h);
+  min-height: 0;
+  font: var(--se-btn-font);
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .D8IENuW8Q7w-.ob-nIzzquk8- {
+  --background: var(--se-btn-primary-bg);
+  --hover-background: var(--se-btn-primary-bg-hover);
+  color: var(--se-btn-primary-color);
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .D8IENuW8Q7w-.vCmvVAHC2BY- {
+  --background: var(--se-btn-bg);
+  --hover-background: var(--se-btn-bg-hover);
+  box-shadow: var(--se-btn-edge);
+  color: var(--se-btn-color);
+}
+
+/* The flags on a row's art (.cEh1pyezHKY- stack of .ediBTG5Qh8g-, "On Wishlist"): their look is
+   the shared wishlist flag's (ui-flags.css); here their size and place, as a capsule's corner chips */
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .cEh1pyezHKY- {
+  top: var(--se-space-2);
+  inset-inline-start: var(--se-space-2);
+  row-gap: var(--se-space-1);
+}
+
+html.se-store-recommender:not(#se-none) .htPc-GmCgHs- .ediBTG5Qh8g- {
+  height: var(--se-corner-h);
+  padding: 0 var(--se-space-3);
+  font-size: var(--se-fs-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+}

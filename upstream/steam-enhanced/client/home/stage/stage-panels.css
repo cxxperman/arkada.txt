@@ -1,91 +1,369 @@
 /*
- * Continues stage-shelves.css (in order, see client/loader.js): Friend activity
- * (stage/panels-community.js), one row per item in a list that scrolls, its end fading out;
- * then its hover cards.
+ * Continues stage-shelves.css (in order, see client/loader.js): each panel's own look.
  */
-.se-hs-list {
+/*
+ * ---------- A panel in pages (stage/paged.js) ----------
+ * Its heading (the count, the arrows and the page between them), and its track: --se-news-across
+ * columns, --se-news-rows rows of --se-news-row, --se-hs-col-gap between columns
+ */
+.se-hs-paged {
+  --se-hs-col-gap: var(--se-space-4);
+}
+
+.se-hs-paged .se-hs-ohead {
+  flex: none;
+  gap: var(--se-space-1);
+}
+
+.se-hs-paged .se-hs-ncount:not(:empty)::before {
+  content: "· ";
+}
+
+.se-hs-paged .se-hs-ohead .se-news-page[data-dir="-1"] {
+  margin-left: auto;
+}
+
+/* The page showing, between the arrows: plain words, a button once there's a way back */
+.se-hs-paged .se-hs-nat {
+  min-width: 52px;
+  height: var(--se-hit);
+  padding: 0 var(--se-space-1);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: none;
+  font: 600 var(--se-fs-sm)/1 var(--se-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--se-text-muted);
+  cursor: pointer;
+}
+
+.se-hs-paged .se-hs-nat[hidden] {
+  display: none;
+}
+
+.se-hs-paged .se-hs-nat:disabled {
+  cursor: default;
+}
+
+/* A narrow panel at the board's end, its heading short of the board's own buttons (stage-tray.css):
+   the arrows alone */
+@container se-hs-end (width < 380px) {
+  .se-hs-paged .se-hs-nat {
+    display: none;
+  }
+}
+
+.se-hs-paged .se-hs-nat:hover:not(:disabled) {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+.se-hs-paged .se-hs-nat:active:not(:disabled) {
+  background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.se-hs-paged .se-hs-nat:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+.se-hs-paged .se-hs-ohead .se-news-page[hidden] {
+  display: none;
+}
+
+.se-hs-paged .se-hs-ohead .se-news-page:not([hidden]) + .se-hs-pickbtn {
+  margin-left: var(--se-space-1);
+}
+
+.se-hs-paged .se-news-track {
   flex: 1 1 auto;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--se-space-2);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  /* Its size comes from the panel (the board's height is set, board.js sizeBoard), never its
-     rows: contained, a repaint of the rows (their times change every minute) lays out only the
-     list. Measured: uncontained, each repaint laid out the whole window, ~70 ms at 4K
-     (dev/perf.js, paintBoard). */
+  grid-auto-columns: calc((100% - (var(--se-news-across, 2) - 1) * var(--se-hs-col-gap)) / var(--se-news-across, 2));
+  grid-template-rows: repeat(var(--se-news-rows, 4), var(--se-news-row, 72px));
+  align-content: start;
+  gap: var(--se-space-3) var(--se-hs-col-gap);
+  /* Sized by the panel, never its cards: a redraw lays out only the track. Uncontained, a panel's
+     redraw laid out the whole window, ~70 ms at 4K (dev/perf.js, paintBoard) */
   contain: strict;
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
 }
 
-.se-hs-list::-webkit-scrollbar {
-  width: 0;
+/* The last page's last column (--se-news-end), held open when no card is in it */
+.se-hs-paged .se-news-track::after {
+  content: "";
+  grid-area: 1 / var(--se-news-end, 1);
+  pointer-events: none;
 }
 
-.se-hs-list > * {
-  flex: none;
+.se-hs-paged .se-hs-empty {
+  grid-area: 1 / 1;
+}
+
+/* A page's first item is its one snap point (paged.js place): What's New's cards have their own
+   (client/game-page/news.css) */
+.se-hs-paged .se-news-card {
+  scroll-snap-align: none;
+}
+
+.se-hs-paged .se-news-track > [data-se-page-start] {
+  scroll-snap-align: start;
 }
 
 /*
- * The panel at any width the board gives it (4, 8 or 12 of its columns, the last panel in a row
- * stretched to fill): its rows in one column while narrow, then two, then three side by side,
- * filled left to right, top to bottom, so a wide panel isn't one long sentence and a far-off
- * time. The panel is the container its width is read from.
+ * ---------- What's New (stage/panels-news.js) ----------
+ * The game page's news cards (client/game-page/news.css) made small, the picture beside the words
+ * and no taller than its row (panels-news.js has the gaps and the words' height)
  */
-.se-hs-factivity {
-  container: se-factivity / inline-size;
+.se-hs-news .se-news-card {
+  display: grid;
+  grid-template-columns: min(40%, calc(var(--se-news-row, 72px) * 16 / 9)) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: stretch; /* Chromium's buttons start theirs: a long kind line ran past the card */
+  gap: var(--se-space-half) var(--se-space-3);
 }
 
-@container se-factivity (min-width: 640px) {
-  .se-hs-factivity .se-hs-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 40px;
-    align-content: start;
-    column-gap: var(--se-space-5);
-  }
-
-  .se-hs-factivity .se-hs-empty {
-    grid-column: 1 / -1;
-  }
+.se-hs-news .se-news-card:focus-visible {
+  --se-ring-offset: -2px; /* inside the track, which clips (core/motion.css) */
 }
 
-@container se-factivity (min-width: 1100px) {
-  .se-hs-factivity .se-hs-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* The heading: name, View all, ⋯ */
-.se-hs-factivity .se-hs-ohead {
-  /* Never squeezed by the list under it */
-  flex: none;
-}
-
-.se-hs-factivity .se-hs-ohead .se-hs-hall {
-  margin: 0 0 0 auto;
+.se-hs-news .se-news-art {
+  grid-row: 1 / span 2;
   align-self: center;
+  border-radius: var(--se-radius-md);
 }
 
-/* A row: the avatar (the friend's profile), then the rest (what it's about) */
-.se-hs-item {
-  flex: none;
+/* The post's age, over the picture's corner: sentence case, or it would cover half of it */
+.se-hs-news .se-news-tag {
+  inset: auto var(--se-space-1) var(--se-space-1) auto;
+  height: 20px;
+  padding: 0 var(--se-space-1);
+  font: 700 var(--se-fs-xs)/20px var(--se-font);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--se-text-strong);
+}
+
+.se-hs-news .se-news-tag:empty {
+  display: none;
+}
+
+/* The game: its icon, then its name, which shortens; quiet, in sentence case, so the title leads */
+.se-hs-news .se-news-kind {
+  align-self: end;
   display: flex;
   align-items: center;
   gap: var(--se-space-2);
-  height: 40px;
-  /* Flush with the heading: only the avatar ring's width inside the left edge, the picture on
-     the right edge, under the ⋯ button */
-  padding-left: var(--se-avatar-ring-w);
-  border-radius: var(--se-radius-sm);
-  font-family: var(--se-font);
+  min-width: 0;
+  margin-top: 0;
+  font: 600 var(--se-fs-xs)/16px var(--se-font);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--se-text-muted);
 }
 
-.se-hs-item:hover {
-  background: var(--se-white-07);
+.se-hs-news .se-news-kind > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.se-hs-news .se-hs-nicon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--se-radius-xs);
+  object-fit: cover;
+}
+
+.se-hs-news .se-hs-nicon[hidden] {
+  display: none;
+}
+
+.se-hs-news .se-news-title {
+  align-self: start;
+  font-size: var(--se-fs-base);
+}
+
+/*
+ * ---------- Favorites and collections (stage/panels-favorites.js) ----------
+ * Wide capsules; the name under each picture, seen while it loads or when there is none
+ */
+.se-hs-favs {
+  --se-hs-col-gap: var(--se-space-2); /* panels-favorites.js's GAP */
+}
+
+.se-hs-favs .se-news-track {
+  row-gap: var(--se-hs-col-gap);
+}
+
+.se-hs-cap {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--se-radius-md);
+  background: var(--se-surface-2);
+}
+
+.se-hs-cap-open {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--se-space-2);
+  font: 600 var(--se-fs-sm)/1.3 var(--se-font);
+  text-align: center;
+  color: var(--se-text-dim);
+  cursor: pointer;
+}
+
+.se-hs-cap-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--se-dur) var(--se-ease);
+}
+
+.se-hs-cap:hover .se-hs-cap-img {
+  transform: scale(1.03);
+}
+
+.se-hs-cap-open:active .se-hs-cap-img {
+  transform: none;
+}
+
+.se-hs-cap-img[hidden] {
+  display: none;
+}
+
+.se-hs-cap-open:focus-visible,
+.se-hs-cap .se-cover-chip:focus-visible {
+  --se-ring-offset: -2px; /* inside the capsule, which clips (core/motion.css) */
+}
+
+.se-hs-cap-open:focus-visible {
+  border-radius: inherit;
+}
+
+/* The corner's value (a sorted cover's: client/library/library-home.css): how far the achievements got
+   along its foot, gold at all of them, a review's dot */
+.se-hs-cap-value {
+  position: absolute;
+  right: var(--se-space-1);
+  bottom: var(--se-space-1);
+  padding: 0 var(--se-space-1);
+  border-radius: var(--se-radius-sm);
+  background:
+    linear-gradient(var(--se-accent), var(--se-accent)) left bottom / var(--se-tag-fill, 0%) 2px no-repeat,
+    var(--se-chip-hover);
+  font: 700 var(--se-fs-xs)/20px var(--se-font);
+  white-space: nowrap;
+  color: var(--se-text-strong);
+  pointer-events: none;
+}
+
+.se-hs-cap-value[data-tone="muted"] {
+  color: var(--se-text-muted);
+}
+
+.se-hs-cap-value[data-tone="done"] {
+  background: var(--se-chip-hover);
+  color: var(--se-gold-text);
+}
+
+.se-hs-cap-value:is([data-tone="good"], [data-tone="mixed"], [data-tone="bad"])::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: var(--se-space-1);
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--se-review-positive);
+}
+
+.se-hs-cap-value[data-tone="mixed"]::before {
+  background: var(--se-warning);
+}
+
+.se-hs-cap-value[data-tone="bad"]::before {
+  background: var(--se-danger);
+}
+
+/* The covers' chip (client/library/cover-state.css) as a button, waiting for the pointer as Show
+   chips says (options/library/cover-chips-hover.css) */
+.se-hs-cap .se-cover-chip {
+  padding: 0;
+  border: 0;
+  transition: opacity var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease), transform var(--se-dur) var(--se-ease);
+}
+
+.se-hs-cap:hover .se-cover-chip,
+.se-hs-cap .se-cover-chip:focus-visible {
+  background: var(--se-install-fill);
+  box-shadow: none;
+  color: var(--se-text-strong);
+}
+
+.se-hs-cap:hover .se-cover-chip[data-state="ready"],
+.se-hs-cap .se-cover-chip[data-state="ready"]:focus-visible {
+  background: var(--se-play-fill);
+}
+
+/* Nothing chosen yet (Your games): the button that chooses */
+.se-hs-start {
+  display: block;
+  height: var(--se-hit);
+  margin-top: var(--se-space-2);
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  color: var(--se-text);
+  font: 600 var(--se-fs-base) var(--se-font);
+  cursor: pointer;
+}
+
+.se-hs-start:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong);
+}
+
+.se-hs-start:focus-visible {
+  --se-ring-offset: -2px; /* inside the track, which clips (core/motion.css) */
+}
+
+/*
+ * ---------- Friend activity (stage/panels-friends.js) ----------
+ * A row: the friend's picture in their presence's ring, their name and its age over what they did, a
+ * picture in the shape of Steam's wide art, whole (its ROW, GAP and COL_GAP: keep in step)
+ */
+.se-hs-friends {
+  --se-hs-col-gap: var(--se-space-5);
+}
+
+.se-hs-item {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  min-width: 0;
+  padding-inline-start: var(--se-space-1); /* the ring's room: the track clips */
 }
 
 .se-hs-item button {
@@ -99,165 +377,174 @@
 }
 
 .se-hs-item button:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: -2px; /* inside the cell, which clips */
+  --se-ring-offset: -2px; /* inside (core/motion.css) */
 }
 
-/* The friend's avatar, ringed in their presence as the rail's own avatar is (nav-rail.css):
-   a slim ring, grey while offline */
-.se-hs-iicon {
-  --se-status: var(--se-offline);
+/* 2 px gap, then a 2 px line, as every avatar (core/tokens.css --se-avatar-radius) */
+.se-hs-item .se-hs-iicon {
   flex: none;
-  width: var(--se-hit);
-  height: var(--se-hit);
+  width: 36px;
+  height: 36px;
   border-radius: var(--se-avatar-radius);
-  overflow: hidden;
   background: var(--se-surface-2);
-  box-shadow: 0 0 0 1.5px var(--se-surface), 0 0 0 var(--se-avatar-ring-w) var(--se-status);
-  transition: box-shadow var(--se-dur-fast) var(--se-ease);
+  outline: 2px solid var(--se-hs-fstate, var(--se-offline));
+  outline-offset: 2px;
 }
 
 .se-hs-iicon[data-state="online"] {
-  --se-status: var(--se-online);
+  --se-hs-fstate: var(--se-online);
 }
 
 .se-hs-iicon[data-state="away"] {
-  --se-status: var(--se-away);
+  --se-hs-fstate: var(--se-away);
 }
 
 .se-hs-iicon[data-state="ingame"] {
-  --se-status: var(--se-running);
+  --se-hs-fstate: var(--se-running);
 }
 
 .se-hs-iicon[data-state="ingame-away"] {
-  --se-status: var(--se-away-ingame);
+  --se-hs-fstate: var(--se-away-ingame);
 }
 
-.se-hs-iicon:hover {
-  box-shadow: 0 0 0 1.5px var(--se-surface), 0 0 0 var(--se-avatar-ring-w) var(--se-status), 0 0 0 6px var(--se-white-10);
+.se-hs-item .se-hs-iicon:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: 1px;
 }
 
-.se-hs-iicon img {
+.se-hs-iicon > img {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   object-fit: cover;
 }
 
+/* No picture: their initials */
+.se-hs-iicon > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--se-initials-bg);
+  box-shadow: var(--se-initials-edge);
+  color: var(--se-initials-ink);
+  font-size: var(--se-fs-sm);
+  font-weight: var(--se-initials-weight);
+  letter-spacing: var(--se-initials-spacing);
+}
+
 .se-hs-item .se-hs-fmain {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 0;
   display: flex;
   align-items: center;
   gap: var(--se-space-3);
+  min-width: 0;
   height: 100%;
-  padding-right: 0;
   border-radius: var(--se-radius-sm);
 }
 
-/* One sentence, two lines at most: the friend and the game in bold */
-.se-hs-fline {
-  flex: 1 1 auto;
+.se-hs-ftext {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+
+.se-hs-fwho {
+  display: flex;
+  align-items: baseline;
+  gap: var(--se-space-2);
+  font: 600 var(--se-fs-base)/18px var(--se-font);
+  white-space: nowrap;
+}
+
+.se-hs-fwho > b {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  color: var(--se-text);
+}
+
+/* What they did, two lines at most, the game in bold: 50 px with the name, in the row's 52 */
+.se-hs-fline {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  font-size: var(--se-fs-sm);
-  font-weight: 500;
-  line-height: 1.3;
+  font: 500 var(--se-fs-sm)/16px var(--se-font);
   color: var(--se-text-muted);
 }
 
 .se-hs-fline b {
   font-weight: 600;
+  color: var(--se-text);
+}
+
+.se-hs-fmain:hover .se-hs-fwho > b,
+.se-hs-fmain:hover .se-hs-fline b {
   color: var(--se-text-strong);
 }
 
-.se-hs-ftime {
-  flex: none;
-  font-size: var(--se-fs-xs);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--se-text-faint);
-  white-space: nowrap;
-}
-
-/* The picture's slot: one width on every row, so the times line up */
-.se-hs-fpic {
-  flex: none;
-  display: flex;
-  justify-content: flex-end;
-  width: 64px;
-}
-
-/* The game's capsule at its own shape (231 × 87), or the screenshot */
-.se-hs-ithumb {
-  position: relative;
-  flex: none;
-  width: 64px;
-  height: 24px;
-  border-radius: var(--se-radius-xs);
-  overflow: hidden;
-  background: var(--se-surface-2);
-}
-
-/* "N more": a card of the friend's other games on hover */
+/* "N more": a card of the friend's other games */
 .se-hs-fothers {
-  cursor: help;
   text-decoration: underline dotted;
   text-underline-offset: 2px;
 }
 
-.se-hs-ithumb img {
+.se-hs-fpic {
+  flex: none;
+  width: 96px;
+  aspect-ratio: 460 / 215;
+  overflow: hidden;
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+}
+
+.se-hs-fart {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* The achievements' icons, overlapping, then +N */
-.se-hs-fstack {
+/* Its age, beside the name */
+.se-hs-fage {
   flex: none;
-  display: flex;
-  align-items: center;
+  font-size: var(--se-fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--se-text-faint);
 }
 
-.se-hs-fstack img,
-.se-hs-fmore {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--se-radius-xs);
-  box-shadow: 0 0 0 2px var(--se-surface);
-}
-
-/* Rare achievements (epic, legendary): ringed in their tier's colour, with its glow */
-.se-hs-fstack img[data-se-tier] {
-  position: relative;
-  box-shadow: 0 0 0 2px var(--se-surface), 0 0 0 3px var(--se-tier), var(--se-tier-aura) color-mix(in srgb, var(--se-tier) 45%, transparent);
-}
-
-.se-hs-fstack > * + * {
-  margin-left: calc(var(--se-space-2) * -1);
-}
-
-.se-hs-fmore {
-  display: grid;
-  place-items: center;
-  background: var(--se-surface-2);
-  font-size: var(--se-fs-2xs);
-  font-weight: 700;
-  color: var(--se-text-muted);
-}
-
-/* New since your last look: its time in the accent */
-.se-hs-item[data-new] .se-hs-ftime {
+/* New since your last look */
+.se-hs-item[data-new] .se-hs-fage {
   color: var(--se-accent);
 }
 
-/* Keyboard focus on a row: the row lights as on hover */
-.se-hs-item:has(.se-hs-fmain:focus-visible) {
-  background: var(--se-white-07);
+/* Loading: the rows' places, a light passing */
+.se-hs-paged .se-hs-fwait {
+  grid-area: 1 / 1 / -1 / span var(--se-news-across, 1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-3);
+  padding: 0;
+}
+
+.se-hs-fwait i {
+  flex: none;
+  height: 52px;
+  border-radius: var(--se-radius-sm);
+  background:
+    linear-gradient(100deg, transparent 30%, var(--se-white-04) 50%, transparent 70%) 0 0 / 200% 100%,
+    var(--se-white-04);
+  animation: se-shimmer var(--se-dur-shimmer) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-hs-fwait i {
+    animation: none;
+  }
 }
 
 /* The hover cards: a row's achievements, or its screenshot larger */
@@ -268,7 +555,6 @@
   border-radius: var(--se-radius-menu);
   background: var(--se-surface);
   box-shadow: var(--se-shadow-pop);
-  font-family: var(--se-font);
   color: var(--se-text);
   animation: se-menu-in var(--se-dur) var(--se-ease);
 }
@@ -364,7 +650,7 @@
   width: 420px;
 }
 
-.se-hs-fcard[data-shot] > img {
+.se-hs-fcard-shot {
   display: block;
   width: 100%;
   /* Its room held before it loads, so the card doesn't grow and move under the pointer */

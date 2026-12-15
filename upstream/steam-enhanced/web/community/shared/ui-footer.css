@@ -34,12 +34,15 @@ html.se-community-ui #footer:has(> .footer_content) {
 /* Steam's wrappers step aside, so every link, the copyright and the opt-in line up as items of
    one row (and the copyright can lead the right-hand group) */
 /* !important: Steam's own rules set display at equal or higher weight */
-html.se-community-ui #footer :is(.footer_content, #footerText, .responsive_optin_link) {
+:where(html.se-community-ui #footer) .footer_content:not(#se-none):not(#se-none):not(se-none),
+html.se-community-ui #footer #footerText,
+:where(html.se-community-ui #footer) .responsive_optin_link:not(#se-none):not(#se-none):not(se-none) {
   display: contents !important;
 }
 
 /* !important: Steam's own rules set display, float, margin at equal or higher weight */
-html.se-community-ui #footer #footerText > :is(a, .copyright) {
+html.se-community-ui #footer #footerText > a:not(.se-none),
+html.se-community-ui #footer #footerText > .copyright {
   display: inline-flex !important;
   align-items: center;
   float: none !important;

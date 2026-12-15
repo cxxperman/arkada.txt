@@ -1,0 +1,5 @@
+/* Theme setting (client/shared/settings/settings.js): Acrylic tint, Strong. Doubled :root
+   outranks core/tokens.css. */
+:root:root {
+  --se-see-through: color-mix(in srgb, var(--se-bg-ink) 82%, transparent);
+}

@@ -5,6 +5,7 @@
   const ns = window.__seDownloadsParts;
   if (!ns) return;
   const { PAGE_SELECTOR, mountedNodes } = ns;
+  const { t } = SE;
 
   const TRACKED_ATTRS = [
     'data-se-dl-title',
@@ -15,6 +16,8 @@
     'data-se-dl-action',
     'data-se-dl-text',
     'data-se-dl-bar',
+    'data-se-dl-said',
+    'data-se-dl-zero',
     'data-se-dl-sortable',
     'data-se-dl-dragging',
     'data-se-dl-sorting',
@@ -45,7 +48,7 @@
     if (!document.querySelector(PAGE_SELECTOR)) return;
     event.preventDefault();
     event.stopPropagation();
-    window.__seDownloads?.debug().then((report) => toast(`Steam Enhanced ${report.build}: download info copied`));
+    window.__seDownloads?.debug().then((report) => toast(t('Steam Enhanced {build}: download info copied', { build: report.build })));
   };
 
   Object.assign(ns, { TRACKED_ATTRS, debugKey, loadThemeVersion });

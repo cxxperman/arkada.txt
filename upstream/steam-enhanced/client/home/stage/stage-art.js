@@ -2,9 +2,12 @@
  * The Home stage's background art beyond its picture (stage-settings.js "Background art"):
  *   parallax   the art follows the pointer a little, the blurred fill behind it the other way
  *   shots      the game's store screenshots, cross-fading one after another
- *   trailer    the game's trailer (mature ones too), muted, on repeat: its full stream
- *              (hls.js) at the quality the view shows, else its micro-trailer, else its
- *              screenshots
+ *   trailer    the game's micro-trailer (the store's short silent loop of play, mature ones
+ *              too), muted, on repeat for the game's turn, else its screenshots
+ *   trailer-full  the game's whole trailer (its stream through hls.js, up to 1080p at the size
+ *              the stage shows), muted, once from the start: the game's turn lasts it (stage.js
+ *              timeTurn / endTurn), whatever Auto-switch says; else the micro-trailer, else the
+ *              screenshots, on the setting's beat
  * Screenshots and trailers come from Steam's store item cache (StoreItemCache, asked once per
  * game with include_screenshots / include_trailers), screenshots at full size; a game without
  * them keeps its art. Only
@@ -18,8 +21,13 @@
   const { live, reducedMotion } = ns;
   const { run } = SE;
 
-  // Seconds each screenshot stays before the next fades in
+  // Seconds each screenshot stays before the next fades in; while games switch, this long each
+  // within the game's turn (showShots), the last staying until the switch: a 1 s fade and about 4 s
+  // held still, so each one lands before the next
   const SHOT_SECONDS = 7;
+  const SHOT_IN_TURN = 5;
+  // appid → the screenshot it showed last: a game's next turn goes on from there, not from its first
+  const lastShot = new Map();
   // Screenshots taken per game
   const SHOTS_MAX = 8;
   // The art's furthest move under the pointer, in percent of the stage
@@ -35,14 +43,14 @@
    */
   const fullShot = (url) => url.replace(/\.\d+x\d+(\.(?:jpe?g|png|webp))(?=[?#]|$)/i, '$1');
 
-  // appid → Promise of { shots: [{ url, scaled }], hls: manifest url | '', micro: url | '' }
+  // appid → Promise of { shots: [{ url, scaled }], micro: url | '', hls: manifest url | '' }
   const media = new Map();
 
   function mediaOf(appid) {
     let p = media.get(appid);
     if (p) return p;
     const cache = storeCache();
-    if (!cache) return Promise.resolve({ shots: [], hls: '', micro: '' });
+    if (!cache) return Promise.resolve({ shots: [], micro: '', hls: '' });
     p = Promise.resolve(run(() => cache.QueueAppRequest(appid, { include_screenshots: true, include_trailers: true })))
       .catch(() => null)
       .then(() => {
@@ -50,15 +58,15 @@
         const shots = (run(() => item.GetScreenshots(true)) || []).slice(0, SHOTS_MAX).map((url) => ({ url: fullShot(url), scaled: url }));
         // The highlight trailers first (the store page's own), mature ones too
         const trailers = run(() => item.GetAllTrailers()?.GetAllTrailers(false)) || [];
-        let hls = '';
         let micro = '';
+        let hls = '';
         for (const t of trailers) {
-          hls ||= run(() => t.GetTrailerHls()) || '';
           const m = run(() => t.GetMicroTrailer());
           micro ||= m?.strWebMURL || m?.strMP4URL || '';
-          if (hls && micro) break;
+          hls ||= run(() => t.GetTrailerHls()) || '';
+          if (micro && hls) break;
         }
-        return { shots, hls, micro };
+        return { shots, micro, hls };
       });
     media.set(appid, p);
     return p;
@@ -98,9 +106,12 @@
   let timer = 0;
   // The trailer's check on whether the stage is in sight (SE.poll)
   let sight = null;
-  // The trailer's stream (hls.js), torn down with it
-  let hlsPlayer = null;
   let mediaLayer = null;
+  // The full trailer's stream (hls.js) and its video, torn down with it; fullState: 'wait' (not
+  // playing yet), 'play', or 'none' (this game shows something else, on the setting's beat)
+  let hlsPlayer = null;
+  let fullVideo = null;
+  let fullState = 'none';
 
   const mode = () => (reducedMotion.matches ? 'still' : ns.stageSettings().motion);
   const idle = () => document.visibilityState !== 'visible' || !live.stage || !SE.visible(live.stage);
@@ -108,6 +119,8 @@
   function clearMedia(layer) {
     hlsPlayer?.destroy();
     hlsPlayer = null;
+    fullVideo = null;
+    fullState = 'none';
     layer?.querySelectorAll('.se-hs-media').forEach((el) => {
       el.querySelector('video')?.pause();
       el.remove();
@@ -128,7 +141,7 @@
   }
 
   function stopArtMedia() {
-    clearInterval(timer);
+    clearTimeout(timer);
     timer = 0;
     stopSight();
     clearMedia(mediaLayer);
@@ -145,7 +158,7 @@
     return box;
   }
 
-  function showShots(layer, shots) {
+  function showShots(layer, shots, appid) {
     const box = mediaBox(layer, 'shots');
     const imgs = shots.map(({ url, scaled }) => {
       const img = document.createElement('img');
@@ -171,7 +184,16 @@
       img.src = img.dataset.src;
       box.appendChild(img);
     };
-    let i = -1;
+    /*
+     * While games switch, the screenshots share what's left of the game's turn (ns.turnLeft): a
+     * 6 s turn one, 10 s two, 20 s four, at rest's 30 s six. Past those (the game held, or not
+     * switching) one each SHOT_SECONDS. Each one's drift (--se-hs-shot-s) lasts its own time.
+     */
+    const left = ns.turnLeft?.() || 0;
+    const inTurn = left ? Math.max(1, Math.min(imgs.length, Math.round(left / 1000 / SHOT_IN_TURN))) : 0;
+    let shown = 0;
+    const beat = () => (shown < inTurn ? left / inTurn : SHOT_SECONDS * 1000);
+    let i = lastShot.get(appid) ?? -1;
     const next = () => {
       if (!box.isConnected) return;
       for (let n = 0; n < imgs.length; n++) {
@@ -180,6 +202,10 @@
       }
       const img = imgs[i];
       if ('dead' in img.dataset) return;
+      shown++;
+      lastShot.set(appid, i);
+      // On the picture itself: the one fading out keeps its own
+      img.style.setProperty('--se-hs-shot-s', `${(beat() / 1000 + 1).toFixed(2)}s`);
       load(img);
       const on = () => {
         box.querySelectorAll('.se-hs-shot[data-on]').forEach((o) => o !== img && o.removeAttribute('data-on'));
@@ -192,29 +218,31 @@
       load(imgs[(i + 1) % imgs.length]);
     };
     next();
-    if (imgs.length > 1) {
-      timer = setInterval(() => {
+    // Each turn scheduled after the last (beat() changes once the game's turn is used up), skipped
+    // while idle (hidden); idle() asks visibility: after the next layout (SE.settled), never mid-build
+    const step = () => {
+      const id = setTimeout(() => SE.settled(() => {
+        if (timer !== id) return;
         if (!idle()) next();
-      }, SHOT_SECONDS * 1000);
-    }
+        step();
+      }), beat());
+      timer = id;
+    };
+    if (imgs.length > 1) step();
   }
 
   /*
-   * The game's trailer, muted, on a loop: its full stream through hls.js at the quality the view
-   * can show (capped to the stage's size, starting high), else its micro-trailer (a short,
-   * small loop); neither, or both failing, its screenshots (showShots), then the art
+   * The game's micro-trailer, muted, on a loop for its turn; failing, its screenshots (showShots),
+   * then the art
    */
-  async function showVideo(layer, { hls, micro, shots }) {
+  function showVideo(layer, { micro, shots, appid }) {
     const box = mediaBox(layer, 'trailer');
+    const current = () => box.isConnected && mediaLayer === layer;
     const toShots = () => {
-      clearInterval(timer);
-      timer = 0;
       stopSight();
-      hlsPlayer?.destroy();
-      hlsPlayer = null;
       box.remove();
       layer.removeAttribute('data-media');
-      if (shots.length && mediaLayer === layer) showShots(layer, shots);
+      if (shots.length && mediaLayer === layer) showShots(layer, shots, appid);
       else clearMedia(layer);
     };
     const v = document.createElement('video');
@@ -225,41 +253,11 @@
     v.preload = 'auto';
     v.setAttribute('aria-hidden', 'true');
     v.addEventListener('playing', () => layer.setAttribute('data-media', ''), { once: true });
-    box.appendChild(v);
-    const current = () => box.isConnected && mediaLayer === layer;
-
-    let streaming = false;
-    const Hls = hls ? await loadHls() : null;
-    if (!current()) return;
-    if (Hls) {
-      const player = new Hls({
-        capLevelToPlayerSize: true,
-        startLevel: -1,
-        // A first guess of a fast line, so it opens at a sharp level rather than climbing to one
-        abrEwmaDefaultEstimate: 8e6,
-        maxBufferLength: 20,
-      });
-      player.on(Hls.Events.ERROR, (_, data) => {
-        if (!data.fatal || hlsPlayer !== player) return;
-        player.destroy();
-        hlsPlayer = null;
-        if (micro && current()) v.src = micro;
-        else if (current()) toShots();
-      });
-      player.loadSource(hls);
-      player.attachMedia(v);
-      hlsPlayer = player;
-      streaming = true;
-    } else if (micro) {
-      v.src = micro;
-    } else {
-      toShots();
-      return;
-    }
-    // The micro-trailer failing too (the stream's errors come through hls.js)
     v.addEventListener('error', () => {
-      if (current() && (!streaming || !hlsPlayer)) toShots();
+      if (current()) toShots();
     });
+    v.src = micro;
+    box.appendChild(v);
     if (!idle()) run(() => v.play()?.catch(() => {}));
     // Out of sight (another page over Home): paused, playing again on return. Polled: Steam has
     // no event for a page covering Home.
@@ -274,23 +272,117 @@
     document.addEventListener('visibilitychange', pauseHidden);
   }
 
+  /*
+   * The game's whole trailer, muted, once from the start, its turn lasting it; failing (no stream,
+   * or its errors), its micro-trailer, then its screenshots, on the setting's beat
+   */
+  async function showFull(layer, { hls, micro, shots, appid }) {
+    const fallBack = () => {
+      hlsPlayer?.destroy();
+      hlsPlayer = null;
+      fullVideo = null;
+      fullState = 'none';
+      ns.timeTurn?.();
+      if (mediaLayer !== layer) return;
+      if (micro) showVideo(layer, { micro, shots, appid });
+      else if (shots.length) showShots(layer, shots, appid);
+    };
+    const Hls = hls ? await loadHls() : null;
+    if (mediaLayer !== layer || !layer.isConnected) return;
+    if (!Hls) {
+      fallBack();
+      return;
+    }
+    const box = mediaBox(layer, 'trailer');
+    const current = () => box.isConnected && mediaLayer === layer;
+    const v = document.createElement('video');
+    v.className = 'se-hs-video';
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.setAttribute('aria-hidden', 'true');
+    // Its first frames: the turn starts timing from now, over what's left of the trailer
+    v.addEventListener('playing', () => {
+      layer.setAttribute('data-media', '');
+      ns.holdTurn?.(false);
+      if (fullState === 'wait') {
+        fullState = 'play';
+        ns.timeTurn?.();
+      }
+    });
+    v.addEventListener('waiting', () => ns.holdTurn?.(true));
+    // The end: the next game, or again from the start while nothing switches
+    v.addEventListener('ended', () => {
+      if (current() && !ns.endTurn?.()) run(() => v.play()?.catch(() => {}));
+    });
+    box.appendChild(v);
+    fullVideo = v;
+    fullState = 'wait';
+    const player = new Hls({
+      capLevelToPlayerSize: true,
+      startLevel: -1,
+      // A first guess of a fast line, so it opens at a sharp level rather than climbing to one
+      abrEwmaDefaultEstimate: 8e6,
+      maxBufferLength: 20,
+    });
+    player.on(Hls.Events.ERROR, (_, data) => {
+      if (!data.fatal || hlsPlayer !== player || !current()) return;
+      box.remove();
+      layer.removeAttribute('data-media');
+      fallBack();
+    });
+    player.loadSource(hls);
+    player.attachMedia(v);
+    hlsPlayer = player;
+    if (!idle()) run(() => v.play()?.catch(() => {}));
+    // Out of sight (another page over Home): paused, playing again on return. Polled: Steam has
+    // no event for a page covering Home.
+    stopSight();
+    sight = SE.poll(() => {
+      if (idle()) v.pause();
+      else if (v.paused && !v.ended) run(() => v.play()?.catch(() => {}));
+    }, 1500, { active: current });
+    pauseHidden = () => {
+      if (document.visibilityState === 'hidden') v.pause();
+    };
+    document.addEventListener('visibilitychange', pauseHidden);
+  }
+
+  /*
+   * What's left of the full trailer on show, for its turn (stage.js placeBar): seconds; null while
+   * it hasn't started; 0 when this game shows something else (the setting's beat)
+   */
+  function mediaLeft() {
+    if (mode() !== 'trailer-full' || fullState === 'none') return 0;
+    if (fullState === 'wait' || !fullVideo || !Number.isFinite(fullVideo.duration)) return null;
+    return Math.max(0, fullVideo.duration - fullVideo.currentTime);
+  }
+
   /** The background for the game on show, by the setting: called whenever select() runs. */
   function paintArtMedia() {
     const stage = live.stage;
     const app = live.apps[live.selected];
     const layer = stage?.querySelectorAll('.se-hs-layer')[live.selected];
     const m = mode();
-    const want = m === 'shots' || m === 'trailer' ? `${m}:${app?.appid}` : '';
+    const want = m === 'shots' || m === 'trailer' || m === 'trailer-full' ? `${m}:${app?.appid}` : '';
     if (layer === mediaLayer && layer?.dataset.want === want) return;
     stopArtMedia();
     if (!layer || !app || !want) return;
     mediaLayer = layer;
     layer.dataset.want = want;
-    mediaOf(app.appid).then(({ shots, hls, micro }) => {
+    // Full trailer: its turn waits on the trailer until it plays or is known missing. The bar
+    // select() placed read the last game's (or the last setting's): placed again on this one's
+    if (m === 'trailer-full') fullState = 'wait';
+    ns.timeTurn?.();
+    mediaOf(app.appid).then(({ shots, micro, hls }) => {
       if (mediaLayer !== layer || layer.dataset.want !== want || !layer.isConnected) return;
+      if (m === 'trailer-full') {
+        showFull(layer, { hls, micro, shots, appid: app.appid });
+        return;
+      }
       // Trailer: a game without one shows its screenshots
-      if (m === 'trailer' && (hls || micro)) showVideo(layer, { hls, micro, shots });
-      else if (shots.length) showShots(layer, shots);
+      if (m === 'trailer' && micro) showVideo(layer, { micro, shots, appid: app.appid });
+      else if (shots.length) showShots(layer, shots, app.appid);
     });
   }
 
@@ -337,5 +429,5 @@
     py = 0;
   }
 
-  Object.assign(ns, { paintArtMedia, stopArtMedia, startParallax, stopParallax });
+  Object.assign(ns, { mediaLeft, mediaOf, paintArtMedia, stopArtMedia, startParallax, stopParallax });
 })(window.__se);

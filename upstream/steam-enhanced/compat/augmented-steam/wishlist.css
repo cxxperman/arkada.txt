@@ -1,0 +1,277 @@
+/*
+ * Augmented Steam (a browser extension, through Extendium) on the wishlist, listed after
+ * web/store/wishlist/ in web/store/loader.js:
+ *
+ *  - Its Empty / Export / Stats bar over the list: the shared buttons (web/store/shared/
+ *    ui-buttons.css lists them), at the list's end; Empty wishlist as the danger button.
+ *  - IsThereAnyDeal's "Current best / Historical low": moved into the card by wishlist.js, a
+ *    panel under the price chip shown while it's hovered.
+ *  - The Stats dialog's figures as tiles, the Export dialog's choices, field and symbols (their
+ *    frame and buttons are the shared dialog's, web/shared/modals.css).
+ *
+ * Its classes are Svelte's (hashed per build) beside a few plain ones: the bar is told by its
+ * place (the page's one child without a theme mark), the price line by its plain class.
+ */
+
+/* ---------- Bar ---------- */
+
+html.se-store-wishlist:not(#se-none) [data-se-wl="page"] > :not([data-se-wl]):has(> div > button) {
+  justify-content: flex-end;
+  gap: var(--se-space-2);
+  height: auto;
+  margin-block-end: var(--se-space-3);
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl="page"] > :not([data-se-wl]) > div > button.destructive {
+  background: var(--se-danger-btn-bg) !important; /* the shared button rule is !important */
+  color: var(--se-danger-btn-fg) !important;
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl="page"] > :not([data-se-wl]) > div > button.destructive:hover {
+  background: var(--se-danger-btn-bg-hover) !important;
+  color: var(--se-danger-btn-fg-hover) !important;
+}
+
+/* The last, Stats, comes in lower case ("stats"): one word, so capitalised whole.
+   !important: the shared button rule sets text-transform: none !important. */
+html.se-store-wishlist:not(#se-none) [data-se-wl="page"] > :not([data-se-wl]) > div:last-child > button[type="button"] {
+  text-transform: capitalize !important;
+}
+
+/* ---------- Price history ---------- */
+
+/* Moved into the card by wishlist.js, as a panel under the price chip and Add to Cart, shown
+   while the pointer is on them or on the panel, or while the keyboard is in the card (so its
+   links can be reached); a short delay before it
+   hides lets the pointer cross the gap. An absolute grid child: placed against the buy area
+   in each card layout of web/store/wishlist/page.css. Its panel look is the shared pop-up
+   panel (web/store/shared/ui.css). */
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"] > .itad-pricing {
+  position: absolute;
+  grid-area: buy;
+  top: calc(100% + var(--se-space-2));
+  right: 0;
+  z-index: var(--se-z-dropdown);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  align-items: baseline;
+  gap: var(--se-space-1) var(--se-space-2);
+  margin: 0 !important; /* its own inline margins (-14px over the row, 14px under it) */
+  padding: var(--se-space-3) var(--se-space-4);
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--se-dur) var(--se-ease) var(--se-dur), visibility 0s linear calc(2 * var(--se-dur));
+}
+
+html.se-store-wishlist:not(#se-none) [data-se-wl="buy"]:hover ~ .itad-pricing,
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"] > .itad-pricing:hover,
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"]:focus-visible > .itad-pricing,
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"]:has(:focus-visible) > .itad-pricing {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--se-dur) var(--se-ease), visibility 0s;
+}
+
+/* Its card above the rows after it while the panel shows (the card isolates its layers). */
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"]:has(> .itad-pricing):hover,
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"]:has(> .itad-pricing):focus-visible,
+html.se-store-wishlist:not(#se-none) [data-se-wl="card"]:has(> .itad-pricing):has(:focus-visible) {
+  z-index: var(--se-z-raised);
+}
+
+html.se-store-wishlist:not(#se-none) .itad-pricing > a:not(.itad-pricing__main) {
+  color: var(--se-text-faint);
+  text-align: end;
+  text-decoration: none;
+}
+
+html.se-store-wishlist:not(#se-none) .itad-pricing > a:not(.itad-pricing__main):hover,
+html.se-store-wishlist:not(#se-none) a.itad-pricing__main:hover {
+  color: var(--se-text-strong);
+}
+
+html.se-store-wishlist:not(#se-none) .itad-pricing__price {
+  color: var(--se-text-strong);
+  text-align: end;
+}
+
+html.se-store-wishlist:not(#se-none) .itad-pricing__main {
+  color: var(--se-text-dim);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+html.se-store-wishlist:not(#se-none) .itad-pricing__cut {
+  margin-inline-end: var(--se-space-1);
+  color: var(--se-cart);
+}
+
+/* ---------- Stats dialog ---------- */
+
+/* Its Stats button's dialog (the frame is the shared dialog card, web/shared/modals.css): the
+   four figures as tiles, value over label. */
+html.se-store-wishlist:not(#se-none) body > .container > .modal .stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--se-space-3);
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-wishlist:not(#se-none) body > .container > .modal .stats > .stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-1);
+  margin: 0;
+  padding: var(--se-space-3) var(--se-space-4);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-strong);
+  font: 700 var(--se-fs-lg)/1.2 var(--se-font);
+  text-align: start;
+}
+
+html.se-store-wishlist:not(#se-none) body > .container > .modal .stats > .stat > .label {
+  order: 1;
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+/* ---------- Export dialog ---------- */
+
+/* Its Export button's dialog: each section's heading in the label type, Text / JSON as the
+   shared chips (on when chosen), the format as the shared field, its symbols as quiet tokens
+   that add themselves to the field. Its buttons are the shared dialog's (web/shared/modals.css). */
+/* The sections stacked across the dialog, the field full width (its own stylesheet lays the
+   sections out side by side and stops the field short). */
+html.se-store-wishlist:not(#se-none) .as_wexport_container {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 0 0 var(--se-space-5);
+  padding: 0;
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport > div:not(.as_wexport_buttons) {
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport > h2 {
+  margin: 0 0 var(--se-space-2);
+  color: var(--se-label-color);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_buttons {
+  display: flex;
+  gap: var(--se-space-2);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_buttons > label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--se-ctl);
+  margin: 0;
+  padding: var(--se-chip-pad);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim);
+  font: var(--se-chip-font);
+  cursor: pointer;
+  transition: background-color var(--se-dur) var(--se-ease), color var(--se-dur) var(--se-ease);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_buttons > label:hover {
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  background: var(--se-hover);
+  color: var(--se-text-strong);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_buttons > label:has(> input:checked) {
+  background: var(--se-chip-bg-on);
+  box-shadow: var(--se-chip-edge-on);
+  color: var(--se-text-strong);
+}
+
+/* Its radio stays for the keyboard, out of sight; the chip shows its focus. */
+html.se-store-wishlist:not(#se-none) .as_wexport_buttons > label > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_buttons > label:has(> input:focus-visible) {
+  outline: var(--se-focus-outline);
+  outline-offset: var(--se-focus-offset);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport input[type="text"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: var(--se-field-h);
+  margin: 0;
+  padding: 0 var(--se-space-3);
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-field-bg);
+  box-shadow: var(--se-field-edge);
+  color: var(--se-text-strong);
+  font: var(--se-type-body);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport input[type="text"]:hover {
+  box-shadow: var(--se-field-edge-hover);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport input[type="text"]:focus {
+  outline: none;
+  box-shadow: var(--se-field-edge-focus);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_symbols {
+  margin: var(--se-space-2) 0 0;
+  color: var(--se-text-faint);
+  font: var(--se-type-small);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_symbols > button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--se-text-dim);
+  font: var(--se-type-small);
+  cursor: pointer;
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_symbols > button:hover {
+  color: var(--se-accent);
+}
+
+html.se-store-wishlist:not(#se-none) .as_wexport_symbols > button > span {
+  color: var(--se-text-faint);
+}

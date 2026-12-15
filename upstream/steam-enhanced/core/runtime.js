@@ -1,8 +1,13 @@
 /*
  * The runtime every Steam window needs (window.__se): React fiber helpers, the shared
  * MutationObserver (SE.watch), views, layers, tokens and the rest. The class map it reads
- * (SE.C) is core/classmap.js; skin.json loads core.js, classmap.js, runtime.js, then
- * client/loader.js in each window.
+ * (SE.C) is core/classmap.js. skin.json patches core/core.js and client/loader.js into each
+ * window; the loader adds classmap.js, then this file, before any other script.
+ *
+ * Parts, listed in this order: this file (part 1 of 4), core/runtime-steam.js (Steam's windows,
+ * modules and calls, what the main window shows), core/runtime-text.js (elements, icons, escaping
+ * and the date, size and amount labels), then core/runtime-art.js (games, their art and
+ * achievement rarity tiers).
  */
 (() => {
   if (window.__se) return;
@@ -10,10 +15,76 @@
   // The class map (core/classmap.js, loaded just before this file)
   const C = window.__seClassMap || {};
 
+  /*
+   * Debug mode (Theme settings › Developer, client/shared/debug-report.js turns it on in each
+   * window): the errors SE.run would swallow are logged to the console and kept for the debug
+   * report, in localStorage so every window's land in one list. Off, nothing is kept.
+   */
+  const DEBUG_KEY = 'se-debug-log';
+  const DEBUG_MAX = 200;
+  let debugOn = false;
+  let debugQueue = [];
+  let debugTimer = 0;
+  // A window's kind, never its title (a chat window's title is a friend's name)
+  const windowKind = () => {
+    const title = document.title;
+    if (title === 'Steam') return 'main';
+    if (/^SP Overlay:/.test(title)) return 'overlay';
+    if (/^notificationtoasts_/.test(title)) return 'toast';
+    if (/Menu$/.test(title)) return 'menu';
+    return 'window';
+  };
+  // No user's own paths: a Windows profile folder or a home folder becomes <path>
+  const scrub = (text) => String(text || '').replace(/[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s:\x27\x22]+/gi, '<path>').replace(/\/(?:home|Users)\/[^/\s:\x27\x22]+/g, '<path>');
+  const flushDebug = () => {
+    debugTimer = 0;
+    const fresh = debugQueue;
+    debugQueue = [];
+    try {
+      const kept = JSON.parse(localStorage.getItem(DEBUG_KEY) || '[]');
+      localStorage.setItem(DEBUG_KEY, JSON.stringify([...kept, ...fresh].slice(-DEBUG_MAX)));
+    } catch { /* storage refused or the list unreadable: this batch is dropped */ }
+  };
+  const noteError = (err, where = '', win = windowKind()) => {
+    if (!debugOn) return;
+    console.warn('[Steam Enhanced]', where || 'caught', err);
+    const stack = String(err?.stack || '').split('\n').slice(1, 4).map((line) => line.trim()).join(' | ');
+    debugQueue.push({ at: Date.now(), win, where, message: scrub(err?.message ?? err), stack: scrub(stack) });
+    // One write a second at most: an error inside an observer pass can repeat every frame
+    debugTimer ||= setTimeout(flushDebug, 1000);
+  };
+  const debug = {
+    get on() {
+      return debugOn;
+    },
+    set(on) {
+      debugOn = Boolean(on);
+      if (debugOn) return;
+      clearTimeout(debugTimer);
+      debugTimer = 0;
+      debugQueue = [];
+    },
+    note: noteError,
+    errors: () => {
+      try {
+        return JSON.parse(localStorage.getItem(DEBUG_KEY) || '[]');
+      } catch {
+        return []; // unreadable: as if empty
+      }
+    },
+    clear: () => {
+      try {
+        localStorage.removeItem(DEBUG_KEY);
+      } catch { /* storage refused: nothing kept to clear */ }
+    },
+    scrub,
+  };
+
   const run = (fn, ...args) => {
     try {
       return fn(...args);
-    } catch {
+    } catch (err) {
+      if (debugOn) noteError(err);
       return undefined;
     }
   };
@@ -58,19 +129,22 @@
     return key ? el[key] : null;
   };
 
-  const fromProps = (el, maxDepth, selector) => {
-    for (let cur = fiber(el), depth = 0; cur && depth < maxDepth; cur = cur.return, depth++) {
+  // The first value `selector(props, fiber)` gives up el's fiber chain; `live` starts from the
+  // current tree (liveFiber), for this render's props and hooks rather than the stale alternate's
+  const fromProps = (el, maxDepth, selector, { live = false } = {}) => {
+    for (let cur = live ? liveFiber(el) : fiber(el), depth = 0; cur && depth < maxDepth; cur = cur.return, depth++) {
       const memoized = cur.memoizedProps;
       if (!memoized || typeof memoized !== 'object') continue;
-      const val = selector(memoized);
+      const val = selector(memoized, cur);
       if (val !== undefined && val !== null) return val;
     }
     return undefined;
   };
 
-  // The app (overview) a Library element was drawn for: a game row, a cover, a hover card.
+  // The app (overview) a Library element was drawn for: a game row, a cover, a hover card;
+  // { live }: from its live props (an element Steam redraws for another game)
   const isApp = (v) => v && typeof v === 'object' && typeof v.appid === 'number' && 'display_name' in v;
-  const appOf = (el) =>
+  const appOf = (el, { live = false } = {}) =>
     fromProps(el, 16, (q) => {
       for (const k of ['app', 'overview', 'appOverview']) {
         if (isApp(q[k])) return q[k];
@@ -79,7 +153,7 @@
         if (isApp(v)) return v;
       }
       return null;
-    });
+    }, { live });
 
   const findDown = (el, predicate, limit = 600) => {
     const start = fiber(el);
@@ -96,156 +170,6 @@
     return null;
   };
 
-  const owners = () => {
-    const wins = new Set([window]);
-    for (const win of wins) {
-      for (const rel of ['opener', 'parent']) {
-        try {
-          if (win[rel]) wins.add(win[rel]);
-        } catch {}
-      }
-    }
-    return wins;
-  };
-
-  /*
-   * A SteamClient call from the first window that has it: a window's own SteamClient can lack
-   * namespaces (User, whose StartRestart then fails silently) that Steam's shared context carries
-   */
-  const steamCall = (namespace, method, ...args) => {
-    for (const owner of owners()) {
-      const target = run(() => owner.SteamClient[namespace]);
-      if (typeof target?.[method] === 'function') return run(() => target[method](...args));
-    }
-    return undefined;
-  };
-
-  // The game is running: in Steam's RunningApps, read from whichever window holds Steam's store
-  const isRunning = (appid) =>
-    Number(appid) > 0 &&
-    [...owners()].some((owner) => run(() => owner.SteamUIStore?.RunningApps?.some((game) => Number(game.appid) === Number(appid))));
-
-  const mainWindow = () => {
-    for (const win of owners()) {
-      try {
-        const instance = win.SteamUIStore?.WindowStore?.MainWindowInstance;
-        if (instance) return instance;
-      } catch {}
-    }
-    return null;
-  };
-
-  /*
-   * The game a library right-click menu was last opened on (client/library/game-menu.js notes
-   * it). A dialog its rows open with several games (Install, Uninstall, Mark as Private) leads
-   * with that one: Steam lists them in selection order. Asked across windows, since the menu
-   * lives in the main window and the dialog can pop out.
-   */
-  let menuApp = 0;
-  const noteMenuApp = (appid) => {
-    menuApp = Number(appid) || 0;
-  };
-  const lastMenuApp = () => menuApp;
-  // `list` reordered so the noted game (found by `idOf`) comes first; unchanged if it isn't there
-  const leadApp = (list, idOf = (item) => item) => {
-    let clicked = 0;
-    for (const win of owners()) {
-      clicked = run(() => win.__se?.lastMenuApp?.()) || 0;
-      if (clicked) break;
-    }
-    const index = clicked ? list.findIndex((item) => Number(idOf(item)) === clicked) : -1;
-    return index > 0 ? [list[index], ...list.slice(0, index), ...list.slice(index + 1)] : list;
-  };
-
-  const navigate = (route) => {
-    const main = mainWindow();
-    if (main && typeof main.Navigate === 'function') {
-      try {
-        main.Navigate(route);
-        return true;
-      } catch {}
-    }
-    return false;
-  };
-
-  const requireCache = new WeakMap();
-
-  // webpack's require() for every bundle reachable from this window. A chunk array is only
-  // probed once webpack has hooked its push, so no junk entries pile up before the runtime loads.
-  const requires = () => {
-    const list = [];
-    for (const win of owners()) {
-      let names;
-      try {
-        names = Object.getOwnPropertyNames(win).filter(k => k.startsWith('webpackChunk'));
-      } catch {
-        continue;
-      }
-      for (const globalName of names) {
-        const chunks = win[globalName];
-        if (!Array.isArray(chunks)) continue;
-        let req = requireCache.get(chunks);
-        if (!req && chunks.push !== Array.prototype.push) {
-          chunks.push([['se-core-' + Math.random().toString(36).slice(2)], {}, (r) => { req = r; }]);
-          if (req) requireCache.set(chunks, req);
-        }
-        if (req && !list.includes(req)) list.push(req);
-      }
-    }
-    return list;
-  };
-
-  /*
-   * Scans webpack module sources once per key. `test(src, id, req)` returns the wanted value
-   * (or anything falsy to keep looking). Hits are kept for good; misses are remembered for
-   * `retry` ms, so a hot path that asks every frame costs one scan per window, not one per call.
-   */
-  const moduleCache = new Map();
-  const findModule = (key, test, { retry = 30000 } = {}) => {
-    const cached = moduleCache.get(key);
-    if (cached && (cached.hit || performance.now() < cached.until)) return cached.value;
-    let value = null;
-    let scanned = 0;
-    outer: for (const req of requires()) {
-      for (const id of Object.keys(req.m || {})) {
-        scanned++;
-        let src;
-        try {
-          src = Function.prototype.toString.call(req.m[id]);
-        } catch {
-          continue;
-        }
-        try {
-          value = test(src, id, req) || null;
-        } catch {
-          value = null;
-        }
-        if (value) break outer;
-      }
-    }
-    // Nothing to scan yet (webpack not hooked): don't remember that as a miss.
-    if (scanned) moduleCache.set(key, { value, hit: !!value, until: performance.now() + retry });
-    return value;
-  };
-
-  // The module a bundle binds to `alias` (`alias = req(123)` in `src`), loaded from that bundle.
-  const importOf = (src, alias, req) => {
-    const name = alias.replace(/[$]/g, '\\$&');
-    const hit = new RegExp(`(?:^|[^\\w$])${name}\\s*=\\s*[\\w$]+\\(\\s*(\\d+)\\s*\\)`).exec(src);
-    return hit ? run(() => req(hit[1])) : null;
-  };
-
-  // The first truthy `name` global across this window and its opener/parent chain.
-  const global = (name, test) => {
-    for (const win of owners()) {
-      try {
-        const value = win[name];
-        if (value && (!test || test(value))) return value;
-      } catch {}
-    }
-    return null;
-  };
-
   // Sets a custom property only when it changes (no style invalidation for a no-op write).
   const cssVar = (el, name, value) => {
     if (!el) return;
@@ -258,7 +182,6 @@
 
   // A token's value from core/tokens.css, read off the root: px as a number, a duration in ms.
   const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const px = (name) => parseFloat(token(name)) || 0;
 
   /*
    * Where a tip (a w × h box) goes beside its anchor's rect: on `side` ('top', 'bottom', 'left',
@@ -283,16 +206,43 @@
     const clamp = (v, size, room) => Math.round(Math.max(TIP_EDGE, Math.min(room - size - TIP_EDGE, v)));
     return { left: clamp(at[0], w, vw), top: clamp(at[1], h, vh), side };
   };
-  const ms = (name) => {
+  // Tokens read as numbers, kept per name: each read restyles <html>, the whole document after a
+  // <body> class change (a menu opening paid ~47 ms). Only a theme setting re-points one
+  // (options/: hover delays, Solid's popup room), so the settings store's changes clear them
+  const kept = new Map();
+  let keptFor = null;
+  const keptToken = (name, parse) => {
+    const settings = window.__se?.settings;
+    if (settings !== keptFor) {
+      // A new store (first use, or settings.js reloaded): its listeners start empty
+      keptFor = settings;
+      kept.clear();
+      settings?.on(() => {
+        kept.clear();
+        // The new options sheet loads after this (client/loader.js applyOptions): again once it has
+        const latest = [...document.querySelectorAll('style#se-options')].pop();
+        latest?.addEventListener('load', () => kept.clear(), { once: true });
+      });
+    }
+    if (kept.has(name)) return kept.get(name);
     const value = token(name);
+    const out = parse(value);
+    // Empty: the stylesheet isn't in yet, so read again next time
+    if (value) kept.set(name, out);
+    return out;
+  };
+  // A length token in px; a duration token in ms
+  const px = (name) => keptToken(name, (value) => parseFloat(value) || 0);
+  const ms = (name) => keptToken(name, (value) => {
     const n = parseFloat(value) || 0;
     return /ms$/.test(value) ? n : n * 1000;
-  };
+  });
 
   /*
    * Hover intent: a popup that opens after the pointer rests on its trigger, so a pointer
-   * passing over a list opens nothing. delay: a duration token's name (read at each wait, so the
-   * stylesheet needn't be in yet when a feature starts) or ms; --se-hover-delay by default. enter(node, ...args) starts
+   * passing over a list opens nothing. delay: a duration token's name (read at the first wait
+   * that finds it, so the stylesheet needn't be in yet when a feature starts) or ms;
+   * --se-hover-delay by default. enter(node, ...args) starts
    * the wait for node; show(node, ...args) runs once it ends. left(event) is true when a
    * mouseout takes the pointer out of the current node.
    */
@@ -321,28 +271,6 @@
     };
   };
 
-  const railMode = () => !!document.body?.classList.contains('se-header-actions-ready');
-
-  // The main window's view: its Library, or a Store/Community page in the native browser view.
-  const libraryShown = () => {
-    const path = run(() => mainWindow()?.LocationPathName);
-    return path ? /^\/library\b/.test(path) : Boolean(document.querySelector(`.${C.GameListHomeAndSearch_Container}`));
-  };
-
-  const browserShown = () => {
-    const path = run(() => mainWindow()?.LocationPathName) || '';
-    if (/^\/(?:store|community|browser)(?:\/|$)/i.test(path)) return true;
-    const local = document.querySelector(`.${C.LocalContentContainer}`);
-    if (local?.hidden || local?.style.display === 'none') return true;
-    if (path) return false;
-    for (const owner of owners()) {
-      const manager = run(() => owner.MainWindowBrowserManager);
-      const url = run(() => manager?.m_URLRequested || manager?.m_URL) || '';
-      if (/^https?:\/\//i.test(url) && !libraryShown()) return true;
-    }
-    return false;
-  };
-
   const mark = (el, name, value = '') => {
     if (el && el.getAttribute(name) !== value) el.setAttribute(name, value);
   };
@@ -357,253 +285,6 @@
     else mark(el, name, String(value));
   };
 
-  // A theme element: tag, optional class, optional text.
-  const el = (tag, className, text) => {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  };
-
-  // Writes text only when it differs: a rewrite swaps the text node out from under the pointer.
-  const setText = (node, value) => {
-    if (node && node.textContent !== value) node.textContent = value;
-  };
-
-  /*
-   * Inline SVG icons from a name -> markup map (24-unit viewBox):
-   *   const { icon, setIcon } = SE.icons(ICONS, 'info');
-   * icon(name, className?) makes one; setIcon(svg, name) swaps an icon in place. `fallback`
-   * names the icon used for an unknown name.
-   */
-  const icons = (map, fallback) => {
-    const markup = (name) => map[name] ?? (fallback ? map[fallback] : '') ?? '';
-    return {
-      icon(name, className) {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.setAttribute('aria-hidden', 'true');
-        if (className) svg.setAttribute('class', className);
-        svg.dataset.icon = name;
-        svg.innerHTML = markup(name);
-        return svg;
-      },
-      setIcon(svg, name) {
-        if (svg.dataset.icon === name) return;
-        svg.dataset.icon = name;
-        svg.innerHTML = markup(name);
-      },
-    };
-  };
-
-  const HTML_ENTITIES = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;',
-  };
-
-  // How long ago a Unix time (seconds) was: "5 min ago", "3 h ago", "yesterday", "12 days ago"
-  const ago = (t) => {
-    if (!t) return '';
-    const s = Date.now() / 1000 - t;
-    if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`;
-    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-    if (s < 172800) return 'yesterday';
-    return `${Math.round(s / 86400)} days ago`;
-  };
-
-  // A name's initials, as Steam draws a group or friend without a picture: each word's first
-  // letter or digit, so a symbol ("● Squad") never stands for a name
-  const initials = (name) =>
-    String(name || '')
-      .trim()
-      .split(/\s+/)
-      .map((word) => [...word].find((ch) => /[\p{L}\p{N}]/u.test(ch)))
-      .filter(Boolean)
-      .slice(0, 2)
-      .join('')
-      .toUpperCase() || '#';
-
-  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => HTML_ENTITIES[ch]);
-
-  const isInstalled = (app) => {
-    try {
-      return !!app.per_client_data && [...app.per_client_data].some(client => client.installed);
-    } catch {
-      return !!app?.installed;
-    }
-  };
-
-  const resolveAppStore = () => global('appStore');
-
-  const coverURLs = (app, store) => {
-    const appStore = store || resolveAppStore();
-    const urls = [];
-    const push = (val) => {
-      if (Array.isArray(val)) urls.push(...val.filter(Boolean));
-      else if (typeof val === 'string' && val) urls.push(val);
-    };
-    if (appStore && app) {
-      if (app.rt_custom_image_mtime) push(run(() => appStore.GetCustomVerticalCapsuleURLs(app)));
-      push(run(() => appStore.GetCachedVerticalCapsuleURL(app)));
-      push(run(() => appStore.GetVerticalCapsuleURLForApp(app)));
-    }
-    if (app?.appid) {
-      urls.push(
-        `/assets/${app.appid}/library_600x900.jpg`,
-        `https://shared.steamstatic.com/store_item_assets/steam/apps/${app.appid}/library_600x900.jpg`
-      );
-    }
-    return [...new Set(urls)];
-  };
-
-  /*
-   * Steam's own source for a game's library art (GetHeaderImages, GetHeroImages, GetLogoImages:
-   * the custom art, the cached copy, then the CDN, by the file names Steam keeps for the game),
-   * found once by its methods. Newer games keep their art under hashed paths, so the bare names
-   * in heroURLs, headerURLs and logoURLs can 404 (CLAUDE.md section 7); they stay as the last copies.
-   * Finding it scans every module (a long task), so `scan: false` only takes a copy this or
-   * another window already found: heroURLs, headerURLs and logoURLs ask that way.
-   */
-  const LIBRARY_ART = 'core:library-art';
-  const libraryArt = ({ scan = true } = {}) => {
-    const known = moduleCache.get(LIBRARY_ART);
-    if (known?.hit) return known.value;
-    for (const win of owners()) {
-      const found = win !== window && run(() => win.__se?.libraryArt({ scan: false }));
-      if (found) return found;
-    }
-    if (!scan) return null;
-    return findModule(LIBRARY_ART, (src, id, req) => {
-      if (!src.includes('GetHeaderImagesForAppId') || !src.includes('BHasRecentlyLaunched')) return null;
-      for (const value of Object.values(run(() => req(id)) || {})) {
-        if (typeof value?.GetHeaderImages === 'function') return value;
-      }
-      return null;
-    });
-  };
-
-  const urlList = (list) => (Array.isArray(list) ? list.filter((url) => typeof url === 'string' && url) : []);
-  const STORE_ART = 'https://shared.steamstatic.com/store_item_assets/steam/apps';
-
-  // Hero art for an app: Steam's list, the user's custom hero, the local copy, then the CDN (header last).
-  const heroURLs = (appid, store) => {
-    if (!appid) return [];
-    const appStore = store || resolveAppStore();
-    const app = appStore && run(() => appStore.GetAppOverviewByAppID(Number(appid)));
-    const urls = app ? urlList(run(() => libraryArt({ scan: false })?.GetHeroImages(app)?.rgHeroImages)) : [];
-    if (app?.rt_custom_image_mtime) urls.push(...urlList(run(() => appStore.GetCustomHeroImageURLs(app))));
-    urls.push(
-      `/assets/${appid}/library_hero.jpg`,
-      `${STORE_ART}/${appid}/library_hero.jpg`,
-      `/assets/${appid}/header.jpg`,
-      `${STORE_ART}/${appid}/header.jpg`
-    );
-    return [...new Set(urls)];
-  };
-
-  // Wide cover (header) art for an app, in the same order as heroURLs.
-  const headerURLs = (appid, store) => {
-    if (!appid) return [];
-    const appStore = store || resolveAppStore();
-    const app = appStore && run(() => appStore.GetAppOverviewByAppID(Number(appid)));
-    const urls = app ? urlList(run(() => libraryArt({ scan: false })?.GetHeaderImages(app)?.rgHeaderImages)) : [];
-    // Steam's own spelling (Landcape)
-    if (app?.rt_custom_image_mtime) urls.push(...urlList(run(() => appStore.GetCustomLandcapeImageURLs(app))));
-    urls.push(`/assets/${appid}/header.jpg`, `${STORE_ART}/${appid}/header.jpg`);
-    return [...new Set(urls)];
-  };
-
-  // Logo art for an app, in the same order as heroURLs.
-  const logoURLs = (appid, store) => {
-    if (!appid) return [];
-    const appStore = store || resolveAppStore();
-    const app = appStore && run(() => appStore.GetAppOverviewByAppID(Number(appid)));
-    const urls = app ? urlList(run(() => libraryArt({ scan: false })?.GetLogoImages(app)?.rgLogoImages)) : [];
-    if (app?.rt_custom_image_mtime) urls.push(...urlList(run(() => appStore.GetCustomLogoImageURLs(app))));
-    urls.push(`/assets/${appid}/logo.png`, `${STORE_ART}/${appid}/logo.png`);
-    return [...new Set(urls)];
-  };
-
-  /*
-   * Art works through its copies (local first, then the CDN): the ones still to try ride in
-   * data-urls. Until one has loaded the image is marked data-se-art-wait and drawn as nothing
-   * (core/images.css), so a failed copy never shows the broken-image icon. One chain for
-   * both kinds of image: built ones listen themselves (they can fail before they're attached),
-   * innerHTML-built ones (tag()) are caught by capture listeners on their container (onLoad,
-   * onError). Used by the Library Home, the picker (client/shared/picker.js), collection
-   * banners (client/library/collections.js) and toasts (client/toasts/stage.js).
-   */
-  const ART_WAIT = 'data-se-art-wait';
-  const artFailed = new WeakMap(); // img → called once its last copy has failed
-
-  /* load doesn't bubble: caught on the way down, beside onImgError */
-  function onImgLoad(e) {
-    if (e.target instanceof HTMLImageElement) e.target.removeAttribute(ART_WAIT);
-  }
-
-  function onImgError(e) {
-    const img = e.target;
-    if (!(img instanceof HTMLImageElement) || !img.dataset.urls) return;
-    const rest = JSON.parse(img.dataset.urls);
-    if (rest.length) {
-      img.dataset.urls = JSON.stringify(rest.slice(1));
-      img.src = rest[0];
-    } else {
-      delete img.dataset.urls;
-      img.hidden = true;
-      artFailed.get(img)?.();
-    }
-  }
-
-  // opts.lazy: load only once near the viewport (set before src, or it has no effect)
-  function artImg(urls, cls, onFail, opts) {
-    const img = document.createElement('img');
-    img.className = cls;
-    img.alt = '';
-    img.draggable = false;
-    img.decoding = 'async';
-    if (opts?.lazy) img.loading = 'lazy';
-    img.setAttribute(ART_WAIT, '');
-    img.dataset.urls = JSON.stringify(urls.slice(1));
-    img.addEventListener('load', onImgLoad);
-    img.addEventListener('error', onImgError);
-    if (onFail) artFailed.set(img, onFail);
-    img.src = urls[0];
-    return img;
-  }
-
-  const imgTag = (urls, cls) =>
-    `<img class="${cls}" alt="" draggable="false" loading="lazy" ${ART_WAIT} src="${esc(urls[0])}" data-urls="${esc(JSON.stringify(urls.slice(1)))}">`;
-
-  const art = { img: artImg, tag: imgTag, onLoad: onImgLoad, onError: onImgError };
-
-  // Achievement rarity tiers by global unlock rate (% of players). Colors: --se-tier-* in tokens.css.
-  const TIERS = Object.freeze([
-    Object.freeze({ id: 'legendary', name: 'Legendary', max: 5, rank: 5 }),
-    Object.freeze({ id: 'epic', name: 'Epic', max: 15, rank: 4 }),
-    Object.freeze({ id: 'rare', name: 'Rare', max: 35, rank: 3 }),
-    Object.freeze({ id: 'uncommon', name: 'Uncommon', max: 60, rank: 2 }),
-    Object.freeze({ id: 'common', name: 'Common', max: Infinity, rank: 1 }),
-  ]);
-  const tierOf = (pct) => (typeof pct === 'number' && Number.isFinite(pct) ? TIERS.find(t => pct <= t.max) : null);
-  const fmtPct = (pct) => (pct > 0 && pct < 0.1 ? '<0.1' : pct.toFixed(1));
-  // The layer over a tiered icon (styles: client/shared/achievement-tiers.css): one sparkle
-  // per tier rank when unlocked, and the tier's initial so it reads without color.
-  const tierFx = (tier, locked) => {
-    const fx = document.createElement('span');
-    fx.className = 'se-ach-fx';
-    fx.setAttribute('aria-hidden', 'true');
-    if (!locked) {
-      for (let i = 0; i < tier.rank; i++) fx.appendChild(document.createElement('i')).className = 'se-ach-spark';
-    }
-    fx.appendChild(document.createElement('b')).textContent = tier.name[0];
-    return fx;
-  };
-  const rarity = Object.freeze({ TIERS, tierOf, fmtPct, fx: tierFx });
-
   // Multiplexed document.body MutationObserver shared across feature modules.
   // Filters out no-op attribute/characterData writes to prevent observer feedback loops.
   const subscribers = [];
@@ -611,14 +292,13 @@
   let observer = null;
   let observerConfigKey = '';
   let scheduledFrame = 0;
+  // How far past its time a throttle's timer counts as lost (enqueueSubscriber)
+  const TIMER_LOST_MS = 1000;
 
   const hasRecordChanged = (record) => {
     if (record.type === 'attributes') {
-      const target = record.target;
-      const current = target.getAttributeNS
-        ? target.getAttributeNS(record.attributeNamespace, record.attributeName)
-        : null;
-      return current !== record.oldValue;
+      // An attributes record's target is always an Element (DOM spec)
+      return record.target.getAttributeNS(record.attributeNamespace, record.attributeName) !== record.oldValue;
     }
     if (record.type === 'characterData') return record.target.data !== record.oldValue;
     return true;
@@ -636,21 +316,38 @@
     return result;
   };
 
-  const relevant = (sub, node) =>
-    (!sub.scope || verdict(sub.scope, node, inside(sub.scope))) &&
-    !(sub.ignore && verdict(sub.ignore, node, sub.ignore));
-
-  // A scope root that mounts or unmounts is a change for that scope too: its parent, the
-  // record's target, sits outside it.
+  /*
+   * A scope root that mounts or unmounts is a change for that scope too: its parent, the
+   * record's target, sits outside it. Each added or removed element is tested once against every
+   * subscriber's scope together (most of Steam's nodes hold none: one query settles all of them),
+   * and only then against the one scope, each answer kept for the dispatch: tested per
+   * subscriber, a page switch's large subtrees were searched once for each scope.
+   */
+  let allScopes = null; // every subscriber's scope as one selector list; null: build it again
+  const scopesList = () =>
+    (allScopes ??= [...new Set(subscribers.map((sub) => sub.scope).filter(Boolean))].join(', '));
+  const holdsAnyScope = (node) => {
+    const all = scopesList();
+    return all ? verdict(' any', node, (el) => el.matches(all) || !!el.querySelector(all)) : false;
+  };
+  const holders = new Map(); // scope → its "holds one" test, built once
+  const holdsScope = (scope) => {
+    let test = holders.get(scope);
+    if (!test) holders.set(scope, (test = (el) => el.matches(scope) || !!el.querySelector(scope)));
+    return test;
+  };
   const touchesScope = (scope, record) => {
+    const test = holdsScope(scope);
     for (const list of [record.addedNodes, record.removedNodes]) {
       for (const node of list) {
-        if (node.nodeType === 1 && (node.matches(scope) || node.querySelector(scope))) return true;
+        if (node.nodeType === 1 && holdsAnyScope(node) && verdict(` in ${scope}`, node, test)) return true;
       }
     }
     return false;
   };
 
+  // A record a subscriber hears: its kind, not in what it ignores, and in its scope (the target
+  // inside it, or a node holding it added or removed)
   const matchesSubscriber = (sub, record) => {
     const typeMatches =
       record.type === 'childList' ||
@@ -658,18 +355,34 @@
         ? sub.attributes.includes(record.attributeName)
         : sub.characterData);
     if (!typeMatches) return false;
-    if (relevant(sub, record.target)) return true;
-    return !!sub.scope && record.type === 'childList' && !(sub.ignore && verdict(sub.ignore, record.target, sub.ignore)) &&
-      touchesScope(sub.scope, record);
+    const node = record.target;
+    if (sub.changesIn && record.type !== 'childList' && !verdict(sub.changesIn, node, inside(sub.changesIn))) {
+      return false;
+    }
+    // The scope first: its verdicts are shared by every subscriber with that scope, and it turns
+    // away most records; an ignore's are its own
+    if (
+      sub.scope &&
+      !verdict(sub.scope, node, inside(sub.scope)) &&
+      !(record.type === 'childList' && touchesScope(sub.scope, record))
+    ) {
+      return false;
+    }
+    return !(sub.ignore && verdict(sub.ignore, node, sub.ignore));
+  };
+
+  // A subscriber's callback; one that throws is reported, the rest still run
+  const warnRun = (fn, arg) => {
+    try {
+      fn(arg);
+    } catch (err) {
+      console.warn('[Steam Enhanced]', err);
+    }
   };
 
   const invokeSubscriber = (sub) => {
     sub.last = performance.now();
-    try {
-      sub.fn();
-    } catch (err) {
-      console.warn('[Steam Enhanced]', err);
-    }
+    warnRun(sub.fn);
   };
 
   const flushFrame = () => {
@@ -681,9 +394,15 @@
 
   const enqueueSubscriber = (sub) => {
     if (sub.throttle) {
-      if (sub.timer) return;
-      const remaining = sub.last + sub.throttle - performance.now();
+      const now = performance.now();
+      // After Reload UI during a voice call, the main window drops timers set in its first
+      // moments: one long overdue is taken as lost, or the subscriber would wait on it for good
+      if (sub.timer && now < sub.due + TIMER_LOST_MS) return;
+      clearTimeout(sub.timer);
+      sub.timer = 0;
+      const remaining = sub.last + sub.throttle - now;
       if (remaining > 0) {
+        sub.due = now + remaining;
         sub.timer = setTimeout(() => {
           sub.timer = 0;
           enqueueSubscriber(sub);
@@ -714,7 +433,7 @@
     verdicts = new Map();
     for (const sub of subscribers) {
       if (sub === excludedSub) continue;
-      const filtered = !!(sub.ignore || sub.scope);
+      const filtered = !!(sub.ignore || sub.scope || sub.changesIn);
       if (
         !filtered &&
         !hasChildList &&
@@ -723,15 +442,14 @@
       ) {
         continue;
       }
-      if (filtered && !activeRecords.some(record => matchesSubscriber(sub, record))) continue;
-
       if (sub.records) {
-        try {
-          sub.fn(activeRecords.filter(record => matchesSubscriber(sub, record)));
-        } catch (err) {
-          console.warn('[Steam Enhanced]', err);
-        }
-      } else if (sub.sync && !sub.throttle) {
+        // Its records, read once: a subscriber that takes them gets them filtered here
+        const matched = activeRecords.filter(record => matchesSubscriber(sub, record));
+        if (!filtered || matched.length) warnRun(sub.fn, matched);
+        continue;
+      }
+      if (filtered && !activeRecords.some(record => matchesSubscriber(sub, record))) continue;
+      if (sub.sync && !sub.throttle) {
         invokeSubscriber(sub);
       } else {
         enqueueSubscriber(sub);
@@ -784,11 +502,14 @@
    *   scope       only mutations inside this selector count (cheapest way to stay quiet)
    *   ignore      node => true to skip mutations under that node
    *   attributes  attribute names to watch (each widens the shared observer: keep it short)
+   *   changesIn   attribute and text changes count only inside this selector (nodes added or
+   *               removed still count anywhere): a class watched for one area, not every hover
    *   characterData, throttle (ms), sync (run inside the observer callback), records (get them)
    */
   const watch = (fn, opts = {}) => {
     const sub = {
       scope: typeof opts.scope === 'string' && opts.scope ? opts.scope : null,
+      changesIn: typeof opts.changesIn === 'string' && opts.changesIn ? opts.changesIn : null,
       fn,
       attributes: opts.attributes || [],
       characterData: !!opts.characterData,
@@ -800,26 +521,26 @@
       timer: 0,
     };
     subscribers.push(sub);
+    allScopes = null;
     syncObserver();
+    // Out of the queue, its throttle's timer cleared (clearTimeout(0) does nothing)
+    const unqueue = () => {
+      pendingSubs.delete(sub);
+      clearTimeout(sub.timer);
+      sub.timer = 0;
+    };
     return {
       disconnect() {
         const idx = subscribers.indexOf(sub);
         if (idx < 0) return;
         subscribers.splice(idx, 1);
-        pendingSubs.delete(sub);
-        if (sub.timer) {
-          clearTimeout(sub.timer);
-          sub.timer = 0;
-        }
+        allScopes = null;
+        unqueue();
         syncObserver();
       },
       takeRecords() {
         if (observer) dispatchRecords(observer.takeRecords(), sub);
-        pendingSubs.delete(sub);
-        if (sub.timer) {
-          clearTimeout(sub.timer);
-          sub.timer = 0;
-        }
+        unqueue();
         return [];
       },
     };
@@ -850,20 +571,199 @@
     return [...nodes].some(el => el?.isConnected && !el.closest('[hidden]') && hasBox(el));
   };
 
+  /*
+   * fn runs once right after the window's next layout: a ResizeObserver's first callback on el,
+   * which Chromium calls once layout is done, so reading geometry or visibility there costs
+   * nothing. For reads that would otherwise land mid-build (a page still drawing, a big grid
+   * redrawing under a scroll) and force a style pass and a layout of their own. Returns
+   * `{ cancel() }`, for a feature whose destroy() must keep a queued fn from running.
+   */
+  const afterLayoutQueue = new Map(); // el → [fn]
+  let afterLayoutObserver = null;
+  const afterLayout = (el, fn) => {
+    afterLayoutObserver ??= new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        afterLayoutObserver.unobserve(target);
+        const fns = afterLayoutQueue.get(target) || [];
+        afterLayoutQueue.delete(target);
+        for (const queued of fns) run(queued);
+      }
+    });
+    if (!afterLayoutQueue.has(el)) afterLayoutQueue.set(el, []);
+    afterLayoutQueue.get(el).push(fn);
+    afterLayoutObserver.observe(el);
+    return {
+      cancel() {
+        const fns = afterLayoutQueue.get(el);
+        const at = fns ? fns.indexOf(fn) : -1;
+        if (at < 0) return;
+        fns.splice(at, 1);
+        if (fns.length) return;
+        afterLayoutQueue.delete(el);
+        afterLayoutObserver.unobserve(el);
+      },
+    };
+  };
+
+  /*
+   * One step of a feature's pass, run at once: `SE.perfStep('measure', () => measure())`. The
+   * profiler (dev/perf.js) times each name as a row of its own ("step measure"), so a slow pass
+   * shows which step costs; without it this is only the call.
+   */
+  const perfStep = (name, fn) => fn();
+
+  /*
+   * Custom properties for a few boxes, in one rule of a <style> of their own (`id`) aimed at
+   * those boxes (`scopes`, selectors) at no weight (:where()), so any rule of the theme on the same
+   * box still wins, as it won over the inherited value. On <body> an inherited value restyled
+   * the whole window per change; here only the scoped boxes and what they hold. `set(name,
+   * value)` (null or '' removes), `get(name)`, `clear()`.
+   */
+  const scopedVars = (id, scopes) => {
+    const values = new Map();
+    let sheet = null;
+    const selector = scopes.map((scope) => `:where(${scope})`).join(',');
+    const write = () => {
+      const text = values.size ? `${selector}{${[...values].map(([k, v]) => `${k}:${v}`).join(';')}}` : '';
+      if (!sheet) {
+        if (!text) return;
+        sheet = document.createElement('style');
+        sheet.id = id;
+      }
+      if (!sheet.isConnected) document.head.append(sheet);
+      if (sheet.textContent !== text) sheet.textContent = text;
+    };
+    return {
+      set(name, value) {
+        if (value == null || value === '') {
+          if (!values.delete(name)) return;
+        } else {
+          if (values.get(name) === String(value)) return;
+          values.set(name, String(value));
+        }
+        write();
+      },
+      get: (name) => values.get(name) ?? null,
+      clear() {
+        values.clear();
+        write();
+      },
+    };
+  };
+
+  /*
+   * The title bar's measured sizes (the search box's place, the views' and brand's widths, the
+   * Steam button's, the announcement colours: title-bar.js, title-bar-search.js,
+   * header-actions.js), read in the title bar, the Library sidebar's header (its search box and
+   * Filters panel) and Friends Panel's root
+   */
+  const chromeVars = scopedVars('se-chrome-vars', [`.${C.TopBar}`, '.se-sidebar-icons', '#sfp-root']);
+
+  /*
+   * Elements' rects without a layout of their own: an IntersectionObserver's first entries,
+   * taken at the window's next rendering. Read at once, or even right after layout, they paid the
+   * layout Steam leaves pending while it builds a page or as a scroll ends (~30-50 ms on Home).
+   * fn gets them in els' order. Returns `{ cancel() }`.
+   */
+  const rectsOf = (els, fn) => {
+    const io = new IntersectionObserver((entries) => {
+      io.disconnect();
+      const rects = new Map(entries.map((entry) => [entry.target, entry.boundingClientRect]));
+      run(() => fn(els.map((el) => rects.get(el))));
+    });
+    for (const el of els) io.observe(el);
+    return { cancel: () => io.disconnect() };
+  };
+
+  /*
+   * fn runs right after this window's next layout (afterLayout on <html>, which always has a
+   * box), for timer-driven visibility and geometry reads: a timer lands mid-build as often as
+   * not, and its read paid the pending style pass. While the window scrolls it waits for the
+   * scroll to stop (SCROLL_QUIET_MS without a scroll event): Steam redraws Home's shelves and
+   * big grids all through a scroll from ResizeObservers of its own, which run before this one,
+   * so a read there still paid a layout of the page (a Home scroll's polls, ~170 ms in 8 s).
+   * A window that draws no frame (occluded) runs fn after SETTLE_BACKSTOP_MS instead. Another
+   * window's document can't be observed from here: fn runs at once.
+   */
+  const SETTLE_BACKSTOP_MS = 1000;
+  const SCROLL_QUIET_MS = 150;
+  let scrollQuietAt = 0;
+  // Kept for the window's life, as the runtime is: one timestamp per scroll event
+  addEventListener('scroll', () => { scrollQuietAt = performance.now() + SCROLL_QUIET_MS; }, { capture: true, passive: true });
+  const scrolling = () => performance.now() < scrollQuietAt;
+  const settled = (fn, doc = document) => {
+    if (doc !== document) {
+      run(fn);
+      return;
+    }
+    let done = false;
+    let backstop = 0;
+    let waiting = null; // the one afterLayout wait: each arm replaces it, or they'd multiply
+    const attempt = () => {
+      if (done) return;
+      // Still scrolling: tried again after a later layout (armed from a frame, not from inside
+      // the observer's callback, where a new observation of <html> waits a frame and Chromium
+      // reports the loop)
+      if (scrolling()) {
+        requestAnimationFrame(arm);
+        return;
+      }
+      done = true;
+      clearTimeout(backstop);
+      run(fn);
+    };
+    const arm = () => {
+      if (done) return;
+      clearTimeout(backstop);
+      backstop = setTimeout(attempt, SETTLE_BACKSTOP_MS);
+      waiting?.cancel();
+      waiting = afterLayout(document.documentElement, attempt);
+    };
+    arm();
+  };
+
   const poll = (fn, delay, opts = {}) => {
     const doc = opts.document || document;
     const win = doc.defaultView;
-    // While inactive, re-check `active` every 0.5-1.5 s (the old fixed 500 ms ran a layout read
-    // twice a second per poll). Watchers call refresh() to wake it sooner.
+    // While inactive, re-check `active` every 0.5-1.5 s, scaled to the poll's own
+    // delay, so an idle poll's layout read stays rare. Watchers call refresh() to wake it sooner.
     const idleInterval = Number(opts.idle) || Math.min(Math.max(delay, 500), 1500);
     let lastWake = 0;
     let timer = null;
     let stopped = false;
     let isActive = false;
+    let dueAt = 0;
+    const arm = (ms) => {
+      dueAt = performance.now() + ms;
+      timer = setTimeout(tick, ms);
+    };
 
     const isDocumentVisible = () => !win?.closed && doc.visibilityState !== 'hidden';
 
-    const tick = () => {
+    // `active` usually asks visibility and fn often reads layout: both wait for the next
+    // layout (settled), where a timer landing mid-build no longer pays the style pass.
+    // A refresh() while a pass waits joins it: that pass then runs fn too
+    let settling = false;
+    let runPending = false;
+    const pass = () => {
+      const runFn = runPending;
+      settling = false;
+      runPending = false;
+      if (stopped || !isDocumentVisible()) {
+        isActive = false;
+        return;
+      }
+      isActive = !opts.active || !!run(opts.active);
+      if (isActive && runFn) {
+        try {
+          fn();
+        } catch (err) {
+          console.warn('[Steam Enhanced]', err);
+        }
+      }
+      if (!stopped && timer === null) arm(isActive ? delay : idleInterval);
+    };
+    const tick = (runFn = true) => {
       if (timer !== null) {
         clearTimeout(timer);
         timer = null;
@@ -872,22 +772,17 @@
         isActive = false;
         return;
       }
-      isActive = !opts.active || !!run(opts.active);
-      if (isActive) {
-        try {
-          fn();
-        } catch (err) {
-          console.warn('[Steam Enhanced]', err);
-        }
-      }
-      if (!stopped && timer === null) {
-        timer = setTimeout(tick, isActive ? delay : idleInterval);
-      }
+      runPending ||= runFn;
+      if (settling) return;
+      settling = true;
+      settled(pass, doc);
     };
 
     const wake = () => {
-      if (stopped || !isDocumentVisible() || (timer !== null && isActive)) return;
       const now = performance.now();
+      // A timer long past its time was lost (TIMER_LOST_MS): waking runs the poll again
+      const lost = timer !== null && now > dueAt + TIMER_LOST_MS;
+      if (stopped || !isDocumentVisible() || (timer !== null && isActive && !lost)) return;
       if (timer !== null && now - lastWake < 100) return; // resize fires per frame
       lastWake = now;
       tick();
@@ -897,10 +792,8 @@
     doc.addEventListener('visibilitychange', wake);
     for (const type of wakeEvents) win?.addEventListener?.(type, wake);
 
-    if (isDocumentVisible()) {
-      isActive = !opts.active || !!run(opts.active);
-      timer = setTimeout(tick, isActive ? delay : idleInterval);
-    }
+    // The first pass only asks `active`, to pick the first delay: callers run fn themselves
+    tick(false);
 
     return {
       refresh: wake,
@@ -928,7 +821,8 @@
     try {
       return fn();
     } catch (err) {
-      console.warn(`[Steam Enhanced] ${label}:`, err);
+      if (debugOn) noteError(err, label); // logs it too
+      else console.warn(`[Steam Enhanced] ${label}:`, err);
       return fallback;
     }
   };
@@ -939,7 +833,7 @@
     try {
       await win.navigator.clipboard.writeText(text);
       return true;
-    } catch {}
+    } catch { /* the clipboard refused: the caller says so */ }
     const doc = win.document;
     const area = doc.createElement('textarea');
     area.value = text;
@@ -950,7 +844,7 @@
     let copied = false;
     try {
       copied = doc.execCommand('copy');
-    } catch {}
+    } catch { /* the clipboard refused: the caller says so */ }
     area.remove();
     return copied;
   };
@@ -1010,7 +904,6 @@
     };
   };
 
-
   /*
    * One view per root. find() lists the roots on the page; create(root) builds a view (an object
    * with destroy()) or returns nothing to try that root again on the next scan. Scans run on
@@ -1020,6 +913,9 @@
   const mount = (label, find, create, options = {}) => {
     const tryIt = attempt(label);
     const views = new Map();
+    // A view that subscribes while it's made can widen the shared observer, which hands over its
+    // pending records at once and runs this scan again: a root being made is skipped
+    const making = new Set();
     const scan = () => {
       for (const [root, view] of views) {
         if (root.isConnected) continue;
@@ -1027,8 +923,10 @@
         tryIt(() => view.destroy());
       }
       for (const root of tryIt(find, [])) {
-        if (!root || views.has(root)) continue;
+        if (!root || views.has(root) || making.has(root)) continue;
+        making.add(root);
         const view = tryIt(() => create(root), null);
+        making.delete(root);
         if (view) views.set(root, view);
       }
     };
@@ -1054,52 +952,28 @@
     fromProps,
     appOf,
     findDown,
-    owners,
-    steamCall,
-    isRunning,
-    mainWindow,
-    navigate,
-    requires,
-    findModule,
-    importOf,
-    global,
-    appStore: resolveAppStore,
     cssVar,
-    token,
     px,
     tipSpot,
-    ms,
     hoverIntent,
-    railMode,
-    libraryShown,
-    browserShown,
     mark,
     unmark,
     attr,
-    esc,
-    ago,
-    initials,
-    el,
-    setText,
-    icons,
-    isInstalled,
-    coverURLs,
-    headerURLs,
-    leadApp,
-    lastMenuApp,
-    noteMenuApp,
-    heroURLs,
-    logoURLs,
-    libraryArt,
-    art,
-    rarity,
     watch,
     visible,
+    afterLayout,
+    settled,
+    scrolling,
+    rectsOf,
+    scopedVars,
+    chromeVars,
+    perfStep,
     poll,
     inside,
     attempt,
     listenInto,
     copy,
+    debug,
     themeVersion,
     onChange,
     mount,

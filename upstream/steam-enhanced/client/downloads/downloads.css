@@ -1,8 +1,8 @@
 /*
  * Downloads page (art backdrop).
  *
- * The game downloading paints the whole page: its hero art, blurred and darkened, sits behind
- * everything (`.se-dl-backdrop`). Over it, one column: the transfer in progress (`.se-dlh`,
+ * The game downloading heads the page: its hero art, sharp, across the page's top, fading into
+ * the page (`.se-dl-backdrop`). Over it, one column: the transfer in progress (`.se-dlh`,
  * built by `client/downloads/page/hero.js` from Steam's own block, which stays mounted out of
  * sight): eyebrow, the game's logo, sizes and time left, progress with the percentage and
  * Pause, three stat cards and the speed graph. The queue follows in a panel below. Panels are
@@ -11,7 +11,8 @@
  * Page _1bq4x9pa4-9RLY-dXWUZTp (BasicUI fqntpaymdveMMSFkyHYNz excluded),
  * Detail _373v1eWNyaPKhgnea9FZSt, DetailScroller _3Mbhnlk1Go2j8yCdjthzc7,
  * ActiveItem _2sCvZTD6ZTZz3p9_ekH_gI, EmptyItem _1zv2D9H37p5yuOJNsCemS3,
- * ItemListWrapper (queue column) _1l0LmmqDUXH19SjfELddn7, ItemLists _1ugNiylO2vKXhirsGocAxa,
+ * ItemListWrapper (queue column) _1l0LmmqDUXH19SjfELddn7, ItemListScrollWrapper
+ * Z6wLCsR5it0hjFblgrb6, ItemLists _1ugNiylO2vKXhirsGocAxa,
  * Row _1VNuYHM6BPBOJspC6zPf5r, Stat _26UBk-6weCeV-VClfXNWJZ, Graph _3GBFL10vEfhI28U95WaqMj.
  *
  * Continued, by section, in downloads-queue.css, downloads-buttons.css, downloads-library.css
@@ -20,10 +21,12 @@
  */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) {
   --dl-pad: 32px;
-  /* Panels: translucent over the art; solid surface on the plain page */
-  --dl-glass: color-mix(in srgb, var(--se-bg-ink) 55%, transparent);
-  --dl-ring: inset 0 0 0 1px var(--se-divider);
-  --dl-card: var(--dl-glass);
+  /* Panels (the queue, an empty transfer): cards, as the game page's sections and Home's panels.
+     Panel style, Open: options/library/downloads-open.css */
+  --dl-glass: var(--se-card-bg);
+  --dl-ring: var(--se-card-edge);
+  /* The hero's stats and graph: cards too (the same option opens them) */
+  --dl-card: var(--se-card-bg);
   position: relative;
   isolation: isolate;
   border-top-left-radius: var(--se-radius-lg);
@@ -38,13 +41,7 @@
   box-sizing: border-box;
   overflow: hidden !important;
   background: var(--se-bg) !important;
-  font-family: var(--se-font);
   color: var(--se-text);
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz):not([data-se-dl-art]) {
-  --dl-glass: var(--se-surface);
-  --dl-ring: inset 0 0 0 1px var(--se-hairline);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz)[data-se-dl-title]::before {
@@ -73,26 +70,51 @@
   pointer-events: none;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) > .se-dl-backdrop::before {
+/*
+ * The art as a hero heading, as on the game page: sharp, a hero's shape across the page's top
+ * (its height capped in a short window), fading into the page with the game page hero's curve
+ * (game-page/layout.css). Darkened toward its start, where the logo, sizes and progress sit.
+ */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) > .se-dl-backdrop::before,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) > .se-dl-backdrop::after {
   content: '';
   position: absolute;
-  /* Past the edges, so the blur has no soft border */
-  inset: -60px;
-  background: var(--se-dl-art) center 25% / cover no-repeat;
-  filter: blur(40px) saturate(1.3) brightness(.7);
+  inset: 0 0 auto;
+  aspect-ratio: 1920 / 620;
+  max-height: 60vh;
+  -webkit-mask: linear-gradient(#000 34%, rgb(0 0 0 / .86) 46%, rgb(0 0 0 / .66) 57%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .13) 84%, rgb(0 0 0 / .05) 91%, rgb(0 0 0 / .01) 96%, transparent);
+  mask: linear-gradient(#000 34%, rgb(0 0 0 / .86) 46%, rgb(0 0 0 / .66) 57%, rgb(0 0 0 / .45) 67%, rgb(0 0 0 / .27) 76%, rgb(0 0 0 / .13) 84%, rgb(0 0 0 / .05) 91%, rgb(0 0 0 / .01) 96%, transparent);
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) > .se-dl-backdrop::before {
+  background: var(--se-dl-art) center top / cover no-repeat;
   transition: opacity var(--se-dur-long) var(--se-ease);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) > .se-dl-backdrop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--se-bg) 10%, transparent) 0%, color-mix(in srgb, var(--se-bg) 45%, transparent) 45%, var(--se-bg) 100%);
+  /* Darker still at the top left, behind the title, eyebrow and logo: light art (a pale sky, sand)
+     left them faint */
+  background:
+    radial-gradient(ellipse 45% 70% at 0 0, color-mix(in srgb, var(--se-bg-ink) 45%, transparent), transparent),
+    linear-gradient(90deg, var(--se-art-scrim) 0%, color-mix(in srgb, var(--se-bg-ink) 25%, transparent) 55%, transparent 80%);
 }
 
-/* Steam's settings button: on the title's line, at the end */
+/* The hero's words over the art: the halo the theme gives small text over art, so light art never
+   swallows them (the logo has Steam's own shadow) */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz)[data-se-dl-art][data-se-dl-title]::before,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz)[data-se-dl-art] .se-dlh-eyebrow,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz)[data-se-dl-art] .se-dlh-sub,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz)[data-se-dl-art] .se-dlh-barkeys,
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz)[data-se-dl-art] .se-dlh-pct {
+  text-shadow: var(--se-text-halo);
+}
+
+/*
+ * Steam's settings button: on the title's line, at the end, its middle on the title's (the title
+ * row's foot padding, half the title's line, half the 36px tile up from this block's top)
+ */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt > .lzk4zNVWG2zPV5Mk_o5GL {
-  top: -48px !important;
+  top: calc(-1 * (var(--se-space-2) + var(--se-fs-4xl) * 1.15 / 2 + 18px)) !important;
   right: 0 !important;
 }
 
@@ -117,10 +139,7 @@
   height: auto !important;
   overflow: visible !important;
   box-sizing: border-box;
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt > ._3Mbhnlk1Go2j8yCdjthzc7::-webkit-scrollbar {
-  display: none;
+  --se-bar: none;
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._3Mbhnlk1Go2j8yCdjthzc7._2KB3yVOsiRCK9qK6mwKl9c {
@@ -183,10 +202,10 @@
 
 /* Eyebrow, logo (or the name), then sizes and time left */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-eyebrow {
-  font: 700 var(--se-fs-sm)/16px var(--se-font), sans-serif;
-  letter-spacing: .12em;
+  font: var(--se-eyebrow-font);
+  letter-spacing: var(--se-eyebrow-spacing);
   text-transform: uppercase;
-  color: var(--se-gold-text);
+  color: var(--se-eyebrow-color); /* the accent, as every eyebrow */
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh[data-state="waiting"] .se-dlh-eyebrow {
@@ -232,6 +251,12 @@
   display: none;
 }
 
+/* Its sizes as the queue rows write them: the numbers brighter than their units */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-sub .se-dl-num {
+  font-weight: 700;
+  color: var(--se-text-strong);
+}
+
 /* Progress: one wide bar (install as a thin green line under it), the percentage, Pause */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-progress {
   display: flex;
@@ -241,11 +266,17 @@
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-bars {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--se-space-1);
+}
+
+/* Room under the row for the bars' names, which sit outside it */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-progress:has(.se-dlh-barkeys:not([hidden])) {
+  margin-bottom: var(--se-space-5);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-bar {
@@ -279,6 +310,38 @@
   box-shadow: none;
 }
 
+/* While the disk bar runs, each bar named under them, a dot in its colour */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-barkeys {
+  /* Under the bars but out of the row's flow: the bars alone are centred on the percentage and Pause */
+  position: absolute;
+  top: calc(100% + var(--se-space-1));
+  left: 0;
+  display: flex;
+  gap: var(--se-space-4);
+  white-space: nowrap;
+  font: 500 var(--se-fs-sm)/1.3 var(--se-font), sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--se-white-75);
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-barkeys[hidden] {
+  display: none;
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-barkey::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--se-space-1);
+  border-radius: 50%;
+  background: var(--se-accent);
+}
+
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-barkey[data-kind="install"]::before {
+  background: var(--se-running);
+}
+
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-pct {
   flex: none;
   min-width: 3ch;
@@ -302,7 +365,7 @@
   font: 800 var(--se-fs-base)/1 var(--se-font), sans-serif;
   color: var(--se-bg-ink);
   cursor: pointer;
-  transition: background-color var(--se-dur) ease-out, transform var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), transform var(--se-dur) var(--se-ease);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-pause[hidden] {
@@ -317,7 +380,7 @@
   transform: scale(.97);
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-pause:focus-visible,
+/* The links are plain buttons, which core/motion.css's ring doesn't reach */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-links button:focus-visible {
   outline: var(--se-focus-outline);
   outline-offset: var(--se-focus-offset);
@@ -333,6 +396,7 @@
 
 /* Stats: three translucent cards */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-stats {
+  /* Three cards sharing the page's width */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--se-space-3);
@@ -346,7 +410,7 @@
   min-width: 0;
   padding: var(--se-space-3) var(--se-space-4);
   border-radius: var(--se-radius-lg);
-  background: var(--dl-glass);
+  background: var(--dl-card);
   box-shadow: var(--dl-ring);
 }
 
@@ -359,7 +423,7 @@
   height: 42px;
   border-radius: var(--se-radius-ml);
   background: var(--se-hairline);
-  color: rgba(230, 232, 235, .85);
+  color: color-mix(in srgb, var(--se-text) 85%, transparent);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-stat-icon svg {
@@ -407,7 +471,7 @@
   margin-top: var(--se-space-3);
   padding: var(--se-space-3) var(--se-space-4);
   border-radius: var(--se-radius-lg);
-  background: var(--dl-glass);
+  background: var(--dl-card);
   box-shadow: var(--dl-ring);
 }
 
@@ -419,10 +483,13 @@
   color: var(--se-white-70);
 }
 
+/* "SPEED", as the section headings ("UP NEXT · 7") and Home's panel headings */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-graph-title {
   flex: 1;
-  font: 700 var(--se-fs-base)/1 var(--se-font), sans-serif;
-  color: var(--se-text-strong);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  color: var(--se-text-dim);
 }
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-key {
@@ -444,7 +511,7 @@
 
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) .se-dlh-plot {
   position: relative;
-  height: 130px;
+  height: 100px;
   color: var(--se-accent);
 }
 
@@ -600,17 +667,15 @@
 }
 
 /*
- * Nothing downloading (no art): one card with an empty state (icon, Steam's message) at its
- * top and the idle stats strip and graph under it
+ * Nothing downloading (no art): one card with an empty state (icon, Steam's message)
  */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto auto auto;
   column-gap: 0;
   height: auto !important;
   margin-top: var(--se-space-3);
-  padding: 0 var(--se-space-4) var(--se-space-4) !important;
+  padding: 0 var(--se-space-4) !important;
   box-sizing: border-box;
   border-radius: var(--se-radius-lg);
   background: var(--dl-glass);
@@ -643,18 +708,18 @@
   color: var(--se-text-dim);
 }
 
-/* A download glyph in a disc; the text under it (each its own row of the grid) */
+/* A download glyph in a rounded square; the text under it (each its own row of the grid) */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 > ._1nCT-M7nZcoNzedbVzbXha::before {
   content: '';
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--se-radius-lg);
   grid-area: 1 / 1;
   background: var(--se-surface-2);
   box-shadow: var(--se-edge);
 }
 
-/* Its glyph: a mask in the muted text tone, stacked on the disc (the same grid cell) */
+/* Its glyph: the title bar's duotone download in the muted text tone, stacked on the tile (the same grid cell) */
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 > ._1nCT-M7nZcoNzedbVzbXha::after {
   content: '';
   grid-area: 1 / 1;
@@ -662,46 +727,12 @@
   width: 26px;
   height: 26px;
   background: var(--se-text-muted);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: var(--se-icon-downloads) center / contain no-repeat;
+  mask: var(--se-icon-downloads) center / contain no-repeat;
 }
 
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 ._26UBk-6weCeV-VClfXNWJZ {
-  grid-row: 2;
-  display: flex !important;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: var(--se-space-1);
-  margin: 0;
-  padding: var(--se-space-3) var(--se-space-4);
-  min-width: 0 !important;
-  background: var(--se-black-20);
-  box-shadow: inset 1px 0 0 var(--se-hairline);
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 ._26UBk-6weCeV-VClfXNWJZ:nth-child(1) {
-  border-radius: var(--se-radius-md) 0 0 var(--se-radius-md);
-  box-shadow: none;
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 ._26UBk-6weCeV-VClfXNWJZ:nth-child(3) {
-  border-radius: 0 var(--se-radius-md) var(--se-radius-md) 0;
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 ._26UBk-6weCeV-VClfXNWJZ ._1iulCOMUxV6sBbqoKo_yXw {
-  color: var(--se-text-faint) !important;
-}
-
-._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 ._26UBk-6weCeV-VClfXNWJZ .eXF8xL2LUtzeWMbK-FSRz {
-  color: var(--se-text-muted) !important;
-}
-
+/* Idle: no speed stats or graph (a transfer's hero shows its own) */
+._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 ._26UBk-6weCeV-VClfXNWJZ,
 ._1bq4x9pa4-9RLY-dXWUZTp:not(.fqntpaymdveMMSFkyHYNz) ._373v1eWNyaPKhgnea9FZSt ._1zv2D9H37p5yuOJNsCemS3 ._3GBFL10vEfhI28U95WaqMj {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  margin: var(--se-space-2) 0 0 !important;
-  height: 120px !important;
-  border-radius: var(--se-radius-md);
-  overflow: hidden;
-  background: var(--se-black-20);
+  display: none !important;
 }

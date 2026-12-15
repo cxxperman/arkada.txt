@@ -11,13 +11,13 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="page"] > [data-se-wl="bar"] {
   grid-column: 1;
   grid-row: 2 / span 6;
   position: sticky;
-  top: calc(var(--se-nav-h) + var(--se-space-5));
+  top: calc(var(--se-nav-h) + var(--se-nav-gap) + var(--se-space-5));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--se-space-4);
   height: auto;
-  max-height: calc(100vh - var(--se-nav-h) - 2 * var(--se-space-5));
+  max-height: calc(100vh - var(--se-nav-h) - var(--se-nav-gap) - 2 * var(--se-space-5));
   padding: var(--se-space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -43,12 +43,15 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="search"] {
  */
 /* !important: the panel is a closed popover="manual", which the browser's own popover rule
    hides */
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="tools"], [data-se-wl="options"], [data-se-wl="options"] > form) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="tools"]:not(se-none),
+html.se-store-wishlist:not(#se-none) [data-se-wl="options"]:not(se-none),
+html.se-store-wishlist:not(#se-none) [data-se-wl="options"] > form {
   display: contents !important;
 }
 
 /* Their own buttons: the column replaces Options, the header's Share replaces Steam's. */
-html.se-store-wishlist:not(#se-none) :is([data-se-wl="options-btn"], [data-se-wl="share"]) {
+html.se-store-wishlist:not(#se-none) [data-se-wl="options-btn"],
+html.se-store-wishlist:not(#se-none) [data-se-wl="share"] {
   display: none;
 }
 
@@ -139,12 +142,17 @@ html.se-store-wishlist:not(#se-none) :is([data-se-wl-opt="view"], [data-se-wl-op
 }
 
 /* The mockup's chip row: 10px sides, 6px apart, so Platform's three fit one line. */
-html.se-store-wishlist:not(#se-none) :is([data-se-wl-opt="discount"], [data-se-wl-opt="type"], [data-se-wl-opt="platform"], [data-se-wl-opt="deck"], [data-se-wl-opt="exclude"], [data-se-wl-opt="demo"]) {
-  column-gap: var(--se-wl-6);
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="discount"],
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="type"],
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="platform"],
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="deck"],
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="exclude"],
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="demo"] {
+  column-gap: var(--se-space-2);
 }
 
 html.se-store-wishlist:not(#se-none) :is([data-se-wl-opt="discount"], [data-se-wl-opt="type"], [data-se-wl-opt="platform"], [data-se-wl-opt="deck"], [data-se-wl-opt="exclude"], [data-se-wl-opt="demo"]) > label {
-  padding: 0 var(--se-wl-10);
+  padding: 0 var(--se-space-3);
 }
 
 html.se-store-wishlist:not(#se-none) :is([data-se-wl-opt="view"], [data-se-wl-opt="discount"], [data-se-wl-opt="type"], [data-se-wl-opt="platform"], [data-se-wl-opt="deck"], [data-se-wl-opt="exclude"], [data-se-wl-opt="demo"]) > label > input {
@@ -159,6 +167,9 @@ html.se-store-wishlist:not(#se-none) :is([data-se-wl-opt="view"], [data-se-wl-op
 
 html.se-store-wishlist:not(#se-none) :is([data-se-wl-opt="view"], [data-se-wl-opt="discount"], [data-se-wl-opt="type"], [data-se-wl-opt="platform"], [data-se-wl-opt="deck"], [data-se-wl-opt="exclude"], [data-se-wl-opt="demo"]) > label:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -214,6 +225,9 @@ html.se-store-wishlist:not(#se-none) [data-se-wl-opt="view"]:has(> [data-se-wl="
 
 html.se-store-wishlist:not(#se-none) [data-se-wl-opt="view"] > label:has(> input:checked) {
   background: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
@@ -250,12 +264,12 @@ html.se-store-wishlist:not(#se-none) [data-se-wl-opt="price"]::after {
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl-opt="price"]::before {
-  content: "Free";
+  content: var(--se-t-free, "Free");
   flex: 1;
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl-opt="price"]::after {
-  content: "Any";
+  content: var(--se-t-any, "Any");
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl-opt="price"] > input {
@@ -327,11 +341,6 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="sort"][aria-expanded="true"] {
   box-shadow: var(--se-field-edge-focus);
 }
 
-html.se-store-wishlist:not(#se-none) [data-se-wl="sort"]:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: 0;
-}
-
 html.se-store-wishlist:not(#se-none) [data-se-wl="sort-value"] {
   font: var(--se-type-control);
   overflow: hidden;
@@ -393,8 +402,10 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="menu"] > button {
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="menu"] > button:is(:hover, :focus-visible) {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
-  outline: 0;
 }
 
 /* The order in force (page.js marks it from the field's text): tinted, with a tick. */
@@ -433,10 +444,10 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-count"] {
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  min-width: var(--se-wl-20);
-  height: var(--se-wl-20);
-  margin-inline-start: calc(var(--se-wl-6) - var(--se-space-2)); /* 6px from "Filters" */
-  padding: 0 var(--se-wl-7);
+  min-width: 20px;
+  height: 20px;
+  margin-inline-start: calc(-1 * var(--se-space-half)); /* 6px from "Filters" (its 8px gap) */
+  padding: 0 var(--se-space-2);
   border-radius: var(--se-radius-sm);
   background: var(--se-chip-bg-on);
   box-shadow: var(--se-chip-edge-on);
@@ -463,12 +474,10 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-reset"] {
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-reset"]:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-accent-hover);
-}
-
-html.se-store-wishlist:not(#se-none) [data-se-wl="own-reset"]:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: 0;
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-reset"]:disabled {
@@ -494,7 +503,10 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-reset"]:disabled {
  * text goes (font-size: 0) and the theme's is drawn after it. Steam's input names and values
  * are stable; their words are English like the rest of the theme.
  */
-html.se-store-wishlist:not(#se-none) :is([data-se-wl-opt="discount"] > label, [data-se-wl-opt="demo"] > label, [data-se-wl-opt="deck"] > h3, [data-se-wl-opt="exclude"] > h3) {
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="discount"] > label,
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="demo"] > label,
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="deck"] > h3,
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="exclude"] > h3 {
   font-size: 0;
 }
 
@@ -506,13 +518,13 @@ html.se-store-wishlist:not(#se-none) :is([data-se-wl-opt="deck"], [data-se-wl-op
   font: var(--se-label-font);
 }
 
-html.se-store-wishlist:not(#se-none) [data-se-wl-opt="discount"] > label:has(> input[value=""])::after { content: "All"; }
-html.se-store-wishlist:not(#se-none) [data-se-wl-opt="discount"] > label:has(> input[value="any"])::after { content: "On sale"; }
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="discount"] > label:has(> input[value=""])::after { content: var(--se-t-all, "All"); }
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="discount"] > label:has(> input[value="any"])::after { content: var(--se-t-on-sale, "On sale"); }
 html.se-store-wishlist:not(#se-none) [data-se-wl-opt="discount"] > label:has(> input[value="50"])::after { content: "50%+"; }
 html.se-store-wishlist:not(#se-none) [data-se-wl-opt="discount"] > label:has(> input[value="75"])::after { content: "75%+"; }
-html.se-store-wishlist:not(#se-none) [data-se-wl-opt="demo"] > label::after { content: "Has a demo"; }
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="demo"] > label::after { content: var(--se-t-has-a-demo, "Has a demo"); }
 html.se-store-wishlist:not(#se-none) [data-se-wl-opt="deck"] > h3::after { content: "Steam Deck"; }
-html.se-store-wishlist:not(#se-none) [data-se-wl-opt="exclude"] > h3::after { content: "Hide"; }
+html.se-store-wishlist:not(#se-none) [data-se-wl-opt="exclude"] > h3::after { content: var(--se-t-hide, "Hide"); }
 
 /* ---------- Tags (page.js, from the wishlist's store data) ---------- */
 
@@ -540,9 +552,9 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag-field"] {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: var(--se-wl-10);
+  gap: var(--se-space-3);
   height: var(--se-hit);
-  padding: 0 var(--se-wl-10);
+  padding: 0 var(--se-space-3);
   border-radius: var(--se-radius-control);
   background: var(--se-field-bg);
   box-shadow: var(--se-field-edge);
@@ -601,7 +613,7 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag-list"] {
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag-list"]:empty::before {
-  content: "No tags match";
+  content: var(--se-t-no-tags-match, "No tags match");
   color: var(--se-text-faint);
   font: var(--se-type-small);
 }
@@ -627,6 +639,9 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag"] {
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag"]:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-white);
 }
 
@@ -634,11 +649,6 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag"][aria-pressed="true"]
   background: var(--se-chip-bg-on);
   box-shadow: var(--se-chip-edge-on);
   color: var(--se-text-strong);
-}
-
-html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag"]:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: var(--se-focus-offset);
 }
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag-count"] {
@@ -661,12 +671,10 @@ html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag-more"] {
 
 html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag-more"]:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-accent-hover);
-}
-
-html.se-store-wishlist:not(#se-none) [data-se-wl="own-tag-more"]:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: 0;
 }
 
 html.se-store-wishlist:not(#se-none) :is([data-se-wl="own-tag-more"], [data-se-wl="own-tag-field"], [data-se-wl="own-tag-list"], [data-se-wl="own-tag-error"])[hidden] {

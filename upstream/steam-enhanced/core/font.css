@@ -3,13 +3,13 @@
  * so every weight is real rather than synthesised and works offline:
  *   SN Pro  (wght 200-900, SNPro-OFL.txt) — the default
  *   Xmind   (wght 100-900, Xmind-OFL.txt)
- * The face in use is --se-font (core/tokens.css), picked by the "Font" setting (skin.json
- * Conditions, options/appearance/). The fallback below is the default, for web views at first
+ * The face in use is --se-font (core/tokens.css), picked by the "Font" setting
+ * (client/shared/settings/settings.js, options/appearance/). The fallback below is the default, for web views at first
  * paint, before tokens.css has loaded.
  *
  * Loaded in every client window (client/loader.js) and, through skin.json "Steam-WebKit", in
  * every Store and Community web view, including pages the theme doesn't otherwise restyle.
- * Code-like text opts out with its own !important.
+ * Code-like text opts out with its own !important (its children inherit it).
  */
 @font-face {
   font-family: "SN Pro";
@@ -27,6 +27,15 @@
   font-display: swap;
 }
 
-* {
+/*
+ * Set once on the root and inherited by every element, Steam's own font rules beaten by the
+ * !important: a var() in every element's rule kept each from Chromium's matched-properties cache,
+ * every style pass computing every element afresh
+ */
+:root {
   font-family: var(--se-font, "SN Pro", "Motiva Sans", Arial, sans-serif) !important;
+}
+
+* {
+  font-family: inherit !important;
 }

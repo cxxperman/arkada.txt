@@ -103,11 +103,13 @@ html.se-store:not(#se-none) .K2PjXmYWvSg- ._-7gyAR9oUx4- {
   padding: 0;
 }
 
-/* !important: another rule in this file sets color, font-size, line-height with !important */
+/* The whole short description (Steam caps it at 300 characters: some six lines in this column;
+   4 cut most off with room to spare below), clamped only as a guard.
+   !important: another rule in this file sets color, font-size, line-height with !important */
 html.se-store:not(#se-none) .K2PjXmYWvSg- .StoreSaleWidgetShortDesc {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 7;
   overflow: hidden;
   color: var(--se-text-dim) !important;
   font-size: var(--se-fs-base) !important;
@@ -126,14 +128,17 @@ html.se-store:not(#se-none) .SaleOuterContainer .WidgetTagTitle {
   letter-spacing: .07em;
 }
 
-/* !important: max-height can come inline from Steam's markup or scripts */
+/* Two whole rows of the shared chips (Steam's 54px sliced the second through the theme's taller
+   chips).
+   !important: max-height can come inline from Steam's markup or scripts */
 html.se-store:not(#se-none) .SaleOuterContainer .TagBox {
   gap: var(--se-space-2);
-  max-height: 54px !important;
+  max-height: calc(2 * var(--se-chip-h) + var(--se-space-2)) !important;
 }
 
 /* Release / developer / publisher: faint labels, values in the text colour. */
-html.se-store:not(#se-none) .K2PjXmYWvSg- .R9ivMzB3Gic- :is(.W9-byrNtR9Q-, .llT8dhJgnqw-) {
+html.se-store:not(#se-none) .K2PjXmYWvSg- .R9ivMzB3Gic- .W9-byrNtR9Q-,
+html.se-store:not(#se-none) .K2PjXmYWvSg- .R9ivMzB3Gic- .llT8dhJgnqw- {
   color: var(--se-text-faint);
   line-height: 22px;
 }
@@ -161,7 +166,8 @@ html.se-store:not(#se-none) .K2PjXmYWvSg- .kxs4VtommH4- {
 }
 
 /*
- * DLC widgets in "DLC for you" (saletags.css ._8Wp5WbqAbJA-.UYfcYZDtfbs-: capsule left, a grid
+ * DLC widgets in "DLC for you", and the game browser's list view: the same row
+ * (saletags.css ._8Wp5WbqAbJA-.UYfcYZDtfbs-: capsule left, a grid
  * of title / tags / date / reviews / description / price right, over a blurred copy of the
  * art): rounded theme rows on the block's surface, the art clipped to the left end.
  */
@@ -204,11 +210,50 @@ html.se-store:not(#se-none) .UYfcYZDtfbs- .raYV6Y-MQ7I- {
   display: none !important;
 }
 
-/* !important: padding can come inline from Steam's markup or scripts */
+/*
+ * The text side in reading order (Steam's areas set the description in a far column and the
+ * price mid-row, a gap between):
+ *
+ *   Title                                   (the wishlist star in the corner)
+ *   [tags ...]
+ *   Description, the row's width
+ *   DEC 6, 2026                                  [price]
+ *
+ * !important: padding can come inline from Steam's markup or scripts
+ */
 html.se-store:not(#se-none) .UYfcYZDtfbs- .-Rv33oXsbT0- {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  grid-template-areas: "title title" "tags tags" "desc desc" "date price";
   align-content: start;
-  row-gap: var(--se-space-2);
+  gap: var(--se-space-2) var(--se-space-4);
   padding: var(--se-space-4) var(--se-space-5) !important;
+}
+
+html.se-store:not(#se-none) .UYfcYZDtfbs- .-Rv33oXsbT0- > .ncKEDk26SHQ- {
+  grid-area: title;
+}
+
+html.se-store:not(#se-none) .UYfcYZDtfbs- .-Rv33oXsbT0- > .V7rq-SSC9xQ- {
+  grid-area: tags;
+}
+
+html.se-store:not(#se-none) .UYfcYZDtfbs- .-Rv33oXsbT0- > .StoreSaleWidgetShortDesc {
+  grid-area: desc;
+}
+
+html.se-store:not(#se-none) .UYfcYZDtfbs- .-Rv33oXsbT0- > .sgCiKk3DUeg- {
+  grid-area: date;
+  align-self: center;
+}
+
+html.se-store:not(#se-none) .UYfcYZDtfbs- .-Rv33oXsbT0- > .OClIuwfiMKQ- {
+  grid-area: price;
+}
+
+/* Steam's empty review slot (.BZ9dZKOmXqE-) where a game has none */
+html.se-store:not(#se-none) .UYfcYZDtfbs- .-Rv33oXsbT0- > .BZ9dZKOmXqE-:empty {
+  display: none;
 }
 
 /* !important: display can come inline from Steam's markup or scripts */
@@ -227,12 +272,14 @@ html.se-store:not(#se-none) .UYfcYZDtfbs- .StoreSaleWidgetTitle {
   text-decoration: none;
 }
 
+/* One row of the shared chips (Steam's 24px cut their foot) */
 html.se-store:not(#se-none) .UYfcYZDtfbs- .V7rq-SSC9xQ- {
   display: flex;
   flex-wrap: wrap;
   gap: var(--se-space-2);
-  height: 24px;
+  height: var(--se-chip-h);
   margin: 0;
+  overflow: hidden;
 }
 
 html.se-store:not(#se-none) .UYfcYZDtfbs- .A8oyzoRvWQ8- {
@@ -285,7 +332,9 @@ html.se-store:not(#se-none) .-hv44tztogk- .LqxuK0WbfSg- {
   text-transform: none;
 }
 
-html.se-store:not(#se-none) .-hv44tztogk- :is(.oY5r-Odsz8g-, .FnGZEAq6WGU-, .aX52PmtYxbo-) {
+html.se-store:not(#se-none) .-hv44tztogk- .oY5r-Odsz8g-,
+html.se-store:not(#se-none) .-hv44tztogk- .FnGZEAq6WGU-,
+html.se-store:not(#se-none) .-hv44tztogk- .aX52PmtYxbo- {
   margin: var(--se-space-half) var(--se-space-2) var(--se-space-2);
   padding: 0;
   color: var(--se-text-faint);
@@ -366,6 +415,9 @@ html.se-store:not(#se-none) .-hv44tztogk- .A2HZ4hMXGp4- {
 
 html.se-store:not(#se-none) .-hv44tztogk- .A2HZ4hMXGp4-:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* !important: padding can come inline from Steam's markup or scripts */
@@ -391,7 +443,9 @@ html.se-store:not(#se-none) .-hv44tztogk- .A2HZ4hMXGp4- svg {
 }
 
 /* Options: rounded rows, count on the right. */
-html.se-store:not(#se-none) .-hv44tztogk- :is(.-Ege6f1Yptk-, .VXdc59plnX8-, .WBkoWSO5LiA-) {
+html.se-store:not(#se-none) .-hv44tztogk- .-Ege6f1Yptk-,
+html.se-store:not(#se-none) .-hv44tztogk- .VXdc59plnX8-,
+html.se-store:not(#se-none) .-hv44tztogk- .WBkoWSO5LiA- {
   align-items: center;
   gap: var(--se-space-2);
   padding: 0 var(--se-space-2) 0 var(--se-space-4);
@@ -400,8 +454,12 @@ html.se-store:not(#se-none) .-hv44tztogk- :is(.-Ege6f1Yptk-, .VXdc59plnX8-, .WBk
   transition: background-color var(--se-dur);
 }
 
-html.se-store:not(#se-none) .-hv44tztogk- :is(.-Ege6f1Yptk-, .VXdc59plnX8-):hover {
+html.se-store:not(#se-none) .-hv44tztogk- .-Ege6f1Yptk-:hover,
+html.se-store:not(#se-none) .-hv44tztogk- .VXdc59plnX8-:hover {
   background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
 }
 
 /* !important: another rule in this file sets color with !important */
@@ -496,13 +554,17 @@ html.se-store:not(#se-none) .K2PjXmYWvSg- .VGzHGCF3I5o- .fNtXEMzHz58- {
 }
 
 /* !important: height, width can come inline from Steam's markup or scripts */
-html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .aCttqIa8NC4- :is(img, svg) {
+html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .aCttqIa8NC4- img,
+html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .aCttqIa8NC4- svg,
+html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .h4I2XLB3R1g- img,
+html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .h4I2XLB3R1g- svg {
   width: 16px !important;
   height: 16px !important;
   fill: var(--se-text-faint);
   color: var(--se-text-faint);
 }
 
-html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .aCttqIa8NC4- img {
+html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .aCttqIa8NC4- img,
+html.se-store:not(#se-none) .K2PjXmYWvSg- .fNtXEMzHz58- .h4I2XLB3R1g- img {
   opacity: .55;
 }

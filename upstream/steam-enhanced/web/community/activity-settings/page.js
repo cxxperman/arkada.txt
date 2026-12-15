@@ -18,7 +18,7 @@
 
   web.define((dom) => {
     const $ = dom.scope();
-    const { el, setText } = dom;
+    const { el, setText, t } = dom;
 
     /* ---------- Whole-row toggles ---------- */
 
@@ -58,7 +58,7 @@
       for (const [group, chip] of counts) {
         const inputs = [...group.querySelectorAll(SWITCH)];
         const on = inputs.filter((input) => input.checked).length;
-        setText(chip, `${on} of ${inputs.length} on`);
+        setText(chip, t("{on} of {total} on", { on, total: inputs.length }));
       }
     };
 

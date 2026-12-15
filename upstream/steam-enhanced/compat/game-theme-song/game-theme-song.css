@@ -1,0 +1,518 @@
+/*
+ * Game Theme Song (github.com/BambooFury/Game-Theme-Song)
+ *
+ *   1. The game page: its music note button in the play bar (a tile like the others, its icon
+ *      named by client/game-page/play-bar.js), and what it does to the banner.
+ *   2. Its window (titled "Game Theme Song"), its parts named by game-theme-song.js.
+ *
+ * !important in section 2 beats the plugin's inline styles, and the theme's own !important on
+ * Steam's dialog controls (client/dialogs/dialogs.css) where a control differs here. The plugin's
+ * stylesheet (.gts-row-actions, .gts-tab-count) never reaches its window: it stays in Steam's
+ * shared page, so their layout is here.
+ */
+
+/* ---------- 1. Game page ---------- */
+
+/* AppButtonsContainer > MenuButtonContainer: after Manage (layout.css puts both second) */
+.lO1IF132jJ1gc9yz2HYvV > ._3oddBTkj_FjknCgBnPqcmQ:has([data-se-icon="music"]) {
+  order: 3;
+}
+
+._1EAxK56o5a9Nieu5HYkJ4k [data-se-icon="music"] {
+  --se-btn-icon: var(--se-icon-music);
+}
+
+/*
+ * The plugin adds a "now playing" line it never fills to the banner (TopCapsule) and positions the
+ * banner for it, which wakes Steam's z-index: -1000 there. !important: its inline position.
+ */
+.NZMJ6g2iVnFsOOp-lDmIP:has(> .gts-now-playing:empty) {
+  position: static !important;
+}
+
+.gts-now-playing:empty {
+  display: none;
+}
+
+/* ---------- 2. The window ---------- */
+
+html[data-se-gts] .DialogContent:not(#se-none) {
+  padding: 0 var(--se-space-5) var(--se-space-5);
+  background: var(--se-bg);
+}
+
+html[data-se-gts] .DialogContent_InnerWidth {
+  overflow: hidden; /* each page scrolls its own list */
+}
+
+[data-se-gts-root] {
+  color: var(--se-text-dim);
+}
+
+/* Steam's title bar lies over the top 64 px and takes the clicks there: the window's name goes there */
+[data-se-gts-root]::before {
+  content: 'Game Theme Song';
+  box-sizing: border-box;
+  flex: none;
+  height: 64px;
+  padding-top: var(--se-space-5);
+  color: var(--se-text);
+  font: 700 var(--se-fs-2xl) / 1.2 var(--se-font);
+}
+
+/* Tabs: the segmented control (segmented.css) over Steam's dialog buttons */
+[data-se-gts-part="tabs"] {
+  flex-wrap: wrap;
+  align-self: flex-start;
+  margin-bottom: var(--se-space-4);
+  padding: var(--se-space-half) !important;
+  gap: var(--se-space-half) !important;
+}
+
+[data-se-gts-part="tabs"] > button.DialogButton:not(#se-none) {
+  width: auto;
+  min-width: 0;
+  height: var(--se-control-h-sm);
+  min-height: 0;
+  padding: 0 var(--se-space-3) !important;
+  gap: var(--se-space-1) !important;
+  background: none !important;
+  color: var(--se-text-muted) !important;
+  font: 600 var(--se-fs-base) / 1 var(--se-font) !important;
+  opacity: 1 !important;
+}
+
+[data-se-gts-part="tabs"] > button.DialogButton:not(#se-none):hover:enabled {
+  background: var(--se-hairline) !important;
+  color: var(--se-text-strong) !important;
+}
+
+[data-se-gts-part="tabs"] > button.DialogButton[aria-pressed="true"]:not(#se-none):enabled {
+  background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text-strong) !important;
+}
+
+/* How many songs: the count in a segment, and beside Custom Music's heading */
+[data-se-gts-root] .gts-tab-count {
+  color: var(--se-text-faint);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A narrow window (520 px at its smallest): the words alone */
+@media (max-width: 600px) {
+  [data-se-gts-part="tabs"] > button > svg {
+    display: none;
+  }
+}
+
+/* Icons: the theme's in place of Material's, drawn as a mask on the plugin's own <svg> */
+[data-se-gts-icon] {
+  flex: none;
+  width: var(--se-icon-sm);
+  height: var(--se-icon-sm);
+  background: currentColor;
+  -webkit-mask: var(--se-gts-icon) center / contain no-repeat;
+  mask: var(--se-gts-icon) center / contain no-repeat;
+}
+
+[data-se-gts-icon] > * {
+  display: none;
+}
+
+[data-se-gts-icon="music"] { --se-gts-icon: var(--se-icon-music); }
+[data-se-gts-icon="settings"] { --se-gts-icon: var(--se-icon-settings); }
+[data-se-gts-icon="install"] { --se-gts-icon: var(--se-icon-install); }
+[data-se-gts-icon="library"] { --se-gts-icon: var(--se-icon-library); }
+[data-se-gts-icon="refresh"] { --se-gts-icon: var(--se-icon-refresh); }
+[data-se-gts-icon="stop"] { --se-gts-icon: var(--se-icon-stop); }
+[data-se-gts-icon="check-circle"] { --se-gts-icon: var(--se-icon-check-circle); }
+[data-se-gts-icon="search"] { --se-gts-icon: var(--se-icon-search); }
+[data-se-gts-icon="folder"] { --se-gts-icon: var(--se-icon-folder); }
+[data-se-gts-icon="trash"] { --se-gts-icon: var(--se-icon-trash); }
+
+/* ===== Pages ===== */
+
+[data-se-gts-page] {
+  padding: 0 !important;
+}
+
+/* Steam's buttons take the row's width, and 120 px at least in a confirm dialog (library.css) */
+[data-se-gts-page] button.DialogButton:not(#se-none) {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--se-space-3) !important;
+}
+
+[data-se-gts-page] .DialogHeader:not(#se-none) {
+  margin: 0;
+  padding: 0;
+  font: 700 var(--se-fs-xl) / 1.3 var(--se-font) !important;
+}
+
+[data-se-gts-page] .DialogBodyText:not(#se-none) {
+  margin: 0;
+  color: var(--se-text-muted) !important;
+  font: 500 var(--se-fs-base) / 1.5 var(--se-font) !important;
+  overflow-wrap: anywhere;
+}
+
+/* A page with nothing in it: a tile, a title and a line */
+[data-se-gts-part="empty"] {
+  gap: var(--se-space-1) !important;
+}
+
+[data-se-gts-part="empty"] > :first-child {
+  width: 48px !important;
+  height: 48px !important;
+  margin-bottom: var(--se-space-1);
+  border: 0 !important;
+  border-radius: var(--se-radius-ml) !important;
+  background: var(--se-surface-2) !important;
+}
+
+[data-se-gts-part="empty"] svg {
+  width: 24px;
+  height: 24px;
+  color: var(--se-text-dim) !important;
+  opacity: 1 !important;
+}
+
+[data-se-gts-part="empty"] > :nth-child(2) {
+  color: var(--se-text) !important;
+  font: 600 var(--se-fs-lg) / 1.4 var(--se-font) !important;
+}
+
+[data-se-gts-part="empty"] > :nth-child(3) {
+  color: var(--se-text-muted) !important;
+  font: 500 var(--se-fs-base) / 1.5 var(--se-font) !important;
+}
+
+[data-se-gts-part="error"] {
+  color: var(--se-danger-text) !important;
+  font: 500 var(--se-fs-base) / 1.5 var(--se-font) !important;
+}
+
+/* A search field (its label is the placeholder, game-theme-song.js) */
+[data-se-gts-part="search"]:not(#se-none) {
+  position: relative;
+  flex: none;
+  margin: 0;
+}
+
+[data-se-gts-part="search"] .DialogLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+[data-se-gts-part="search"]::before {
+  content: '';
+  position: absolute;
+  z-index: var(--se-z-raised);
+  top: calc((var(--se-search-h) - var(--se-search-icon-size)) / 2);
+  inset-inline-start: var(--se-search-pad);
+  width: var(--se-search-icon-size);
+  height: var(--se-search-icon-size);
+  background: var(--se-search-icon-color);
+  -webkit-mask: var(--se-icon-search) center / contain no-repeat;
+  mask: var(--se-icon-search) center / contain no-repeat;
+  pointer-events: none;
+}
+
+[data-se-gts-part="search"] .DialogTextInputBase:not(.se-none):not(#se-none) {
+  height: var(--se-search-h);
+  padding-inline: calc(var(--se-search-pad) + var(--se-search-icon-size) + var(--se-search-gap)) var(--se-search-pad) !important;
+  border-radius: var(--se-search-radius) !important;
+  background: var(--se-search-bg) !important;
+  color: var(--se-search-text) !important;
+  font: var(--se-search-font) !important;
+}
+
+/* ===== Now Playing: the game, what plays and its buttons in one card ===== */
+
+[data-se-gts-page="now"]:has(> .DialogBody) {
+  flex: none !important;
+  padding: var(--se-space-5) !important;
+  border-radius: var(--se-radius-lg);
+  background: var(--se-surface);
+  box-shadow: var(--se-edge);
+}
+
+[data-se-gts-page="now"] .DialogHeader svg {
+  width: var(--se-icon-lg);
+  height: var(--se-icon-lg);
+  color: var(--se-accent);
+}
+
+[data-se-gts-page="now"] > .DialogBody {
+  overflow: visible;
+  padding: 0;
+  margin-top: var(--se-space-1);
+}
+
+[data-se-gts-part="bar"] {
+  margin: var(--se-space-4) 0 var(--se-space-1) !important;
+  border-radius: var(--se-radius-pill) !important;
+  background: var(--se-selected) !important;
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  overflow: hidden;
+}
+
+/* The plugin moves it by its width, every half second */
+[data-se-gts-part="bar"] > div {
+  border-radius: inherit !important;
+  background: var(--se-accent) !important;
+}
+
+[data-se-gts-part="bar"] + .DialogBodyText {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-se-gts-part="actions"] {
+  margin-top: var(--se-space-4) !important;
+}
+
+/* "Song saved" */
+[data-se-gts-part="actions"] > span {
+  margin-inline-end: var(--se-space-2);
+  color: var(--se-running) !important;
+}
+
+[data-se-gts-page] button.DialogButton[data-se-gts-part="primary"]:not(#se-none) {
+  background: var(--se-accent) !important;
+  color: var(--se-bg-ink) !important;
+}
+
+[data-se-gts-page] button.DialogButton[data-se-gts-part="primary"]:not(#se-none):hover:enabled {
+  background: var(--se-accent-hover) !important;
+}
+
+/* ===== Rows: Settings, Downloaded and Custom Music ===== */
+
+[data-se-gts-page="settings"] {
+  gap: 0 !important;
+}
+
+/* Field: a row of one card, a hairline between two */
+[data-se-gts-page] .eKmEXJCm_lgme24Fp_HWt:not(#se-none) {
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: var(--se-space-3) var(--se-space-4);
+  border-radius: 0;
+  background: var(--se-surface);
+  animation: none;
+}
+
+[data-se-gts-page] .eKmEXJCm_lgme24Fp_HWt:not(#se-none):first-child {
+  border-top-left-radius: var(--se-radius-lg);
+  border-top-right-radius: var(--se-radius-lg);
+}
+
+[data-se-gts-page] .eKmEXJCm_lgme24Fp_HWt:not(#se-none):not(:has(+ .eKmEXJCm_lgme24Fp_HWt)) {
+  border-bottom-left-radius: var(--se-radius-lg);
+  border-bottom-right-radius: var(--se-radius-lg);
+}
+
+[data-se-gts-page] .eKmEXJCm_lgme24Fp_HWt:not(#se-none) + .eKmEXJCm_lgme24Fp_HWt {
+  border-top: 1px solid var(--se-hairline);
+}
+
+/* Steam's separator */
+[data-se-gts-page] .eKmEXJCm_lgme24Fp_HWt:not(#se-none)::after {
+  display: none;
+}
+
+/* FieldLabel */
+[data-se-gts-page] ._3jMlJm4PQCA8SfNlUR99Fo:not(#se-none) {
+  align-items: center;
+  color: var(--se-text);
+  font: 600 var(--se-fs-md) / 19px var(--se-font);
+}
+
+/* FieldDescription */
+[data-se-gts-page] ._1W1to_azoBRG95oNAFpf9Q:not(#se-none) {
+  margin-top: var(--se-space-half);
+  color: var(--se-text-muted);
+  font: 500 var(--se-fs-base) / 1.4 var(--se-font);
+  overflow-wrap: anywhere;
+}
+
+/* A game's icon */
+[data-se-gts-page="custom"] ._2DM37juowId1V_DScp3l4 img {
+  border-radius: var(--se-radius-sm) !important;
+}
+
+/* Sliders, as in Settings (client/settings/dialog/controls.css) */
+[data-se-gts-page] .SliderTrack:not(#se-none) {
+  height: 4px;
+  border-radius: var(--se-radius-xs);
+  background-color: var(--se-selected);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  --left-track-color: var(--se-accent);
+}
+
+/* SliderHandle, in both of Steam's slider modules: a 24 px handle centred on the track again at 16 */
+[data-se-gts-page] ._2tYbweNgKYhawAUtGhUcMC:not(#se-none),
+[data-se-gts-page] ._11PBfip2UlKlY3vWSz8PA4:not(#se-none) {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 0;
+  background: var(--se-text);
+  box-shadow: 0 1px 4px var(--se-black-50);
+  transform: translate(-4px, 4px);
+}
+
+/* DescriptionValue: a slider's value at the label's end */
+[data-se-gts-page] ._32UKkQuhmS8Wq50hS4B1-m:not(#se-none),
+[data-se-gts-page] ._11I0_AlsB40ak50752rsuy:not(#se-none) {
+  color: var(--se-text);
+  font: 700 var(--se-fs-base) / 19px var(--se-font);
+}
+
+/* EditableValue, and FakeEditableValue, the copy Steam measures it by: the same box */
+[data-se-gts-page] ._1RCQr6jUIflhTYf-OyG0cJ:not(#se-none),
+[data-se-gts-page] ._3aMlipGagTx2AjSsMP_yZj:not(#se-none),
+[data-se-gts-page] ._2tt9uBUyXzUVCn5TavZfrc:not(#se-none),
+[data-se-gts-page] ._1iWWSmS4pDD1vKNDTkghbh:not(#se-none) {
+  border-radius: var(--se-radius-sm);
+  background: var(--se-field);
+  box-shadow: var(--se-edge);
+  color: var(--se-text);
+  font: 600 var(--se-fs-base) / 20px var(--se-font);
+}
+
+[data-se-gts-page] ._1RCQr6jUIflhTYf-OyG0cJ:not(#se-none):focus,
+[data-se-gts-page] ._3aMlipGagTx2AjSsMP_yZj:not(#se-none):focus {
+  box-shadow: var(--se-search-edge-focus);
+}
+
+/* Default song, Collection backup: a card each, the buttons at its end */
+[data-se-gts-part="block"] {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--se-space-4);
+  align-items: center;
+  margin-top: var(--se-space-3);
+  padding: var(--se-space-3) var(--se-space-4) !important;
+  border-radius: var(--se-radius-lg);
+  background: var(--se-surface);
+}
+
+[data-se-gts-part="block"] > :first-child {
+  align-self: end;
+  color: var(--se-text);
+  font: 600 var(--se-fs-md) / 19px var(--se-font) !important;
+}
+
+[data-se-gts-part="block"] > :nth-child(2) {
+  grid-column: 1;
+  align-self: start;
+  margin-top: var(--se-space-half);
+  color: var(--se-text-muted) !important;
+  font: 500 var(--se-fs-base) / 1.4 var(--se-font) !important;
+  overflow-wrap: anywhere;
+}
+
+[data-se-gts-part="block"] > :nth-child(3) {
+  grid-area: 1 / 2 / span 2;
+  margin-top: 0 !important;
+}
+
+/* ===== Downloaded ===== */
+
+[data-se-gts-page="downloaded"] > .DialogBody {
+  min-height: 0;
+  padding: 0;
+  gap: var(--se-space-3);
+  overflow: hidden;
+}
+
+/* Everything in the cache goes at once, with no question asked */
+[data-se-gts-page] button.DialogButton[data-se-gts-part="clear"]:not(#se-none) {
+  flex: none;
+  align-self: flex-start;
+  background: var(--se-danger-btn-bg) !important;
+  color: var(--se-danger-btn-fg) !important;
+}
+
+[data-se-gts-page] button.DialogButton[data-se-gts-part="clear"]:not(#se-none):hover:enabled {
+  background: var(--se-danger-btn-bg-hover) !important;
+  color: var(--se-danger-btn-fg-hover) !important;
+}
+
+/* ===== Custom Music ===== */
+
+[data-se-gts-part="head"] {
+  padding: 0 0 var(--se-space-3) !important;
+}
+
+[data-se-gts-part="head"] > :first-child > :first-child {
+  color: var(--se-text) !important;
+  font: 700 var(--se-fs-xl) / 1.3 var(--se-font) !important;
+}
+
+[data-se-gts-part="head"] > :nth-child(2) {
+  color: var(--se-text-muted) !important;
+  font: 500 var(--se-fs-base) / 1.5 var(--se-font) !important;
+}
+
+[data-se-gts-part="tools"] {
+  padding: 0 0 var(--se-space-3) !important;
+  gap: var(--se-space-2) !important;
+}
+
+[data-se-gts-part="tools"] .DialogCheckbox_Container {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  min-height: var(--se-hit);
+  margin: 0;
+  padding: 0;
+}
+
+[data-se-gts-part="tools"] .DialogToggle_Label {
+  color: var(--se-text-dim);
+  font: 500 var(--se-fs-base) / 1.4 var(--se-font);
+}
+
+[data-se-gts-page="custom"] .DialogCheckbox:not(#se-none) {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+/* A row's checkbox alone: its hit area out to --se-hit */
+.gts-row-actions .DialogCheckbox::before {
+  content: '';
+  position: absolute;
+  inset: calc((18px - var(--se-hit)) / 2);
+}
+
+.gts-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  margin-inline-start: auto;
+}
+
+/* "Showing the first 200 games…" */
+[data-se-gts-part="note"] {
+  color: var(--se-text-muted) !important;
+  font: 500 var(--se-fs-sm) / 1.4 var(--se-font) !important;
+}

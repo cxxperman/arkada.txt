@@ -1,0 +1,260 @@
+/*
+ * A live broadcast's chat (app/broadcast-chat.js), in the live viewer's column: the messages
+ * scrolling up (each a name in the accent, linking to the profile, then the text and its
+ * emoticons), the emoticon picker, the field and its send button at the foot, or a line saying
+ * why there's none.
+ */
+.se-chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.se-chat__list {
+  --se-bar: y; /* the overlay thumb only, never a horizontal one */
+
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--se-space-3);
+}
+
+.se-chat__msg,
+.se-chat__note {
+  margin: 0;
+  padding: var(--se-space-1) 0;
+  font-size: var(--se-fs-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.se-chat__msg {
+  color: var(--se-text);
+}
+
+.se-chat__name {
+  color: var(--se-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.se-chat__name:hover {
+  text-decoration: underline;
+}
+
+/* An emoticon in a message: a little taller than the line, on its middle */
+.se-chat__emoticon {
+  width: 24px;
+  height: 24px;
+  margin: -4px 1px;
+  vertical-align: middle;
+}
+
+.se-chat__note {
+  color: var(--se-text-faint);
+  font-style: italic;
+}
+
+.se-chat__note[data-tone="error"] {
+  color: var(--se-danger);
+}
+
+.se-chat__form {
+  position: relative;
+  display: flex;
+  gap: var(--se-space-2);
+  padding: var(--se-space-3);
+  box-shadow: inset 0 1px 0 var(--se-hairline);
+}
+
+.se-chat__form[data-se-busy] {
+  opacity: .6;
+}
+
+/* !important: Steam's store CSS styles every text input (its own border, background, padding) */
+.se-chat__form .se-chat__field {
+  flex: 1;
+  min-width: 0;
+  height: var(--se-field-h) !important;
+  box-sizing: border-box;
+  padding: 0 var(--se-space-3) !important;
+  border: 0 !important;
+  border-radius: var(--se-radius-control) !important;
+  background: var(--se-field-bg) !important;
+  box-shadow: var(--se-field-edge) !important;
+  color: var(--se-text) !important;
+  font: inherit;
+  font-size: var(--se-fs-sm);
+  outline: none;
+}
+
+/* Steam's store CSS sets placeholders italic */
+.se-chat__form .se-chat__field::placeholder {
+  color: var(--se-text-faint);
+  font-style: normal;
+}
+
+.se-chat__form .se-chat__field:hover {
+  box-shadow: var(--se-field-edge-hover) !important;
+}
+
+.se-chat__form .se-chat__field:focus {
+  box-shadow: var(--se-field-edge-focus) !important;
+}
+
+.se-chat__send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--se-field-h);
+  height: var(--se-field-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: var(--se-btn-primary-bg);
+  color: var(--se-btn-primary-color);
+  cursor: pointer;
+  transition: background var(--se-dur);
+}
+
+.se-chat__send::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-send) center / contain no-repeat;
+  mask: var(--se-icon-send) center / contain no-repeat;
+}
+
+.se-chat__send:hover {
+  background: var(--se-btn-primary-bg-hover);
+}
+
+.se-chat__send:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: 2px;
+}
+
+/* The emoticon button: the field's height, its face in the faint text colour */
+.se-chat__emoji {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--se-field-h);
+  height: var(--se-field-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-control);
+  background: transparent;
+  color: var(--se-text-muted);
+  cursor: pointer;
+  transition: background var(--se-dur), color var(--se-dur);
+}
+
+.se-chat__emoji::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-smile) center / contain no-repeat;
+  mask: var(--se-icon-smile) center / contain no-repeat;
+}
+
+.se-chat__emoji:hover,
+.se-chat__emoji[aria-expanded="true"] {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
+}
+
+.se-chat__emoji:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: 2px;
+}
+
+/* The picker: a panel over the messages, above the field, the filter then a grid that scrolls */
+.se-chat__picker {
+  position: absolute;
+  inset-inline: var(--se-space-3);
+  bottom: calc(100% - var(--se-space-1));
+  z-index: var(--se-z-raised-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-2);
+  max-height: 380px;
+  overflow: hidden;
+  padding: var(--se-space-2);
+  border-radius: var(--se-radius-md);
+  background: var(--se-panel-bg);
+  box-shadow: var(--se-panel-shadow);
+}
+
+.se-chat__picker[hidden] {
+  display: none;
+}
+
+/* The theme's picker strip (core/emoticon-picker.css) across the panel's foot, to its edges */
+.se-chat__picker > .se-epicker-foot {
+  flex: none;
+  margin: 0 calc(-1 * var(--se-space-2)) calc(-1 * var(--se-space-2));
+}
+
+.se-chat__filter-box .se-chat__filter {
+  width: 100%;
+}
+
+.se-chat__grid {
+  --se-bar: y;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: var(--se-space-1);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.se-chat__grid > .se-chat__note {
+  grid-column: 1 / -1;
+  padding: var(--se-space-2);
+  text-align: center;
+}
+
+.se-chat__pick {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--se-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background var(--se-dur);
+}
+
+.se-chat__pick:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+}
+
+.se-chat__pick:focus-visible {
+  outline: var(--se-focus-outline);
+  outline-offset: -2px;
+}
+
+.se-chat__pick img {
+  width: 28px;
+  height: 28px;
+}
+
+.se-chat__signed-out {
+  margin: 0;
+  padding: var(--se-space-3);
+  box-shadow: inset 0 1px 0 var(--se-hairline);
+  color: var(--se-text-faint);
+  font-size: var(--se-fs-sm);
+  text-align: center;
+}

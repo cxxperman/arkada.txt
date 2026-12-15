@@ -1,0 +1,282 @@
+/*
+ * Continues web/store/app/side.css: Features.
+ * Steam's feature rows (a.game_area_details_specs_ctn) and notices (.DRM_notice, .VR_warning,
+ * .anticheat_nonkernel_notice) are shared/features.css, laid out here in two columns; the React
+ * blocks under them (Accessibility Features, controller support) sit as quieter groups.
+ */
+
+html.se-store-app .page_content > .rightcol.game_meta_data > #category_block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-3);
+}
+
+html.se-store-app #category_block .game_area_features_list_ctn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--se-space-half) var(--se-space-3);
+  margin: 0;
+  padding: 0;
+}
+
+/* The React groups (controller support…): a heading over rows set like the features (Steam's
+   dark icon box and tinted label band gone), the developer's note under them quiet. A controller
+   you own keeps Steam's green (set on the label's inner box, under the colour set here). */
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > div:first-child {
+  margin: 0 0 var(--se-space-1);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+  text-transform: none;
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > a {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  min-height: 28px;
+  margin: 0;
+  background: none;
+  font-size: var(--se-fs-base);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > a > div {
+  padding: 0;
+  background: none;
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > a > div:first-child {
+  flex: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  color: var(--se-text-dim);
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > a > div:last-child {
+  height: auto;
+  color: var(--se-text);
+  transition: color var(--se-dur);
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > a:hover > div:last-child {
+  background: none;
+  color: var(--se-accent-hover);
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > a > div:last-child > div {
+  height: auto;
+  padding: 0;
+  font: inherit;
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > a > div:first-child svg {
+  width: 100%;
+  height: 100%;
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > div:not(:first-child) {
+  margin-top: var(--se-space-1);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+}
+
+/* A row that isn't a link ("Support for other devices is not known": an icon box and a label
+   band, Steam's dark box and blue tint): set as the rows above, its words muted. */
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > div:not(:first-child):has(> div > svg) {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  min-height: 28px;
+  margin: 0;
+  background: none;
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > div:not(:first-child):has(> div > svg) > div {
+  height: auto;
+  background: none;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-base);
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > div:not(:first-child):has(> div > svg) > div > div {
+  height: auto;
+  padding: 0;
+  font: inherit;
+}
+
+/* The note's star: an icon's size and tone, set in the rows' icon column. */
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > div:not(:first-child) > div {
+  align-items: center;
+  gap: var(--se-space-3);
+  padding: 0;
+}
+
+html.se-store-app #category_block > div:not(.game_area_features_list_ctn) > div > div:not(:first-child) svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  color: var(--se-text-dim);
+  fill: currentColor;
+}
+
+/* Accessibility Features (React, in the features grid's last cell): a whole row set like a
+   feature, the theme's icon and a chevron; open, its groups (Gameplay, Visual…) under it, each
+   a muted name over its items as chips. Named by its feature target and its shape: summary (icon
+   box, then the words with Steam's "?" help link), then the list. */
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] {
+  grid-column: 1 / -1;
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details {
+  overflow: visible;
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-3);
+  min-height: 28px;
+  color: var(--se-text);
+  list-style: none;
+  cursor: pointer;
+  transition: color var(--se-dur);
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-inline-start: auto;
+  background: var(--se-text-muted);
+  -webkit-mask: var(--se-icon-chevron) center / contain no-repeat;
+  mask: var(--se-icon-chevron) center / contain no-repeat;
+  transition: transform var(--se-dur) var(--se-ease);
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary:hover {
+  color: var(--se-accent-hover);
+}
+
+/* Steam's icon box (a dark tile round its own drawing): the theme's accessibility icon. */
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary > div:first-child {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: var(--se-text-dim);
+  -webkit-mask: var(--se-icon-accessibility) center / contain no-repeat;
+  mask: var(--se-icon-accessibility) center / contain no-repeat;
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary > div:first-child svg {
+  display: none;
+}
+
+/* The words: Steam's tinted blue bar (and its gradient on hover) gone. */
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary > span,
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary:hover > span {
+  gap: var(--se-space-2);
+  justify-content: flex-start;
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary > span > span {
+  height: auto;
+  padding: 0;
+  font-size: var(--se-fs-base);
+  font-weight: 600;
+}
+
+/* Steam's "?" (its help page): a small quiet disc. */
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary > span > a {
+  width: 18px;
+  height: 18px;
+  background: var(--se-chip-bg);
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > summary > span > a:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-text);
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--se-space-3);
+  margin: var(--se-space-2) 0 0;
+  padding: 0 0 0 calc(18px + var(--se-space-3)); /* under the words, clear of the 18 px icon */
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > ul > li > span {
+  display: block;
+  margin: 0 0 var(--se-space-1);
+  padding: 0;
+  color: var(--se-text-muted);
+  font-size: var(--se-fs-sm);
+  font-weight: 600;
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > ul > li > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--se-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > ul > li > ul a {
+  padding: 0;
+  text-decoration: none;
+}
+
+/* An item: a chip (Steam's tinted bar, and its gradient on hover, gone). */
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > ul > li > ul a > span {
+  width: auto;
+  height: var(--se-chip-h);
+  padding: var(--se-chip-pad);
+  border-radius: var(--se-radius-control);
+  background: var(--se-chip-bg);
+  color: var(--se-text-dim);
+  transition: background-color var(--se-dur), color var(--se-dur);
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > ul > li > ul a:hover > span {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
+  color: var(--se-white);
+}
+
+html.se-store-app #category_block [data-featuretarget="store-sidebar-accessibility-info"] > details > ul > li > ul a > span > span {
+  height: auto;
+  padding: 0;
+  font: var(--se-chip-font);
+}

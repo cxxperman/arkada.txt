@@ -47,6 +47,8 @@
 
       prototype.render = withLibrary;
       live.restoreLibraryRoute = () => {
+        live.restoreLibraryRoute = undefined; // the list can be asked for again (Beside Downloads back on)
+        nativeRetryAt = 0;
         if (prototype.render === withLibrary) {
           prototype.render = render;
           nativeSwitch?.forceUpdate();

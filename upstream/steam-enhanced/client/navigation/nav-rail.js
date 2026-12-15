@@ -1,10 +1,11 @@
 /*
- * Navigation, part 4 of 4, listed last (window.__seNavParts; client/navigation/title-bar-search.js
+ * Navigation, part 6 of 6, listed last (window.__seNavParts; client/navigation/title-bar-search.js
  * names the parts): routing, the rail's page icons and their section menus (opened on click;
- * a right click runs the menu's first row), and the update loop that runs every part.
+ * a right click runs the menu's first row, or the other way round with "Click opens: Page"; a
+ * rest opens it with "Menus open on hover"), and the update loop that runs every part.
  */
 ((SE) => {
-  const { C, railMode, mainWindow, navigate: goLibrary } = SE;
+  const { C, railMode, mainWindow, navigate: goLibrary, t } = SE;
   window.__seRailNav?.destroy?.();
   const ns = window.__seNavParts;
   if (!ns?.search || !ns.titleBar || !ns.tips) return;
@@ -34,17 +35,17 @@
     store: {
       click: { url: 'https://store.steampowered.com/' },
       layout: [
-        { heading: 'Shop' },
-        { name: '#Menu_Featured', hint: 'The store front page', icon: '--se-icon-store', url: /^https:\/\/store\.steampowered\.com\/?([?#]|$)/ },
-        { name: '#Menu_DiscoveryQueue', hint: 'Games picked for you', icon: '--se-icon-compass', url: /^https:\/\/store\.steampowered\.com\/explore\b/ },
-        { name: '#Menu_Stats', hint: 'Top sellers and most played', icon: '--se-icon-chart', url: /^https:\/\/store\.steampowered\.com\/(charts|stats)\b/ },
+        { heading: t('Shop') },
+        { name: '#Menu_Featured', hint: t('The store front page'), icon: '--se-icon-store', url: /^https:\/\/store\.steampowered\.com\/?([?#]|$)/ },
+        { name: '#Menu_DiscoveryQueue', hint: t('Games picked for you'), icon: '--se-icon-compass', url: /^https:\/\/store\.steampowered\.com\/explore\b/ },
+        { name: '#Menu_Stats', hint: t('Top sellers and most played'), icon: '--se-icon-chart', url: /^https:\/\/store\.steampowered\.com\/(charts|stats)\b/ },
         // Newer clients name the row Charts
-        { name: '#Menu_Charts', hint: 'Top sellers and most played', icon: '--se-icon-chart', url: /^https:\/\/store\.steampowered\.com\/(charts|stats)\b/ },
-        { name: '#Menu_News', hint: 'Updates and announcements', icon: '--se-icon-news', url: /^https:\/\/store\.steampowered\.com\/news\b/ },
-        { heading: 'Yours' },
-        { name: '#Menu_Wishlist', hint: 'Games you\'re waiting for', icon: '--se-icon-heart', url: /^https:\/\/store\.steampowered\.com\/wishlist\b/ },
-        { name: '#Menu_PersonalCalendar', hint: 'Releases you follow', icon: '--se-icon-calendar' },
-        { name: '#Menu_PointsShop', hint: 'Spend your Steam Points', icon: '--se-icon-points', url: /^https:\/\/store\.steampowered\.com\/points\b/ },
+        { name: '#Menu_Charts', hint: t('Top sellers and most played'), icon: '--se-icon-chart', url: /^https:\/\/store\.steampowered\.com\/(charts|stats)\b/ },
+        { name: '#Menu_News', hint: t('Updates and announcements'), icon: '--se-icon-news', url: /^https:\/\/store\.steampowered\.com\/news\b/ },
+        { heading: t('Yours') },
+        { name: '#Menu_Wishlist', hint: t("Games you're waiting for"), icon: '--se-icon-heart', url: /^https:\/\/store\.steampowered\.com\/wishlist\b/ },
+        { name: '#Menu_PersonalCalendar', hint: t('Releases you follow'), icon: '--se-icon-calendar' },
+        { name: '#Menu_PointsShop', hint: t('Spend your Steam Points'), icon: '--se-icon-points', url: /^https:\/\/store\.steampowered\.com\/points\b/ },
       ],
     },
     library: {
@@ -57,39 +58,39 @@
         { name: '#Menu_Soundtracks', steamURL: 'steam://open/library/view/soundtracks' },
       ],
       layout: [
-        { heading: 'Browse' },
-        { name: '#Menu_Home', hint: 'Your games and what\'s new', icon: '--se-icon-home', route: /^\/library\/home\b/ },
-        { name: '#Menu_Collections', hint: 'Your shelves of games', icon: '--se-icon-grid', route: /^\/library\/collections\b/ },
-        { name: '#Menu_HiddenGames', hint: 'Games you\'ve hidden', icon: '--se-icon-eye-off', route: /^\/library\/collection\/hidden\b/ },
-        { name: '#Menu_Soundtracks', hint: 'Music you own', icon: '--se-icon-music', route: /^\/library\/(view\/)?soundtracks\b/ },
+        { heading: t('Browse') },
+        { name: '#Menu_Home', hint: t("Your games and what's new"), icon: '--se-icon-home', route: /^\/library\/home\b/ },
+        { name: '#Menu_Collections', hint: t('Your shelves of games'), icon: '--se-icon-grid', route: /^\/library\/collections\b/ },
+        { name: '#Menu_HiddenGames', hint: t("Games you've hidden"), icon: '--se-icon-eye-off', route: /^\/library\/collection\/hidden\b/ },
+        { name: '#Menu_Soundtracks', hint: t('Music you own'), icon: '--se-icon-music', route: /^\/library\/(view\/)?soundtracks\b/ },
       ],
     },
     community: {
       click: { url: 'https://steamcommunity.com/discussions/' },
       layout: [
-        { heading: 'Browse' },
-        { name: '#Menu_Home', hint: 'The community front page', icon: '--se-icon-home', url: /^https:\/\/steamcommunity\.com\/?([?#]|$)/ },
-        { name: '#Menu_Discussions', hint: 'Forums for every game', icon: '--se-icon-bubble', url: /^https:\/\/steamcommunity\.com\/discussions\b/ },
-        { name: '#Menu_Broadcasts', hint: 'Live game streams', icon: '--se-icon-broadcast', url: /^https:\/\/steamcommunity\.com\/(\?subsection=broadcasts|broadcast\b)/ },
-        { heading: 'Make and Trade' },
-        { name: '#Menu_Workshop', hint: 'Mods and creations', icon: '--se-icon-workshop', url: /^https:\/\/steamcommunity\.com\/workshop\b/ },
-        { name: '#Menu_Market', hint: 'Buy and sell items', icon: '--se-icon-tag', url: /^https:\/\/steamcommunity\.com\/market\b/ },
+        { heading: t('Browse') },
+        { name: '#Menu_Home', hint: t('The community front page'), icon: '--se-icon-home', url: /^https:\/\/steamcommunity\.com\/?([?#]|$)/ },
+        { name: '#Menu_Discussions', hint: t('Forums for every game'), icon: '--se-icon-bubble', url: /^https:\/\/steamcommunity\.com\/discussions\b/ },
+        { name: '#Menu_Broadcasts', hint: t('Live game streams'), icon: '--se-icon-broadcast', url: /^https:\/\/steamcommunity\.com\/(\?subsection=broadcasts|broadcast\b)/ },
+        { heading: t('Make and Trade') },
+        { name: '#Menu_Workshop', hint: t('Mods and creations'), icon: '--se-icon-workshop', url: /^https:\/\/steamcommunity\.com\/workshop\b/ },
+        { name: '#Menu_Market', hint: t('Buy and sell items'), icon: '--se-icon-tag', url: /^https:\/\/steamcommunity\.com\/market\b/ },
       ],
     },
     profile: {
       click: { url: 'https://steamcommunity.com/my/' },
       layout: [
-        { heading: 'You' },
-        { name: '#Menu_Profile', hint: 'Your public page', icon: '--se-icon-user', mine: /^\/?([?#]|$)/ },
-        { name: '#Menu_Activity', hint: 'What friends are up to', icon: '--se-icon-activity', mine: /^\/home\b/ },
-        { name: '#Menu_Badges', hint: 'Level and badges', icon: '--se-icon-badge', mine: /^\/(badges|gamecards)\b/ },
-        { name: '#Menu_YearInReview', hint: 'Your year in games', icon: '--se-icon-calendar', url: /^https:\/\/store\.steampowered\.com\/(replay|yearinreview)\b/ },
-        { heading: 'People' },
-        { name: '#Menu_Friends', hint: 'Your friends list', icon: '--se-icon-friends', mine: /^\/friends\b/ },
-        { name: '#Menu_Groups', hint: 'Groups you\'re in', icon: '--se-icon-group', mine: /^\/groups\b/ },
-        { heading: 'Items' },
-        { name: '#Menu_Content', hint: 'Screenshots, art, guides', icon: '--se-icon-photo', mine: /^\/(screenshots|images|videos|myworkshopfiles|recommended)\b/ },
-        { name: '#Menu_Inventory', hint: 'Items and trading', icon: '--se-icon-inventory', mine: /^\/inventory\b/ },
+        { heading: t('You') },
+        { name: '#Menu_Profile', hint: t('Your public page'), icon: '--se-icon-user', mine: /^\/?([?#]|$)/ },
+        { name: '#Menu_Activity', hint: t('What friends are up to'), icon: '--se-icon-activity', mine: /^\/home\b/ },
+        { name: '#Menu_Badges', hint: t('Level and badges'), icon: '--se-icon-badge', mine: /^\/(badges|gamecards)\b/ },
+        { name: '#Menu_YearInReview', hint: t('Your year in games'), icon: '--se-icon-calendar', url: /^https:\/\/store\.steampowered\.com\/(replay|yearinreview)\b/ },
+        { heading: t('People') },
+        { name: '#Menu_Friends', hint: t('Your friends list'), icon: '--se-icon-friends', mine: /^\/friends\b/ },
+        { name: '#Menu_Groups', hint: t("Groups you're in"), icon: '--se-icon-group', mine: /^\/groups\b/ },
+        { heading: t('Items') },
+        { name: '#Menu_Content', hint: t('Screenshots, art, guides'), icon: '--se-icon-photo', mine: /^\/(screenshots|images|videos|myworkshopfiles|recommended)\b/ },
+        { name: '#Menu_Inventory', hint: t('Items and trading'), icon: '--se-icon-inventory', mine: /^\/inventory\b/ },
       ],
     },
     games: {
@@ -102,115 +103,112 @@
       omit: ['#Menu_ViewLibrary'],
       // Short names of its own: Steam's are long ("Activate a Product on Steam...")
       layout: [
-        { heading: 'Redeem' },
+        { heading: t('Redeem') },
         {
           name: '#Menu_ActivateRetail',
-          label: 'Activate a Product',
-          hint: 'Enter a product key',
+          label: t('Activate a Product'),
+          hint: t('Enter a product key'),
           icon: '--se-icon-key',
         },
         {
           name: '#Menu_RedeemWallet',
-          label: 'Redeem Wallet Code',
-          hint: 'Add funds to your wallet',
+          label: t('Redeem Wallet Code'),
+          hint: t('Add funds to your wallet'),
           icon: '--se-icon-wallet',
         },
         {
           name: '#Menu_ManageGifts',
-          label: 'Gifts and Guest Passes',
-          hint: 'Your gift inventory',
+          label: t('Gifts and Guest Passes'),
+          hint: t('Your gift inventory'),
           icon: '--se-icon-gift',
         },
-        { heading: 'Add Games' },
+        { heading: t('Add Games') },
         {
           name: '#Menu_AddNonSteam',
-          label: 'Add a Non-Steam Game',
-          hint: 'A game on this PC',
+          label: t('Add a Non-Steam Game'),
+          hint: t('A game on this PC'),
           icon: '--se-icon-folder-plus',
         },
         {
           name: '#Menu_BackupRestore',
-          label: 'Restore a Backup',
-          hint: 'Install from backup files',
+          label: t('Restore a Backup'),
+          hint: t('Install from backup files'),
           icon: '--se-icon-restore',
         },
       ],
     },
   };
 
-
-  function currentRoutePath() {
-    try {
-      return mainWindow()?.LocationPathName || '';
-    } catch {
-      return '';
-    }
-  }
+  const currentRoutePath = () => SE.run(() => mainWindow()?.LocationPathName) || '';
 
   const browserManager = () => SE.global('MainWindowBrowserManager');
 
-  function currentBrowserURL() {
+  const currentBrowserURL = () => SE.run(() => {
     const manager = browserManager();
-    try {
-      return manager?.m_URLRequested || manager?.m_URL || '';
-    } catch {
-      return '';
-    }
-  }
-
-  function openExternalURL(url) {
-    const manager = browserManager();
-    try {
-      if (manager && typeof manager.ShowURL === 'function') {
-        manager.ShowURL(url);
-        return;
-      }
-    } catch {}
-    try {
-      window.SteamClient.URL.ExecuteSteamURL(`steam://openurl/${url}`);
-    } catch {}
-  }
+    return manager?.m_URLRequested || manager?.m_URL;
+  }) || '';
 
   function navigateToLibraryRoute(route) {
     if (goLibrary(route)) return true;
-    try {
-      window.SteamClient?.URL?.ExecuteSteamURL('steam://nav/library');
-    } catch {}
+    SE.run(() => window.SteamClient?.URL?.ExecuteSteamURL('steam://nav/library')); // a refusal: nothing to do
     return false;
   }
 
   function activateTarget(target) {
     if (target.route) navigateToLibraryRoute(target.route);
-    else if (target.url) openExternalURL(target.url);
+    else if (target.url) SE.openPage(target.url); // client/shared/open-page.js
   }
 
-  function findRetainedPopupMenu(fiber) {
-    for (let hook = fiber?.memoizedState; hook; hook = hook.next) {
-      const value = hook.memoizedState?.current;
-      if (value?.Show && value?.Hide && 'ReactElement' in value) return value;
-    }
-    return undefined;
+  function suppressShow(menu) {
+    if (!menu?.Show || patchedMenus.has(menu)) return;
+    const own = Object.getOwnPropertyDescriptor(menu, 'Show');
+    const original = menu.Show;
+    const show = function (...args) {
+      if (railMode()) return undefined;
+      return original.apply(this, args);
+    };
+    menu.Show = show;
+    patchedMenus.set(menu, { own, show });
   }
+
+  /*
+   * Steam makes a page icon's menu on its first hover and shows it in the same call
+   * (`menu || CreateContextMenuInstance(...)`, then `Show()`; sp.js), and drops it once hidden:
+   * right after Reload UI there was no menu to patch, and the first hover opened Steam's own
+   * dropdown (seen in Steam). The menu manager the icons render under (their React context,
+   * client/header/menu/api.js contextManager) is wrapped instead, so a menu made on a rail icon
+   * has its Show patched before Steam calls it.
+   */
+  const createWraps = new Map(); // manager → { original, wrapped }
+  const onRailIcon = (el) => Boolean(el?.closest?.(`.${C.SuperNavBar} .${C.SuperNavMenu}`));
+
+  function watchMenuCreation(fiber) {
+    const manager = window.__seSteamMenuParts?.contextManager?.(fiber);
+    if (!manager?.CreateContextMenuInstance || createWraps.has(manager)) return;
+    const original = manager.CreateContextMenuInstance;
+    const wrapped = function (...args) {
+      const menu = original.apply(this, args);
+      // args[1]: the element it's made on (the icon's wrapper). Unwound (destroy) but still in a
+      // chain another wrapper kept: it just passes through
+      if (createWraps.get(manager)?.wrapped === wrapped && (onRailIcon(args[1]) || onRailIcon(menu?.position?.element))) {
+        suppressShow(menu);
+      }
+      return menu;
+    };
+    manager.CreateContextMenuInstance = wrapped;
+    createWraps.set(manager, { original, wrapped });
+  }
+
+  // The page icon's SuperNav component, which renders its menu
+  const superNavFiber = (node) => SE.fromProps(node, 15, (p, f) => (p.bSuperNavBehavior ? f : null));
 
   function suppressSuperNavDropdown(node) {
-    for (let fiber = SE.fiber(node), depth = 0; fiber && depth < 15; fiber = fiber.return, depth++) {
-      if (!fiber.memoizedProps?.bSuperNavBehavior) continue;
-      const menu = findRetainedPopupMenu(fiber) || fiber.memoizedProps?.refPopupMenu?.current;
-      if (!menu || patchedMenus.has(menu)) return;
-
-      const own = Object.getOwnPropertyDescriptor(menu, 'Show');
-      const original = menu.Show;
-      const show = function (...args) {
-        if (railMode()) return undefined;
-        return original.apply(this, args);
-      };
-      menu.Show = show;
-      patchedMenus.set(menu, { own, show });
-      return;
-    }
+    const fiber = superNavFiber(node);
+    if (!fiber) return;
+    watchMenuCreation(fiber);
+    suppressShow(window.__seSteamMenuParts?.retainedMenu?.(fiber) || fiber.memoizedProps?.refPopupMenu?.current);
   }
 
-  /* Steam's word for a menu token in the client's language; "#Menu_PointsShop" -> "Points Shop" else */
   /*
    * Steam's own localizer first (the one its menus use, found by client/header/menu/api.js),
    * then its LocalizationManager; a word made from the token only if neither knows it.
@@ -230,25 +228,8 @@
     return token.replace(/^#(?:Menu_)?/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
   }
 
-  /*
-   * A Steam URL, opened as Steam's menus open one: through its navigator's SteamWeb (steam://
-   * links such as steam://url/RedeemWalletVoucher, and Store or Community pages, in the client's
-   * browser). Without the navigator: steam:// links through the client, pages in the browser.
-   */
-  function openSteamURL(url) {
-    const navigator = SE.run(() => SE.global('tempNavStore')?.GetNavigator());
-    if (typeof navigator?.SteamWeb === 'function' && SE.run(() => (navigator.SteamWeb(url), true))) return;
-    if (url.startsWith('steam://')) SE.run(() => window.SteamClient.URL.ExecuteSteamURL(url));
-    else openExternalURL(url);
-  }
-
   /* The props Steam renders a page icon's SuperNav menu from (its menuItems among them) */
-  function superNavProps(node) {
-    for (let fiber = SE.fiber(node), depth = 0; fiber && depth < 15; fiber = fiber.return, depth++) {
-      if (fiber.memoizedProps?.bSuperNavBehavior) return fiber.memoizedProps;
-    }
-    return null;
-  }
+  const superNavProps = (node) => superNavFiber(node)?.memoizedProps || null;
 
   /*
    * Steam's Restore Game Backup dialog (what the Steam menu's row opened): the backup module's
@@ -265,23 +246,15 @@
   /* Steam's Games menu items, read off its (hidden) menu-bar button */
   function gamesMenuItems() {
     const button = document.querySelector(`.${C.RootMenuBar} .${C.RootMenuButton}[data-se-icon="games"]`);
-    for (let fiber = SE.fiber(button), depth = 0; fiber && depth < 15; fiber = fiber.return, depth++) {
-      const props = fiber.memoizedProps;
-      if (props?.title === 'Games Root Menu' && Array.isArray(props.menuItems)) return props.menuItems;
-    }
-    return null;
+    return SE.fromProps(button, 15, (p) => (p.title === 'Games Root Menu' && Array.isArray(p.menuItems) ? p.menuItems : null)) || null;
   }
 
-  /*
-   * Steam's items as menu rows. An item carries a route (the library's pages), a steamURL (a
-   * Store or Community page, resolved by Steam) or its own onClick; hidden ones (visible:
-   * false) are left out, and "Separator" rows become dividers, never doubled or at an end.
-   */
-  // What a Steam menu item does: a route (the library's pages), a steamURL, or its own onClick
+  // What a Steam menu item does: a route (the library's pages), a steamURL (a Store or Community
+  // page), or its own onClick; nothing for a hidden one (visible: false)
   function itemAction(item) {
     if (!item || item.visible === false) return null;
     if (item.route) return () => navigateToLibraryRoute(item.route);
-    if (typeof item.steamURL === 'string' && item.steamURL) return () => openSteamURL(item.steamURL);
+    if (typeof item.steamURL === 'string' && item.steamURL) return () => SE.openPage(item.steamURL);
     // Handed this window: a dialog it opens (Activate a Product) shows here as an overlay
     if (typeof item.onClick === 'function') return () => SE.run(item.onClick, window);
     return null;
@@ -347,8 +320,15 @@
     return layoutRows(entry.layout, [...items, ...(entry.extra || [])], entry.omit);
   }
 
+  // Every section's rows, for the command center (client/navigation/command-center-sources.js)
+  const pageRows = () =>
+    Object.keys(NAV_ITEMS).flatMap((key) =>
+      (SE.run(() => sectionRows(key, navNodes.get(key))) || []).filter((row) => row.run).map((row) => ({ ...row, section: key }))
+    );
+
   let navMenu = null;
   let navMenuKey = '';
+  let lastToggle = 'none yet'; // the last menu a click tried to open (the element report)
   function closeNavMenu() {
     navMenu?.release();
     navMenu = null;
@@ -377,38 +357,64 @@
         )
       : null;
     if (navMenu) navMenuKey = key;
+    lastToggle = `${key}: ${!rows ? 'no rows' : navMenu ? 'opened' : 'its popup failed'}`;
     return Boolean(navMenu);
   }
 
-  function onNavClick(event) {
-    if (!railMode()) return;
-    const node = event.currentTarget;
-    const key = node.getAttribute('data-se-icon');
-    const entry = NAV_ITEMS[key];
-    if (!entry) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!toggleNavMenu(key, node) && entry.click) activateTarget(entry.click);
+  // The section's menu, or its page if the menu couldn't open
+  function openSectionMenu(key, node) {
+    if (!toggleNavMenu(key, node) && NAV_ITEMS[key].click) activateTarget(NAV_ITEMS[key].click);
   }
 
   /*
-   * A right click skips the menu: the section's first row runs at once (Store: Featured,
-   * Library: Home, Community: Home, Profile: your profile), or its fixed page if Steam's items
-   * can't be read.
+   * The section's page at once: its first row runs (Store: Featured, Library: Home, Community:
+   * Home, Profile: your profile), or its fixed page if Steam's items can't be read.
    */
-  function onNavContext(event) {
-    if (!railMode()) return;
-    const node = event.currentTarget;
-    const key = node.getAttribute('data-se-icon');
-    const entry = NAV_ITEMS[key];
-    if (!entry) return;
-    event.preventDefault();
-    event.stopPropagation();
+  function openSectionPage(key, node) {
     closeNavMenu();
     const first = sectionRows(key, node)?.find((row) => typeof row.run === 'function');
     if (first) first.run();
-    else if (entry.click) activateTarget(entry.click);
+    else if (NAV_ITEMS[key].click) activateTarget(NAV_ITEMS[key].click);
   }
+
+  // The "Click opens" setting (client/shared/settings/settings.js): a click opens the menu and a right
+  // click the page, or the other way round; read at each click, so a change applies at once
+  const clickOpensPage = () => SE.settings?.get('click-opens') === 'page';
+
+  function onNavButton(event, secondary) {
+    if (!railMode()) return;
+    const node = event.currentTarget;
+    const key = node.getAttribute('data-se-icon');
+    if (!NAV_ITEMS[key]) return;
+    event.preventDefault();
+    event.stopPropagation();
+    menuHover.cancel();
+    if (secondary !== clickOpensPage()) openSectionPage(key, node);
+    else openSectionMenu(key, node);
+  }
+  const onNavClick = (event) => onNavButton(event, false);
+  const onNavContext = (event) => onNavButton(event, true);
+
+  /*
+   * The "Menus open on hover" setting: resting on a section's button opens its menu (hover
+   * intent, --se-hover-delay); its leave-closer (SE.layer) closes it as for a clicked one.
+   */
+  const menuHover = SE.hoverIntent((node) => {
+    const key = node.getAttribute('data-se-icon');
+    if (!railMode() || !NAV_ITEMS[key] || (navMenu && !navMenu.released && navMenuKey === key)) return;
+    toggleNavMenu(key, node);
+  }, '--se-rail-hover-delay');
+  function onNavEnter(event) {
+    if (SE.settings?.get('menu-hover') === 'on') menuHover.enter(event.currentTarget);
+  }
+  const onNavLeave = () => menuHover.cancel();
+
+  const unbindNav = (node) => {
+    node.removeEventListener('click', onNavClick, true);
+    node.removeEventListener('contextmenu', onNavContext, true);
+    node.removeEventListener('pointerenter', onNavEnter);
+    node.removeEventListener('pointerleave', onNavLeave);
+  };
 
   function bindNavItems() {
     for (const key of Object.keys(NAV_ITEMS)) {
@@ -416,11 +422,12 @@
       const node = document.querySelector(`.${C.SuperNavBar} .se-menu-icon[data-se-icon="${key}"]`);
       const prev = navNodes.get(key);
       if (node !== prev) {
-        prev?.removeEventListener('click', onNavClick, true);
-        prev?.removeEventListener('contextmenu', onNavContext, true);
+        if (prev) unbindNav(prev);
         if (node) {
           node.addEventListener('click', onNavClick, true);
           node.addEventListener('contextmenu', onNavContext, true);
+          node.addEventListener('pointerenter', onNavEnter);
+          node.addEventListener('pointerleave', onNavLeave);
           node.setAttribute('aria-haspopup', 'menu');
           navNodes.set(key, node);
         } else {
@@ -467,9 +474,9 @@
     ns.search.cleanup();
     ns.titleBar.cleanup();
     closeNavMenu();
+    menuHover.cancel();
     for (const node of navNodes.values()) {
-      node.removeEventListener('click', onNavClick, true);
-      node.removeEventListener('contextmenu', onNavContext, true);
+      unbindNav(node);
       node.removeAttribute('aria-haspopup');
     }
     navNodes.clear();
@@ -481,14 +488,23 @@
         else delete menu.Show;
       }
       patchedMenus.clear();
+      // Put back where still on top; under another wrapper it stays, passing through
+      for (const [manager, saved] of createWraps) {
+        if (manager.CreateContextMenuInstance === saved.wrapped) manager.CreateContextMenuInstance = saved.original;
+      }
+      createWraps.clear();
     }
   }
 
-  Object.assign(ns, { currentRoutePath, navigateToLibraryRoute, schedule });
+  Object.assign(ns, { currentRoutePath, localizeToken, navigateToLibraryRoute, pageRows, schedule });
 
   function start() {
-    /* Core already batches to a frame; rows' hover/selection classes are ignored */
-    observer = SE.watch(update, { attributes: ['class'], ignore: ns.LIST_ROWS });
+    /* Core already batches to a frame; classes count only in the title bar and the list's header */
+    observer = SE.watch(update, {
+      attributes: ['class'],
+      changesIn: `.${C.TopBar}, .${C.GameListHomeAndSearch_Container}`,
+      ignore: ns.LIST_ROWS,
+    });
     ns.search.start();
     ns.titleBar.start();
     // Route, browser URL and persona have no shared Steam event; pollState() compares a short
@@ -498,10 +514,39 @@
     schedule();
   }
 
+  // For the element report (dev/inspector-report.js): each page icon's state, what a click
+  // finds (its button, Steam's menu items, the rows made of them)
+  function why() {
+    if (!railMode()) return 'rail off';
+    return Object.keys(NAV_ITEMS)
+      .filter((key) => !NAV_ITEMS[key].items)
+      .map((key) => {
+        const node = navNodes.get(key);
+        if (!node) return `${key}: no button`;
+        const bound = node.isConnected ? '' : ' (detached)';
+        // How many buttons match, and what a click at the bound one's centre lands on
+        const count = document.querySelectorAll(`.${C.SuperNavBar} .se-menu-icon[data-se-icon="${key}"]`).length;
+        const box = node.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        const lands = !box.width ? 'not drawn' : hit === node || node.contains(hit) ? 'clicks land on it' :
+          `clicks land on ${hit ? `${hit.tagName.toLowerCase()}.${[...hit.classList].join('.')}` : 'nothing'}`;
+        const items = superNavProps(node)?.menuItems;
+        const steam = Array.isArray(items) ? `${items.length} items, ${SE.run(() => sectionRows(key, node))?.length || 0} rows` : 'no Steam items';
+        return `${key}: ${steam}, ${count} button(s), ${lands}${bound}`;
+      })
+      .join('; ') + `; last menu ${lastToggle}`;
+  }
+
   window.__seRailNav = {
+    why,
     // The Games button at the rail's foot (client/header/header-actions.js) opens its menu here
     toggleGames: (button) => toggleNavMenu('games', button, { foot: true }),
+    // Opens the Games menu unless it's open already ("Menus open on hover", header-actions.js)
+    showGames: (button) => {
+      if (!(navMenu && !navMenu.released && navMenuKey === 'games')) toggleNavMenu('games', button, { foot: true });
+    },
     destroy() {
+      removeEventListener('DOMContentLoaded', start);
       observer?.disconnect();
       timer?.disconnect();
       if (frame) cancelAnimationFrame(frame);

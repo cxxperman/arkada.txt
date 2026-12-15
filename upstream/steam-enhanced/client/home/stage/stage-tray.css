@@ -1,21 +1,19 @@
 /*
  * Continues stage-settings.css (in order, see client/loader.js): the board under the stage
- * (its glass, its cells, its pages), then a panel's heading and its View all link.
+ * (its cells, its pages, its folded bar), then a panel's heading.
  */
-/* The board: the panels on one glass, a hairline between cells */
+/*
+ * The board: the panels open on the art's fade, as the game page's band, a hairline between them.
+ * Its sides are 24 px less a cell's own padding, so the first panel's heading and the last one's
+ * buttons line up with the stage's.
+ */
 .se-hs-board {
   position: relative;
   z-index: var(--se-z-raised);
   display: flex;
   flex-direction: column;
   min-height: 0;
-  margin: 0 var(--se-space-5) var(--se-space-5);
-  border-radius: var(--se-radius-xl);
-  background: var(--se-hs-glass);
-  -webkit-backdrop-filter: var(--se-blur-bar);
-  backdrop-filter: var(--se-blur-bar);
-  /* Lighter: the art behind it animates */
-  box-shadow: inset 0 0 0 1px var(--se-divider), 0 30px 60px -30px var(--se-black-90);
+  margin: 0 calc(var(--se-space-5) - var(--se-space-4)) var(--se-space-5);
   overflow: hidden;
 }
 
@@ -39,145 +37,294 @@
   animation: se-fade-in var(--se-dur-slow) var(--se-ease) both;
 }
 
-.se-hs-cell:not([data-first]) {
+.se-hs-cell:not([data-first]),
+.se-hs-cells[data-wide] .se-hs-cell[data-open] {
   border-inline-start: 1px solid var(--se-divider);
 }
 
-.se-hs-cell[data-below] {
-  border-top: 1px solid var(--se-divider);
-}
-/* More panels than fit: pages, with arrows and a dot for each */
-.se-hs-pager {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--se-space-1);
-  padding-bottom: var(--se-space-2);
+/* The divider's handle (board-resize.js; its look: client/shared/column-resize.css) */
+.se-hs-cells[data-wide] .se-hs-cell:not([data-first]) > .se-col-resize[data-col="panel-between"],
+.se-hs-cells[data-wide] .se-hs-cell[data-first] > .se-col-resize[data-col="panel-start"],
+.se-hs-cells[data-wide] .se-hs-cell:last-child > .se-col-resize[data-col="panel-end"] {
+  display: block;
 }
 
-.se-hs-pager[hidden] {
+/* The row's outer edges: inside the panel, as the board clips; a hairline marks an open side */
+.se-hs-cell > .se-col-resize[data-col="panel-start"] {
+  right: auto;
+  left: 0;
+}
+
+.se-hs-cell > .se-col-resize[data-col="panel-end"] {
+  right: 0;
+  left: auto;
+}
+
+.se-hs-cells[data-wide] .se-hs-cell:last-child:not([data-end]) {
+  border-inline-end: 1px solid var(--se-divider);
+}
+
+/* Dragged by its heading (board-drag.js), with another panel beside it to change places with */
+.se-hs-cells[data-movable] .se-hs-ohead {
+  cursor: grab;
+  user-select: none;
+}
+
+.se-hs-cells[data-dragging],
+.se-hs-cells[data-dragging] .se-hs-ohead {
+  cursor: grabbing;
+}
+
+.se-hs-cells[data-dragging] .se-hs-cell {
+  border-color: transparent;
+  transition: translate var(--se-dur-mid) var(--se-ease-standard);
+}
+
+.se-hs-cells[data-dragging] .se-hs-cell[data-dragging] {
+  z-index: var(--se-z-raised);
+  border-radius: var(--se-radius-lg);
+  background: var(--se-surface);
+  box-shadow: var(--se-shadow-md);
+  transition: none; /* under the pointer */
+}
+
+/* Add panels and Hide panels: at the board's end, past the buttons of a panel that reaches it, which
+   make room */
+.se-hs-add,
+.se-hs-hide,
+.se-hs-board .se-hs-pages {
+  position: absolute;
+  top: var(--se-space-4);
+  right: var(--se-space-4);
+  z-index: var(--se-z-raised);
+}
+
+.se-hs-add {
+  right: calc(var(--se-space-4) + var(--se-hit) + var(--se-space-1));
+}
+
+/* More panels than fit: the pages button before them, with the page showing, of how many (board.js).
+   Two classes: .se-hs-pickbtn's width, in stage-shelves.css, comes after */
+.se-hs-board .se-hs-pages {
+  right: calc(var(--se-space-4) + 2 * (var(--se-hit) + var(--se-space-1)));
+  gap: var(--se-space-1);
+  width: 68px;
+  font: 600 var(--se-fs-sm)/1 var(--se-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The icon tells it from a panel's own "1 / 3" */
+.se-hs-pages::before {
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--se-icon-cards) center / contain no-repeat;
+  mask: var(--se-icon-cards) center / contain no-repeat;
+}
+
+.se-hs-board:not([data-pages]) .se-hs-pages {
   display: none;
 }
 
-.se-hs-pager button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: var(--se-hit);
-  height: var(--se-control-h-sm);
-  padding: 0;
-  border: 0;
-  border-radius: var(--se-radius-sm);
-  background: transparent;
-  color: var(--se-text-muted);
-  cursor: pointer;
+.se-hs-board[data-no-add] .se-hs-pages {
+  right: calc(var(--se-space-4) + var(--se-hit) + var(--se-space-1));
 }
 
-/* The hit area up to --se-hit tall: the box keeps its height, which board.js's PAGER_H counts */
-.se-hs-pager button::after {
-  content: "";
-  position: absolute;
-  inset: calc((var(--se-control-h-sm) - var(--se-hit)) / 2) 0;
+.se-hs-board[data-pages] {
+  --se-hs-pages-room: calc(68px + var(--se-space-1));
 }
 
-.se-hs-pager button:hover {
-  color: var(--se-text-strong);
-  background: var(--se-hairline);
+/* Folded: at the line's end, past Show panels */
+.se-hs-board[data-folded] .se-hs-add {
+  top: var(--se-space-2);
+  right: var(--se-space-4);
 }
 
-.se-hs-pager button:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: var(--se-focus-offset);
+.se-hs-cell[data-end] {
+  container: se-hs-end / inline-size;
 }
 
-.se-hs-pager button:disabled {
-  color: var(--se-text-faint);
-  background: transparent;
-  cursor: default;
+.se-hs-cell[data-end] .se-hs-ohead {
+  padding-right: calc(2 * (var(--se-hit) + var(--se-space-1)) + var(--se-hs-pages-room, 0px));
 }
 
-.se-hs-pager svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* A page's dot: a wider pill for the page showing */
-.se-hs-pager [data-page]::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: var(--se-radius-pill);
-  background: var(--se-white-25);
-  /* width, not scaleX(): a scaled pill squashes its round ends; the dot sits alone in its
-     button's box, so its widening lays out nothing else */
-  transition: width var(--se-dur-slow) var(--se-ease), background var(--se-dur);
-}
-
-.se-hs-pager [data-page][aria-current="true"]::before {
-  width: 22px;
-  background: var(--se-accent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .se-hs-cell {
-    animation: none;
-  }
-  .se-hs-pager [data-page]::before {
-    transition: none;
-  }
-}
-
-/* A panel's heading: its name and a count */
-.se-hs-nh {
-  font-size: var(--se-fs-xl);
-  font-weight: 700;
-  letter-spacing: -.01em;
-  color: var(--se-text);
-}
-
-.se-hs-ncount {
+/* A long name gives way to the buttons */
+.se-hs-cell[data-end] .se-hs-nh {
   min-width: 0;
-  font-size: var(--se-fs-base);
-  font-weight: 600;
-  color: var(--se-text-muted);
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.se-hs-hall {
-  position: relative;
-  margin-top: auto;
-  align-self: flex-start;
-  padding: var(--se-space-1) var(--se-space-2);
+/* Less room still with the pages button: the panel's arrows alone (as under 380 px, stage-panels.css) */
+@container se-hs-end (width < 460px) {
+  .se-hs-board[data-pages] .se-hs-paged .se-hs-nat {
+    display: none;
+  }
+}
+
+/* The + hidden (board.js openHomeMenu): its room given back; with no panel on, nothing is left */
+.se-hs-board[data-no-add] .se-hs-add,
+.se-hs-board[data-no-add][data-empty] {
+  display: none;
+}
+
+.se-hs-board[data-no-add] .se-hs-cell[data-end] .se-hs-ohead {
+  padding-right: calc(var(--se-hit) + var(--se-space-1) + var(--se-hs-pages-room, 0px));
+}
+
+.se-hs-board[data-no-add] .se-hs-folded {
+  padding-right: 0;
+}
+
+.se-hs-add svg,
+.se-hs-hide svg,
+.se-hs-show svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Folded: one line at the window's foot, each panel's name and what's new in it, then Show panels */
+.se-hs-folded {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-1);
+  min-width: 0;
+  margin: 0 var(--se-space-4);
+  padding-right: calc(var(--se-hit) + var(--se-space-1));
+  border-top: 1px solid var(--se-divider);
+  animation: se-fade-in var(--se-dur-slow) var(--se-ease) both;
+}
+
+.se-hs-board[data-folded] {
+  margin-bottom: var(--se-space-2);
+}
+
+.se-hs-board[data-folded] .se-hs-cells,
+.se-hs-board[data-folded] .se-hs-hide,
+.se-hs-board:not([data-folded]) .se-hs-folded {
+  display: none;
+}
+
+/*
+ * Raised from its line (Hidden panels: Hover, board.js): over the stage's foot, on a ground of its
+ * own. Its place in the page stays the line's (a negative margin as tall as it reaches past it,
+ * stage.js), so the stage never moves.
+ */
+.se-hs-board[data-peek] {
+  margin-top: calc(-1 * var(--se-hs-peek-lift, 0px));
+  margin-bottom: var(--se-space-2);
+  border-radius: var(--se-radius-lg);
+  background: color-mix(in srgb, var(--se-bg) 88%, transparent);
+  box-shadow: var(--se-panel-shadow);
+  backdrop-filter: var(--se-blur-panel);
+  animation: se-hs-peek-in var(--se-dur-slow) var(--se-ease);
+}
+
+/* Lowering (board.js PEEK_DROP_MS: keep in step) */
+.se-hs-board[data-peek="out"] {
+  animation: se-hs-peek-out var(--se-dur-mid) var(--se-ease-in) forwards;
+}
+
+@keyframes se-hs-peek-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--se-space-6));
+  }
+}
+
+@keyframes se-hs-peek-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--se-space-6));
+  }
+}
+
+/* No panel on: the line holds Add panels alone */
+.se-hs-board[data-empty] .se-hs-folded {
+  visibility: hidden;
+}
+
+.se-hs-briefs {
+  flex: 1 1 auto;
+  display: flex;
+  gap: var(--se-space-1);
+  min-width: 0;
+  overflow: hidden;
+  margin-left: calc(-1 * var(--se-space-2)); /* the first name on the stage's edge */
+}
+
+.se-hs-brief,
+.se-hs-show {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  height: var(--se-hit);
+  padding: 0 var(--se-space-2);
   border: 0;
   border-radius: var(--se-radius-sm);
-  background: transparent;
-  color: var(--se-accent);
+  background: none;
+  color: var(--se-text-dim);
   font: 600 var(--se-fs-base) var(--se-font);
   cursor: pointer;
 }
 
-/* The hit area up to --se-hit tall: a taller box would grow the heading board.js's HEAD_H counts */
-.se-hs-hall::after {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--se-space-1)) 0;
+/* A panel's name · its brief, as its open heading reads (stage-panels.css) */
+.se-hs-brief {
+  gap: var(--se-space-1);
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
 }
 
-.se-hs-hall:hover {
+.se-hs-brief b {
+  font: inherit;
+  color: var(--se-text);
+}
+
+.se-hs-show {
+  padding: 0 var(--se-space-3);
+  background: var(--se-surface-2);
+  color: var(--se-text);
+}
+
+.se-hs-brief:hover,
+.se-hs-show:hover {
+  background: var(--se-hover);
+  --se-text-faint: var(--se-text-muted);
+  --se-label-color: var(--se-text-muted);
+  --se-offline: var(--se-text-muted);
   color: var(--se-text-strong);
 }
 
-.se-hs-hall:focus-visible {
-  outline: var(--se-focus-outline);
-  outline-offset: -2px; /* inside the panel, which clips */
+.se-hs-brief:focus-visible,
+.se-hs-show:focus-visible {
+  --se-ring-offset: -2px; /* inside the board, which clips (core/motion.css) */
 }
 
-/* Match the Game Page links on hover and keyboard focus. */
-.se-hs-hall[data-all]:is(:hover, :focus-visible) {
-  color: var(--se-text-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (prefers-reduced-motion: reduce) {
+  .se-hs-cell,
+  .se-hs-folded,
+  .se-hs-board[data-peek] {
+    animation: none;
+  }
+  .se-hs-cells[data-dragging] .se-hs-cell {
+    transition: none;
+  }
+}
+
+/* A panel's heading, as the game page's sections (news.css .se-news-label); its count runs on
+   from it, a dot between them, as the stage's developer · year (stage-panels.css) */
+.se-hs-nh,
+.se-hs-paged .se-hs-ncount {
+  font: var(--se-label-font);
+  letter-spacing: var(--se-label-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--se-text-dim);
 }

@@ -55,7 +55,7 @@
       const link = option.querySelector('a');
       if (!link || dom.squash(link.textContent)) continue;
       const title = dom.squash(section.querySelector(':scope > .subSectionTitle')?.textContent);
-      $.mark(link, 'data-se-label', title || 'Untitled section');
+      $.mark(link, 'data-se-label', title || dom.t('Untitled section'));
     }
   };
 
@@ -110,7 +110,13 @@
   web.define(async (dom) => {
     const $ = dom.scope();
     await dom.ready();
-    const root = $.alive ? guideRoot() : null;
+    if (!$.alive) return () => $.destroy();
+    // A guide or another shared item, for the rules inside it to key on (guide/page.css,
+    // workshop/page.css): a :has(.guideTop) over them restyled the page for every node inserted
+    const holder = document.querySelector(ROOT);
+    const root = guideRoot();
+    if (root) $.mark(root, 'data-se-shared', 'guide');
+    else if (holder && !holder.querySelector('.guideTop')) $.mark(holder, 'data-se-shared', 'item');
     if (!root) return () => $.destroy();
     const index = placeIndex($, root);
     if (index) followSections(dom, $, index);

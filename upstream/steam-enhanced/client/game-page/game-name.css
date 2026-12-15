@@ -1,0 +1,19 @@
+/*
+ * Game page: the name of a game without a logo (game-name.js), in one weight and size for every
+ * game, a long one wrapping. At the art's foot on the left, as Steam's; the Centred logo place
+ * centres it (options/library/logo-centred.css).
+ */
+.se-gp-name {
+  max-width: min(1000px, 86cqw);
+  font: 800 clamp(44px, 4.6cqw, 84px)/1.1 var(--se-font);
+  letter-spacing: -.02em;
+  color: var(--se-text-strong);
+  text-shadow: 0 6px 40px var(--se-black-70);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* SVGTitle, Steam's own */
+.se-gp-name + ._121fln1p_mlV8b9CUxpCDS {
+  display: none;
+}

@@ -1,49 +1,26 @@
 /*
  * Continues activity.css (in order, see client/loader.js): Activity feed layout; Achievements in
- * the feed look like those in the Achievements card; The feed's avatars are drawn like those in
- * Friends who play; Ratings and comments.
+ * the feed are rows; The feed's avatars are drawn like those in Friends who play; Ratings and
+ * comments; Scroll to top.
  */
 
 /*
  * Activity feed layout: each day is its heading (the date with a 1px divider running to
  * the right) over its events; every event card is the full width and only as tall as
- * its content. "View Latest News" is a link at the right end of the post box.
+ * its content.
  */
 [data-se-sec="activity"] .S2Fu9HxHCA5MaCLGrN2ib:not(#se-none),
 [data-se-sec="activity"] .AppActivityDay:not(#se-none) {
   display: block !important;
-  margin: var(--se-space-4) 0 0 !important;
+  /* The day's heading carries the space above it (its padding-top) */
+  margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
 }
 
-[data-se-sec="activity"] ._19LfMT7PFWg2xHOqNjR99q ._3pcPRPvuGH7hEM33zLknZO:not(#se-none),
-[data-se-sec="activity"] .AppActivityDate ._3pcPRPvuGH7hEM33zLknZO:not(#se-none),
-[data-se-sec="activity"] ._19LfMT7PFWg2xHOqNjR99q .Rule:not(#se-none),
-[data-se-sec="activity"] .AppActivityDate .Rule:not(#se-none) {
-  margin: 0 !important;
-}
-
-[data-se-sec="activity"] :is(.UVeN0kaD3zv1feMj_mMw5, .Event):is(._2CB_RqM2eU0opie2AJ3Eow, .NoCommentSupport):not(#se-none) {
+[data-se-sec="activity"] .UVeN0kaD3zv1feMj_mMw5:is(._2CB_RqM2eU0opie2AJ3Eow, .NoCommentSupport):not(#se-none),
+[data-se-sec="activity"] .Event:is(._2CB_RqM2eU0opie2AJ3Eow, .NoCommentSupport):not(#se-none) {
   padding-bottom: var(--se-space-3) !important;
-}
-
-.se-news-link {
-  flex: none;
-  margin: 0 var(--se-space-1) 0 var(--se-space-1);
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  white-space: nowrap;
-  font: 600 var(--se-fs-base) var(--se-font);
-  color: var(--se-accent);
-}
-
-.se-news-link:hover {
-  color: var(--se-text-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 [data-se-sec="activity"] [data-se-empty]:not(#se-none) {
@@ -56,15 +33,128 @@
 }
 
 /*
- * Achievements in the feed look like those in the Achievements card (the shared icon rules
- * are with the card's): a 52 px icon, the name and description in the card's type; hovering
- * opens the theme's tooltip.
+ * An empty feed (Steam's NoActivity; activity.js placeEmptyFeed): two faded entries in the feed's
+ * own geometry (a 36 px picture, the headline at the post box's text, 12 px padding, a hairline
+ * between, the body at most 760 px with screenshots four across), Steam's own line as the first
+ * one's headline, in the headline's place and tone
+ */
+/* Steam's dashed, clipped box (sp.css) gives way: the faded entries are the space */
+[data-se-sec="activity"] ._2-kDc3UDR-GN6V1lBpSupb:not(#se-none) {
+  /* Where the post box's text starts just above (cards.css: its 36 px picture column and 26 px
+     gap), so Steam's line sits under "Say something…" */
+  --se-feed-indent: calc(36px + var(--se-space-5) + var(--se-space-half));
+  position: relative;
+  display: block;
+  min-height: 0;
+  margin: var(--se-space-3) 0 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: start;
+}
+
+.se-feed-ghost {
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.se-feed-ghost-row {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--se-space-3) 0;
+}
+
+.se-feed-ghost-row + .se-feed-ghost-row {
+  box-shadow: inset 0 1px var(--se-divider);
+}
+
+.se-feed-ghost-pic,
+.se-feed-ghost-line,
+.se-feed-ghost-shots span {
+  background: var(--se-white-04);
+}
+
+.se-feed-ghost-pic {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-inline-start: var(--se-space-half);
+  border-radius: var(--se-avatar-radius);
+}
+
+.se-feed-ghost-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--se-space-3);
+  min-width: 0;
+  max-width: 760px;
+  /* The headline's start, past the picture and its margin */
+  margin-inline-start: calc(var(--se-feed-indent) - 36px - var(--se-space-half));
+  /* A line level with the picture's middle */
+  padding-top: calc((36px - 10px) / 2);
+}
+
+.se-feed-ghost-line {
+  width: 40%;
+  height: 10px;
+  border-radius: var(--se-radius-xs);
+}
+
+.se-feed-ghost-shots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--se-space-2);
+}
+
+.se-feed-ghost-shots span {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--se-radius-sm);
+}
+
+/* Steam's line: the first entry's headline, beside its picture, in the headline's tone */
+[data-se-sec="activity"] ._2-kDc3UDR-GN6V1lBpSupb > div:not(.se-feed-ghost):not(#se-none) {
+  position: absolute;
+  top: calc(var(--se-space-3) + 18px);
+  left: var(--se-feed-indent);
+  right: 0;
+  translate: 0 -50%;
+  max-width: 760px;
+  font: var(--se-type-body);
+  color: var(--se-text-muted);
+  text-align: start;
+}
+
+/*
+ * Achievements in the feed are rows (the shared icon rules are with the card's): a 36 px icon,
+ * the name and description, the rarity row at the end (feed-groups.js); hovering opens the
+ * theme's tooltip.
  */
 [data-se-sec="activity"] ._1fEbX-PfpZ2FhkhttWcm-V:not(#se-none) {
-  --icon-size: 52px !important;
-  width: 52px !important;
-  height: 52px !important;
+  --icon-size: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
   flex: none !important;
+}
+
+/* A hidden achievement Steam won't name to you (HiddenLabel, its "?" tile, 48 px with a gradient):
+   the icons' size and corners, a quiet tile with the "?" muted */
+[data-se-sec="activity"] ._1ABm6sfuqiZZDSL9z8mW1a:not(#se-none) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: var(--se-space-1);
+  border-radius: var(--se-radius-sm);
+  background: var(--se-surface-2);
+  box-shadow: inset 0 0 0 1px var(--se-hairline);
+  font: 600 var(--se-fs-lg)/1 var(--se-font);
+  color: var(--se-text-muted);
 }
 
 [data-se-sec="activity"] ._1fEbX-PfpZ2FhkhttWcm-V img:not(#se-none) {
@@ -78,7 +168,8 @@
   display: flex !important;
   align-items: center !important;
   gap: var(--se-space-3);
-  padding: var(--se-space-1) var(--se-space-1) !important;
+  min-width: 0;
+  padding: 0 !important;
   margin: 0 !important;
   background: none !important;
 }
@@ -86,7 +177,7 @@
 [data-se-sec="activity"] ._26QliGU0MSP6WN4r-RtI5q ._39Y01uSRcLiDg5DneTTR0m:not(#se-none),
 [data-se-sec="activity"] .PrimaryAchievement ._39Y01uSRcLiDg5DneTTR0m:not(#se-none) {
   margin: 0 0 var(--se-space-half) !important;
-  font: 700 var(--se-fs-md)/1.3 var(--se-font) !important;
+  font: 600 var(--se-fs-md)/1.3 var(--se-font) !important;
   color: var(--se-text) !important;
 }
 
@@ -109,7 +200,8 @@
  * The feed's avatars are drawn like those in Friends who play: 36 px, rounded square, with the
  * status ring 2 px out (green in game, blue online, dashed when away, gray offline).
  */
-[data-se-sec="activity"] :is(._1gVy5n_zNp3tXpwU2aV9k8, .EventActorAvatar):not(#se-none) {
+[data-se-sec="activity"] ._1gVy5n_zNp3tXpwU2aV9k8:not(#se-none),
+[data-se-sec="activity"] .EventActorAvatar:not(#se-none) {
   flex: none;
   width: 36px !important;
   height: 36px !important;
@@ -200,7 +292,7 @@
   border-radius: var(--se-radius-pill) !important;
   background: var(--se-accent-tint) !important;
   border: 1px solid var(--se-accent-tint) !important;
-  transition: background-color var(--se-dur) ease-out, border-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease), border-color var(--se-dur) var(--se-ease);
 }
 
 [data-se-rate-bar] > [data-se-rate]:hover:not(#se-none) {
@@ -220,10 +312,7 @@
   padding: 0 !important;
   flex: none;
   overflow: hidden;
-}
-
-/* Icons in the count's color, no tint of their own: dual-tone masks over currentColor */
-[data-se-rate-bar] [data-se-rate-icon]:not(#se-none) {
+  /* Icons in the count's color, no tint of their own: dual-tone masks over currentColor */
   background: var(--se-text);
   -webkit-mask: var(--se-rate-icon) center / contain no-repeat;
 }
@@ -257,99 +346,9 @@
 }
 
 /*
- * One screenshot: the image on the left (60%), its comments on the right in Steam's
- * own thread with the ratings on top, scrolling inside when there are many; with none
- * yet, a quiet line says so.
- */
-[data-se-sec="activity"] :is(.UVeN0kaD3zv1feMj_mMw5, .Event)[data-se-shot-side]:not(#se-none) {
-  display: grid !important;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  column-gap: var(--se-space-5);
-  row-gap: var(--se-space-3);
-  align-items: start;
-}
-
-[data-se-shot-side] > *:not(#se-none) {
-  grid-column: 1 / -1;
-  min-width: 0;
-}
-
-[data-se-shot-side] > [data-se-side="media"]:not(#se-none) {
-  grid-column: 1;
-  grid-row: 2;
-  margin: 0 !important;
-}
-
-[data-se-shot-side] > [data-se-side="comments"]:not(#se-none) {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: stretch;
-  contain: size;
-  overflow: hidden !important;
-  min-height: 0;
-  height: auto !important;
-  margin: 0 !important;
-  display: flex;
-  flex-direction: column;
-}
-
-[data-se-shot-side] [data-se-shots="1"] > ._290DqV3rdr3Mjn-Nfyv4My:not(#se-none),
-[data-se-shot-side] [data-se-shots="1"] > .ActiveScreenshot:not(#se-none) {
-  grid-template-columns: minmax(0, 1fr) !important;
-}
-
-[data-se-shot-side] > [data-se-side="comments"] [data-se-rate-bar]:not(#se-none) {
-  visibility: visible !important;
-}
-
-[data-se-shot-side] > [data-se-side="comments"] ._34ZDOJFxOtspOltAZYWy-O:not(#se-none),
-[data-se-shot-side] > [data-se-side="comments"] .CommentThread:not(#se-none) {
-  margin: 0 !important;
-  padding: 0 !important;
-  background: none !important;
-}
-
-[data-se-shot-side] > [data-se-side="comments"] .EhWKRN0QCGwfB7zcx7DwQ::after,
-[data-se-shot-side] > [data-se-side="comments"] .ActivityCommentThreadMinimized::after {
-  content: 'No comments yet';
-  display: block;
-  margin-top: var(--se-space-half);
-  font: 500 var(--se-fs-md)/1.4 var(--se-font);
-  color: var(--se-text-faint);
-}
-
-[data-se-shot-side] ._515RL2DZmyqkYq3yOP_m7:not(#se-none),
-[data-se-shot-side] .Comment:not(#se-none) {
-  background: none !important;
-  padding: var(--se-space-2) 0 !important;
-  border-top: 1px solid var(--se-hairline) !important;
-}
-
-[data-se-shot-side] .EHOCB7fzYueAW_VuCa0lR img:not(#se-none),
-[data-se-shot-side] .CommentAvatar img:not(#se-none) {
-  border-radius: var(--se-avatar-radius) !important;
-}
-
-[data-se-shot-side] ._3E5S5GWWoCkWFuhBQjGdHw:not(#se-none),
-[data-se-shot-side] .ActorName:not(#se-none) {
-  font: 700 var(--se-fs-md) var(--se-font) !important;
-}
-
-[data-se-shot-side] ._2310BE4LDI9G7LhkIKV0xI:not(#se-none),
-[data-se-shot-side] .CommentTime:not(#se-none) {
-  font: 500 var(--se-fs-sm) var(--se-font) !important;
-  color: var(--se-text-faint) !important;
-}
-
-[data-se-shot-side] ._3XbaozTrhmZDRbFN7-enHx:not(#se-none),
-[data-se-shot-side] .CommentText:not(#se-none) {
-  font: 500 var(--se-fs-md)/1.5 var(--se-font) !important;
-  color: var(--se-text-dim) !important;
-}
-
-/*
- * Scroll to top: a 48 px round dark button in the bottom-right corner with an arrow,
- * ringed in blue by how far down the page you are; it rises in when Steam shows it.
+ * Scroll to top: a 48 px rounded-square dark button in the bottom-right corner with an arrow,
+ * its edge traced in the accent colour by how far down the page you are; it rises in when Steam
+ * shows it.
  */
 .sG1Gf1SWuzJQ8dxDWU6DT:not(#se-none),
 .ScrollToTopButtonPosition:not(#se-none) {
@@ -380,10 +379,11 @@
   text-align: left !important;
   filter: none !important;
   transform: var(--se-top-rest);
-  transition: transform var(--se-dur-slow) var(--se-ease), opacity var(--se-dur) ease-out !important;
+  transition: transform var(--se-dur-slow) var(--se-ease), opacity var(--se-dur) var(--se-ease) !important;
 }
 
-:is(._1J21tLst5SEhBPkVRT53UV, .ScrollToTopButton):is(._28ZR8gHitOrJaSLxcIAl2p, .Visible):not(#se-none) {
+._1J21tLst5SEhBPkVRT53UV:is(._28ZR8gHitOrJaSLxcIAl2p, .Visible):not(#se-none),
+.ScrollToTopButton:is(._28ZR8gHitOrJaSLxcIAl2p, .Visible):not(#se-none) {
   transform: none;
 }
 
@@ -395,13 +395,13 @@
   height: var(--se-top-size);
   padding: 0 !important;
   box-sizing: border-box;
-  border-radius: 50% !important;
+  border-radius: var(--se-top-radius) !important;
   background: var(--se-top-face) !important;
   box-shadow: var(--se-top-shadow) !important;
   font-size: 0 !important;
   letter-spacing: 0 !important;
   color: transparent !important;
-  transition: background-color var(--se-dur) ease-out;
+  transition: background-color var(--se-dur) var(--se-ease);
 }
 
 ._1J21tLst5SEhBPkVRT53UV > div::before,
@@ -409,10 +409,26 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(var(--se-accent) calc(var(--se-scroll, 0) * 360deg), var(--se-track) 0);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--se-top-ring)), #000 calc(100% - var(--se-top-ring)));
-  mask: radial-gradient(farthest-side, transparent calc(100% - var(--se-top-ring)), #000 calc(100% - var(--se-top-ring)));
+  border: var(--se-top-ring) solid var(--se-track);
+  border-radius: inherit;
+}
+
+/* The progress trace over the track (page.js adds it), as web/shared/scroll-top.css's */
+.se-top-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+
+.se-top-trace path {
+  stroke: var(--se-accent);
+  stroke-width: var(--se-top-ring);
+  stroke-dasharray: 100px;
+  stroke-dashoffset: calc((1 - var(--se-scroll, 0)) * 100px);
 }
 
 ._1J21tLst5SEhBPkVRT53UV > div::after,
@@ -432,12 +448,14 @@
 }
 
 /* The ratings under a feed event always show (Steam fades them in only on hover). */
-[data-se-sec="activity"] :is(.EhWKRN0QCGwfB7zcx7DwQ, .ActivityCommentThreadMinimized):not(#se-none) {
+[data-se-sec="activity"] .EhWKRN0QCGwfB7zcx7DwQ:not(#se-none),
+[data-se-sec="activity"] .ActivityCommentThreadMinimized:not(#se-none) {
   justify-content: flex-start !important;
   padding-top: var(--se-space-2) !important;
 }
 
-[data-se-sec="activity"] :is(._34ZDOJFxOtspOltAZYWy-O, .CommentThread):not(svg):not(#se-none) {
+[data-se-sec="activity"] ._34ZDOJFxOtspOltAZYWy-O:not(svg):not(#se-none),
+[data-se-sec="activity"] .CommentThread:not(svg):not(#se-none) {
   opacity: 1 !important;
 }
 
@@ -463,6 +481,7 @@
   opacity: 1 !important;
 }
 
-:is(.EhWKRN0QCGwfB7zcx7DwQ, .ActivityCommentThreadMinimized):not(#se-none) {
+.EhWKRN0QCGwfB7zcx7DwQ:not(#se-none),
+.ActivityCommentThreadMinimized:not(#se-none) {
   opacity: 1 !important;
 }

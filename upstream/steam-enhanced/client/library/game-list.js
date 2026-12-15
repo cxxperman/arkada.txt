@@ -2,11 +2,13 @@
  * Game list helpers: give every row one status icon (downloading, queued, running) at its end,
  * with Steam's own words as its tooltip (client/header/header-tooltips.js draws
  * [data-se-tip]), sync each downloading row's progress, and own the bracketed counts of the
- * library's headers ("(12)" → data-se-count="12"), drawn by the CSS without the brackets.
+ * library's headers ("(12)" → data-se-count="12"), drawn by the CSS without the brackets. One
+ * format wherever they show (shelves, the list's sections, collection tiles): grouped digits,
+ * and a filtered count as "3,760 of 3,973" ("(3760/3973)").
  * Styled in client/library/game-list.css.
  */
 ((SE) => {
-  const { C } = SE;
+  const { C, t } = SE;
   window.__seGameList?.destroy();
 
   /* Collection headers in the list carry the count in their own element */
@@ -18,11 +20,15 @@
   const STATUS_COLUMN = `.${C.StatusIcon}`;
   const LABEL_SELECTOR = `.${C.DownloadProgress}`;
   const ICON_CLASS = 'se-gl-status';
+  // A download's progress round the icon's edge (game-list.css), from top centre, clockwise
+  const EDGE = 'M50 6H75A19 19 0 0 1 94 25V75A19 19 0 0 1 75 94H25A19 19 0 0 1 6 75V25A19 19 0 0 1 25 6Z';
+  const TRACE =
+    '<svg class="se-gl-trace" viewBox="0 0 100 100" aria-hidden="true">' +
+    `<path class="se-gl-trace-track" d="${EDGE}"/><path class="se-gl-trace-value" d="${EDGE}" pathLength="100"/></svg>`;
   const COUNT_RE = /\(\s*([\d.,\s]+?(?:\s*\/\s*[\d.,\s]+?)?)\s*\)/;
   const LEAF_COUNT_RE = new RegExp(`^${COUNT_RE.source}$`);
 
-  const activeEntries = new Set();
-  const icons = new Set();
+  let activeEntries = new Set();
   const counted = new Set();
 
   /* "1% (310.2 Mbps)" → { value: 1, pct: "1%", rate: "310.2 Mbps" } */
@@ -41,22 +47,19 @@
     if (progress) {
       return {
         state: 'downloading',
-        tip: ['Downloading', progress.pct, progress.rate].filter(Boolean).join(' · '),
+        tip: progress.rate
+          ? t('Downloading · {pct} · {rate}', { pct: progress.pct, rate: progress.rate })
+          : t('Downloading · {pct}', { pct: progress.pct }),
         value: progress.value,
       };
     }
     if (row.classList.contains(C.AppIconDownloading_Running)) {
-      return { state: 'running', tip: text || 'Running' };
+      return { state: 'running', tip: text || t('Running') };
     }
     if (row.classList.contains(C.AppIconDownloading_Updating)) {
-      return { state: 'queued', tip: text || 'Queued' };
+      return { state: 'queued', tip: text || t('Queued') };
     }
     return null;
-  };
-
-  const dropIcon = (icon) => {
-    icon.remove();
-    icons.delete(icon);
   };
 
   /*
@@ -69,7 +72,7 @@
     const column = row.querySelector(STATUS_COLUMN) || entry;
     let icon = row.querySelector(`.${ICON_CLASS}`);
     if (icon && (!status || icon.parentElement !== column)) {
-      dropIcon(icon);
+      icon.remove();
       icon = null;
     }
     if (!status || !column) return null;
@@ -78,8 +81,8 @@
       icon.className = ICON_CLASS;
       icon.setAttribute('role', 'img');
       icon.setAttribute('data-se-tip-dir', 'top');
+      icon.innerHTML = TRACE;
       column.appendChild(icon);
-      icons.add(icon);
     }
     SE.mark(icon, 'data-se-state', status.state);
     SE.mark(icon, 'data-se-tip', status.tip);
@@ -87,9 +90,16 @@
     return icon;
   };
 
+  // "3760/3973" → "3,760 of 3,973"; one number as is, grouped
+  const formatCount = (raw) => {
+    const [shown, total] = raw.split('/').map((part) => Number(part.replace(/\D/g, '')));
+    const group = (n) => n.toLocaleString();
+    return total == null || shown === total ? group(total ?? shown) : t('{shown} of {total}', { shown: group(shown), total: group(total) });
+  };
+
   const setCount = (el, match) => {
     if (match) {
-      SE.mark(el, 'data-se-count', match[1].trim().replace(/\s*\/\s*/, ' / '));
+      SE.mark(el, 'data-se-count', formatCount(match[1]));
       counted.add(el);
     } else if (counted.delete(el)) {
       SE.unmark(el, 'data-se-count');
@@ -120,24 +130,28 @@
       if (!target) continue;
       SE.cssVar(target, '--se-dl-pct', `${status.value}%`);
       currentEntries.add(target);
+      // The trace's share of the edge, a number its pathLength scales (as the rail's ring)
+      const trace = icon?.querySelector('.se-gl-trace-value');
+      if (trace) trace.style.strokeDasharray = `${status.value} 100`;
     }
 
     for (const entry of activeEntries) {
       if (!currentEntries.has(entry)) SE.cssVar(entry, '--se-dl-pct', null);
     }
-    activeEntries.clear();
-    for (const entry of currentEntries) activeEntries.add(entry);
-
-    for (const icon of icons) {
-      if (!icon.isConnected) icons.delete(icon);
-    }
+    activeEntries = currentEntries;
   };
 
   /*
-   * Class changes catch a game starting or stopping; throttled, as the watch is document-wide.
+   * Class changes catch a game starting or stopping, text a count or a download's progress: only
+   * in the list and the headers with counts (a game page's or the dock's ran the pass too).
    * The icon's own attributes are not watched, so marking it never feeds back.
    */
-  const watcher = SE.watch(update, { characterData: true, attributes: ['class'], throttle: 150 });
+  const watcher = SE.watch(update, {
+    characterData: true,
+    attributes: ['class'],
+    changesIn: `.${C.GameListHomeAndSearch_Container}, ${COUNT_HEADERS}`,
+    throttle: 150,
+  });
   update();
 
   window.__seGameList = {
@@ -145,10 +159,10 @@
       watcher.disconnect();
       for (const entry of activeEntries) SE.cssVar(entry, '--se-dl-pct', null);
       activeEntries.clear();
-      for (const icon of icons) icon.remove();
-      icons.clear();
+      for (const icon of document.querySelectorAll(`.${ICON_CLASS}`)) icon.remove();
       for (const el of counted) SE.unmark(el, 'data-se-count');
       counted.clear();
+      delete window.__seGameList;
     },
   };
 })(window.__se);

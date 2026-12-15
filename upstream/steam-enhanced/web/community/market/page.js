@@ -31,7 +31,7 @@
 
   web.define((dom) => {
     const $ = dom.scope();
-    const { el, mark, unmark, setText, setVar, squash } = dom;
+    const { el, mark, unmark, setText, setVar, squash, t } = dom;
 
     /* ---------- Hero: "Sell an item" joins the wallet card ---------- */
 
@@ -64,7 +64,7 @@
     const setView = (next) => {
       view = next;
       mark(document.getElementById('BG_bottom'), 'data-se-mkt-view', view);
-      requestAnimationFrame(() => placeBar());
+      requestAnimationFrame(() => $.alive && placeBar()); // a frame left after destroy places nothing
     };
 
     // Capture: the view is set before Steam's own handler runs, whatever it does with the event
@@ -81,7 +81,7 @@
     $.add(() => unmark(document.getElementById('BG_bottom'), 'data-se-mkt-view'));
 
     const pill = el('span', { class: 'se-mkt-tabs-pill', 'aria-hidden': 'true' });
-    const bar = el('div', { class: 'se-mkt-tabs', role: 'tablist', 'aria-label': 'Market' }, [pill]);
+    const bar = el('div', { class: 'se-mkt-tabs', role: 'tablist', 'aria-label': t('Market') }, [pill]);
     const buttons = new Map(); // tab id -> { button, label, count }
     $.add(() => bar.remove());
 
@@ -111,12 +111,19 @@
       }
     };
 
-    const movePill = () => {
-      const active = [...buttons.values()].find(({ button }) => button.getAttribute('aria-selected') === 'true')?.button;
+    // Geometry is read only when the open tab or a label changes, or the ResizeObserver says the
+    // bar moved (`measure`), never on a plain observer pass
+    let pillOn = '';
+    const movePill = (measure = false) => {
+      const [id, { button: active } = {}] = [...buttons].find(([, { button }]) => button.getAttribute('aria-selected') === 'true') ?? [];
       if (!active) {
+        pillOn = '';
         pill.style.opacity = '0';
         return;
       }
+      const on = `${id}|${bar.textContent}`;
+      if (on === pillOn && !measure) return;
+      pillOn = on;
       dom.slidePill(pill, { x: active.offsetLeft, w: active.offsetWidth });
       pill.style.opacity = '1';
     };
@@ -155,14 +162,14 @@
     });
 
     // Labels load with the font and the window resizes: keep the pill on its tab
-    const resize = new ResizeObserver(() => movePill());
+    const resize = new ResizeObserver(() => movePill(true));
     resize.observe(bar);
     $.add(() => resize.disconnect());
 
     /* ---------- Hero stats ---------- */
 
     const STATS = ['my_market_selllistings_number', 'my_market_buylistings_number'];
-    const stats = el('div', { class: 'se-mkt-stats', 'data-se-mkt-stats': true });
+    const stats = el('div', { class: 'se-mkt-stats' });
     const chips = new Map(); // count id -> { chip, count, label }
     $.add(() => stats.remove());
 
@@ -196,8 +203,7 @@
         const value = squash(number.textContent) || '0';
         setText(entry.count, value);
         setText(entry.label, squash(section.querySelector('.my_market_header_active')?.textContent));
-        if (value === '0') mark(entry.chip, 'data-se-mkt-empty');
-        else unmark(entry.chip, 'data-se-mkt-empty');
+        entry.chip?.toggleAttribute('data-se-mkt-empty', value === '0');
       }
     };
 
@@ -235,8 +241,7 @@
       const history = document.getElementById('tabContentsMyMarketHistory');
       if (!history) return;
       const named = [...history.querySelectorAll('.market_listing_row .market_listing_whoactedwith')].some((cell) => squash(cell.textContent));
-      if (named) mark(history, 'data-se-mkt-partners');
-      else unmark(history, 'data-se-mkt-partners');
+      history?.toggleAttribute('data-se-mkt-partners', Boolean(named));
 
       // +/- as a badge (page.css): Steam's cell holds "+" (bought) or "-" (sold) as text
       for (const cell of history.querySelectorAll('.market_listing_row .market_listing_gainorloss')) {
@@ -269,15 +274,15 @@
     const field = el('input', {
       type: 'search',
       class: 'se-mkt-filter-input',
-      placeholder: 'Filter games',
+      placeholder: t('Filter games'),
       autocomplete: 'off',
       spellcheck: false,
-      'aria-label': 'Filter games',
+      'aria-label': t('Filter games'),
       'data-se-search': true,
     });
     // The shared search field (web/shared/search-field.css), its magnifier drawn on the label
-    const filter = el('label', { class: 'se-mkt-filter', 'data-se-mkt-filter': true, 'data-se-search-box': true }, [field]);
-    const none = el('p', { class: 'se-mkt-filter-none', text: 'No games match.', hidden: true });
+    const filter = el('label', { class: 'se-mkt-filter', 'data-se-search-box': true }, [field]);
+    const none = el('p', { class: 'se-mkt-filter-none', text: t('No games match.'), hidden: true });
     const names = new WeakMap(); // game button -> lower-case name
     let group = null;
 
@@ -293,8 +298,7 @@
     const runFilter = () => {
       if (!group) return;
       const query = squash(field.value).toLowerCase();
-      if (query) mark(group, 'data-se-mkt-filtering');
-      else unmark(group, 'data-se-mkt-filtering');
+      group?.toggleAttribute('data-se-mkt-filtering', Boolean(query));
       let shown = 0;
       for (const button of group.querySelectorAll('a.game_button')) {
         if (query && !nameOf(button).includes(query)) {

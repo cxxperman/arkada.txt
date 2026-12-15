@@ -9,10 +9,9 @@
  *   - Status: Steam's status card (.profile_in_game) mirrored as a status line at the end of
  *     the real name and place. The side card then hides unless it carries a Join Game button.
  *   - Info row (.se-profile-chips, under the avatar and name), four columns: the favourite
- *     badge (moved in), the summary (moved in), the Steam ID and the profile link (click to copy;
- *     the value reads "Copied" for a moment), then two bars built from the side column's count
- *     links: the counts ("3,891 Games"; a zero
- *     count is left out) and the links without one (Inventory, Screenshots...) with a duotone
+ *     badge (moved in), the summary (moved in), the Steam ID and the profile link (each with the
+ *     copy button), then two bars built from the side column's count links: the counts ("3,891
+ *     Games"; a zero count is left out) and the links without one (Inventory, Screenshots...) with a duotone
  *     icon (shared/icons.js). The side column's plain link list hides; badge, award, group and
  *     friend previews stay. IDs come from Steam's own g_rgProfileData; without it no ID chips.
  *   - Level card: hovering the level badge (on the avatar's corner) shows the XP to the next
@@ -32,6 +31,7 @@
  *   - Friend rows: Steam's line break between "In-Game" and the game becomes " · ", so every
  *     row is a name and one status line.
  *   - Count links: a total Steam leaves blank (Inventory's is "&nbsp;") gets [data-se-empty].
+ *   - More... menu: each row's icon a duotone one (shared/icons.js), told by Steam's icon file.
  *   - Older markup (header and games as loose left-column siblings) is wrapped into one card.
  *
  * Classes are Steam's (SteamTracking: steamcommunity.com/public/css/skin_1/profilev2.css).
@@ -41,29 +41,31 @@
   const web = window.__seWeb;
 
   const WIDE = '(min-width: 911px)';
-  const COPIED_MS = 1400;
-  const COPIED_TEXT = 'Copied';
   // Any of Steam's store art files (capsule_184x69.jpg, capsule_231x87.jpg, header.jpg...)
   const STORE_ART = /\/(?:capsule_[\w]+|header(?:_alt_assets_\d+)?)(\.(?:jpg|png|webp))/i;
-  // Steam's unhashed store art path, by app ID: newer art lives in per-file hashed folders, where
-  // a sibling file name 404s, but this path still serves each app's current art
+  // Steam's unhashed store art path, by app ID. Newer art lives in per-file hashed folders, where
+  // a sibling file name 404s, and once a game has moved there this path keeps its art from before
+  // (a past season): it's tried only while Steam's own file is unhashed too
   const STORE_CDN = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps';
+  const HASHED = /\/[0-9a-f]{40}\//;
+  // The names the Store's API gives the current file of (dom.artURLs)
+  const STORE_KIND = { capsule_616x353: 'capsule', header: 'header' };
   // Larger art to try, largest first
   const ART_RECENT = ['header'];
   const ART_FAVORITE = ['capsule_616x353', 'header'];
   const ART_COLLECTOR = ['capsule_467x181', 'header'];
+  const ART_HEADER = ['header'];
   const FRACTION = /(\d[\d.,\s]*)\/\s*(\d[\d.,\s]*)/;
   const ART_VAR = '--se-profile-art';
 
   const cssUrl = (value) => value?.match(/url\((['"]?)(.*?)\1\)/)?.[2] || null;
-  const toCssUrl = (url) => `url(${JSON.stringify(url)})`;
   const count = (text) => Number(String(text).replace(/[^\d]/g, '')) || 0;
   const capitalize = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
   web.define(async (dom) => {
     const { iconFor, duoIcon } = await Promise.resolve(web.parts.icons);
     const $ = dom.scope();
-    const { el, mark, unmark, squash, setText, setVar } = dom;
+    const { el, mark, unmark, squash, setText, setVar, t } = dom;
     const wide = window.matchMedia(WIDE);
     const root = document.documentElement;
 
@@ -121,7 +123,7 @@
 
       if (art === null) {
         art = findArt(host) ?? '';
-        if (art) setVar(root, ART_VAR, toCssUrl(art));
+        if (art) setVar(root, ART_VAR, web.dom.cssURL(art));
       }
 
       if (cover.parentElement !== header) header.prepend(cover);
@@ -174,8 +176,8 @@
     /* ---------- Chips: badge, IDs, counts and links ---------- */
 
     const ids = el('div', { class: 'se-profile-ids' });
-    const counts = el('nav', { class: 'se-profile-bar', 'data-se-bar': 'counts', 'aria-label': 'Profile stats', hidden: true });
-    const sections = el('nav', { class: 'se-profile-bar', 'data-se-bar': 'links', 'aria-label': 'Profile sections', hidden: true });
+    const counts = el('nav', { class: 'se-profile-bar', 'data-se-bar': 'counts', 'aria-label': t('Profile stats'), hidden: true });
+    const sections = el('nav', { class: 'se-profile-bar', 'data-se-bar': 'links', 'aria-label': t('Profile sections'), hidden: true });
     const medal = el('div', { class: 'se-profile-medal' });
     const about = el('div', { class: 'se-profile-about' });
     const chips = el('div', { class: 'se-profile-chips' }, [
@@ -245,32 +247,15 @@
 
     /* ---------- ID chips ---------- */
 
-    // The whole chip is the copy button. "Copied" shows over the value for a moment (CSS, from
-    // [data-se-copied]): the value stays in place, so the chip keeps its width
-    const chip = (label, shown, value) => {
-      const text = el('span', { class: 'se-profile-chip-value', text: shown });
-      const node = el('button', { class: 'se-profile-chip', type: 'button', 'aria-label': `Copy ${label}`, title: `Copy ${label}` }, [
+    // Its label, its value and the copy button; a click anywhere on the chip copies
+    const chip = (label, copy, shown, text) => {
+      const button = dom.copyButton({ text, label: copy });
+      const node = el('div', { class: 'se-profile-chip', title: copy }, [
         el('b', { text: label }),
-        text,
+        el('span', { class: 'se-profile-chip-value', text: shown }),
+        button,
       ]);
-      let timer = 0;
-      const reset = () => {
-        node.removeAttribute('data-se-copied');
-        text.removeAttribute('data-se-copied');
-      };
-      $.listen(node, 'click', async (event) => {
-        event.preventDefault();
-        try {
-          await navigator.clipboard.writeText(value);
-        } catch {
-          return;
-        }
-        node.setAttribute('data-se-copied', '');
-        text.setAttribute('data-se-copied', COPIED_TEXT);
-        clearTimeout(timer);
-        timer = setTimeout(reset, COPIED_MS);
-      });
-      $.add(() => clearTimeout(timer));
+      $.listen(node, 'click', () => button.click());
       return node;
     };
 
@@ -278,11 +263,11 @@
     const placeIds = () => {
       const profile = window.g_rgProfileData;
       if (!ids.querySelector('.se-profile-chip') && profile) {
-        if (profile.steamid) ids.append(chip('Steam ID', String(profile.steamid), String(profile.steamid)));
+        if (profile.steamid) ids.append(chip('Steam ID', t('Copy Steam ID'), String(profile.steamid), String(profile.steamid)));
         if (profile.url) {
           const url = String(profile.url);
           const path = url.replace(/^https?:\/\/(?:www\.)?steamcommunity\.com/i, '').replace(/\/$/, '');
-          ids.append(chip('Profile link', path || url, url));
+          ids.append(chip(t('Profile link'), t('Copy profile link'), path || url, url));
         }
       }
     };
@@ -300,7 +285,7 @@
     levelCard.append(
       el('span', { class: 'se-level-card-head' }, [levelTitle, levelNext]),
       levelBar,
-      el('span', { class: 'se-level-card-foot' }, [levelXp, el('span', { class: 'se-level-card-open', text: 'View badges' })]),
+      el('span', { class: 'se-level-card-foot' }, [levelXp, el('span', { class: 'se-level-card-open', text: t('View badges') })]),
     );
     let levelLink = null;
     let levelLoad = null;
@@ -324,11 +309,12 @@
           const doc = new DOMParser().parseFromString(html, 'text/html');
           const next = squash(doc.querySelector('.profile_xp_block_remaining')?.textContent);
           const xp = squash(doc.querySelector('.profile_xp_block_xp')?.textContent);
-          const width = doc.querySelector('.profile_xp_block_remaining_bar_progress')?.style.width;
+          // Steam's bar width ("45%") as the fill's scale, 0 to 1
+          const width = parseFloat(doc.querySelector('.profile_xp_block_remaining_bar_progress')?.style.width ?? '');
           setText(levelNext, next);
           setText(levelXp, xp);
-          if (width) {
-            levelBar.firstChild.style.setProperty('--se-pct', width);
+          if (Number.isFinite(width)) {
+            levelBar.firstChild.style.setProperty('--se-fill', String(Math.min(Math.max(width / 100, 0), 1)));
             levelBar.hidden = false;
           }
         })
@@ -346,7 +332,7 @@
         $.listen(link, 'pointerenter', loadLevel);
         $.listen(link, 'focus', loadLevel);
       }
-      setText(levelTitle, `Level ${level}`);
+      setText(levelTitle, t('Level {level}', { level }));
       if (levelCard.parentElement !== link) link.append(levelCard);
     };
 
@@ -355,7 +341,7 @@
     // Steam's arrow (.namehistory_link, onclick ShowAliasPopup) is stretched over the name in
     // CSS, so clicking the name opens Steam's own popup under it. It's a bare span: it gets a
     // role, a name and Enter / Space.
-    const HISTORY_ATTRS = { role: 'button', tabindex: '0', 'aria-label': 'Name history', 'data-se-history': '' };
+    const HISTORY_ATTRS = { role: 'button', tabindex: '0', 'aria-label': t('Name history'), 'data-se-history': '' };
     let historyLink = null;
 
     const onHistoryKey = (event) => {
@@ -404,23 +390,27 @@
     const appIdOf = (game, src) =>
       src.match(/\/apps\/(\d+)\//)?.[1] ?? game.querySelector('a[href*="/app/"]')?.getAttribute('href').match(/\/app\/(\d+)/)?.[1];
 
-    // Each name tried as a sibling of Steam's file, then at the app's unhashed path
-    const artCandidates = (game, src, names = game.matches('.favoritegame_showcase') ? ART_FAVORITE : ART_RECENT) => {
+    // Each name: its current file from the Store, then a sibling of Steam's file and the app's
+    // unhashed path while Steam's file is unhashed
+    const artCandidates = async (game, src, names = game.matches('.favoritegame_showcase') ? ART_FAVORITE : ART_RECENT) => {
       const id = appIdOf(game, src);
-      const urls = names.flatMap((name) => [
-        STORE_ART.test(src) ? src.replace(STORE_ART, `/${name}$1`) : null,
-        id ? `${STORE_CDN}/${id}/${name}.jpg` : null,
-      ]);
+      const bare = !HASHED.test(src);
+      const urls = [];
+      for (const name of names) {
+        if (id && STORE_KIND[name]) urls.push((await dom.artURLs(id, STORE_KIND[name]))[0]);
+        if (bare && STORE_ART.test(src)) urls.push(src.replace(STORE_ART, `/${name}$1`));
+        if (bare && id) urls.push(`${STORE_CDN}/${id}/${name}.jpg`);
+      }
       return [...new Set(urls.filter((url) => url && url !== src))];
     };
 
-    const upgradeArt = (game, record) => {
+    const upgradeArt = async (game, record) => {
       const img = game.querySelector('.game_info_cap img, .favorite_game_cap img');
       const src = img?.getAttribute('src');
       if (!src) return;
-      setVar(game, '--se-art', toCssUrl(src));
-      const candidates = artCandidates(game, src);
-      if (!candidates.length) return;
+      setVar(game, '--se-art', web.dom.cssURL(src));
+      const candidates = await artCandidates(game, src);
+      if (!$.alive || games.get(game) !== record || !candidates.length) return;
       record.img = img;
       record.src = src;
       // A failure moves to the next candidate; past the last, back to Steam's own
@@ -481,7 +471,7 @@
         {
           class: 'se-ach-ring',
           role: 'progressbar',
-          'aria-label': 'Achievement progress',
+          'aria-label': t('Achievement progress'),
           'aria-valuemin': '0',
           'aria-valuemax': '100',
           'aria-valuenow': String(pct),
@@ -494,7 +484,7 @@
       record.parts.push(ring);
 
       if (complete) {
-        const chip = el('span', { class: 'se-ach-perfect', text: 'Perfect' });
+        const chip = el('span', { class: 'se-ach-perfect', text: t('Perfect') });
         summary.append(chip);
         record.parts.push(chip);
       }
@@ -529,29 +519,43 @@
 
     /* ---------- Showcase capsules ---------- */
 
-    // Game Collector tiles are drawn wider than Steam's 184x69 capsule: the 467x181 capsule (then
-    // the header) through the same sibling / app-ID fallbacks as the recent games
+    // Showcase tiles drawn larger than Steam's 184x69 capsule, by tile: the art tried for it, through
+    // the same candidates as the recent games. Game Collector's are wider (the 467x181 capsule, then
+    // the header); the Achievement Showcase's header-shaped (showcases.css)
+    const CAPSULE_SLOTS = [
+      ['.showcase_gamecollector_game', ART_COLLECTOR],
+      ['.showcase_achievementscompletionist_game', ART_HEADER],
+    ];
     const sharpened = new Map(); // img -> { src, onError }
 
+    const sharpen = async (img, slot, names, record) => {
+      const candidates = await artCandidates(slot, record.src, names);
+      if (!$.alive || sharpened.get(img) !== record || !candidates.length) return;
+      record.onError = () => {
+        const at = candidates.indexOf(img.getAttribute('src'));
+        if (at !== -1) img.setAttribute('src', candidates[at + 1] ?? record.src);
+      };
+      img.addEventListener('error', record.onError);
+      img.setAttribute('src', candidates[0]);
+    };
+
     const sharpenCapsules = () => {
-      for (const img of document.querySelectorAll('.showcase_gamecollector_game img.game_capsule')) {
-        if (sharpened.has(img)) continue;
-        const src = img.getAttribute('src') ?? '';
-        const slot = img.closest('.showcase_gamecollector_game');
-        const candidates = src && slot ? artCandidates(slot, src, ART_COLLECTOR) : [];
-        if (!candidates.length) continue;
-        const onError = () => {
-          const at = candidates.indexOf(img.getAttribute('src'));
-          if (at !== -1) img.setAttribute('src', candidates[at + 1] ?? src);
-        };
-        sharpened.set(img, { src, onError });
-        img.addEventListener('error', onError);
-        img.setAttribute('src', candidates[0]);
+      for (const [tile, names] of CAPSULE_SLOTS) {
+        for (const img of document.querySelectorAll(`${tile} img.game_capsule`)) {
+          if (sharpened.has(img)) continue;
+          const src = img.getAttribute('src') ?? '';
+          const slot = img.closest(tile);
+          if (!src || !slot) continue;
+          const record = { src, onError: null };
+          sharpened.set(img, record);
+          sharpen(img, slot, names, record);
+        }
       }
     };
 
     $.add(() => {
       for (const [img, { src, onError }] of sharpened) {
+        if (!onError) continue;
         img.removeEventListener('error', onError);
         img.setAttribute('src', src);
       }
@@ -560,10 +564,19 @@
 
     /* ---------- Game Collector: stats sidebar ---------- */
 
+    // A node moved by place(node), a comment keeping where it was: back there on destroy (before
+    // what it moved into goes, registered earlier)
+    const moveOut = (node, place, tag) => {
+      const anchor = document.createComment(tag);
+      node.before(anchor);
+      place(node);
+      $.add(() => {
+        if (anchor.isConnected) anchor.replaceWith(node);
+      });
+    };
+
     // The stats, the "Featured Games" label and the grid move into one grid (.se-collector): stats
     // 2x2 on the left, the label and games on the right. Everything moves back on destroy.
-    const collectorMoves = []; // [node, comment holding its place]
-    const collectorShells = [];
 
     const arrangeCollectors = () => {
       for (const games of document.querySelectorAll('.showcase_gamecollector_games')) {
@@ -574,105 +587,58 @@
         const before = games.previousElementSibling;
         const label = before && !before.matches('.showcase_stats_row') && !before.children.length ? before : null;
 
-        const shell = el('div', { class: 'se-collector' });
+        const shell = $.owned(el('div', { class: 'se-collector' }));
         block.prepend(shell);
-        collectorShells.push(shell);
         for (const node of [stats, label, games]) {
-          if (!node) continue;
-          const anchor = document.createComment('se-profile-collector');
-          node.before(anchor);
-          collectorMoves.push([node, anchor]);
-          shell.append(node);
+          if (node) moveOut(node, (n) => shell.append(n), 'se-profile-collector');
         }
-        if (label) mark(label, 'data-se-collector-label');
+        if (label) $.mark(label, 'data-se-collector-label');
       }
     };
-
-    $.add(() => {
-      for (const [node, anchor] of collectorMoves.splice(0).reverse()) {
-        unmark(node, 'data-se-collector-label');
-        if (anchor.isConnected) anchor.replaceWith(node);
-      }
-      for (const shell of collectorShells.splice(0)) shell.remove();
-    });
 
     /* ---------- Completionist: summary first ---------- */
 
     // Steam puts the summary row (Completed Games, Sets, Avg. rate) after the games, at a depth CSS
     // order can't reach: it moves to the top of the showcase, and back on destroy
-    const summaryMoves = []; // [row, comment holding its place]
-
     const liftSummaries = () => {
       for (const slots of document.querySelectorAll('.showcase_achievementscompletionist_slots')) {
         const block = slots.closest('.profile_customization_block');
         const row = block?.querySelector('.showcase_stats_row');
         if (!row || block.firstElementChild === row) continue;
-        const anchor = document.createComment('se-profile-summary');
-        row.before(anchor);
-        summaryMoves.push([row, anchor]);
-        block.prepend(row);
-        mark(row, 'data-se-summary');
+        moveOut(row, (n) => block.prepend(n), 'se-profile-summary');
+        $.mark(row, 'data-se-summary');
       }
     };
-
-    $.add(() => {
-      for (const [row, anchor] of summaryMoves.splice(0)) {
-        unmark(row, 'data-se-summary');
-        if (anchor.isConnected) anchor.replaceWith(row);
-      }
-    });
 
     /* ---------- Favorite Game: achievements beside the stat tiles ---------- */
 
     // Steam puts the achievements row under the showcase's box; it moves into the box's grid, next to
     // the stat tiles, and back on destroy
-    const favoriteMoves = [];
-
     const liftFavoriteAchievements = () => {
       for (const showcase of document.querySelectorAll('.favoritegame_showcase')) {
         const grid = showcase.querySelector('.showcase_content_bg');
         const stats = showcase.querySelector('.game_info_stats');
         if (!grid || !stats || stats.parentElement === grid) continue;
-        const anchor = document.createComment('se-profile-favorite');
-        stats.before(anchor);
-        favoriteMoves.push([stats, anchor]);
-        grid.append(stats);
+        moveOut(stats, (n) => grid.append(n), 'se-profile-favorite');
       }
     };
-
-    $.add(() => {
-      for (const [stats, anchor] of favoriteMoves.splice(0)) {
-        if (anchor.isConnected) anchor.replaceWith(stats);
-      }
-    });
 
     /* ---------- Older markup: recent activity as loose siblings ---------- */
 
     const recent = el('div', { class: 'se-profile-recent' });
-    const looseMoves = [];
 
     const wrapLooseRecent = () => {
       if (recent.isConnected) return;
       const header = document.querySelector('.profile_leftcol > .profile_recentgame_header');
       if (!header) return;
-      header.before(recent);
+      header.before($.owned(recent));
       let node = header;
       while (node && !node.matches('.profile_comment_area, [data-se-own]')) {
         const next = node.nextElementSibling;
-        const anchor = document.createComment('se-profile-recent');
-        node.before(anchor);
-        looseMoves.push([node, anchor]);
-        recent.append(node);
+        moveOut(node, (n) => recent.append(n), 'se-profile-recent');
         node = next;
       }
     };
-
-    $.add(() => {
-      for (const [node, anchor] of looseMoves.splice(0)) {
-        if (anchor.isConnected) anchor.replaceWith(node);
-      }
-      recent.remove();
-    });
 
     /* ---------- Friend status on one line ---------- */
 
@@ -708,6 +674,34 @@
       for (const total of document.querySelectorAll('.profile_count_link_total[data-se-empty]')) total.removeAttribute('data-se-empty');
     });
 
+    /* ---------- More... menu: duotone icons ---------- */
+
+    // Steam's icon file -> the theme's (file names are the same in every language); a row with an
+    // icon not listed keeps Steam's
+    const MENU_ICONS = {
+      award_icon: 'awards', equipped_items_icon: 'profile', icon_invitegroup: 'groups',
+      add_fav_ico_default: 'follow', notification_icon_edit_bright: 'edit', icon_tradeoffers: 'trade',
+      icon_block: 'block', notification_icon_flag: 'flag', icon_unfriend: 'unfriend',
+    };
+    const menuIcons = [];
+
+    const swapMenuIcons = () => {
+      for (const item of document.querySelectorAll('#profile_action_dropdown .popup_menu_item:not([data-se-duo])')) {
+        const img = item.querySelector(':scope > img');
+        const name = MENU_ICONS[img?.getAttribute('src')?.match(/([^/?]+)\.(?:png|svg)/)?.[1]];
+        const icon = name ? duoIcon(name) : null;
+        mark(item, 'data-se-duo', icon ? name : '');
+        if (!icon) continue;
+        img.before(icon);
+        menuIcons.push(icon);
+      }
+    };
+
+    $.add(() => {
+      for (const icon of menuIcons.splice(0)) icon.remove();
+      for (const item of document.querySelectorAll('#profile_action_dropdown [data-se-duo]')) unmark(item, 'data-se-duo');
+    });
+
     /* ---------- Run ---------- */
 
     const scan = () => {
@@ -729,6 +723,7 @@
       liftFavoriteAchievements();
       wrapLooseRecent();
       enhanceGames();
+      swapMenuIcons();
     };
 
     $.listen(wide, 'change', () => (wide.matches ? scan() : removeCover()));

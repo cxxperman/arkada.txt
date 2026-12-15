@@ -1,0 +1,8 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Under avatar, Both. Your name and, under it, your
+ * Steam Wallet's balance (client/navigation/nav-rail.css): the rail's foot
+ * (client/navigation/nav-rail.css) makes room for two lines.
+ */
+html body.se-header-actions-ready {
+  --se-rail-name-room: calc(var(--se-fs-2xs) * 2.6 + var(--se-space-1));
+}

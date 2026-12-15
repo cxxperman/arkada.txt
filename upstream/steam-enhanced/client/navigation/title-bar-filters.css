@@ -10,7 +10,8 @@ html body.se-header-actions-ready[data-se-list] .se-sidebar-icons ._3A3N3EnrSNMQ
 }
 
 /*
- * Avatar ring from the account's status (client/navigation/nav-rail.js sets data-se-status).
+ * Avatar ring from the account's status (client/navigation/nav-rail.js sets data-se-status);
+ * offline keeps the gray default (nav-rail.css).
  * :not(#se-none) matches the weight of the gray default above, which used to win.
  */
 html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC[data-se-status="online"]:not(#se-none) {
@@ -23,10 +24,6 @@ html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs
 
 html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC[data-se-status="ingame"]:not(#se-none) {
   --se-status: var(--se-running);
-}
-
-html body.se-header-actions-ready ._1-9sir4j_KQiMqdkZjQN0u ._3yD46y5pd3zOGR7CzKs0mC[data-se-status="offline"]:not(#se-none) {
-  --se-status: var(--se-offline);
 }
 
 /* Keep Steam's mounted Library list beside the normal Store browser. */

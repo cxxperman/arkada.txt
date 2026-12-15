@@ -1,0 +1,33 @@
+/*
+ * Theme setting (client/shared/settings/settings.js): Section style (Web pages), Open. The Store
+ * game page's sections (web/store/app/: the summary strip, Buy, DLC, events, About, the right
+ * column) open on the page as the client's game page does: no ground, sides or corners, a
+ * hairline over each, their words on the columns' edges, and a hairline down between two
+ * side by side (the strip's halves, the page's two columns). The card tokens are re-pointed on the
+ * page's ground (.game_page_background), so dialogs and hovers, outside it, keep their cards.
+ * The owned game's banner and Play bar stay cards (their own surface).
+ */
+html.se-store-app .game_page_background {
+  --se-card-bg: transparent;
+  --se-card-edge: var(--se-rule-top);
+  --se-card-radius: 0;
+  --se-card-pad: 0px;
+  --se-card-line: transparent;
+  --se-buy-side: 0 0 transparent; /* app/buy.css's: its var() resolved on <html>, so set here too */
+}
+
+/* READ MORE's fade ends in the page's ground, not a card's (app/about.css, which sets it with
+   !important). */
+html.se-store-app .game_description_column > .game_page_autocollapse_ctn > .game_page_autocollapse_fade {
+  background: linear-gradient(transparent, var(--se-bg) 65%) !important;
+}
+
+/* Side by side (only while they are: a narrow window stacks both, app/summary.css): the second
+   past a hairline down its start, its words clear of it, as the client's side cards. */
+@media (min-width: 1101px) {
+  html.se-store-app .se-app-summary__strip[data-se-cols="2"] > .se-app-summary__cell + .se-app-summary__cell,
+  html.se-app-summary-on .page_content.middle_page > .rightcol.game_meta_data {
+    padding-inline-start: var(--se-space-5);
+    box-shadow: inset 1px 0 0 var(--se-hairline);
+  }
+}

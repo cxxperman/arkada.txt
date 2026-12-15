@@ -1,0 +1,232 @@
+/*
+ * Splash, the main window's entrance (splash.js): the strips opening into Home's stage,
+ * the wireframe's lines, the words and their bar. Boxes are placed by the script, in px; the strips
+ * themselves are startup.css's (.se-strip), the art the stage's own classes (stage-hero.css).
+ */
+.se-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647; /* over the loader's cover (2147483646) */
+  overflow: hidden;
+  font-family: var(--se-font);
+  user-select: none;
+  /* Gone without its script: past its longest run (3 s, Home's 3 s, Ready and the leaving) */
+  animation: se-splash-strand var(--se-dur-long) var(--se-ease-standard) 16s forwards;
+}
+
+.se-splash[data-leaving] {
+  pointer-events: none;
+}
+
+@keyframes se-splash-strand {
+  to { opacity: 0; visibility: hidden; }
+}
+
+.se-splash-ground,
+.se-splash-pane,
+.se-splash-wire {
+  position: absolute;
+  inset: 0;
+}
+
+.se-splash-ground {
+  background: var(--se-bg);
+}
+
+.se-splash-pane,
+.se-splash-wire {
+  pointer-events: none;
+}
+
+.se-splash-strips {
+  overflow: visible; /* they slide out past where the window stood */
+}
+
+/* Dimmed as the sign-in window left them (startup.css, signed in) */
+.se-splash-strips .se-strip::after {
+  opacity: .68;
+}
+
+.se-splash-strips .se-strip:empty::after {
+  content: none;
+}
+
+.se-splash-shade {
+  position: absolute;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--se-bg) 94%, transparent) 12%, transparent 62%), linear-gradient(0deg, var(--se-bg), transparent 42%);
+}
+
+.se-splash-cut {
+  position: absolute;
+  overflow: hidden;
+}
+
+.se-splash-stage {
+  position: absolute;
+  isolation: isolate; /* .se-hs-art sits at --se-z-under */
+}
+
+/* Held still: the script moves it, and the stage's own push has only just begun under it */
+.se-splash-stage .se-hs-layer[data-on] .se-hs-hero {
+  animation: none;
+}
+
+/* ---------- The lines ---------- */
+
+.se-splash-line,
+.se-splash-box {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.se-splash-line {
+  background: color-mix(in srgb, var(--se-accent) 45%, transparent);
+}
+
+.se-splash-line[data-kind="text"] {
+  border-radius: var(--se-radius-xs);
+  background: color-mix(in srgb, var(--se-accent) 26%, transparent);
+}
+
+.se-splash-box {
+  border: 1.5px solid color-mix(in srgb, var(--se-accent) 36%, transparent);
+  border-radius: var(--se-radius-sm);
+}
+
+.se-splash-box[data-round] {
+  border-radius: var(--se-avatar-radius);
+}
+
+/* ---------- The words, on the art: the logo in Home's place for it ---------- */
+
+.se-splash-block {
+  position: absolute;
+  color: var(--se-text);
+}
+
+.se-splash-hello {
+  position: absolute;
+  bottom: calc(100% + var(--se-space-4));
+  left: 0;
+  color: var(--se-text-strong);
+  font: 700 clamp(24px, 2.4vw, 44px)/1.05 var(--se-font);
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  text-shadow: var(--se-text-shadow-art);
+}
+
+.se-splash-title {
+  height: 100%;
+}
+
+.se-splash-title img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+  filter: drop-shadow(0 6px 24px var(--se-black-60));
+}
+
+.se-splash-title[data-name] {
+  display: flex;
+  align-items: flex-end;
+  color: var(--se-text-strong);
+  font: 800 clamp(30px, 3.6vw, 72px)/1 var(--se-font);
+  letter-spacing: -.02em;
+  text-shadow: var(--se-text-shadow-art);
+}
+
+.se-splash-meta {
+  position: absolute;
+  top: calc(100% + var(--se-space-6));
+  left: 0;
+  width: clamp(300px, 26vw, 520px);
+}
+
+.se-splash-bar {
+  height: 5px;
+  overflow: hidden;
+  border-radius: var(--se-radius-xs);
+  background: color-mix(in srgb, var(--se-accent) 18%, transparent);
+}
+
+.se-splash-bar i,
+.se-splash-bar b {
+  display: block;
+  height: 100%;
+  background: var(--se-accent);
+  transform-origin: left;
+}
+
+.se-splash-bar b {
+  background: linear-gradient(90deg, var(--se-accent), var(--se-gold));
+  opacity: 0;
+  transition: opacity var(--se-dur-settle) var(--se-ease-standard);
+}
+
+.se-splash[data-ready] .se-splash-bar b {
+  opacity: 1;
+}
+
+.se-splash-step {
+  display: flex;
+  align-items: center;
+  gap: var(--se-space-2);
+  margin-top: var(--se-space-3);
+  font: 500 var(--se-fs-md)/1.3 var(--se-font);
+  text-shadow: var(--se-text-shadow-art);
+}
+
+.se-splash-step > i,
+.se-splash-tick {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.se-splash-count {
+  margin-left: auto;
+  color: var(--se-text-muted);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Done: a tick on a gold disc in the spinner's place */
+.se-splash-tick {
+  display: none;
+  border-radius: 50%;
+  background: var(--se-gold);
+  animation: se-splash-pop var(--se-dur-slower) var(--se-ease-spring) both;
+}
+
+.se-splash-tick::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--se-bg-ink);
+  -webkit-mask: var(--se-icon-check) center / 72% no-repeat;
+  mask: var(--se-icon-check) center / 72% no-repeat;
+}
+
+@keyframes se-splash-pop {
+  from { opacity: 0; transform: scale(.4); }
+}
+
+.se-splash[data-ready] .se-splash-tick {
+  display: block;
+}
+
+.se-splash[data-ready] .se-splash-step > i {
+  display: none;
+}
+
+.se-splash[data-ready] .se-splash-step > span {
+  color: var(--se-gold-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-splash-tick {
+    animation: none;
+  }
+}

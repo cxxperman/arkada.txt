@@ -36,8 +36,7 @@
       return;
     }
     mark(el, 'data-se-tier', tier.id);
-    if (locked) mark(el, 'data-se-tier-locked');
-    else unmark(el, 'data-se-tier-locked');
+    SE.attr(el, 'data-se-tier-locked', locked ? '' : null);
     el.append(fx(tier, locked));
   }
 
@@ -45,13 +44,15 @@
     for (const el of document.querySelectorAll(ICON)) {
       try {
         decorate(el);
-      } catch {}
+      } catch { /* one step failing (Steam's markup changed) leaves the others running */ }
     }
   }
 
-  // Rates arrive after the rows: Steam re-renders the icons then (their glow class changes).
+  // Rates arrive after the rows: Steam re-renders the icons then (their glow class changes). Only
+  // the table's classes: any in the window (a hover) ran the pass over every icon.
   const observer = SE.watch(update, {
     attributes: ['class'],
+    changesIn: TABLE,
     throttle: 50,
     ignore: SE.inside(SE.SIDE),
   });
@@ -66,6 +67,7 @@
         unmark(el, 'data-se-tier-locked');
         el.__seTier = undefined;
       }
+      delete window.__seAchievementsPage;
     },
   };
 })(window.__se);

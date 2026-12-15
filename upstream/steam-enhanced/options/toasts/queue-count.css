@@ -1,0 +1,5 @@
+/* Theme setting (client/shared/settings/settings.js): Queue, Count only. The Stage's strip keeps its
+   "1 of 3" and drops the waiting toasts' thumbnails (client/toasts/toasts.css). */
+.se-tst-thumb {
+  display: none;
+}

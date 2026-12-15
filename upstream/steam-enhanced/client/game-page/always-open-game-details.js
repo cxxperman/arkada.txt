@@ -57,7 +57,7 @@
       // Every later page now renders open by itself: watch only as a slow safety net, in case
       // Steam replaces the Set.
       watchPanels(2000);
-    } catch {}
+    } catch { /* a frozen or replaced object refuses the patch: Steam's own stays */ }
   };
 
   const panelOwner = (panel) => {
@@ -101,7 +101,13 @@
   // core already batches watchers into one frame.
   function watchPanels(throttle = 0) {
     observer?.disconnect();
-    observer = SE.watch(expand, { attributes: ['class'], ignore: SE.inSide, throttle });
+    // Its panel's Collapsed class, on the game page only
+    observer = SE.watch(expand, {
+      attributes: ['class'],
+      changesIn: `.${SE.C.AppDetailsTransitionGroup}`,
+      ignore: SE.inSide,
+      throttle,
+    });
   }
 
   const start = () => {

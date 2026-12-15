@@ -3,8 +3,10 @@
  * broken-image icon never shows:
  * - [data-se-img-broken]: a failed image, until a source loads (core/images.js, any image);
  * - [data-se-art-wait]: theme art still working through its copies (local, then the CDN)
- *   until one loads (core/runtime.js SE.art).
+ *   until one loads (core/runtime.js SE.art);
+ * - [data-se-hdr-wait]: a game's logo on an HDR screen until it's known to carry no colour tags,
+ *   else redrawn without them (core/runtime-art.js onLogoLoad).
  */
-img:is([data-se-img-broken], [data-se-art-wait]) {
+img:is([data-se-img-broken], [data-se-art-wait], [data-se-hdr-wait]) {
   visibility: hidden !important;
 }
